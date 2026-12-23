@@ -1,0 +1,170 @@
+{
+"1": {
+"ozut": "2ef010d372e7",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "d11bef5bd2df",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "1a5e7d96f2df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"SAKLANAN",
+"GERCEK"
+],
+"satir": [
+[
+"10793",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "1f1e16094454",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "325abc886a45",
+"sonuc": [
+{
+"kolon": [
+"SAKLANAN",
+"GERCEK"
+],
+"satir": [
+[
+"10893",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "ce60ffae36a4",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"ADET"
+],
+"satir": [
+[
+"60"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"20": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "aade26e0b95d"
+},
+"21": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "79d8922e5c1d"
+},
+"3": {
+"ozut": "44e0150a7481",
+"sonuc": [
+{
+"kolon": [
+"CIKIS_SUBE",
+"GEC_KALAN"
+],
+"satir": [
+[
+"Kadıköy",
+"6"
+],
+[
+"Karşıyaka",
+"4"
+],
+[
+"Çankaya",
+"3"
+],
+[
+"Seyhan",
+"2"
+],
+[
+"Nilüfer",
+"1"
+],
+[
+"Ortahisar",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"7": {
+"ozut": "f8a0081c3305",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "8a2293b54c89",
+"sonuc": [
+{
+"hata": "ORA-01402: görüntü WITH CHECK OPTION where yan tümcesi ihlali"
+}
+]
+}
+}

@@ -1,0 +1,528 @@
+{
+"1": {
+"ozut": "a380bb58e96a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "b9e188faeaea"
+},
+"2": {
+"adimlar": [
+[
+{
+"ad": "yeni_tarife (gelen)",
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "yAYNI_GUN16"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "yHIZLI0"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "ySTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "ySTANDART6"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+},
+{
+"ad": "tarife (hedef)",
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"140"
+],
+"k": "tHIZLI0"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"95"
+],
+"k": "tSTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Eşleşme",
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"YENI_FIYAT",
+"ESKI_FIYAT",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"450",
+null,
+"NOT MATCHED"
+],
+"k": "yAYNI_GUN16",
+"t": "yok"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"155",
+"140",
+"MATCHED"
+],
+"k": "yHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"0",
+"105",
+"95",
+"MATCHED"
+],
+"k": "ySTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"140",
+"140",
+"MATCHED"
+],
+"k": "ySTANDART6",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "tAYNI_GUN16",
+"t": "tut"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 11
+}
+]
+],
+"ozut": "2acdf880db2a"
+},
+"4": {
+"ozut": "9878715e4f13",
+"sonuc": [
+{
+"hata": "ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: 'AAASS7AAYAAAAFFAAE')."
+}
+]
+},
+"6": {
+"ozut": "608fc94baee9",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"7": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "2681c4774817"
+}
+}

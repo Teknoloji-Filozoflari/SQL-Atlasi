@@ -29,7 +29,7 @@ SELECT 's' || s.sube_id AS "_k", NVL2(x.sira, 'g' || x.sira, 'soluk') AS "_t", s
 isik: JOIN   sube s ON s.sube_id = g.cikis_sube_id
 Artık tek bir geniş tablo var. Aynı şubeden çıkan kargolar şubenin bilgisini tekrar tekrar taşır, bu normal.
 --- gonderi ile sube yan yana
-SELECT 'g' || g.gonderi_id AS "_k", 'g' || (DENSE_RANK() OVER (ORDER BY g.cikis_sube_id)) AS "_t", g.gonderi_id, g.cikis_sube_id, g.ucret, s.sube_id, s.ad FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id WHERE g.gonderi_id <= 1006 ORDER BY g.gonderi_id
+SELECT 'g' || g.gonderi_id AS "_k", 'g' || (DENSE_RANK() OVER (ORDER BY g.cikis_sube_id)) AS "_t", g.gonderi_id, g.cikis_sube_id, s.sube_id, s.ad FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id WHERE g.gonderi_id <= 1006 ORDER BY g.gonderi_id
 === SELECT istediğini alır
 isik: SELECT g.gonderi_id, s.ad, g.ucret
 Geniş tablodan yalnızca üç sütun kalır.

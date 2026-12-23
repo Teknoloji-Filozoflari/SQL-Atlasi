@@ -1,0 +1,301 @@
+{
+"1": {
+"ozut": "e7254499244d",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"11": {
+"adimlar": [
+[
+{
+"ad": "Çankaya'nın çalışanları",
+"kolon": [
+"CALISAN_ID",
+"AD",
+"GOREV",
+"MAAS",
+"PRIM"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108",
+"t": "soluk"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"53000",
+"6100"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"50000",
+"4300"
+],
+"k": "118",
+"t": "tut"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Hesap",
+"kolon": [
+"AD",
+"MAAS",
+"YENI_MAAS",
+"PRIM",
+"YENI_PRIM"
+],
+"satir": [
+{
+"h": [
+"Rıza",
+"53000",
+"58300",
+"6100",
+"6600"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"Elif",
+"50000",
+"55000",
+"4300",
+"4800"
+],
+"k": "118",
+"t": "tut"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "calisan",
+"kolon": [
+"CALISAN_ID",
+"AD",
+"GOREV",
+"MAAS",
+"PRIM"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"58300",
+"6600"
+],
+"k": "117",
+"t": "isik"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"55000",
+"4800"
+],
+"k": "118",
+"t": "isik"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "4390559c6251"
+},
+"13": {
+"ozut": "2f6816e9ca00",
+"sonuc": [
+{
+"adet": 3
+}
+]
+},
+"15": {
+"ozut": "c790052bf350",
+"sonuc": [
+{
+"adet": 3
+}
+]
+},
+"17": {
+"ozut": "f800c4da21d4",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"19": {
+"ozut": "5c72fb43dbb5",
+"sonuc": [
+{
+"hata": "ORA-02292: bütünlük kısıtlaması (OGREN.GONDERI_MUSTERI_FK) bozuldu - oğul kayıdı bulundu"
+}
+]
+},
+"21": {
+"ozut": "64814783d090",
+"sonuc": [
+{
+"cikti": [
+"Murat'ın yeni maaşı: 53000"
+],
+"tamam": true
+}
+]
+},
+"22": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"25": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "0ab03c5f624a"
+},
+"26": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "ffc9303b6fd7"
+},
+"27": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "13ecded1ffa1"
+},
+"28": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "d059d2eb696e"
+},
+"3": {
+"ozut": "779210de307c",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"5": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "eaebbcf5e9e3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 5
+},
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "f83fc528924e",
+"sonuc": [
+{
+"hata": "ORA-00001: benzersiz kısıt (OGREN.SUBE_PK) OGREN.SUBE tablosunda (SUBE_ID) sütunlarında ihlal edildi\nORA-03301: (ORA-00001 detayları) (SUBE_ID:4) sütun değerleri olan satır zaten mevcut"
+}
+]
+}
+}

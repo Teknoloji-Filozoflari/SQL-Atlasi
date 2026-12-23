@@ -31,13 +31,13 @@ koli: 2
 isik: ortalama AS || FROM   teslim
 `ortalama`, `gonderi` tablosuna değil, az önce kurduğumuz `teslim`'e bakar. Her parça, kendinden **önce** yazılanları görebilir.
 --- ortalama
-SELECT 's' || cikis_sube_id AS "_k", cikis_sube_id, AVG(ucret) AS ort FROM gonderi WHERE durum = 'TESLIM' GROUP BY cikis_sube_id ORDER BY cikis_sube_id
+SELECT 's' || cikis_sube_id AS "_k", cikis_sube_id, ROUND(AVG(ucret), 2) AS ort FROM gonderi WHERE durum = 'TESLIM' GROUP BY cikis_sube_id ORDER BY cikis_sube_id
 === Asıl sorgu ikisini birleştirir
 koli: 0
 isik: FROM   teslim t || JOIN   ortalama o ON o.cikis_sube_id = t.cikis_sube_id
 Her kargonun yanına, çıktığı şubenin ortalaması gelir.
 --- teslim ile ortalama yan yana (ilk 8)
-SELECT gonderi_id AS "_k", gonderi_id, cikis_sube_id, ucret, ort FROM (SELECT gonderi_id, cikis_sube_id, ucret, AVG(ucret) OVER (PARTITION BY cikis_sube_id) AS ort FROM gonderi WHERE durum = 'TESLIM') WHERE gonderi_id <= 1008 ORDER BY gonderi_id
+SELECT gonderi_id AS "_k", gonderi_id, cikis_sube_id, ucret, ROUND(ort, 2) AS ort FROM (SELECT gonderi_id, cikis_sube_id, ucret, AVG(ucret) OVER (PARTITION BY cikis_sube_id) AS ort FROM gonderi WHERE durum = 'TESLIM') WHERE gonderi_id <= 1008 ORDER BY gonderi_id
 === Sonuç
 koli: 0
 isik: WHERE  t.ucret > 1.5 * o.ort

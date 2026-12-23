@@ -1,0 +1,199 @@
+---
+no: 18
+ad: Pencere fonksiyonları: önceki satır ve çerçeve
+kisim: 3
+ozet: Bir önceki satırla karşılaştır, üst üste topla, son üç haftanın ortalamasını al.
+---
+Excel'de "bir üst hücre" demek kolaydır. SQL'de satırlar birbirini görmez, ama pencere içinde görür: `LAG` bir önceki satırı, `LEAD` bir sonrakini getirir.
+
+```sahne Kargo her adımda ne kadar bekledi?
+SELECT islem, zaman,
+       LAG(zaman) OVER (ORDER BY zaman) AS onceki,
+       ROUND((zaman - LAG(zaman) OVER (ORDER BY zaman)) * 24, 1) AS saat
+FROM   hareket
+WHERE  gonderi_id = 1003
+=== Kargonun hareketleri
+isik: FROM   hareket || WHERE  gonderi_id = 1003
+1003 numaralı kargo söz verilenden dört gün geç ulaştı. Nerede bekledi?
+--- hareket
+SELECT hareket_id AS "_k", islem, zaman FROM hareket WHERE gonderi_id = 1003 ORDER BY zaman
+=== LAG bir üst satırı getirir
+isik: LAG(zaman) OVER (ORDER BY zaman) AS onceki
+"Önceki" sıraya göre belli olur, o yüzden `ORDER BY` şarttır. İlk satırın öncesi yoktur, `NULL` gelir.
+--- hareket
+SELECT hareket_id AS "_k", islem, zaman, LAG(zaman) OVER (ORDER BY zaman) AS onceki FROM hareket WHERE gonderi_id = 1003 ORDER BY zaman
+=== Fark alınır
+isik: ROUND((zaman - LAG(zaman) OVER (ORDER BY zaman)) * 24, 1) AS saat
+İki tarihin farkı gün verir, 24 ile çarpınca saat olur.
+--- hareket
+SELECT hareket_id AS "_k", CASE WHEN islem = 'DAGITIM' THEN 'isik' END AS "_t", islem, zaman, LAG(zaman) OVER (ORDER BY zaman) AS onceki, ROUND((zaman - LAG(zaman) OVER (ORDER BY zaman)) * 24, 1) AS saat FROM hareket WHERE gonderi_id = 1003 ORDER BY zaman
+=== Cevap
+Kargo 9 Ocak sabahı varış şubesine ulaşmış, dağıtıma çıkması ise altı gün sürmüş. Sorun yolda değil, varış şubesinde.
+--- Bekleyişler, uzundan kısaya
+SELECT hareket_id AS "_k", islem AS "hangi adıma kadar", saat FROM (SELECT hareket_id, islem, ROUND((zaman - LAG(zaman) OVER (ORDER BY zaman)) * 24, 1) AS saat FROM hareket WHERE gonderi_id = 1003) WHERE saat IS NOT NULL ORDER BY saat DESC
+```
+
+`LAG(zaman, 2)` iki öncekini verir. `LAG(zaman, 1, DATE '2026-01-01')` öncesi yoksa kullanılacak değeri söyler. Bütün kargolar için aynı hesabı yaparken `PARTITION BY gonderi_id` eklemeyi unutma, yoksa bir kargonun ilk hareketi, başka kargonun son hareketine bakar.
+
+## Üst üste toplam
+
+`SUM(...) OVER (... ORDER BY ...)` yazınca toplam artık kovanın tamamı değil, **baştan o satıra kadar** olan kısımdır.
+
+```sql
+SELECT TRUNC(kabul_tarihi, 'IW')                                    AS hafta,
+       SUM(ucret)                                                   AS ciro,
+       SUM(SUM(ucret)) OVER (ORDER BY TRUNC(kabul_tarihi, 'IW'))    AS birikmis
+FROM   gonderi
+GROUP  BY TRUNC(kabul_tarihi, 'IW')
+ORDER  BY hafta;
+```
+
+İçteki `SUM` haftanın kovasını toplar, dıştaki `SUM ... OVER` haftaları üst üste ekler.
+
+## Çerçeve: pencerenin ne kadarına bakayım?
+
+`ORDER BY` yazdığında pencerenin sınırı kendiliğinden "baştan bu satıra kadar" olur. Sınırı kendin de çizebilirsin. Buna **çerçeve** denir.
+
+```sahne Üç haftalık hareketli ortalama
+WITH haftalik AS
+      (SELECT TRUNC(kabul_tarihi, 'IW') AS hafta, SUM(ucret) AS ciro
+       FROM   gonderi
+       GROUP  BY TRUNC(kabul_tarihi, 'IW'))
+SELECT hafta, ciro,
+       ROUND(AVG(ciro) OVER (ORDER BY hafta
+                             ROWS BETWEEN 2 PRECEDING
+                                      AND CURRENT ROW)) AS ort3
+FROM   haftalik
+ORDER  BY hafta
+=== Haftalık ciro
+koli: 1
+`haftalik`, yukarıdaki gibi hafta hafta toplanmış ciro. Sayılar inip çıkıyor.
+--- haftalik
+SELECT TO_CHAR(hafta, 'YYYYMMDD') AS "_k", hafta, ciro FROM (SELECT TRUNC(kabul_tarihi, 'IW') AS hafta, SUM(ucret) AS ciro FROM gonderi GROUP BY TRUNC(kabul_tarihi, 'IW')) ORDER BY hafta
+=== 26 Ocak haftasının çerçevesi
+koli: 0
+isik: ROWS BETWEEN 2 PRECEDING || AND CURRENT ROW
+"İki öncekinden bu satıra kadar": üç satır. Ortalamaları bu haftanın yanına yazılır.
+--- haftalik
+SELECT TO_CHAR(hafta, 'YYYYMMDD') AS "_k", CASE WHEN hafta BETWEEN DATE '2026-01-12' AND DATE '2026-01-26' THEN 'isik' END AS "_t", hafta, ciro, CASE WHEN hafta = DATE '2026-01-26' THEN ort3 END AS ort3 FROM (SELECT hafta, ciro, ROUND(AVG(ciro) OVER (ORDER BY hafta ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)) AS ort3 FROM (SELECT TRUNC(kabul_tarihi, 'IW') AS hafta, SUM(ucret) AS ciro FROM gonderi GROUP BY TRUNC(kabul_tarihi, 'IW'))) ORDER BY hafta
+=== Çerçeve bir satır kayar
+koli: 0
+isik: ROWS BETWEEN 2 PRECEDING || AND CURRENT ROW
+2 Şubat haftasında en üstteki satır çıkar, yenisi girer. Bu yüzden adı **hareketli** ortalama.
+--- haftalik
+SELECT TO_CHAR(hafta, 'YYYYMMDD') AS "_k", CASE WHEN hafta BETWEEN DATE '2026-01-19' AND DATE '2026-02-02' THEN 'isik' END AS "_t", hafta, ciro, CASE WHEN hafta BETWEEN DATE '2026-01-26' AND DATE '2026-02-02' THEN ort3 END AS ort3 FROM (SELECT hafta, ciro, ROUND(AVG(ciro) OVER (ORDER BY hafta ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)) AS ort3 FROM (SELECT TRUNC(kabul_tarihi, 'IW') AS hafta, SUM(ucret) AS ciro FROM gonderi GROUP BY TRUNC(kabul_tarihi, 'IW'))) ORDER BY hafta
+=== Hepsi
+koli: 0
+İlk iki haftada üç satır yok, eldeki kadarının ortalaması alınır. Ortalama sütunu cirodan daha sakin: haftalık iniş çıkışlar yumuşadı, gidiş görünür oldu.
+--- Sonuç
+SELECT TO_CHAR(hafta, 'YYYYMMDD') AS "_k", hafta, ciro, ROUND(AVG(ciro) OVER (ORDER BY hafta ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)) AS ort3 FROM (SELECT TRUNC(kabul_tarihi, 'IW') AS hafta, SUM(ucret) AS ciro FROM gonderi GROUP BY TRUNC(kabul_tarihi, 'IW')) ORDER BY hafta
+```
+
+| Çerçeve | Nereden nereye |
+|---|---|
+| `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` | İki önceki satırdan buraya |
+| `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING` | Bir önceki, bu, bir sonraki |
+| `ROWS UNBOUNDED PRECEDING` | Baştan buraya |
+| `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | Kovanın tamamı |
+| `RANGE BETWEEN INTERVAL '7' DAY PRECEDING AND CURRENT ROW` | Son 7 gün (satır sayısı değil, zaman) |
+
+## ROWS ile RANGE farkı
+
+Çerçeve yazmazsan Oracle `RANGE UNBOUNDED PRECEDING` kullanır. `RANGE`, sıralama değeri **eşit** olan satırları birlikte alır. Sonuç bazen şaşırtır:
+
+```sql
+SELECT gonderi_id, ucret,
+       SUM(ucret) OVER (ORDER BY ucret)                                        AS cerceve_yazmadan,
+       SUM(ucret) OVER (ORDER BY ucret, gonderi_id ROWS UNBOUNDED PRECEDING)   AS satir_satir
+FROM   gonderi
+WHERE  hizmet = 'AYNI_GUN'
+ORDER  BY ucret, gonderi_id;
+```
+
+198 olan iki kargo ilk sütunda tek seferde eklendi, ikisi de 396 gösteriyor. Üst üste toplamda satır satır ilerlemek istiyorsan `ORDER BY`'ı eşitlik kalmayacak şekilde yaz ve `ROWS` kullan.
+
+## FIRST_VALUE, LAST_VALUE ve bir tuzak
+
+`FIRST_VALUE` çerçevenin ilk, `LAST_VALUE` son satırındaki değeri verir. `LAST_VALUE` çoğu kişiyi şaşırtır, çünkü çerçeve kendiliğinden **bu satırda** biter:
+
+```sql
+SELECT islem, zaman,
+       FIRST_VALUE(islem) OVER (ORDER BY zaman) AS ilk,
+       LAST_VALUE(islem)  OVER (ORDER BY zaman) AS son_yanlis,
+       LAST_VALUE(islem)  OVER (ORDER BY zaman
+                                ROWS BETWEEN UNBOUNDED PRECEDING
+                                         AND UNBOUNDED FOLLOWING) AS son_dogru
+FROM   hareket
+WHERE  gonderi_id = 1003
+ORDER  BY zaman;
+```
+
+```tahmin
+Şubelerin aylık cirosunu **bir önceki ayla** karşılaştıracaksın. `LAG(ciro) OVER (...)` içine ne yazarsın?
+- `ORDER BY ay`
+- `PARTITION BY ay ORDER BY sube_id`
+* `PARTITION BY sube_id ORDER BY ay`
+> Kova şubedir: her şube yalnızca kendi geçmişine bakar. Kovanın içi aya göre sıralanır. Birincisinde şubeler birbirine karışır.
+```
+
+{21c+} Aynı pencereyi birkaç fonksiyonda kullanıyorsan sorgunun sonunda ona ad verebilirsin: `... OVER p ... WINDOW p AS (PARTITION BY sube_id ORDER BY ay)`.
+
+> [!is] NTILE ile dilimlere ayırmak
+> `NTILE(4) OVER (ORDER BY ucret DESC)` satırları eşit büyüklükte dört gruba böler. "En çok kazandıran yüzde 25'lik müşteri dilimi" raporları böyle hazırlanır.
+
+```alistirma 18.1 Kargolar arası gün
+4 numaralı müşterinin (`gonderen_id = 4`) kargolarını kabul sırasıyla getir. Yanına bir önceki kargosundan bu yana geçen **tam gün** sayısını (`ara`) yaz. İlk kargoda `ara` boş kalsın. Sütunlar: `gonderi_id`, `kabul_tarihi`, `ara`.
+ipucu: Saatlerin karışmaması için iki tarafı da `TRUNC` ile güne indir.
+cozum:
+SELECT gonderi_id, kabul_tarihi,
+       TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara
+FROM   gonderi
+WHERE  gonderen_id = 4;
+yanlis: Bir **sonraki** kargoya bakmışsın. `LEAD` değil `LAG`.
+SELECT gonderi_id, kabul_tarihi, TRUNC(LEAD(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) - TRUNC(kabul_tarihi) AS ara FROM gonderi WHERE gonderen_id = 4
+yanlis: Bütün müşterilerin kargoları üzerinden hesaplanmış: önceki kargo başka müşterinin olabilir.
+SELECT gonderi_id, kabul_tarihi, ara FROM (SELECT gonderen_id, gonderi_id, kabul_tarihi, TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara FROM gonderi) WHERE gonderen_id = 4
+```
+
+```alistirma 18.2 Birikmiş ödeme
+Mart 2026'daki ödemeleri `odeme_tarihi` sırasıyla listele ve o ana kadar biriken tutarı `birikmis` adıyla yaz. Aynı anda yapılmış iki ödeme varsa `odeme_id` küçük olan önce sayılsın. Sütunlar: `odeme_id`, `odeme_tarihi`, `tutar`, `birikmis`.
+ipucu: `SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id)`
+cozum:
+SELECT odeme_id, odeme_tarihi, tutar,
+       SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis
+FROM   odeme
+WHERE  odeme_tarihi >= DATE '2026-03-01'
+AND    odeme_tarihi <  DATE '2026-04-01';
+yanlis: Her satırda ayın genel toplamı var. Birikmesi için pencereye `ORDER BY` gerekir.
+SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER () AS birikmis FROM odeme WHERE odeme_tarihi >= DATE '2026-03-01' AND odeme_tarihi < DATE '2026-04-01'
+```
+
+```alistirma 18.3 Geçen aya göre
+Her çıkış şubesi ve ay için ciroyu (`ciro`), o şubenin bir **önceki ayki** cirosunu (`onceki`) ve farkı (`fark`) getir. Ay, ayın ilk günü olsun. Sütunlar: `cikis_sube_id`, `ay`, `ciro`, `onceki`, `fark`.
+ipucu: Önce `GROUP BY` ile şube ve ay başına ciroyu bul, dışarıda `LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)`.
+cozum:
+SELECT cikis_sube_id, ay, ciro,
+       LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)        AS onceki,
+       ciro - LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay) AS fark
+FROM  (SELECT cikis_sube_id, TRUNC(kabul_tarihi, 'MM') AS ay, SUM(ucret) AS ciro
+       FROM   gonderi
+       GROUP  BY cikis_sube_id, TRUNC(kabul_tarihi, 'MM'));
+yanlis: Şubeler birbirine karışmış: bir şubenin ilk ayı, başka şubenin son ayıyla karşılaştırılıyor. `PARTITION BY` ekle.
+SELECT cikis_sube_id, ay, ciro, LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS onceki, ciro - LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS fark FROM (SELECT cikis_sube_id, TRUNC(kabul_tarihi, 'MM') AS ay, SUM(ucret) AS ciro FROM gonderi GROUP BY cikis_sube_id, TRUNC(kabul_tarihi, 'MM'))
+```
+
+```alistirma 18.4 En uzun bekleyiş
+Bütün kargolar içinde, iki hareket arasında **en uzun** bekleyen beş adımı getir: `gonderi_id`, `islem` (bekleyişin bittiği adım) ve `saat` (bir basamağa yuvarlanmış). Uzundan kısaya sırala, eşitlikte numarası küçük olan önce gelsin.
+sirali: evet
+ipucu: `LAG` içinde `PARTITION BY gonderi_id` olmalı. İlk hareketlerde fark boştur, onları `WHERE saat IS NOT NULL` ile çıkar.
+cozum:
+SELECT gonderi_id, islem, saat
+FROM  (SELECT gonderi_id, islem,
+              ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat
+       FROM   hareket)
+WHERE  saat IS NOT NULL
+ORDER  BY saat DESC, gonderi_id
+FETCH  FIRST 5 ROWS ONLY;
+yanlis: Boş değerler başa gelmiş. `WHERE saat IS NOT NULL` ya da `NULLS LAST` ekle.
+SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY
+```

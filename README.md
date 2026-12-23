@@ -32,15 +32,15 @@ Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanı
 ## Bölümler
 
 <!-- bölümler -->
-63 bölümün 17 tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.
+63 bölümün 31 tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.
 
 | Kısım | Bölümler |
 |---|---|
 | **Başlangıç** | 0. Kurulum: Oracle, DBeaver ve örnek veri ✅<br>1. Veritabanının içine ilk bakış ✅ |
 | **Tek tablodan okumak** | 2. SELECT: hangi sütunlar? ✅<br>3. WHERE, AND, OR: hangi satırlar? ✅<br>4. NULL: bilinmeyen değer ✅<br>5. ORDER BY ve FETCH FIRST: sıra ve sınır ✅<br>6. Metin ve sayı fonksiyonları ✅<br>7. Tarih ve zaman ✅<br>8. CASE WHEN: satıra göre karar vermek ✅ |
 | **Tabloları ve sorguları birleştirmek** | 9. GROUP BY ve HAVING: özet çıkarmak ✅<br>10. INNER JOIN: iki tabloyu eşleştirmek ✅<br>11. LEFT JOIN: eşi olmayanı da tutmak ✅<br>12. İç içe SELECT: önce içteki çalışır ✅<br>13. İç içe SELECT: her satır için yeniden ✅<br>14. WITH: sorguyu adım adım adlandırmak ✅<br>15. UNION, INTERSECT, MINUS: sonuçları birleştirmek ✅<br>16. Uzun bir sorguyu sökmek ✅ |
-| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, PIVOT, LISTAGG: rapor biçimleri<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML<br>23. MATCH_RECOGNIZE: satırlar arasında desen aramak |
-| **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE<br>25. MERGE: varsa güncelle, yoksa ekle<br>26. Transaction, kilit ve geçmişe bakmak<br>27. Tablo kurmak: veri tipleri ve kurallar<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun<br>29. View, materialized view ve synonym<br>30. Veri sözlüğü: veritabanına kendini sormak |
+| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam ✅<br>18. Pencere fonksiyonları: önceki satır ve çerçeve ✅<br>19. ROLLUP, PIVOT, LISTAGG: rapor biçimleri ✅<br>20. Hiyerarşi: ağaç gibi veriyi gezmek ✅<br>21. Düzenli ifadeler: metinde desen aramak ✅<br>22. JSON ve XML ✅<br>23. MATCH_RECOGNIZE: satırlar arasında desen aramak ✅ |
+| **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE ✅<br>25. MERGE: varsa güncelle, yoksa ekle ✅<br>26. Transaction, kilit ve geçmişe bakmak ✅<br>27. Tablo kurmak: veri tipleri ve kurallar ✅<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun ✅<br>29. View, materialized view ve synonym ✅<br>30. Veri sözlüğü: veritabanına kendini sormak ✅ |
 | **PL/SQL** | 31. İlk PL/SQL bloğu<br>32. IF, CASE ve döngüler<br>33. PL/SQL içinde SQL<br>34. Cursor: satırları tek tek işlemek<br>35. Hata yönetimi<br>36. Prosedür ve fonksiyon<br>37. Paket<br>38. Trigger<br>39. Record ve koleksiyonlar<br>40. BULK COLLECT ve FORALL<br>41. Dinamik SQL ve SQL injection<br>42. Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri<br>43. Hazır paketler ve zamanlanmış işler<br>44. Sağlam PL/SQL: yetki, kayıt, test ve ölçüm |
 | **Performans** | 45. Index: aradığını taramadan bulmak<br>46. Çalışma planını okumak<br>47. İstatistik, bind değişkeni ve hint<br>48. Partition: büyük tabloyu bölmek<br>49. Yavaş sorguyu bulmak |
 | **Yönetim ve güvenlik** | 50. Oracle'ın içi: bellek, süreçler ve dosyalar<br>51. Kullanıcı, yetki, rol ve profil<br>52. Tablespace, segment ve disk alanı<br>53. Yedek, geri dönüş ve flashback<br>54. Veri taşımak: Data Pump, SQL*Loader, external table<br>55. Güvenlik: satır gizleme, maskeleme ve denetim<br>56. Büyük kurulumlar: RAC, Data Guard ve ötesi |

@@ -75,6 +75,7 @@ function sahneKur(fig){
     var a=adim[i],eski=yerler(kap),ilk=D.i<0;D.i=i;
     an.innerHTML='<p class="adim-ad">'+(i+1)+'. '+a.ad+'</p>'+a.anlat;
     kap.innerHTML=a.tablo.map(function(t){return '<div class="pano">'+(t.ad?'<h4>'+kac(t.ad)+'</h4>':'')+tablo(t)+'</div>'}).join('');
+    $$('.kaydir',kap).forEach(function(d){if(d.clientWidth&&d.scrollWidth>d.clientWidth+1)d.classList.add('dar')});
     $$('[data-a]',fig).forEach(function(x){x.classList.toggle('acik',x.dataset.a.split(' ').indexOf(String(i))>=0)});
     var gecen={};for(var j=0;j<i;j++)if(adim[j].koli>=0)gecen[adim[j].koli]=1;
     $$('.koli',fig).forEach(function(k){var n=+k.dataset.n;k.classList.toggle('etkin',n===a.koli);k.classList.toggle('bitti',n!==a.koli&&!!gecen[n]&&!$('.koli[data-n="'+a.koli+'"]',k)&&i<adim.length)});

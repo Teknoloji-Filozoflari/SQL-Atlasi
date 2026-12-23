@@ -1,0 +1,241 @@
+{
+"1": {
+"ozut": "feb36d2cb5dd",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "f1dc05bc1e4f",
+"sonuc": [
+{
+"hata": "ORA-01400: (\"OGREN\".\"ARAC\".\"KAPASITE\") içine NULL eklenemez"
+}
+]
+},
+"14": {
+"ozut": "fcb8ef1ae37d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"SUBE_ID",
+"KARGO",
+"CIRO"
+],
+"satir": [
+[
+"4",
+"6",
+"1568,5"
+],
+[
+"5",
+"5",
+"720"
+],
+[
+"6",
+"6",
+"946,5"
+],
+[
+"7",
+"2",
+"225,5"
+],
+[
+"8",
+"4",
+"981,5"
+],
+[
+"9",
+"1",
+"189"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"16": {
+"ozut": "c03d59fb8c97",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 6
+},
+{
+"kolon": [
+"COMMITTEN_ONCE"
+],
+"satir": [
+[
+"6"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"COMMITTEN_SONRA"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "50a6187eab68",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"mesaj": "8 testin hepsi geçti.",
+"ozut": "2dad2a13bd19"
+},
+"22": {
+"mesaj": "7 testin hepsi geçti.",
+"ozut": "da582b2935b7"
+},
+"23": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "98ca6f70901e",
+"sonuc": {
+"kolon": [
+"AD",
+"HARF",
+"BAYT"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"11",
+"13"
+],
+[
+"Işıl Tekin",
+"10",
+"12"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+},
+"3": {
+"ozut": "d8b60c79c31c",
+"sonuc": [
+{
+"kolon": [
+"HARF",
+"BAYT"
+],
+"satir": [
+[
+"8",
+"13"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"5": {
+"ozut": "24c642fba8df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"ARAC_ID",
+"PLAKA",
+"TUR",
+"KAPASITE",
+"NOTLAR"
+],
+"satir": [
+[
+"1",
+"34 LYK 01",
+"KAMYONET",
+"800",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "4632548f9ff5",
+"sonuc": [
+{
+"hata": "ORA-00001: benzersiz kısıt (OGREN.ARAC_PLAKA_UK) OGREN.ARAC tablosunda (PLAKA) sütunlarında ihlal edildi\nORA-03301: (ORA-00001 detayları) (PLAKA:'34 LYK 01') sütun değerleri olan satır zaten mevcut"
+}
+]
+},
+"8": {
+"ozut": "789f4efbdbe4",
+"sonuc": [
+{
+"hata": "ORA-02291: bütünlük kısıtlaması (OGREN.ARAC_SUBE_FK) bozuldu - üst anahtar bulunamadı"
+}
+]
+},
+"9": {
+"ozut": "c28cc6db18a3",
+"sonuc": [
+{
+"hata": "ORA-02290: kısıtlamalar kontrolü (OGREN.ARAC_TUR_CK) bozuldu"
+}
+]
+}
+}

@@ -321,7 +321,8 @@ def blok_kos(b, blok, c, c2):
                     bildir(b, blok, f"'{f}' sorguda yok")
             tablolar = []
             for t in a["tablolar"]:
-                s = ana if t["sql"] == "sonuc" else kos(c, t["sql"])
+                # [once]: ana komut henüz COMMIT edilmediği için ikinci oturum tablonun eski hâlini görür
+                s = ana if t["sql"] == "sonuc" else kos(c2() if "once" in t["sec"] else c, t["sql"])
                 if "hata" in s:
                     bildir(b, blok, f"{a['ad']} / {t['ad']}: {s['hata']}")
                     continue
@@ -329,6 +330,8 @@ def blok_kos(b, blok, c, c2):
                     print(f"  not: {b['no']} / {a['ad']} / {t['ad']}: {s['toplam']} satır")
                 tablolar.append(dict(tablo_topla(s), ad=t["ad"], sec=t["sec"]))
             adimlar.append(tablolar)
+        if "adet" in ana:
+            c.rollback()
         return dict(adimlar=adimlar)
     if blok["tur"] == "iz":
         s, ham, gercek = iz_kos(c, blok)

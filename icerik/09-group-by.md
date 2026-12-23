@@ -1,7 +1,7 @@
 ---
 no: 9
 ad: GROUP BY ve HAVING
-kisim: 1
+kisim: 2
 ozet: Satırları kovalara ayır, her kovadan tek satır çıkar. WHERE kovadan önce, HAVING kovadan sonra eler.
 ---
 "Kaç kargo var?" sorusu tek sayı ister. "**Her şubeden** kaç kargo çıkmış?" sorusu şube başına bir sayı ister. Cümlede "her", "başına", "göre" duyduğunda aklına `GROUP BY` gelsin: satırları kovalara ayırır, her kovadan **tek satır** çıkarır.

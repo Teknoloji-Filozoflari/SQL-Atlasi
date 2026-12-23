@@ -145,6 +145,7 @@ i{font-style:normal}i.a{color:var(--a-anahtar);font-weight:650}i.f{color:var(--a
 .sahne-tablo{position:relative;display:flex;flex-wrap:wrap;gap:16px 44px;align-items:flex-start}
 .pano{min-width:0;max-width:100%}.pano h4{margin:0 0 5px;font-size:.98rem;font-weight:600}
 .pano table.veri{border-collapse:separate;border-spacing:0}
+.dar table.veri{font-size:.79rem}.dar table.veri th,.dar table.veri td{padding-left:7px;padding-right:7px}
 .pano tr{transition:background-color .3s,opacity .3s}
 .pano tr.sil td{background:var(--kirmizi-ac);color:var(--kirmizi);text-decoration:line-through}
 .pano tr.tut td{background:var(--yesil-ac)}

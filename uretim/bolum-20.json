@@ -1,0 +1,861 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "1. kat",
+"kolon": [
+"KAT",
+"CALISAN_ID",
+"AD",
+"GOREV",
+"YONETICI_ID"
+],
+"satir": [
+{
+"h": [
+"1",
+"101",
+"Tarık",
+"Bölge Müdürü",
+"100"
+],
+"k": "101",
+"t": "g1"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "2. kat eklendi",
+"kolon": [
+"KAT",
+"CALISAN_ID",
+"AD",
+"GOREV",
+"YONETICI_ID"
+],
+"satir": [
+{
+"h": [
+"1",
+"101",
+"Tarık",
+"Bölge Müdürü",
+"100"
+],
+"k": "101",
+"t": "g1"
+},
+{
+"h": [
+"2",
+"103",
+"Levent",
+"Operasyon Uzmanı",
+"101"
+],
+"k": "103",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"105",
+"Hakan",
+"Şube Müdürü",
+"101"
+],
+"k": "105",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"106",
+"Pınar",
+"Şube Müdürü",
+"101"
+],
+"k": "106",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"107",
+"Emre",
+"Şube Müdürü",
+"101"
+],
+"k": "107",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "3. kat eklendi",
+"kolon": [
+"KAT",
+"CALISAN_ID",
+"AD",
+"GOREV",
+"YONETICI_ID"
+],
+"satir": [
+{
+"h": [
+"1",
+"101",
+"Tarık",
+"Bölge Müdürü",
+"100"
+],
+"k": "101",
+"t": "g1"
+},
+{
+"h": [
+"2",
+"103",
+"Levent",
+"Operasyon Uzmanı",
+"101"
+],
+"k": "103",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"105",
+"Hakan",
+"Şube Müdürü",
+"101"
+],
+"k": "105",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"106",
+"Pınar",
+"Şube Müdürü",
+"101"
+],
+"k": "106",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"107",
+"Emre",
+"Şube Müdürü",
+"101"
+],
+"k": "107",
+"t": "g2"
+},
+{
+"h": [
+"3",
+"111",
+"Murat",
+"Kurye",
+"105"
+],
+"k": "111",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"112",
+"Oya",
+"Kurye",
+"105"
+],
+"k": "112",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"113",
+"Kaan",
+"Kurye",
+"105"
+],
+"k": "113",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"114",
+"Zehra",
+"Gişe Görevlisi",
+"105"
+],
+"k": "114",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"115",
+"Volkan",
+"Kurye",
+"106"
+],
+"k": "115",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"116",
+"Buse",
+"Gişe Görevlisi",
+"106"
+],
+"k": "116",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"120",
+"Deniz",
+"Kurye",
+"107"
+],
+"k": "120",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"121",
+"Sibel",
+"Kurye",
+"107"
+],
+"k": "121",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"122",
+"Onur",
+"Gişe Görevlisi",
+"107"
+],
+"k": "122",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 14
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"KAT",
+"CALISAN_ID",
+"AD",
+"GOREV",
+"YONETICI_ID"
+],
+"satir": [
+{
+"h": [
+"1",
+"101",
+"Tarık",
+"Bölge Müdürü",
+"100"
+],
+"k": "101",
+"t": "g1"
+},
+{
+"h": [
+"2",
+"103",
+"Levent",
+"Operasyon Uzmanı",
+"101"
+],
+"k": "103",
+"t": "g2"
+},
+{
+"h": [
+"2",
+"105",
+"Hakan",
+"Şube Müdürü",
+"101"
+],
+"k": "105",
+"t": "g2"
+},
+{
+"h": [
+"3",
+"111",
+"Murat",
+"Kurye",
+"105"
+],
+"k": "111",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"112",
+"Oya",
+"Kurye",
+"105"
+],
+"k": "112",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"113",
+"Kaan",
+"Kurye",
+"105"
+],
+"k": "113",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"114",
+"Zehra",
+"Gişe Görevlisi",
+"105"
+],
+"k": "114",
+"t": "g3"
+},
+{
+"h": [
+"2",
+"106",
+"Pınar",
+"Şube Müdürü",
+"101"
+],
+"k": "106",
+"t": "g2"
+},
+{
+"h": [
+"3",
+"115",
+"Volkan",
+"Kurye",
+"106"
+],
+"k": "115",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"116",
+"Buse",
+"Gişe Görevlisi",
+"106"
+],
+"k": "116",
+"t": "g3"
+},
+{
+"h": [
+"2",
+"107",
+"Emre",
+"Şube Müdürü",
+"101"
+],
+"k": "107",
+"t": "g2"
+},
+{
+"h": [
+"3",
+"120",
+"Deniz",
+"Kurye",
+"107"
+],
+"k": "120",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"121",
+"Sibel",
+"Kurye",
+"107"
+],
+"k": "121",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"122",
+"Onur",
+"Gişe Görevlisi",
+"107"
+],
+"k": "122",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 14
+}
+]
+],
+"ozut": "a45e9045dc21"
+},
+"12": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "5d3770d40d7a",
+"sonuc": {
+"kolon": [
+"AD",
+"KAT"
+],
+"satir": [
+[
+"Genel Merkez",
+"1"
+],
+[
+"İkitelli Aktarma",
+"2"
+],
+[
+"Kadıköy",
+"3"
+],
+[
+"Nilüfer",
+"3"
+],
+[
+"Karşıyaka",
+"3"
+],
+[
+"Ostim Aktarma",
+"2"
+],
+[
+"Çankaya",
+"3"
+],
+[
+"Seyhan",
+"3"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 10
+}
+},
+"13": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "b83636466e90",
+"sonuc": {
+"kolon": [
+"AD",
+"SOYAD",
+"GOREV"
+],
+"satir": [
+[
+"Hakan",
+"Yalın",
+"Şube Müdürü"
+],
+[
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü"
+],
+[
+"Nermin",
+"Aksoy",
+"Genel Müdür"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 3
+}
+},
+"14": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "3a15a15f866d",
+"sonuc": {
+"kolon": [
+"AD",
+"EKIP"
+],
+"satir": [
+[
+"Tarık",
+"13"
+],
+[
+"Selin",
+"10"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+},
+"15": {
+"mesaj": "7 satırın hepsi tutuyor.",
+"ozut": "8322063d63c1",
+"sonuc": {
+"kolon": [
+"GUN"
+],
+"satir": [
+[
+"2026-03-15"
+],
+[
+"2026-03-01"
+],
+[
+"2026-03-04"
+],
+[
+"2026-03-08"
+],
+[
+"2026-03-26"
+],
+[
+"2026-03-22"
+],
+[
+"2026-03-10"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 7
+}
+},
+"3": {
+"ozut": "22d098cef369",
+"sonuc": [
+{
+"kolon": [
+"KISI",
+"GOREV",
+"YOL",
+"EN_ALT_MI"
+],
+"satir": [
+[
+"Nermin Aksoy",
+"Genel Müdür",
+" / Nermin",
+"0"
+],
+[
+"    Selin Karaca",
+"Bölge Müdürü",
+" / Nermin / Selin",
+"0"
+],
+[
+"        Aylin Korkmaz",
+"Şube Müdürü",
+" / Nermin / Selin / Aylin",
+"0"
+],
+[
+"            Elif Sönmez",
+"Kurye",
+" / Nermin / Selin / Aylin / Elif",
+"1"
+],
+[
+"            Gökhan Ay",
+"Gişe Görevlisi",
+" / Nermin / Selin / Aylin / Gökhan",
+"1"
+],
+[
+"            Rıza Çetin",
+"Kurye",
+" / Nermin / Selin / Aylin / Rıza",
+"1"
+],
+[
+"        Cemil Duru",
+"Şube Müdürü",
+" / Nermin / Selin / Cemil",
+"0"
+],
+[
+"            Melike Taş",
+"Gişe Görevlisi",
+" / Nermin / Selin / Cemil / Melike",
+"1"
+],
+[
+"            Yusuf Bal",
+"Kurye",
+" / Nermin / Selin / Cemil / Yusuf",
+"1"
+],
+[
+"        Derya Şimşek",
+"Operasyon Uzmanı",
+" / Nermin / Selin / Derya",
+"1"
+],
+[
+"        İpek Sarıhan",
+"Şube Müdürü",
+" / Nermin / Selin / İpek",
+"0"
+],
+[
+"            Tuncay Sargın",
+"Kurye",
+" / Nermin / Selin / İpek / Tuncay",
+"1"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 26
+}
+]
+},
+"5": {
+"ozut": "67deb629cbb3",
+"sonuc": [
+{
+"kolon": [
+"KAT",
+"AD",
+"SOYAD",
+"GOREV"
+],
+"satir": [
+[
+"1",
+"Oya",
+"Demirtaş",
+"Kurye"
+],
+[
+"2",
+"Hakan",
+"Yalın",
+"Şube Müdürü"
+],
+[
+"3",
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü"
+],
+[
+"4",
+"Nermin",
+"Aksoy",
+"Genel Müdür"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"7": {
+"ozut": "1aecdc993611",
+"sonuc": [
+{
+"kolon": [
+"KAT",
+"KISI"
+],
+"satir": [
+[
+"1",
+"Tarık"
+],
+[
+"2",
+"    Emre"
+],
+[
+"3",
+"        Deniz"
+],
+[
+"3",
+"        Onur"
+],
+[
+"3",
+"        Sibel"
+],
+[
+"2",
+"    Hakan"
+],
+[
+"3",
+"        Kaan"
+],
+[
+"3",
+"        Murat"
+],
+[
+"3",
+"        Oya"
+],
+[
+"3",
+"        Zehra"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 14
+}
+]
+},
+"9": {
+"ozut": "3d1993ca2e38",
+"sonuc": [
+{
+"kolon": [
+"GUN",
+"KARGO"
+],
+"satir": [
+[
+"2026-03-16",
+"1"
+],
+[
+"2026-03-17",
+"2"
+],
+[
+"2026-03-18",
+"1"
+],
+[
+"2026-03-19",
+"2"
+],
+[
+"2026-03-20",
+"1"
+],
+[
+"2026-03-21",
+"2"
+],
+[
+"2026-03-22",
+"0"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 7
+}
+]
+}
+}

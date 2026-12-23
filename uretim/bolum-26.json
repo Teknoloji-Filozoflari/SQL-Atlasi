@@ -1,0 +1,281 @@
+{
+"1": {
+"ozut": "8df49f293855",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"11": {
+"ozut": "93decf4cfbb5",
+"sonuc": [
+{
+"adet": 4
+},
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"HIZMET",
+"SATIR",
+"EN_UCUZ"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2",
+"220"
+],
+[
+"HIZLI",
+"4",
+"140"
+],
+[
+"STANDART",
+"4",
+"105"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"13": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "554308298a01",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "69838d34083d",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "ac653e1630f4",
+"sonuc": [
+{
+"adet": 4
+},
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "91271453fa5c",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"5",
+"95"
+],
+[
+"STANDART",
+"6",
+"15",
+"140"
+],
+[
+"STANDART",
+"16",
+"30",
+"210"
+],
+[
+"STANDART",
+"31",
+"100",
+"340"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"2": {
+"ozut": "9b0db66bff06",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "e84f96f84795",
+"sonuc": [
+{
+"adet": 4
+},
+{
+"tamam": true
+}
+]
+},
+"23": {
+"ozut": "0a84ea0857ce",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"SATIR"
+],
+"satir": [
+[
+"10"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"26": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "094b035da03c"
+},
+"27": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "ffcad4108227"
+},
+"3": {
+"ozut": "180ba6537930",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"95"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"5": {
+"ozut": "7a9ff51f77f6",
+"sonuc": [
+{
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TX\", Adı: \"Transaction\", Açıklama: \"Lock held by a transaction to allow other transactions to wait for it\") elde edilemedi. Kilitlenen kaynak 524291 (\"usn<<16 | slot\") ve 711 (\"sequence\") ile belirlenebilir.\nORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 8.3.711 tarafından tutuluyor"
+}
+]
+},
+"7": {
+"ozut": "8ea7a333d189",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"6",
+"140"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"8": {
+"ozut": "c7c88c63d435",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

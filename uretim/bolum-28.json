@@ -1,0 +1,344 @@
+{
+"1": {
+"ozut": "e494e81e6aae",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "1834228ea17b",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "233ba59a333e",
+"sonuc": [
+{
+"hata": "ORA-02290: kısıtlamalar kontrolü (OGREN.KOLI_FIYAT_CK) bozuldu"
+}
+]
+},
+"14": {
+"ozut": "227b129c1bd8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "30fb763a850e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"KOD",
+"EN",
+"BOY",
+"YUK",
+"DESI"
+],
+"satir": [
+[
+"S",
+"20",
+"30",
+"15",
+"3"
+],
+[
+"M",
+"35",
+"50",
+"25",
+"14,6"
+],
+[
+"L",
+"60",
+"60",
+"50",
+"60"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"17": {
+"ozut": "d1d7fe6b9ad6",
+"sonuc": [
+{
+"hata": "ORA-54017: sanal sütunlarda UPDATE işlemine izin verilmez"
+}
+]
+},
+"19": {
+"ozut": "252c8c303b79",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"BIRINCI"
+],
+"satir": [
+[
+"5000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"IKINCI",
+"SU_ANKI"
+],
+"satir": [
+[
+"5001",
+"5001"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "c639e46f96d9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"NO",
+"TUTAR"
+],
+"satir": [
+[
+"5002",
+"120"
+],
+[
+"5003",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"23": {
+"ozut": "881b3476ca3b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"NO",
+"TUTAR"
+],
+"satir": [
+[
+"5002",
+"120"
+],
+[
+"5003",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 2
+},
+{
+"kolon": [
+"NO",
+"TUTAR",
+"ACIKLAMA"
+],
+"satir": [
+[
+"5002",
+"120",
+null
+],
+[
+"5003",
+"85,5",
+null
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"25": {
+"ozut": "b210320fa093",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"26": {
+"ozut": "f7e4abe6fb04",
+"sonuc": [
+{
+"hata": "ORA-11534: OGREN.SYS_C0012925 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
+}
+]
+},
+"28": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "e58c8999a729"
+},
+"29": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "61b46adf90bb"
+},
+"3": {
+"ozut": "2249b0591d1b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"KOD",
+"AD",
+"EN",
+"BOY",
+"YUK",
+"FIYAT"
+],
+"satir": [
+[
+"S",
+"Küçük",
+"20",
+"30",
+"15",
+"0"
+],
+[
+"M",
+"Orta",
+"35",
+"45",
+"25",
+"0"
+],
+[
+"L",
+"Büyük",
+"60",
+"60",
+"50",
+"0"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"30": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "b3ce0b6999ae"
+},
+"5": {
+"ozut": "532494ca8050",
+"sonuc": [
+{
+"hata": "ORA-01758: zorunlu (NOT NULL) sütununu eklemek için tablo boş olmalıdır"
+}
+]
+},
+"7": {
+"ozut": "8895244407f0",
+"sonuc": [
+{
+"hata": "ORA-01441: bir değer çok büyük olduğundan sütun uzunluğu azaltılamıyor"
+}
+]
+},
+"9": {
+"ozut": "51b5ee520199",
+"sonuc": [
+{
+"hata": "ORA-02293: doğrulanamıyor (OGREN.KOLI_FIYAT_CK) - denetleme kısıtlaması ihlal edildi"
+}
+]
+}
+}
