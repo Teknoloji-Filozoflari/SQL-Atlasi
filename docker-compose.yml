@@ -15,5 +15,23 @@ services:
       - veri:/opt/oracle/oradata
       - ./kurulum:/atlas:ro
       - ./kurulum/docker/yukle.sh:/container-entrypoint-initdb.d/yukle.sh:ro
+
+  # RMAN, Oracle Text ve Spatial da olan tam kurulum. Yalnızca 53. ve 60. bölüm için, isteyen açar (diskte 12 GB).
+  #   docker compose --profile tam up -d tam        aç (port 1522)
+  #   docker compose --profile tam rm -sfv tam      kapat ve sil
+  tam:
+    image: gvenzl/oracle-free:full-faststart
+    container_name: sql-atlasi-tam
+    profiles: ["tam"]
+    ports:
+      - "127.0.0.1:${ATLAS_TAM_PORT:-1522}:1521"
+    environment:
+      ORACLE_PASSWORD: atlas
+    volumes:
+      - veri_tam:/opt/oracle/oradata
+      - ./kurulum:/atlas:ro
+      - ./kurulum/docker/yukle.sh:/container-entrypoint-initdb.d/yukle.sh:ro
+
 volumes:
   veri:
+  veri_tam:

@@ -1,0 +1,443 @@
+{
+"1": {
+"ozut": "8ec1d9688c0e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "4a54578db960",
+"sonuc": [
+{
+"kolon": [
+"ISLEM",
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+null,
+"AYNI_GUN",
+"0",
+"220"
+],
+[
+"D",
+"AYNI_GUN",
+"0",
+"220"
+],
+[
+null,
+"AYNI_GUN",
+"6",
+"320"
+],
+[
+"D",
+"AYNI_GUN",
+"6",
+"320"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"12": {
+"ozut": "1f4f272c99b8",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"SATIR",
+"TOPLAM"
+],
+"satir": [
+[
+"10",
+"2460"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"16": {
+"ozut": "bdeee6e7e444",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"CONSTRAINT_NAME",
+"CONSTRAINT_TYPE",
+"INDEX_NAME"
+],
+"satir": [
+[
+"BIN$Y1PIeSutAzTgYwIAEayRNg==$0",
+"P",
+"BIN$Y1PIeSuuAzTgYwIAEayRNg==$0"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "7111b4248176",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"24": {
+"cikti": [
+"System altered.",
+"System altered.",
+"Database closed.",
+"Database dismounted.",
+"ORACLE instance shut down.",
+"ORACLE instance started.",
+"Database mounted.",
+"Database altered.",
+"Database altered.",
+"Database altered.",
+"LOG_MODE     FLASHBACK_ON",
+"------------ ------------------",
+"ARCHIVELOG   YES"
+],
+"ozut": "655aa3636970"
+},
+"26": {
+"cikti": [
+"connected to target database: FREE (DBID=1521642697)",
+"RMAN> BACKUP AS COMPRESSED BACKUPSET PLUGGABLE DATABASE freepdb1;",
+"Starting backup at 23-DEC-26",
+"Finished backup at 23-DEC-26"
+],
+"ozut": "c149d41e4868"
+},
+"28": {
+"cikti": [
+"1 row updated.",
+"Commit complete."
+],
+"ozut": "c606d26b6f2c"
+},
+"3": {
+"ozut": "f866432ef3a6",
+"sonuc": [
+{
+"adet": 10
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"cikti": [
+"Session altered.",
+"System altered.",
+"ERROR:",
+"ORA-01109: database not open"
+],
+"ozut": "ce71e95dbf6b"
+},
+"32": {
+"cikti": [
+"connected to target database: FREE (DBID=1521642697)",
+"RMAN> RESTORE TABLESPACE freepdb1:users;",
+"Starting restore at 23-DEC-26",
+"channel ORA_DISK_1: starting datafile backup set restore",
+"channel ORA_DISK_1: restoring datafile 00019 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf",
+"channel ORA_DISK_1: restore complete, elapsed time: 00:00:01",
+"Finished restore at 23-DEC-26",
+"RMAN> RECOVER TABLESPACE freepdb1:users;",
+"Starting recover at 23-DEC-26",
+"starting media recovery",
+"media recovery complete, elapsed time: 00:00:00",
+"Finished recover at 23-DEC-26",
+"RMAN> ALTER PLUGGABLE DATABASE freepdb1 OPEN;",
+"Statement processed"
+],
+"ozut": "dc67dee96a4c"
+},
+"33": {
+"cikti": [
+"   SUBE_ID BOLGE",
+"         1 Yedekten sonra"
+],
+"ozut": "7b3d9d35f93b"
+},
+"35": {
+"cikti": [
+"Session altered.",
+"Restore point created.",
+"Table dropped.",
+"Table truncated."
+],
+"ozut": "ebb5ad90855b"
+},
+"37": {
+"cikti": [
+"Pluggable database altered.",
+"Flashback complete.",
+"Pluggable database altered.",
+"Session altered.",
+"Restore point dropped.",
+"   HAREKET    SIKAYET",
+"---------- ----------",
+"       281          9"
+],
+"ozut": "e7bdd4c861bd"
+},
+"39": {
+"cikti": [
+"connected to target database: FREE (DBID=1521642697)",
+"RMAN> RESTORE PLUGGABLE DATABASE freepdb1 VALIDATE;",
+"Starting restore at 23-DEC-26",
+"channel ORA_DISK_1: starting validation of datafile backup set",
+"channel ORA_DISK_1: validation complete, elapsed time: 00:00:15",
+"Finished restore at 23-DEC-26",
+"RMAN> LIST BACKUP SUMMARY;",
+"List of Backups",
+"===============",
+"Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag",
+"------- -- -- - ----------- --------------- ------- ------- ---------- ---",
+"1       B  F  A DISK        23-DEC-26       1       1       YES        TAG20261223T201749",
+"2       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T201805",
+"3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T201818"
+],
+"ozut": "f41359b16710"
+},
+"41": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "5ba75b3c0138",
+"sonuc": {
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"ESKI",
+"YENI"
+],
+"satir": [
+[
+"HIZLI",
+"16",
+"310",
+"341"
+],
+[
+"HIZLI",
+"31",
+"480",
+"528"
+],
+[
+"STANDART",
+"16",
+"210",
+"231"
+],
+[
+"STANDART",
+"31",
+"340",
+"374"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+}
+},
+"42": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "20ce3e03310a"
+},
+"43": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "6d76cec34cdc",
+"sonuc": {
+"kolon": [
+"YEDEK_NO",
+"TUR",
+"BITIS"
+],
+"satir": [
+[
+"3",
+"TAM",
+"2026-03-22 03:45"
+],
+[
+"4",
+"ARTIMLI",
+"2026-03-23 03:12"
+],
+[
+"5",
+"ARTIMLI",
+"2026-03-24 03:09"
+],
+[
+"6",
+"ARTIMLI",
+"2026-03-25 03:15"
+],
+[
+"7",
+"ARTIMLI",
+"2026-03-26 03:11"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 5
+}
+},
+"5": {
+"calismadi": true,
+"ozut": "5c6798b3302e"
+},
+"7": {
+"ozut": "91cb6d4e737e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "57faf6be8ccc",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"ESKI_FIYAT",
+"YENI_FIYAT"
+],
+"satir": [
+[
+"AYNI_GUN",
+"0",
+"220",
+null
+],
+[
+"AYNI_GUN",
+"6",
+"320",
+null
+],
+[
+"HIZLI",
+"0",
+"140",
+"0"
+],
+[
+"HIZLI",
+"6",
+"205",
+"0"
+],
+[
+"HIZLI",
+"16",
+"310",
+"0"
+],
+[
+"HIZLI",
+"31",
+"480",
+"0"
+],
+[
+"STANDART",
+"0",
+"95",
+"0"
+],
+[
+"STANDART",
+"6",
+"140",
+"0"
+],
+[
+"STANDART",
+"16",
+"210",
+"0"
+],
+[
+"STANDART",
+"31",
+"340",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+]
+}
+}

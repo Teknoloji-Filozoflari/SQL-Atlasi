@@ -1,0 +1,536 @@
+{
+"11": {
+"ozut": "635afd5622ec",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "f283b1c8a19c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"KB",
+"BLOCKS",
+"EXTENTS"
+],
+"satir": [
+[
+"4096",
+"512",
+"19"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "348e7987e0c0",
+"sonuc": [
+{
+"hata": "ORA-01653: LEYLEK_DEPO.1 tablosunda ekleme veya güncelleme sırasında MBOGREN kadar ESKI_HAREKET tablo alanı arttırılamıyor"
+}
+]
+},
+"16": {
+"ozut": "5058bb363392",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "f23a36b45b73",
+"sonuc": [
+{
+"adet": 33720
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"KB",
+"BLOCKS",
+"EXTENTS"
+],
+"satir": [
+[
+"7168",
+"896",
+"22"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"19": {
+"ozut": "855f38921770",
+"sonuc": [
+{
+"kolon": [
+"TABLESPACE_NAME",
+"YUZDE_DOLU"
+],
+"satir": [
+[
+"LEYLEK_DEPO",
+"13,1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "9d0dce32b913",
+"sonuc": [
+{
+"adet": 60720
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"KB",
+"BLOCKS"
+],
+"satir": [
+[
+"7168",
+"896"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"25": {
+"ozut": "5d4b86409218",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "1c94482717b5",
+"sonuc": [
+{
+"cikti": [
+"Önce: 6720 satır için 878 blok okundu",
+"Sonra: 6720 satır için 90 blok okundu"
+],
+"tamam": true
+}
+]
+},
+"27": {
+"ozut": "13440243dc4e",
+"sonuc": [
+{
+"kolon": [
+"KB",
+"BLOCKS"
+],
+"satir": [
+[
+"768",
+"96"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"29": {
+"ozut": "d9262bd1f0ca",
+"sonuc": [
+{
+"cikti": [
+"-------------------ANALYZE RESULT-------------------",
+"Total Movable Objects: 0",
+"Total Movable Size(GB): 0",
+"Original Datafile Size(GB): ,08",
+"Suggested Target Size(GB): ,01",
+"Process Time: +00 00:00:00.063949"
+],
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "89470f4552e5",
+"sonuc": [
+{
+"kolon": [
+"SEGMENT_NAME",
+"SEGMENT_TYPE",
+"TABLESPACE_NAME",
+"KB",
+"BLOCKS",
+"EXTENTS"
+],
+"satir": [
+[
+"GONDERI",
+"TABLE",
+"USERS",
+"64",
+"8",
+"1"
+],
+[
+"GONDERI_PK",
+"INDEX",
+"USERS",
+"64",
+"8",
+"1"
+],
+[
+"HAREKET",
+"TABLE",
+"USERS",
+"64",
+"8",
+"1"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"31": {
+"ozut": "5c49772eb718",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"SEGMENT_NAME",
+"KB",
+"BLOCKS"
+],
+"satir": [
+[
+"ESKI_SIKISIK",
+"768",
+"96"
+],
+[
+"ESKI_DUZ",
+"4096",
+"512"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"33": {
+"ozut": "eb0a7187b3d7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2000
+},
+{
+"adet": 2000
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"NUM_ROWS",
+"BLOCKS",
+"TASINAN"
+],
+"satir": [
+[
+"2000",
+"622",
+"1999"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"34": {
+"ozut": "f6901b8f3d19",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"NUM_ROWS",
+"BLOCKS",
+"TASINAN"
+],
+"satir": [
+[
+"2000",
+"518",
+"0"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"36": {
+"ozut": "1739ac46a89e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 500
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"SEGMENT_TYPE",
+"TABLE_NAME",
+"COLUMN_NAME",
+"KB"
+],
+"satir": [
+[
+"TABLE",
+null,
+null,
+"64"
+],
+[
+"LOBSEGMENT",
+"BELGE",
+"ICERIK",
+"16640"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"38": {
+"ozut": "595a74f33d0a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"ORIGINAL_NAME",
+"TYPE",
+"CAN_UNDROP",
+"BLOK"
+],
+"satir": [
+[
+"ESKI_DUZ",
+"TABLE",
+"YES",
+"512"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"40": {
+"ozut": "ceb057758a6f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"42": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "75da4b76b533",
+"sonuc": {
+"kolon": [
+"TABLE_NAME",
+"TABLO_KB",
+"INDEX_KB"
+],
+"satir": [
+[
+"CALISAN",
+"64",
+"64"
+],
+[
+"GONDERI",
+"64",
+"128"
+],
+[
+"HAREKET",
+"64",
+"64"
+],
+[
+"MUSTERI",
+"64",
+"64"
+],
+[
+"ODEME",
+"64",
+"64"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+},
+"43": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "566e038aa025"
+},
+"44": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "a4e17e42d013",
+"sonuc": {
+"kolon": [
+"DEPO",
+"YUZDE"
+],
+"satir": [
+[
+"ARSIV",
+"92"
+],
+[
+"YEDEK",
+"90"
+],
+[
+"RAPOR",
+"89"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+},
+"5": {
+"ozut": "c8a75062b1db",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "d035b2b146b7",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "353a3e623375",
+"sonuc": [
+{
+"hata": "ORA-01536: tablo 'LEYLEK_DEPO' için alan kotası aşıldı"
+}
+]
+}
+}

@@ -3033,4 +3033,88 @@ JOIN odev_51_icerik i ON i.rol = v.rol GROUP BY i.yetki ORDER BY i.yetki, yol');
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 52, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('52.1', 'Tablo mu büyük, index''leri mi?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT t.table_name,
+       (SELECT SUM(s.bytes) / 1024 FROM user_segments s WHERE s.segment_name = t.table_name) AS tablo_kb,
+       (SELECT SUM(s.bytes) / 1024
+        FROM   user_indexes i JOIN user_segments s ON s.segment_name = i.index_name
+        WHERE  i.table_name = t.table_name) AS index_kb
+FROM   user_tables t
+WHERE  t.table_name IN (''GONDERI'', ''HAREKET'', ''ODEME'', ''MUSTERI'', ''CALISAN'')
+ORDER  BY t.table_name', NULL);
+  yanlis('52.1', 1, 'Tablo boyunu katlamak', 'SELECT i.table_name, SUM(t.bytes) / 1024 AS tablo_kb, SUM(s.bytes) / 1024 AS index_kb
+FROM   user_indexes i
+JOIN   user_segments s ON s.segment_name = i.index_name
+JOIN   user_segments t ON t.segment_name = i.table_name
+WHERE  i.table_name IN (''GONDERI'', ''HAREKET'', ''ODEME'', ''MUSTERI'', ''CALISAN'')
+GROUP  BY i.table_name ORDER BY i.table_name');
+  yanlis('52.1', 2, 'KB yerine blok', 'SELECT t.table_name,
+       (SELECT SUM(s.blocks) FROM user_segments s WHERE s.segment_name = t.table_name) AS tablo_kb,
+       (SELECT SUM(s.blocks) FROM user_indexes i JOIN user_segments s ON s.segment_name = i.index_name
+        WHERE  i.table_name = t.table_name) AS index_kb
+FROM   user_tables t WHERE  t.table_name IN (''GONDERI'', ''HAREKET'', ''ODEME'', ''MUSTERI'', ''CALISAN'') ORDER  BY t.table_name');
+  soru('52.2', 'Tabloyu küçült', 'NESNE', 'H', 'ODEV_52_LOG', NULL, NULL, NULL, 'kontrol_motor.esit(''Kalan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_52_log''), 100);
+kontrol_motor.dogru(''Tablo 16 bloğun altında'', kontrol_motor.say(q''[SELECT blocks FROM user_segments WHERE segment_name = ''ODEV_52_LOG'']'') < 16);');
+  soru('52.3', 'Hangi depo gerçekten dolu?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT depo,
+       ROUND(100 * kullanilan_mb /
+             CASE WHEN buyur = ''E'' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END, 1) AS yuzde
+FROM   odev_52_depo
+WHERE  kullanilan_mb >= 0.85 * CASE WHEN buyur = ''E'' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END
+ORDER  BY yuzde DESC', NULL);
+  yanlis('52.3', 1, 'Şimdiki boya bakmak', 'SELECT depo, ROUND(100 * kullanilan_mb / dosya_mb, 1) AS yuzde FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * dosya_mb ORDER BY yuzde DESC');
+  yanlis('52.3', 2, 'Üst sınırını aşan dosyayı unutmak', 'SELECT depo, ROUND(100 * kullanilan_mb / COALESCE(ust_sinir_mb, dosya_mb), 1) AS yuzde
+FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * COALESCE(ust_sinir_mb, dosya_mb) ORDER BY yuzde DESC');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 53, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('53.1', 'Kim zam almış?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
+FROM   odev_53_tarife AS OF SCN odev_53_scn e
+JOIN   odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
+WHERE  y.fiyat <> e.fiyat
+ORDER  BY e.hizmet, e.desi_alt', NULL);
+  yanlis('53.1', 1, 'Değişmeyenler de gelmiş', 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
+FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
+ORDER BY e.hizmet, e.desi_alt');
+  yanlis('53.1', 2, 'Eski ile yeni yer değiştirmiş', 'SELECT e.hizmet, e.desi_alt, y.fiyat AS eski, e.fiyat AS yeni
+FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
+WHERE y.fiyat <> e.fiyat ORDER BY e.hizmet, e.desi_alt');
+  soru('53.2', 'Kazayı düzelt, sonrasını koru', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Şube sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_53_sube''), 11);
+kontrol_motor.esit(''Bölgesi doğru eski şube'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_53_sube o JOIN sube s ON s.sube_id = o.sube_id AND s.bolge = o.bolge''), 10);
+kontrol_motor.esit(''Yeni şubenin bölgesi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_53_sube WHERE sube_id = 11 AND bolge = ''Marmara'']''), 1);');
+  soru('53.3', 'Hangi yedekler lazım?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT yedek_no, tur, bitis
+FROM   odev_53_yedek
+WHERE  bitis <= TO_DATE(''2026-03-26 14:30'', ''YYYY-MM-DD HH24:MI'')
+AND    bitis >= (SELECT MAX(bitis) FROM odev_53_yedek
+                 WHERE  tur = ''TAM'' AND bitis <= TO_DATE(''2026-03-26 14:30'', ''YYYY-MM-DD HH24:MI''))
+ORDER  BY bitis', NULL);
+  yanlis('53.3', 1, 'Tam yedeği hedeften sonra aramak', 'SELECT yedek_no, tur, bitis FROM odev_53_yedek
+WHERE bitis >= (SELECT MAX(bitis) FROM odev_53_yedek WHERE tur = ''TAM'') ORDER BY bitis');
+  yanlis('53.3', 2, 'Hedeften sonraki artımlı da gelmiş', 'SELECT yedek_no, tur, bitis FROM odev_53_yedek
+WHERE bitis BETWEEN DATE ''2026-03-22'' AND DATE ''2026-03-28'' ORDER BY bitis');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

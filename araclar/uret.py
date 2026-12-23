@@ -322,7 +322,7 @@ def komut_html(blok, r):
     bas = f'<p class="kod-ad">{satir_ici(ad)}</p>' if ad else ""
     cikti = (r or {}).get("cikti")
     ic = f'<div class="sonuc"><pre class="cikti komut-cikti">{k(chr(10).join(cikti))}</pre></div>' if cikti else ""
-    return f'<div class="calisan">{bas}{kod_kutusu(blok["kod"], "", None, "komut satırında", True)}{ic}</div>'
+    return f'<div class="calisan">{bas}{kod_kutusu(blok["kod"], "", None, "tam kurulumun komut satırında" if blok["sec"].get("kutu") == "tam" else "komut satırında", True)}{ic}</div>'
 
 
 def sahne_html(blok, r, kimlik):
