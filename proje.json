@@ -1,0 +1,314 @@
+{
+ "ad": "SQL Atlası",
+ "aciklama": "Oracle SQL ve PL/SQL'i en baştan en sona, adım adım görerek ve kendi bilgisayarında yazarak öğren.",
+ "adres": "https://github.com/Teknoloji-Filozoflari/SQL-Atlasi",
+ "vitrin_bolum": 12,
+ "kisimlar": [
+  {
+   "ad": "Başlangıç",
+   "ozet": "Oracle'ı ve DBeaver'ı kurar, çalışacağın veriyi tanırsın.",
+   "konular": [
+    {
+     "no": 0,
+     "ad": "Kurulum: Oracle, DBeaver ve örnek veri"
+    },
+    {
+     "no": 1,
+     "ad": "Veritabanının içine ilk bakış"
+    }
+   ]
+  },
+  {
+   "ad": "Tek tablodan okumak",
+   "ozet": "Bir tablodan istediğin satırı ve sütunu almanın bütün yolları.",
+   "konular": [
+    {
+     "no": 2,
+     "ad": "SELECT: hangi sütunlar?"
+    },
+    {
+     "no": 3,
+     "ad": "WHERE, AND, OR: hangi satırlar?"
+    },
+    {
+     "no": 4,
+     "ad": "NULL: bilinmeyen değer"
+    },
+    {
+     "no": 5,
+     "ad": "ORDER BY ve FETCH FIRST: sıra ve sınır"
+    },
+    {
+     "no": 6,
+     "ad": "Metin ve sayı fonksiyonları"
+    },
+    {
+     "no": 7,
+     "ad": "Tarih ve zaman"
+    },
+    {
+     "no": 8,
+     "ad": "CASE WHEN: satıra göre karar vermek"
+    }
+   ]
+  },
+  {
+   "ad": "Tabloları ve sorguları birleştirmek",
+   "ozet": "İş yerindeki uzun sorguların yapı taşları burada.",
+   "konular": [
+    {
+     "no": 9,
+     "ad": "GROUP BY ve HAVING: özet çıkarmak"
+    },
+    {
+     "no": 10,
+     "ad": "INNER JOIN: iki tabloyu eşleştirmek"
+    },
+    {
+     "no": 11,
+     "ad": "LEFT JOIN: eşi olmayanı da tutmak"
+    },
+    {
+     "no": 12,
+     "ad": "İç içe SELECT: önce içteki çalışır"
+    },
+    {
+     "no": 13,
+     "ad": "İç içe SELECT: her satır için yeniden"
+    },
+    {
+     "no": 14,
+     "ad": "WITH: sorguyu adım adım adlandırmak"
+    },
+    {
+     "no": 15,
+     "ad": "UNION, INTERSECT, MINUS: sonuçları birleştirmek"
+    },
+    {
+     "no": 16,
+     "ad": "Uzun bir sorguyu sökmek"
+    }
+   ]
+  },
+  {
+   "ad": "Analiz sorguları",
+   "ozet": "Satırları kaybetmeden hesap yapmak, rapor biçimleri, ağaçlar, JSON ve desenler.",
+   "konular": [
+    {
+     "no": 17,
+     "ad": "Pencere fonksiyonları: sıra numarası ve toplam"
+    },
+    {
+     "no": 18,
+     "ad": "Pencere fonksiyonları: önceki satır ve çerçeve"
+    },
+    {
+     "no": 19,
+     "ad": "ROLLUP, PIVOT, LISTAGG: rapor biçimleri"
+    },
+    {
+     "no": 20,
+     "ad": "Hiyerarşi: ağaç gibi veriyi gezmek"
+    },
+    {
+     "no": 21,
+     "ad": "Düzenli ifadeler: metinde desen aramak"
+    },
+    {
+     "no": 22,
+     "ad": "JSON ve XML"
+    },
+    {
+     "no": 23,
+     "ad": "MATCH_RECOGNIZE: satırlar arasında desen aramak"
+    }
+   ]
+  },
+  {
+   "ad": "Veriyi değiştirmek ve tablo kurmak",
+   "ozet": "Ekleme, güncelleme, silme, kilitler ve sağlam bir tablo tasarımı.",
+   "konular": [
+    {
+     "no": 24,
+     "ad": "INSERT, UPDATE, DELETE"
+    },
+    {
+     "no": 25,
+     "ad": "MERGE: varsa güncelle, yoksa ekle"
+    },
+    {
+     "no": 26,
+     "ad": "Transaction, kilit ve geçmişe bakmak"
+    },
+    {
+     "no": 27,
+     "ad": "Tablo kurmak: veri tipleri ve kurallar"
+    },
+    {
+     "no": 28,
+     "ad": "Tabloyu değiştirmek, numara üretmek, hesaplanan sütun"
+    },
+    {
+     "no": 29,
+     "ad": "View, materialized view ve synonym"
+    },
+    {
+     "no": 30,
+     "ad": "Veri sözlüğü: veritabanına kendini sormak"
+    }
+   ]
+  },
+  {
+   "ad": "PL/SQL",
+   "ozet": "Veritabanının içinde çalışan programlar: prosedür, fonksiyon, paket, trigger ve ötesi.",
+   "konular": [
+    {
+     "no": 31,
+     "ad": "İlk PL/SQL bloğu"
+    },
+    {
+     "no": 32,
+     "ad": "IF, CASE ve döngüler"
+    },
+    {
+     "no": 33,
+     "ad": "PL/SQL içinde SQL"
+    },
+    {
+     "no": 34,
+     "ad": "Cursor: satırları tek tek işlemek"
+    },
+    {
+     "no": 35,
+     "ad": "Hata yönetimi"
+    },
+    {
+     "no": 36,
+     "ad": "Prosedür ve fonksiyon"
+    },
+    {
+     "no": 37,
+     "ad": "Paket"
+    },
+    {
+     "no": 38,
+     "ad": "Trigger"
+    },
+    {
+     "no": 39,
+     "ad": "Record ve koleksiyonlar"
+    },
+    {
+     "no": 40,
+     "ad": "BULK COLLECT ve FORALL"
+    },
+    {
+     "no": 41,
+     "ad": "Dinamik SQL ve SQL injection"
+    },
+    {
+     "no": 42,
+     "ad": "Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri"
+    },
+    {
+     "no": 43,
+     "ad": "Hazır paketler ve zamanlanmış işler"
+    },
+    {
+     "no": 44,
+     "ad": "Sağlam PL/SQL: yetki, kayıt, test ve ölçüm"
+    }
+   ]
+  },
+  {
+   "ad": "Performans",
+   "ozet": "Sorgunun neden yavaş olduğunu görmek ve düzeltmek.",
+   "konular": [
+    {
+     "no": 45,
+     "ad": "Index: aradığını taramadan bulmak"
+    },
+    {
+     "no": 46,
+     "ad": "Çalışma planını okumak"
+    },
+    {
+     "no": 47,
+     "ad": "İstatistik, bind değişkeni ve hint"
+    },
+    {
+     "no": 48,
+     "ad": "Partition: büyük tabloyu bölmek"
+    },
+    {
+     "no": 49,
+     "ad": "Yavaş sorguyu bulmak"
+    }
+   ]
+  },
+  {
+   "ad": "Yönetim ve güvenlik",
+   "ozet": "Veritabanının kendisine bakmak: mimari, kullanıcılar, disk, yedek ve denetim.",
+   "konular": [
+    {
+     "no": 50,
+     "ad": "Oracle'ın içi: bellek, süreçler ve dosyalar"
+    },
+    {
+     "no": 51,
+     "ad": "Kullanıcı, yetki, rol ve profil"
+    },
+    {
+     "no": 52,
+     "ad": "Tablespace, segment ve disk alanı"
+    },
+    {
+     "no": 53,
+     "ad": "Yedek, geri dönüş ve flashback"
+    },
+    {
+     "no": 54,
+     "ad": "Veri taşımak: Data Pump, SQL*Loader, external table"
+    },
+    {
+     "no": 55,
+     "ad": "Güvenlik: satır gizleme, maskeleme ve denetim"
+    },
+    {
+     "no": 56,
+     "ad": "Büyük kurulumlar: RAC, Data Guard ve ötesi"
+    }
+   ]
+  },
+  {
+   "ad": "Yeni alanlar ve uygulama",
+   "ozet": "Son sürümün getirdikleri ve veritabanını bir uygulamaya bağlamak.",
+   "konular": [
+    {
+     "no": 57,
+     "ad": "JSON duality view: tablo ve belge aynı anda"
+    },
+    {
+     "no": 58,
+     "ad": "Vektör arama"
+    },
+    {
+     "no": 59,
+     "ad": "Graf sorguları"
+    },
+    {
+     "no": 60,
+     "ad": "Metin arama ve konum verisi"
+    },
+    {
+     "no": 61,
+     "ad": "Uygulamadan bağlanmak: .NET, Java, Python"
+    },
+    {
+     "no": 62,
+     "ad": "Bitirme projesi"
+    }
+   ]
+  }
+ ]
+}

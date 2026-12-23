@@ -1,0 +1,313 @@
+{
+"1": {
+"ozut": "23a1f8e1c41b",
+"sonuc": [
+{
+"kolon": [
+"SUBE_ID",
+"AD",
+"SEHIR",
+"BOLGE",
+"ACILIS",
+"UST_SUBE_ID"
+],
+"satir": [
+[
+"1",
+"Genel Merkez",
+"İstanbul",
+"Marmara",
+"2015-03-01",
+null
+],
+[
+"2",
+"İkitelli Aktarma",
+"İstanbul",
+"Marmara",
+"2015-06-01",
+"1"
+],
+[
+"3",
+"Ostim Aktarma",
+"Ankara",
+"İç Anadolu",
+"2016-05-10",
+"1"
+],
+[
+"4",
+"Kadıköy",
+"İstanbul",
+"Marmara",
+"2015-09-14",
+"2"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"11": {
+"mesaj": "18 satırın hepsi tutuyor.",
+"ozut": "168d76757004",
+"sonuc": {
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"TIP",
+"SEHIR",
+"TELEFON",
+"EPOSTA",
+"KAYIT_TARIHI"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi",
+"KURUMSAL",
+"İstanbul",
+"0216 000 00 01",
+"siparis@defnekitabevi.example",
+"2019-04-02"
+],
+[
+"2",
+"Mavi Fincan Seramik",
+"KURUMSAL",
+"İzmir",
+"+90 232 000 0002",
+"bilgi@mavifincan.example",
+"2020-01-15"
+],
+[
+"3",
+"Toros Zeytin",
+"KURUMSAL",
+"Adana",
+"(0322) 000 00 03",
+null,
+"2020-06-30"
+],
+[
+"4",
+"Anka Elektronik",
+"KURUMSAL",
+"Ankara",
+"03120000004",
+"depo@ankaelektronik.example",
+"2018-11-20"
+],
+[
+"5",
+"Yeşil Vadi Tekstil",
+"KURUMSAL",
+"Bursa",
+"0224-000-00-05",
+"sevkiyat@yesilvadi.example",
+"2021-03-08"
+],
+[
+"6",
+"Karadeniz Fındık Evi",
+"KURUMSAL",
+"Trabzon",
+"0462 000 00 06",
+null,
+"2021-09-14"
+],
+[
+"7",
+"Minik Adımlar Oyuncak",
+"KURUMSAL",
+"İstanbul",
+"0212 000 00 07",
+"info@minikadimlar.example",
+"2026-03-02"
+],
+[
+"8",
+"Ayşe Tunalı",
+"BIREYSEL",
+"İstanbul",
+"0532 000 00 08",
+"ayse.tunali@posta.example",
+"2022-05-19"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 18
+}
+},
+"12": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "e618562881af",
+"sonuc": {
+"kolon": [
+"ODEME_ID",
+"GONDERI_ID",
+"YONTEM",
+"TUTAR",
+"ODEME_TARIHI"
+],
+"satir": [
+[
+"6",
+"1006",
+"HAVALE",
+"99",
+"2026-01-17 11:10"
+],
+[
+"7",
+"1006",
+"HAVALE",
+"99",
+"2026-01-31 11:10"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s",
+"m"
+],
+"toplam": 2
+}
+},
+"5": {
+"ozut": "27038ad2d8f3",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"GONDEREN_ID",
+"ALICI_AD",
+"CIKIS_SUBE_ID",
+"VARIS_SUBE_ID",
+"KURYE_ID",
+"DURUM"
+],
+"satir": [
+[
+"1004",
+"3",
+"Dilek Yaman",
+"8",
+"4",
+"112",
+"TESLIM"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "ab896f87605f",
+"sonuc": [
+{
+"kolon": [
+"HAREKET_ID",
+"SUBE_ID",
+"ISLEM",
+"ZAMAN"
+],
+"satir": [
+[
+"17",
+"8",
+"KABUL",
+"2026-01-09 13:40"
+],
+[
+"18",
+"3",
+"AKTARMA",
+"2026-01-09 20:08"
+],
+[
+"19",
+"2",
+"AKTARMA",
+"2026-01-10 05:31"
+],
+[
+"20",
+"4",
+"VARIS",
+"2026-01-10 11:12"
+],
+[
+"21",
+"4",
+"DAGITIM",
+"2026-01-13 09:45"
+],
+[
+"22",
+"4",
+"TESLIM",
+"2026-01-13 13:18"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"9": {
+"ozut": "b9537f3025c8",
+"sonuc": [
+{
+"kolon": [
+"BEN",
+"VERITABANI"
+],
+"satir": [
+[
+"OGREN",
+"FREEPDB1"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+}
+}

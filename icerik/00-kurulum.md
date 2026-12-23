@@ -1,0 +1,133 @@
+---
+no: 0
+ad: Kurulum: Oracle, DBeaver ve örnek veri
+kisim: 0
+ozet: Kendi bilgisayarına ücretsiz Oracle kurar, DBeaver ile bağlanır, örnek kargo şirketini yüklersin. Windows ve Linux için ayrı ayrı.
+---
+Bu sayfa her şeyi gösterir ama öğrenme asıl DBeaver'da yazınca olur. Kurulumu bir kere yapacaksın. İnternet hızına göre en uzun süren iş Oracle'ı indirmektir.
+
+> [!dikkat] İş yerindeki veritabanında çalışma
+> Buradaki alıştırmalar tablo oluşturur, siler, veri değiştirir. Hepsini kendi bilgisayarındaki Oracle'da yap.
+
+## 1. SQL Atlası'nı indir
+
+GitHub sayfasında yeşil **Code** düğmesine bas, **Download ZIP** seç ve bir klasöre aç. Git kullanıyorsan `git clone` da olur. İçinde şunlar var:
+
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html` | Şu an okuduğun sayfa. İnternetsiz de açılır |
+| `kurulum/1-kullanici.sql` | Çalışacağın kullanıcıyı açar |
+| `kurulum/2-leylek.sql` | Örnek tabloları, veriyi ve cevap denetleyicisini yükler |
+| `alistirmalar/` | Bölüm bölüm alıştırma dosyaları |
+
+## 2. Oracle'ı kur
+
+Sürümün adı **Oracle AI Database 26ai Free**. Ücretsizdir, en çok 12 GB veri tutar; bu iş için fazlasıyla yeter. İki yoldan birini seç.
+
+### Windows'a doğrudan kurmak
+
+Windows 10 ya da 11 (Home dışındaki sürümler), 64 bit, en az 2 GB bellek ve 10 GB kadar boş disk gerekir.
+
+1. [Oracle'ın indirme sayfasından](https://www.oracle.com/database/free/get-started/) Windows x64 paketini indir.
+2. ZIP'i yolunda boşluk ve Türkçe karakter olmayan bir klasöre aç, örneğin `C:\oracle-kurulum`.
+3. `setup.exe` dosyasına sağ tıkla, **Yönetici olarak çalıştır** de.
+4. Senden bir parola ister. Bu, `SYS` ve `SYSTEM` adlı yönetici kullanıcıların parolası olacak. Bir yere yaz, 4. adımda lazım.
+5. Kurulum bitince Oracle, Windows servisi olarak kendiliğinden açılır.
+
+### Docker ile kurmak (Linux, Windows, Mac)
+
+Docker kuruluysa SQL Atlası klasöründe tek komut yeter. Kullanıcıyı ve örnek veriyi de kendisi yükler, 4. adımı atlarsın:
+
+```metin
+docker compose up -d
+```
+
+İlk açılış veriyi yüklediği için biraz sürer. `docker compose logs -f` yazıp **SQL Atlası hazır** satırını bekle, sonra Ctrl+C ile günlükten çık. Bu yolda `SYSTEM` parolası `atlas`.
+
+> [!bilgi] Linux'ta Docker istemiyorsan
+> Oracle'ın hazır RPM paketi Oracle Linux ve Red Hat 8 ile 9 içindir. Ubuntu, Debian, Pardus, Fedora gibi dağıtımlarda en az uğraştıran yol Docker ya da Podman.
+
+## 3. DBeaver'ı kur ve bağlan
+
+[dbeaver.io](https://dbeaver.io/download/) adresinden **DBeaver Community** sürümünü indir. Windows'ta kurulum dosyası, Linux'ta `.deb`, `.rpm`, Flatpak ya da Snap var.
+
+DBeaver'ın menüleri İngilizce, Türkçe dil seçeneği yok. O yüzden düğme adlarını olduğu gibi yazıyorum.
+
+Önce yönetici bağlantısını aç. **Database** menüsünden **New Database Connection**, listeden **Oracle** seç ("Oracle (Legacy)" eski sürümler içindir). Şunları yaz:
+
+| Alan | Değer |
+|---|---|
+| Host | `localhost` |
+| Port | `1521` |
+| Database | `FREEPDB1` |
+| Yanındaki seçenek | **Service Name** (SID değil) |
+| Username | `SYSTEM` |
+| Password | Kurulumda verdiğin parola |
+
+**Test Connection** düğmesine bas. DBeaver ilk seferde sürücü indirmek ister, **Download** de. **Connected** yazısını görünce **Finish** ile bitir.
+
+> [!dikkat] En sık hata: ORA-12514 ya da ORA-01017
+> `ORA-12514`: Database alanına `FREE` ya da `XE` yazılmış veya SID seçili kalmış. `FREEPDB1` ve **Service Name** olmalı. `ORA-01017`: kullanıcı adı ya da parola yanlış.
+
+## 4. Kullanıcıyı ve veriyi yükle
+
+Docker yolunu seçtiysen bu adımı geç, sadece aşağıdaki 3. maddedeki bağlantıyı aç.
+
+1. `SYSTEM` bağlantısındayken `kurulum/1-kullanici.sql` dosyasını aç (**File**, **Open File**). Üstteki araç çubuğunda doğru bağlantının seçili olduğuna bak; değilse Ctrl+9 ile seç.
+2. **Alt+X** ile bütün dosyayı çalıştır. `ogren` adında bir kullanıcı açılır, parolası da `ogren`.
+3. İkinci bir bağlantı oluştur: her şey aynı, kullanıcı adı `ogren`, parola `ogren`. Bundan sonra hep bununla çalışacaksın.
+4. `ogren` bağlantısıyla `kurulum/2-leylek.sql` dosyasını aç, **Alt+X** ile çalıştır.
+
+Veriyi bozarsan korkma: `2-leylek.sql` dosyasını yeniden çalıştırınca tablolar ilk haline döner. Çözdüğün soruların kaydı silinmez.
+
+## 5. Çalıştığını gör
+
+`ogren` bağlantısında yeni bir SQL sayfası aç (**SQL Editor**, **New SQL Editor**), aşağıdakini yapıştır, imleç üstündeyken **Ctrl+Enter**'a bas:
+
+```sql satir=4
+SELECT sube_id, ad, sehir
+FROM   sube
+ORDER  BY sube_id;
+```
+
+DBeaver'da en çok kullanacağın üç tuş:
+
+| Tuş | Ne yapar |
+|---|---|
+| Ctrl+Enter | İmlecin olduğu komutu çalıştırır. Bir parça seçiliyse sadece onu |
+| Alt+X | Dosyanın tamamını sırayla çalıştırır |
+| Ctrl+\ | Ctrl+Enter ile aynı, ama sonucu yeni sekmede açar. İki sonucu karşılaştırırken işe yarar |
+
+## Cevabını kontrol etmek
+
+Her bölümün sonunda alıştırma var. Çözümünü `cevap` adında bir görünüm olarak kaydeder, sonra Oracle'a "doğru mu?" diye sorarsın. İkisi de Ctrl+Enter ile çalışır. Hemen dene:
+
+```alistirma 0.1 İlk kontrol
+Örnek veride kaç kargo olduğunu tek sayı olarak getir. Sütunun adı `adet` olsun. Bu sefer cevabı veriyorum, olduğu gibi yaz.
+baslangic:
+CREATE OR REPLACE VIEW cevap AS
+SELECT COUNT(*) AS adet
+FROM   gonderi
+;
+cozum:
+SELECT COUNT(*) AS adet
+FROM   gonderi;
+```
+
+Doğruysa `DOĞRU` yazar. Yanlışsa neyin farklı olduğunu söyler: fazla ya da eksik satır, yanlış sıra, eksik sütun. Tanıdığı bir hataysa nedenini de yazar. Örneğin şöyle:
+
+```sql ad="Yanlış bir cevap kaydedelim"
+CREATE OR REPLACE VIEW cevap AS
+SELECT COUNT(*) AS adet
+FROM   odeme;
+```
+
+```sql
+SELECT * FROM kontrol('0.1');
+```
+
+Hangi bölümde kaç soru çözdüğünü görmek için:
+
+```sql satir=3
+SELECT * FROM ilerleme;
+```

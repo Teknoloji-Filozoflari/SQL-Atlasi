@@ -1,0 +1,990 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "gonderi (son 12)",
+"kolon": [
+"GONDERI_ID",
+"DESI",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1049",
+"3",
+"TESLIM"
+],
+"k": "1049"
+},
+{
+"h": [
+"1050",
+"18",
+"YOLDA"
+],
+"k": "1050"
+},
+{
+"h": [
+"1051",
+"14",
+"DAGITIMDA"
+],
+"k": "1051"
+},
+{
+"h": [
+"1052",
+"14",
+"YOLDA"
+],
+"k": "1052"
+},
+{
+"h": [
+"1053",
+"9",
+"DAGITIMDA"
+],
+"k": "1053"
+},
+{
+"h": [
+"1054",
+"1",
+"YOLDA"
+],
+"k": "1054"
+},
+{
+"h": [
+"1055",
+"14",
+"YOLDA"
+],
+"k": "1055"
+},
+{
+"h": [
+"1056",
+"4",
+"DAGITIMDA"
+],
+"k": "1056"
+},
+{
+"h": [
+"1057",
+"14",
+"KABUL"
+],
+"k": "1057"
+},
+{
+"h": [
+"1058",
+"6",
+"YOLDA"
+],
+"k": "1058"
+},
+{
+"h": [
+"1059",
+"27",
+"KABUL"
+],
+"k": "1059"
+},
+{
+"h": [
+"1060",
+"14",
+"KABUL"
+],
+"k": "1060"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "gonderi (son 12)",
+"kolon": [
+"GONDERI_ID",
+"DESI",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1049",
+"3",
+"TESLIM"
+],
+"k": "1049",
+"t": "sil"
+},
+{
+"h": [
+"1050",
+"18",
+"YOLDA"
+],
+"k": "1050",
+"t": "tut"
+},
+{
+"h": [
+"1051",
+"14",
+"DAGITIMDA"
+],
+"k": "1051",
+"t": "tut"
+},
+{
+"h": [
+"1052",
+"14",
+"YOLDA"
+],
+"k": "1052",
+"t": "tut"
+},
+{
+"h": [
+"1053",
+"9",
+"DAGITIMDA"
+],
+"k": "1053",
+"t": "sil"
+},
+{
+"h": [
+"1054",
+"1",
+"YOLDA"
+],
+"k": "1054",
+"t": "sil"
+},
+{
+"h": [
+"1055",
+"14",
+"YOLDA"
+],
+"k": "1055",
+"t": "tut"
+},
+{
+"h": [
+"1056",
+"4",
+"DAGITIMDA"
+],
+"k": "1056",
+"t": "sil"
+},
+{
+"h": [
+"1057",
+"14",
+"KABUL"
+],
+"k": "1057",
+"t": "tut"
+},
+{
+"h": [
+"1058",
+"6",
+"YOLDA"
+],
+"k": "1058",
+"t": "sil"
+},
+{
+"h": [
+"1059",
+"27",
+"KABUL"
+],
+"k": "1059",
+"t": "tut"
+},
+{
+"h": [
+"1060",
+"14",
+"KABUL"
+],
+"k": "1060",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "gonderi (son 12)",
+"kolon": [
+"GONDERI_ID",
+"DESI",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1049",
+"3",
+"TESLIM"
+],
+"k": "1049",
+"t": "sil"
+},
+{
+"h": [
+"1050",
+"18",
+"YOLDA"
+],
+"k": "1050",
+"t": "tut"
+},
+{
+"h": [
+"1051",
+"14",
+"DAGITIMDA"
+],
+"k": "1051",
+"t": "tut"
+},
+{
+"h": [
+"1052",
+"14",
+"YOLDA"
+],
+"k": "1052",
+"t": "tut"
+},
+{
+"h": [
+"1053",
+"9",
+"DAGITIMDA"
+],
+"k": "1053",
+"t": "sil"
+},
+{
+"h": [
+"1054",
+"1",
+"YOLDA"
+],
+"k": "1054",
+"t": "sil"
+},
+{
+"h": [
+"1055",
+"14",
+"YOLDA"
+],
+"k": "1055",
+"t": "tut"
+},
+{
+"h": [
+"1056",
+"4",
+"DAGITIMDA"
+],
+"k": "1056",
+"t": "sil"
+},
+{
+"h": [
+"1057",
+"14",
+"KABUL"
+],
+"k": "1057",
+"t": "tut"
+},
+{
+"h": [
+"1058",
+"6",
+"YOLDA"
+],
+"k": "1058",
+"t": "sil"
+},
+{
+"h": [
+"1059",
+"27",
+"KABUL"
+],
+"k": "1059",
+"t": "tut"
+},
+{
+"h": [
+"1060",
+"14",
+"KABUL"
+],
+"k": "1060",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "Sonuç (son 12 içinden)",
+"kolon": [
+"GONDERI_ID",
+"DESI",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1050",
+"18",
+"YOLDA"
+],
+"k": "1050"
+},
+{
+"h": [
+"1051",
+"14",
+"DAGITIMDA"
+],
+"k": "1051"
+},
+{
+"h": [
+"1052",
+"14",
+"YOLDA"
+],
+"k": "1052"
+},
+{
+"h": [
+"1055",
+"14",
+"YOLDA"
+],
+"k": "1055"
+},
+{
+"h": [
+"1057",
+"14",
+"KABUL"
+],
+"k": "1057"
+},
+{
+"h": [
+"1059",
+"27",
+"KABUL"
+],
+"k": "1059"
+},
+{
+"h": [
+"1060",
+"14",
+"KABUL"
+],
+"k": "1060"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 7
+}
+]
+],
+"ozut": "49aabcb3bbcd"
+},
+"11": {
+"ozut": "3130af67bb86",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"DURUM"
+],
+"satir": [
+[
+"1048",
+"DAGITIMDA"
+],
+[
+"1050",
+"YOLDA"
+],
+[
+"1051",
+"DAGITIMDA"
+],
+[
+"1052",
+"YOLDA"
+],
+[
+"1053",
+"DAGITIMDA"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 12
+}
+]
+},
+"13": {
+"ozut": "45aff4856269",
+"sonuc": [
+{
+"kolon": [
+"ADET"
+],
+"satir": [
+[
+"11"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "356f0941aff8",
+"sonuc": {
+"kolon": [
+"TAKIP_NO",
+"HIZMET",
+"DESI",
+"UCRET"
+],
+"satir": [
+[
+"LK2600640",
+"AYNI_GUN",
+"4",
+"220"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+},
+"15": {
+"mesaj": "18 satırın hepsi tutuyor.",
+"ozut": "59a116582669",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"KABUL_TARIHI"
+],
+"satir": [
+[
+"1001",
+"2026-01-06 11:15"
+],
+[
+"1002",
+"2026-01-07 09:05"
+],
+[
+"1003",
+"2026-01-08 11:10"
+],
+[
+"1004",
+"2026-01-09 13:40"
+],
+[
+"1005",
+"2026-01-10 09:05"
+],
+[
+"1006",
+"2026-01-12 11:10"
+],
+[
+"1007",
+"2026-01-13 17:25"
+],
+[
+"1008",
+"2026-01-14 13:35"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 18
+}
+},
+"16": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "6561374556f3",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"VARIS_SUBE_ID",
+"DURUM"
+],
+"satir": [
+[
+"1039",
+"4",
+"9",
+"IADE"
+],
+[
+"1045",
+"9",
+"4",
+"IADE"
+],
+[
+"1058",
+"6",
+"9",
+"YOLDA"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 3
+}
+},
+"17": {
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "5fb7ef67affe",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"HIZMET",
+"DESI",
+"DURUM"
+],
+"satir": [
+[
+"1014",
+"AYNI_GUN",
+"14",
+"TESLIM"
+],
+[
+"1024",
+"STANDART",
+"35",
+"TESLIM"
+],
+[
+"1030",
+"STANDART",
+"35",
+"TESLIM"
+],
+[
+"1044",
+"STANDART",
+"35",
+"TESLIM"
+],
+[
+"1046",
+"AYNI_GUN",
+"14",
+"TESLIM"
+],
+[
+"1055",
+"AYNI_GUN",
+"14",
+"YOLDA"
+]
+],
+"tip": [
+"s",
+"m",
+"s",
+"m"
+],
+"toplam": 6
+}
+},
+"18": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "2bfa14277876",
+"sonuc": {
+"kolon": [
+"AD",
+"SEHIR"
+],
+"satir": [
+[
+"Cansu Erol",
+"İzmir"
+],
+[
+"Doruk Aslan",
+"Bursa"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 2
+}
+},
+"3": {
+"ozut": "9d7e0beca2d9",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SEHIR"
+],
+"satir": [
+[
+"Doruk Aslan",
+"Bursa"
+],
+[
+"Ferit Oral",
+"Trabzon"
+],
+[
+"Karadeniz Fındık Evi",
+"Trabzon"
+],
+[
+"Toros Zeytin",
+"Adana"
+],
+[
+"Yeşil Vadi Tekstil",
+"Bursa"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+},
+"5": {
+"adimlar": [
+[
+{
+"ad": "musteri (Ankara ve İzmir)",
+"kolon": [
+"AD",
+"SEHIR",
+"TIP"
+],
+"satir": [
+{
+"h": [
+"Anka Elektronik",
+"Ankara",
+"KURUMSAL"
+],
+"k": "4"
+},
+{
+"h": [
+"Burak Keskin",
+"Ankara",
+"BIREYSEL"
+],
+"k": "9"
+},
+{
+"h": [
+"Halil Sezer",
+"Ankara",
+"BIREYSEL"
+],
+"k": "15"
+},
+{
+"h": [
+"Cansu Erol",
+"İzmir",
+"BIREYSEL"
+],
+"k": "10",
+"t": "g3"
+},
+{
+"h": [
+"Jale Umut",
+"İzmir",
+"BIREYSEL"
+],
+"k": "17",
+"t": "g3"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"İzmir",
+"KURUMSAL"
+],
+"k": "2"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "musteri (Ankara ve İzmir)",
+"kolon": [
+"AD",
+"SEHIR",
+"TIP"
+],
+"satir": [
+{
+"h": [
+"Anka Elektronik",
+"Ankara",
+"KURUMSAL"
+],
+"k": "4",
+"t": "g1"
+},
+{
+"h": [
+"Burak Keskin",
+"Ankara",
+"BIREYSEL"
+],
+"k": "9",
+"t": "g1"
+},
+{
+"h": [
+"Halil Sezer",
+"Ankara",
+"BIREYSEL"
+],
+"k": "15",
+"t": "g1"
+},
+{
+"h": [
+"Cansu Erol",
+"İzmir",
+"BIREYSEL"
+],
+"k": "10",
+"t": "g3"
+},
+{
+"h": [
+"Jale Umut",
+"İzmir",
+"BIREYSEL"
+],
+"k": "17",
+"t": "g3"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"İzmir",
+"KURUMSAL"
+],
+"k": "2",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"AD",
+"SEHIR",
+"TIP"
+],
+"satir": [
+{
+"h": [
+"Anka Elektronik",
+"Ankara",
+"KURUMSAL"
+],
+"k": "4",
+"t": "isik"
+},
+{
+"h": [
+"Burak Keskin",
+"Ankara",
+"BIREYSEL"
+],
+"k": "9"
+},
+{
+"h": [
+"Halil Sezer",
+"Ankara",
+"BIREYSEL"
+],
+"k": "15"
+},
+{
+"h": [
+"Cansu Erol",
+"İzmir",
+"BIREYSEL"
+],
+"k": "10"
+},
+{
+"h": [
+"Jale Umut",
+"İzmir",
+"BIREYSEL"
+],
+"k": "17"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+],
+"ozut": "a0686141844a"
+},
+"7": {
+"ozut": "59a0214a79dd",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SEHIR",
+"TIP"
+],
+"satir": [
+[
+"Burak Keskin",
+"Ankara",
+"BIREYSEL"
+],
+[
+"Halil Sezer",
+"Ankara",
+"BIREYSEL"
+],
+[
+"Cansu Erol",
+"İzmir",
+"BIREYSEL"
+],
+[
+"Jale Umut",
+"İzmir",
+"BIREYSEL"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+}
+}

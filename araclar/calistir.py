@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""İçerikteki her sorguyu gerçek Oracle'da çalıştırır, çıktısını uretim/ altına yazar.
+
+Kullanım:  python3 araclar/calistir.py [bölüm no ...]
+Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATLAS_PAROLA
+Gerekli:   python3 -m pip install oracledb
+"""
+import datetime
+import decimal
+import hashlib
+import json
+import os
+import re
+import sys
+
+import oracledb
+
+import icerik
+import uret
+
+oracledb.defaults.fetch_lobs = False
+KOK = icerik.KOK
+DSN = os.environ.get("ATLAS_DSN", "localhost:1521/FREEPDB1")
+KUL = os.environ.get("ATLAS_KULLANICI", "ogren")
+PAR = os.environ.get("ATLAS_PAROLA", "ogren")
+DIL = os.environ.get("ATLAS_NLS", "TURKISH/TURKEY")
+NLS = [f"ALTER SESSION SET NLS_LANGUAGE='{DIL.split('/')[0]}'",
+       f"ALTER SESSION SET NLS_TERRITORY='{DIL.split('/')[1]}'"]
+
+hatalar = []
+
+
+def baglan():
+    c = oracledb.connect(user=KUL, password=PAR, dsn=DSN)
+    with c.cursor() as k:
+        for n in NLS:
+            k.execute(n)
+        k.callproc("dbms_output.enable", [None])
+    return c
+
+
+def yaz(v):
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, (decimal.Decimal, float, int)):
+        s = format(decimal.Decimal(str(v)).normalize(), "f")
+        if "." in s:
+            tam, kes = s.split(".")
+            s = tam + "," + kes[:6]
+        return s
+    if isinstance(v, datetime.datetime):
+        if v.microsecond:
+            return v.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        return v.strftime("%Y-%m-%d") if (v.hour, v.minute, v.second) == (0, 0, 0) else v.strftime("%Y-%m-%d %H:%M" + (":%S" if v.second else ""))
+    if isinstance(v, datetime.timedelta):
+        t = int(v.total_seconds())
+        isr = "-" if t < 0 else ""
+        t = abs(t)
+        return f"{isr}{t//86400} gün {t%86400//3600:02d}:{t%3600//60:02d}:{t%60:02d}"
+    if isinstance(v, oracledb.IntervalYM):
+        return f"{v.years} yıl {v.months} ay"
+    if isinstance(v, (dict, list)):
+        return json.dumps(v, ensure_ascii=False, default=str)
+    if isinstance(v, oracledb.DbObject):
+        return f"{v.type.name}({', '.join(str(yaz(x)) for x in (v.aslist() if v.type.iscollection else [getattr(v, a.name) for a in v.type.attributes]))})"
+    if isinstance(v, bytes):
+        return v.hex().upper()
+    return str(v)
+
+
+def tip(d):
+    if d.type_code in (oracledb.DB_TYPE_NUMBER, oracledb.DB_TYPE_BINARY_DOUBLE, oracledb.DB_TYPE_BINARY_FLOAT):
+        return "s"
+    return "m"
+
+
+def ciktiyi_al(k):
+    satirlar = []
+    dizi, adet = k.arrayvar(str, 200, 32767), k.var(int)
+    while True:
+        adet.setvalue(0, 200)
+        k.callproc("dbms_output.get_lines", (dizi, adet))
+        n = adet.getvalue()
+        satirlar += [x or "" for x in dizi.getvalue()[:n]]
+        if n < 200:
+            return satirlar
+
+
+def hata_metni(h):
+    return re.sub(r"\n?Help: https?://\S+", "", str(h.args[0].message if hasattr(h.args[0], "message") else h)).strip()
+
+
+def kos(c, komut, azami=None):
+    """Tek komutu çalıştırır; sonucu sözlük olarak verir."""
+    with c.cursor() as k:
+        k.arraysize = 500
+        k.setinputsizes()
+        try:
+            metin = komut if not icerik.plsql_mi(komut) or komut.rstrip().endswith(";") else komut + ";"
+            if re.match(r"(?i)\s*WITH\s+FUNCTION", komut):
+                metin = komut.rstrip().rstrip(";")
+            k.parse(metin) if False else None
+            k.execute(metin)
+        except oracledb.Error as h:
+            return dict(hata=hata_metni(h))
+        if k.description:
+            satirlar = k.fetchall()
+            s = dict(kolon=[d.name for d in k.description], tip=[tip(d) for d in k.description],
+                     toplam=len(satirlar), satir=[[yaz(x) for x in r] for r in (satirlar[:azami] if azami else satirlar)])
+        else:
+            s = dict(adet=k.rowcount) if re.match(r"(?i)\s*(insert|update|delete|merge)", icerik._yorumsuz_bas(komut)) else dict(tamam=True)
+        if k.warning:
+            with c.cursor() as k2:
+                k2.execute("SELECT name, line, text FROM user_errors ORDER BY sequence")
+                s["derleme"] = [f"{n} {l}. satır: {t}" for n, l, t in k2.fetchall()][:4]
+        c_yaz = ciktiyi_al(k)
+        if c_yaz:
+            s["cikti"] = c_yaz
+        return s
+
+
+def dosya_kos(c, yol):
+    for komut in icerik.komutlara_bol(yol.read_text(encoding="utf-8")):
+        s = kos(c, komut)
+        if "hata" in s or "derleme" in s:
+            raise SystemExit(f"{yol.name}: {s}\n{komut[:400]}")
+
+
+def temizle(c):
+    """Bölümün bıraktığı her şeyi siler (Leylek Kargo ve kontrol sistemi dışında)."""
+    with c.cursor() as k:
+        k.execute("""
+          SELECT object_type, object_name FROM user_objects
+          WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM')
+          AND NOT REGEXP_LIKE(object_name, '^(KONTROL|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD)')
+          AND object_name NOT IN ('SUBE','CALISAN','MUSTERI','TARIFE','GONDERI','HAREKET','ODEME','SIKAYET')
+          ORDER BY DECODE(object_type,'JOB',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
+        for t, ad in k.fetchall():
+            try:
+                if t == "JOB":
+                    k.execute("BEGIN dbms_scheduler.drop_job(:1, force=>TRUE); END;", [ad])
+                elif t in ("SCHEDULE", "PROGRAM"):
+                    k.execute(f"BEGIN dbms_scheduler.drop_{t.lower()}(:1, force=>TRUE); END;", [ad])
+                else:
+                    k.execute(f'DROP {t} "{ad}"' + {"TABLE": " CASCADE CONSTRAINTS PURGE", "TYPE": " FORCE", "DOMAIN": " FORCE"}.get(t, ""))
+            except oracledb.Error:
+                pass
+
+
+def sifirla():
+    c = baglan()
+    temizle(c)
+    dosya_kos(c, KOK / "kaynak" / "1-tablolar.sql")
+    dosya_kos(c, KOK / "kaynak" / "2-veri.sql")
+    dosya_kos(c, KOK / "kaynak" / "3-kontrol.sql")
+    with c.cursor() as k:
+        k.execute("DELETE FROM kontrol_gunluk")
+        for t in ("SUBE", "CALISAN", "MUSTERI", "TARIFE", "GONDERI", "HAREKET", "ODEME", "SIKAYET"):
+            k.execute("BEGIN dbms_stats.gather_table_stats(USER, :1); END;", [t])
+    c.commit()
+    c.close()
+
+
+def bildir(b, blok, mesaj):
+    yer = f"bölüm {b['no']}, blok {blok['sira']} ({blok['tur']})"
+    hatalar.append(f"{yer}: {mesaj}")
+    print("  HATA", yer, mesaj)
+
+
+def tablo_topla(s):
+    """'_k', '_t', '_b' sütunlarını satır özelliklerine çevirir."""
+    ozel = {ad: i for i, ad in enumerate(s["kolon"]) if ad in ("_k", "_t", "_b")}
+    kalan = [i for i in range(len(s["kolon"])) if i not in ozel.values()]
+    satir = []
+    for r in s["satir"]:
+        o = {"h": [r[i] for i in kalan]}
+        for ad, i in ozel.items():
+            if r[i] is not None:
+                o[ad[1]] = r[i]
+        satir.append(o)
+    return dict(kolon=[s["kolon"][i] for i in kalan], tip=[s["tip"][i] for i in kalan], satir=satir, toplam=s["toplam"])
+
+
+IZ = re.compile(r"[ \t]*--@(<?)[ \t]*([^|\n]*?)[ \t]*(?:\|[ \t]*(.*))?$")
+
+
+def iz_kos(c, blok):
+    yeni, notlar, satirlar = [], {}, blok["kod"].split("\n")
+    for no, s in enumerate(satirlar):
+        m = IZ.search(s)
+        if not m:
+            yeni.append(s)
+            continue
+        govde = s[:m.start()]
+        ifade = [x.strip() for x in m.group(2).split(",") if x.strip()]
+        parca = " || CHR(31) || ".join([f"'{no}'"] + [f"'{x.replace(chr(39), chr(39)*2)}=' || {x}" for x in ifade])
+        iz = f"DBMS_OUTPUT.PUT_LINE('@@' || {parca});"
+        yeni += [iz, govde] if m.group(1) else [govde, iz]
+        notlar[no] = m.group(3) or ""
+    s = kos(c, "\n".join(yeni))
+    temiz = [IZ.sub("", x) for x in satirlar]
+    gercek = kos(c, "\n".join(temiz))
+    adimlar, cikti = [], []
+    for x in s.get("cikti", []):
+        if x.startswith("@@"):
+            p = x[2:].split(chr(31))
+            adimlar.append(dict(satir=int(p[0]), deger=[q.split("=", 1) for q in p[1:]], cikti=len(cikti), n=notlar[int(p[0])]))
+        else:
+            cikti.append(x)
+    return dict(kod="\n".join(temiz), adimlar=adimlar, cikti=cikti, hata=gercek.get("hata")), s, gercek
+
+
+def kontrol_et(c, no):
+    with c.cursor() as k:
+        k.execute("SELECT durum, aciklama FROM TABLE(kontrol(:1))", [no])
+        r = k.fetchall()
+        k.execute("DELETE FROM kontrol_gunluk")
+        c.commit()
+        return r
+
+
+def alistirma_kos(c, b, a):
+    son = {}
+    for komut in icerik.komutlara_bol(a["hazirlik"]):
+        s = kos(c, komut)
+        if "hata" in s or "derleme" in s:
+            bildir(b, a, f"{a['no']} hazırlık: {s}")
+    if a["hazirlik"]:
+        c.commit()
+
+    def dene(kod, adla=False):
+        if a["ctur"] == "SORGU":
+            kod, liste = kod.rstrip().rstrip(";"), ""
+            if adla:    # takma adı olmayan sütunlar görünüm oluşturmayı engellemesin
+                with c.cursor() as k:
+                    try:
+                        k.execute(kod)
+                        liste = "(" + ", ".join(f"s{i}" for i in range(len(k.description))) + ")"
+                    except oracledb.Error as h:
+                        return dict(hata=hata_metni(h))
+            return kos(c, f"CREATE OR REPLACE VIEW cevap {liste} AS\n{kod}")
+        s = {}
+        for komut in icerik.komutlara_bol(kod):
+            s = kos(c, komut)
+            if "hata" in s or "derleme" in s:
+                return s
+        return s
+
+    # yanlış cevaplar gerçekten yakalanıyor mu?
+    for y in a["yanlis"]:
+        s = dene(y["sql"], True)
+        if a["ctur"] == "SORGU" and "hata" in s:
+            bildir(b, a, f"{a['no']} yanlış örnek çalışmadı: {s['hata']}")
+            continue
+        r = kontrol_et(c, a["no"])
+        if a["ctur"] == "SORGU":
+            if not any(d == "NEDEN" and m == y["aciklama"] for d, m in r):
+                bildir(b, a, f"{a['no']} yanlış örnek beklenen açıklamayı vermedi: {r}")
+        elif any(d == "DOĞRU" for d, _ in r):
+            bildir(b, a, f"{a['no']} yanlış örnek doğru sayıldı")
+        c.rollback()
+        if a["ctur"] != "SORGU" and a["hazirlik"]:
+            for komut in icerik.komutlara_bol(a["hazirlik"]):
+                kos(c, komut)
+            c.commit()
+    s = dene(a["cozum"])
+    if "hata" in s or "derleme" in s:
+        bildir(b, a, f"{a['no']} çözüm: {s}")
+        return son
+    r = kontrol_et(c, a["no"])
+    if not r or r[0][0] != "DOĞRU":
+        bildir(b, a, f"{a['no']} çözüm doğru sayılmadı: {r}")
+    if a["ctur"] == "SORGU":
+        t = kos(c, a["cozum"].rstrip().rstrip(";"))
+        son["sonuc"] = dict(kolon=t["kolon"], tip=t["tip"], toplam=t["toplam"], satir=t["satir"][:8])
+        if t["toplam"] == 0:
+            bildir(b, a, f"{a['no']} çözüm hiç satır döndürmüyor")
+    elif a["ctur"] == "CIKTI":
+        t = kos(c, f"BEGIN {a['nesne']}; END;")
+        son["cikti"] = t.get("cikti", [])[:12]
+    son["mesaj"] = r[0][1] if r else ""
+    if a["ctur"] == "VERI":
+        c.rollback()
+    for komut in icerik.komutlara_bol(a["temizlik"]):
+        s = kos(c, komut)
+        if "hata" in s:
+            bildir(b, a, f"{a['no']} temizlik: {s}")
+    return son
+
+
+def blok_kos(b, blok, c, c2):
+    """Bir bloğu çalıştırır; sayfada gösterilecek sonucu verir."""
+    if blok["tur"] == "sql":
+        sec = blok["sec"]
+        if "goster" in sec:
+            return dict(calismadi=True)
+        sonuclar = []
+        bag = c2() if sec.get("oturum") == "2" else c
+        komutlar = icerik.komutlara_bol(blok["kod"])
+        for i, komut in enumerate(komutlar):
+            s = kos(bag, komut, int(sec.get("satir", 10)))
+            if "hata" in s and "hata" not in sec:
+                bildir(b, blok, f"{s['hata']}\n      {komut[:200]}")
+            if "derleme" in s and "hata" not in sec:
+                bildir(b, blok, f"derleme: {s['derleme']}")
+            sonuclar.append(s)
+        if "hata" in sec and not any("hata" in s or "derleme" in s for s in sonuclar):
+            bildir(b, blok, "hata bekleniyordu, çıkmadı: " + blok["kod"][:100])
+        return dict(sonuc=sonuclar)
+    if blok["tur"] == "sahne":
+        ana = kos(c, blok["sorgu"])
+        if "hata" in ana:
+            bildir(b, blok, ana["hata"])
+            return {}
+        adimlar = []
+        for a in blok["adimlar"]:
+            for f in a["isik"]:
+                if uret.parca_bul(blok["sorgu"], f) is None:
+                    bildir(b, blok, f"'{f}' sorguda yok")
+            tablolar = []
+            for t in a["tablolar"]:
+                s = ana if t["sql"] == "sonuc" else kos(c, t["sql"])
+                if "hata" in s:
+                    bildir(b, blok, f"{a['ad']} / {t['ad']}: {s['hata']}")
+                    continue
+                if t["sql"] != "sonuc" and s["toplam"] > 24:
+                    print(f"  not: {b['no']} / {a['ad']} / {t['ad']}: {s['toplam']} satır")
+                tablolar.append(dict(tablo_topla(s), ad=t["ad"], sec=t["sec"]))
+            adimlar.append(tablolar)
+        return dict(adimlar=adimlar)
+    if blok["tur"] == "iz":
+        s, ham, gercek = iz_kos(c, blok)
+        if "hata" in ham or "derleme" in ham:
+            if "--hata" not in blok["baslik"]:
+                bildir(b, blok, str(ham.get("hata") or ham.get("derleme")))
+        if not s["adimlar"]:
+            bildir(b, blok, "iz adımı yok")
+        return s
+    if blok["tur"] == "tahmin" and blok["kanit"]:
+        s = kos(c, blok["kanit"])
+        dogru = next(x[0] for x in blok["secenek"] if x[1])
+        deger = s.get("hata") or str(s["satir"][0][0])
+        if deger not in dogru and not (s.get("hata") and "hata" in dogru.lower()):
+            bildir(b, blok, f"kanıt '{deger}', doğru seçenek '{dogru}'")
+        return dict(kanit=deger)
+    if blok["tur"] == "alistirma":
+        return alistirma_kos(c, b, blok)
+    return None
+
+
+def ozut(blok):
+    v = {k: x for k, x in blok.items() if k != "sira"}
+    return hashlib.sha1(json.dumps(v, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def bolum_kos(b):
+    sifirla()
+    c, ikinci = baglan(), []
+
+    def c2():
+        if not ikinci:
+            ikinci.append(baglan())
+        return ikinci[0]
+
+    with c.cursor() as k:
+        for komut in icerik.komutlara_bol(uret.katalog_sql([b])):
+            k.execute(komut if not icerik.plsql_mi(komut) else komut)
+    c.commit()
+    sonuc = {}
+    for blok in b["bloklar"]:
+        s = blok_kos(b, blok, c, c2)
+        if s is not None:
+            sonuc[str(blok["sira"])] = dict(s, ozut=ozut(blok))
+    for x in [c] + ikinci:
+        try:
+            x.rollback()
+            x.close()
+        except oracledb.Error:
+            pass
+    return sonuc
+
+
+def main():
+    istenen = {int(x) for x in sys.argv[1:]}
+    sayac = 0
+    for b in icerik.hepsi():
+        if istenen and b["no"] not in istenen:
+            continue
+        print(f"{b['no']:>2} {b['ad']}")
+        s = bolum_kos(b)
+        sayac += len(s)
+        yol = KOK / "uretim" / f"bolum-{b['no']:02d}.json"
+        yol.write_text(json.dumps(s, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+    print(f"{sayac} blok, {len(hatalar)} hata")
+    for h in hatalar:
+        print(" -", h)
+    return 1 if hatalar else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

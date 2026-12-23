@@ -1,0 +1,13 @@
+-- 1. adım: SYSTEM kullanıcısıyla, FREEPDB1 bağlantısında bir kez çalıştır.
+-- "ogren" adında, yalnızca bu çalışma için bir kullanıcı açar. Parolası da "ogren".
+-- Bu veritabanı yalnızca kendi bilgisayarında dursun, dışarıya açma.
+CREATE USER IF NOT EXISTS ogren IDENTIFIED BY "ogren"
+  DEFAULT TABLESPACE users
+  QUOTA UNLIMITED ON users;
+
+GRANT DB_DEVELOPER_ROLE, SELECT_CATALOG_ROLE TO ogren;
+
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE MATERIALIZED VIEW,
+      CREATE SEQUENCE, CREATE SYNONYM, CREATE PROCEDURE, CREATE TRIGGER,
+      CREATE TYPE, CREATE JOB, CREATE DOMAIN
+   TO ogren;

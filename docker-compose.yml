@@ -1,0 +1,19 @@
+# Oracle AI Database 26ai Free ve hazır yüklenmiş örnek veri.
+#   docker compose up -d        aç
+#   docker compose logs -f      günlüğü izle, "SQL Atlası hazır" yazınca bağlan
+#   docker compose stop         kapat, veri kalır
+#   docker compose down -v      her şeyi sil, baştan başla
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim-faststart
+    container_name: sql-atlasi
+    ports:
+      - "127.0.0.1:${ATLAS_PORT:-1521}:1521"   # yalnızca bu bilgisayardan erişilir
+    environment:
+      ORACLE_PASSWORD: atlas    # SYS ve SYSTEM parolası
+    volumes:
+      - veri:/opt/oracle/oradata
+      - ./kurulum:/atlas:ro
+      - ./kurulum/docker/yukle.sh:/container-entrypoint-initdb.d/yukle.sh:ro
+volumes:
+  veri:

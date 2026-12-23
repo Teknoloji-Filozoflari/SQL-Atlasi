@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{AD}}</title>
+<meta name="description" content="{{ACIKLAMA}}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d5c93'/%3E%3Crect x='5' y='6' width='22' height='21' rx='7' fill='%238cbf8a'/%3E%3Crect x='10' y='9' width='14' height='14' rx='5' fill='%23ecc96b'/%3E%3Crect x='14' y='12' width='7' height='7' rx='3' fill='%23a9572f'/%3E%3C/svg%3E">
+<style>
+{{YAZI}}
+{{STIL}}
+</style>
+<script>
+(function(){try{var t=JSON.parse(localStorage.getItem('sql-atlasi')||'{}').tema;if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <button type="button" class="dugme sade menu-ac" aria-expanded="false" aria-controls="menu">Konular</button>
+  <a class="ad" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="y0"/><rect x="5" y="6" width="22" height="21" rx="7" class="y1"/><rect x="10" y="9" width="14" height="14" rx="5" class="y2"/><rect x="14" y="12" width="7" height="7" rx="3" class="y3"/></svg><span>{{AD}}</span></a>
+  <div class="ara"><input type="search" placeholder="Konu ara: left join, trigger, index" aria-label="Konu ara" autocomplete="off"><div class="ara-sonuc" hidden></div></div>
+  <button type="button" class="dugme sade tema" aria-label="Açık ve koyu tema arasında geç">Koyu tema</button>
+</header>
+<div class="govde">
+<nav class="menu" id="menu" aria-label="Konular">
+{{MENU}}
+</nav>
+<main id="icerik" tabindex="-1">
+<div id="ana" hidden>
+  <section class="giris">
+    <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
+    <p>{{AD}}, Oracle SQL ve PL/SQL'i ilk SELECT'ten veritabanı yönetimine kadar Türkçe anlatır. Sayfada izlersin, DBeaver'da kendin yazarsın, cevabın doğru mu Oracle söyler.</p>
+    <p class="eylem"><a class="dugme ana" href="#/0">Kurulumla başla</a><a class="dugme" href="#harita">Konulara bak</a></p>
+  </section>
+  {{VITRIN}}
+  <section class="nasil">
+    <h2>Bir bölüm nasıl çalışılır</h2>
+    <ol>
+      <li><h3>İzle</h3><p>Sorgu parça parça çalışır. Her adımda hangi satırın kaldığını, hangisinin elendiğini ve içteki sorgunun dıştakine ne verdiğini görürsün.</p></li>
+      <li><h3>Yaz</h3><p>Alıştırmayı DBeaver'da, kendi bilgisayarındaki Oracle'da yazarsın. Veri hayali bir kargo firmasının: şubeler, kuryeler, gönderiler, ödemeler.</p></li>
+      <li><h3>Kontrol et</h3><p>Tek bir komut cevabını gerçek veriyle karşılaştırır. Yanlışsa hangi satırın neden farklı olduğunu söyler.</p><pre class="tek"><code>SELECT * FROM kontrol('12.1');</code></pre></li>
+    </ol>
+  </section>
+  <section id="harita" class="harita"><h2>Konu haritası</h2><p>{{SAYI}}. Sırayla gidebilir ya da ihtiyacın olan konudan girebilirsin.</p>
+  {{HARITA}}
+  </section>
+</div>
+{{BOLUMLER}}
+</main>
+</div>
+<script>
+{{KOD}}
+</script>
+</body>
+</html>

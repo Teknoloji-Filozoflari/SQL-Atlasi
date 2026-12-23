@@ -1,0 +1,71 @@
+# SQL Atlası
+
+Oracle SQL ve PL/SQL'i ilk `SELECT`'ten veritabanı yönetimine kadar Türkçe, adım adım öğreten ücretsiz bir çalışma sayfası.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gorseller/sahne-koyu.png">
+  <img src="gorseller/sahne-acik.png" alt="İç içe bir SELECT'in adım adım gösterimi: solda sorgunun o an çalışan kutusu, sağda o kutunun verdiği satırlar">
+</picture>
+
+- **Görerek:** Sorgu adım adım çalışır. İç içe `SELECT`'lerde hangi parçanın önce çalıştığını ve dışarıya ne verdiğini satır satır izlersin.
+- **Yazarak:** Alıştırmaları DBeaver'da, kendi bilgisayarındaki Oracle'da çözersin.
+- **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` yazınca Oracle cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
+
+Örneklerin hepsi hayali bir kargo şirketinden: 60 kargo, 10 şube, 26 çalışan.
+
+## Başla
+
+1. Bu sayfadaki yeşil **Code** düğmesinden **Download ZIP** ile indir, bir klasöre aç.
+2. `index.html` dosyasına çift tıkla. İnternetsiz de çalışır.
+3. **Kurulum** bölümünü izle: Oracle, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
+
+Docker kuruluysa Oracle ve örnek veri tek komutla hazır olur:
+
+```
+docker compose up -d
+```
+
+Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanıcı `ogren`, parola `ogren`.
+
+> İş yerindeki veritabanında deneme yapma. Alıştırmalar tablo açar, siler, veri değiştirir.
+
+## Bölümler
+
+<!-- bölümler -->
+63 bölümün 8 tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.
+
+| Kısım | Bölümler |
+|---|---|
+| **Başlangıç** | 0. Kurulum: Oracle, DBeaver ve örnek veri ✅<br>1. Veritabanının içine ilk bakış ✅ |
+| **Tek tablodan okumak** | 2. SELECT: hangi sütunlar?<br>3. WHERE, AND, OR: hangi satırlar? ✅<br>4. NULL: bilinmeyen değer<br>5. ORDER BY ve FETCH FIRST: sıra ve sınır<br>6. Metin ve sayı fonksiyonları<br>7. Tarih ve zaman<br>8. CASE WHEN: satıra göre karar vermek ✅ |
+| **Tabloları ve sorguları birleştirmek** | 9. GROUP BY ve HAVING: özet çıkarmak<br>10. INNER JOIN: iki tabloyu eşleştirmek<br>11. LEFT JOIN: eşi olmayanı da tutmak ✅<br>12. İç içe SELECT: önce içteki çalışır ✅<br>13. İç içe SELECT: her satır için yeniden ✅<br>14. WITH: sorguyu adım adım adlandırmak<br>15. UNION, INTERSECT, MINUS: sonuçları birleştirmek<br>16. Uzun bir sorguyu sökmek ✅ |
+| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, PIVOT, LISTAGG: rapor biçimleri<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML<br>23. MATCH_RECOGNIZE: satırlar arasında desen aramak |
+| **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE<br>25. MERGE: varsa güncelle, yoksa ekle<br>26. Transaction, kilit ve geçmişe bakmak<br>27. Tablo kurmak: veri tipleri ve kurallar<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun<br>29. View, materialized view ve synonym<br>30. Veri sözlüğü: veritabanına kendini sormak |
+| **PL/SQL** | 31. İlk PL/SQL bloğu<br>32. IF, CASE ve döngüler<br>33. PL/SQL içinde SQL<br>34. Cursor: satırları tek tek işlemek<br>35. Hata yönetimi<br>36. Prosedür ve fonksiyon<br>37. Paket<br>38. Trigger<br>39. Record ve koleksiyonlar<br>40. BULK COLLECT ve FORALL<br>41. Dinamik SQL ve SQL injection<br>42. Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri<br>43. Hazır paketler ve zamanlanmış işler<br>44. Sağlam PL/SQL: yetki, kayıt, test ve ölçüm |
+| **Performans** | 45. Index: aradığını taramadan bulmak<br>46. Çalışma planını okumak<br>47. İstatistik, bind değişkeni ve hint<br>48. Partition: büyük tabloyu bölmek<br>49. Yavaş sorguyu bulmak |
+| **Yönetim ve güvenlik** | 50. Oracle'ın içi: bellek, süreçler ve dosyalar<br>51. Kullanıcı, yetki, rol ve profil<br>52. Tablespace, segment ve disk alanı<br>53. Yedek, geri dönüş ve flashback<br>54. Veri taşımak: Data Pump, SQL*Loader, external table<br>55. Güvenlik: satır gizleme, maskeleme ve denetim<br>56. Büyük kurulumlar: RAC, Data Guard ve ötesi |
+| **Yeni alanlar ve uygulama** | 57. JSON duality view: tablo ve belge aynı anda<br>58. Vektör arama<br>59. Graf sorguları<br>60. Metin arama ve konum verisi<br>61. Uygulamadan bağlanmak: .NET, Java, Python<br>62. Bitirme projesi |
+<!-- /bölümler -->
+
+Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin.
+
+## Ne denendi, ne denenmedi
+
+- Sayfadaki sonuçlar elle yazılmadı. Bütün sorgular, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai üzerinde çalıştırıldı, sonuçlar oradan alındı.
+- Docker kurulumu baştan sona denendi. Kurulum dosyaları Türkçe ayarlı bir Oracle bağlantısıyla da çalıştırıldı.
+- Windows'a doğrudan Oracle kurma ve DBeaver adımları belgelerden yazıldı, bizde denenmedi. Bir adım sende farklıysa konu açıp haber ver.
+
+## Katkı
+
+İçerik `icerik/` klasöründe düz metin olarak duruyor. Bir bölümü değiştirdikten sonra:
+
+```
+docker compose up -d
+python3 -m pip install oracledb
+python3 araclar/calistir.py 12     # 12. bölümün sorgularını Oracle'da çalıştırır, sonuçları kaydeder
+python3 araclar/uret.py            # index.html, kurulum ve alıştırma dosyalarını yeniden üretir
+```
+
+`index.html`, `kurulum/2-leylek.sql` ve `alistirmalar/` üretilen dosyalardır, elle değiştirme.
+
+Yazı tipleri Atkinson Hyperlegible Next ve Mono, lisansları `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.
