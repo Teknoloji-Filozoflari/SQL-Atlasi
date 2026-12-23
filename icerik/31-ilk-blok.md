@@ -148,7 +148,7 @@ END;
 
 ```tahmin
 Şu blok ne yazar?
-~~~plsql
+~~~
 DECLARE
   v_a NUMBER := 10;
   v_b NUMBER := v_a * 2;

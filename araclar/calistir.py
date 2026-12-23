@@ -212,6 +212,51 @@ def iz_kos(c, blok):
     return dict(kod="\n".join(temiz), adimlar=adimlar, cikti=cikti, hata=gercek.get("hata")), s, gercek
 
 
+def plan_kos(c, blok):
+    """Sorguyu ölçerek çalıştırır, gerçek planını satır satır verir."""
+    with c.cursor() as k:
+        k.execute("ALTER SESSION SET statistics_level = ALL")
+        try:
+            k.arraysize = 1000
+            for _ in range(2):      # ikinci çalıştırma: bloklar bellekte, ölçüm kararlı
+                k.execute(blok["sorgu"])
+                n = len(k.fetchall())
+                k.execute("SELECT prev_sql_id, prev_child_number FROM v$session WHERE sid = SYS_CONTEXT('USERENV','SID')")
+                sid, cocuk = k.fetchone()
+            k.execute("""SELECT id, parent_id, depth, operation, options, object_name, cardinality, last_output_rows,
+                                last_starts, last_cr_buffer_gets, access_predicates, filter_predicates, partition_start, partition_stop
+                         FROM v$sql_plan_statistics_all WHERE sql_id = :1 AND child_number = :2 ORDER BY id""", [sid, cocuk])
+            satir = k.fetchall()
+            k.execute("SELECT other_xml FROM v$sql_plan WHERE sql_id = :1 AND child_number = :2 AND other_xml IS NOT NULL", [sid, cocuk])
+            xml = (k.fetchone() or [""])[0] or ""
+        except oracledb.Error as h:
+            return dict(hata=hata_metni(h))
+        finally:
+            k.execute("ALTER SESSION SET statistics_level = TYPICAL")
+    # uyarlanabilir planlarda kullanılmayan satırlar gösterilmez
+    harita = {}
+    for m in re.finditer(r"<row ([^>]*)/>", xml.split("<display_map>")[1].split("</display_map>")[0] if "<display_map>" in xml else ""):
+        o = {a: int(v) for a, v in re.findall(r'(\w+)="(\d+)"', m.group(1))}
+        harita[o["op"]] = o
+    cikti = []
+    for (no, ust, der, islem, sec, nesne, tah, ger, kez, blk, eri, sz, pb, ps) in satir:
+        o = harita.get(no)
+        if o:
+            if o.get("skp"):
+                continue
+            no, ust, der = o["dis"], (o.get("par", 0) if no else None), o["dep"]
+        temiz = lambda x: re.sub(r"TO_DATE\(' ([\d-]+) 00:00:00', 'syyyy-mm-dd hh24:mi:ss'\)", r"DATE '\1'", x.replace('"', "")) if x else None
+        cikti.append(dict(no=no, ust=ust, d=der, islem=(islem + " " + (sec or "")).strip(), nesne=nesne, tah=tah, ger=ger, kez=kez, blok=blk,
+                          erisim=temiz(eri), suzgec=temiz(sz), bol=(f"{pb} - {ps}" if pb and pb != ps else pb)))
+    cikti = [x for x in cikti if x["no"] is not None]
+    return dict(plan=cikti, satir=n)
+
+
+def plan_yaz(p):
+    return "\n".join(f"      {x['no']:>2} {'  ' * x['d']}{x['islem']} {x['nesne'] or ''}  tah={x['tah']} ger={x['ger']} kez={x['kez']} blok={x['blok']}"
+                     f"  {x['erisim'] or ''} | {x['suzgec'] or ''} {x['bol'] or ''}" for x in p)
+
+
 def kontrol_et(c, no):
     with c.cursor() as k:
         k.execute("SELECT durum, aciklama FROM TABLE(kontrol(:1))", [no])
@@ -340,6 +385,16 @@ def blok_kos(b, blok, c, c2):
                 bildir(b, blok, str(ham.get("hata") or ham.get("derleme")))
         if not s["adimlar"]:
             bildir(b, blok, "iz adımı yok")
+        return s
+    if blok["tur"] == "plan":
+        s = plan_kos(c, blok)
+        if "hata" in s:
+            bildir(b, blok, s["hata"])
+            return {}
+        if os.environ.get("ATLAS_PLAN") or sorted(x[0] for x in blok["adimlar"]) != sorted(x["no"] for x in s["plan"] if x["no"]):
+            print(f"  plan: {blok['baslik']}\n{plan_yaz(s['plan'])}")
+        if sorted(x[0] for x in blok["adimlar"]) != sorted(x["no"] for x in s["plan"] if x["no"]):
+            bildir(b, blok, "plan adımları anlatımla tutmuyor")
         return s
     if blok["tur"] == "tahmin" and blok["kanit"]:
         s = kos(c, blok["kanit"])

@@ -46,6 +46,7 @@ CREATE OR REPLACE PACKAGE kontrol_motor AS
   PROCEDURE dogru(p_ad VARCHAR2, p_kosul BOOLEAN);
   PROCEDURE hata_bekle(p_ad VARCHAR2, p_blok VARCHAR2, p_kod NUMBER);
   FUNCTION  say(p_sorgu VARCHAR2) RETURN NUMBER;
+  FUNCTION  plan_metni(p_sorgu VARCHAR2) RETURN VARCHAR2;
 END kontrol_motor;
 /
 
@@ -125,6 +126,18 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     RETURN n;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN RETURN NULL;
+  END;
+
+  -- Sorgunun çalışma planını tek satırda verir: 'INDEX RANGE SCAN IX_ORNEK; ...'
+  FUNCTION plan_metni(p_sorgu VARCHAR2) RETURN VARCHAR2 IS
+    v VARCHAR2(4000);
+  BEGIN
+    EXECUTE IMMEDIATE 'DELETE FROM plan_table WHERE statement_id = ''ATLAS''';
+    EXECUTE IMMEDIATE 'EXPLAIN PLAN SET STATEMENT_ID = ''ATLAS'' FOR ' || p_sorgu;
+    EXECUTE IMMEDIATE q'[SELECT LISTAGG(operation || NVL2(options, ' ' || options, '') || NVL2(object_name, ' ' || object_name, ''), '; ')
+                                WITHIN GROUP (ORDER BY id)
+                         FROM   plan_table WHERE statement_id = 'ATLAS']' INTO v;
+    RETURN v;
   END;
 
   -------------------------------------------- bir sorgunun sonucunu metne çevir

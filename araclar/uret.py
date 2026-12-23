@@ -207,6 +207,11 @@ def metin_html(metin, no=None):
         if not s.strip():
             i += 1
             continue
+        if s.strip() == "~~~":
+            son = satirlar.index("~~~", i + 1)
+            cikti.append(f'<pre class="tek"><code>{renkli(chr(10).join(satirlar[i + 1:son]))}</code></pre>')
+            i = son + 1
+            continue
         m = re.match(r"(#{2,4}) (.*)", s)
         if m:
             d = len(m.group(1))
@@ -244,7 +249,7 @@ def metin_html(metin, no=None):
             cikti.append(f"<{e}>" + "".join(f"<li>{satir_ici(x)}</li>" for x in maddeler) + f"</{e}>")
         else:
             p = []
-            while i < len(satirlar) and satirlar[i].strip() and not re.match(r"(#{2,4} |> |\||- |\d+\. )", satirlar[i]):
+            while i < len(satirlar) and satirlar[i].strip() and not re.match(r"(#{2,4} |> |\||- |\d+\. |~~~$)", satirlar[i]):
                 p.append(satirlar[i].strip())
                 i += 1
             cikti.append(f"<p>{satir_ici(' '.join(p))}</p>")
@@ -269,6 +274,8 @@ def hucre(v, t):
 def sonuc_tablo(s):
     if not s.get("kolon"):
         return ""
+    if s["kolon"] == ["PLAN_TABLE_OUTPUT"]:
+        return '<pre class="cikti plan-cikti">' + k("\n".join(r[0] or "" for r in s["satir"]).strip("\n")) + "</pre>"
     g = "".join("<tr>" + "".join(hucre(v, t) for v, t in zip(r, s["tip"])) + "</tr>" for r in s["satir"])
     kalan = s["toplam"] - len(s["satir"])
     alt = f"<p class=\"adet\">{s['toplam']} satırın ilk {len(s['satir'])} tanesi</p>" if kalan > 0 else (
@@ -344,16 +351,38 @@ def iz_html(blok, r, kimlik):
             f'<div class="sahne-alt"></div><script type="application/json">{veri}</script></figure>')
 
 
+def bin_ayir(n):
+    return "" if n is None else f"{int(n):,}".replace(",", ".")
+
+
+def plan_html(blok, r, kimlik):
+    plan = (r or {}).get("plan", [])
+    sira = {no: i + 1 for i, (no, _) in enumerate(blok["adimlar"])}
+    g = ""
+    for x in plan:
+        ek = f' <span class="plan-bol">partition {k(x["bol"])}</span>' if x.get("bol") else ""
+        g += (f'<tr data-n="{x["no"]}"><td class="plan-sira">{sira.get(x["no"], "")}</td>'
+              f'<td class="plan-islem"><span style="padding-left:{x["d"] * 1.25:g}em">{k(x["islem"])}{" <b>" + k(x["nesne"]) + "</b>" if x["nesne"] else ""}{ek}</span></td>'
+              + "".join(f'<td class="s">{bin_ayir(x[a])}</td>' for a in ("tah", "ger", "kez", "blok")) + "</tr>")
+    bul = {x["no"]: x for x in plan}
+    adimlar = []
+    for no, m in blok["adimlar"]:
+        x = bul.get(no, {})
+        kosul = "".join(f'<p class="plan-kosul">{ad}: <code>{k(re.sub(r"([<>=])$", r"\1 (alt sorgu)", x[a]))}</code></p>' for a, ad in (("erisim", "Aranan"), ("suzgec", "Elenen")) if x.get(a))
+        adimlar.append(dict(no=no, ad=k((x.get("islem") or "") + (" " + x["nesne"] if x.get("nesne") else "")), m=metin_html(m) + kosul + (
+            f'<p class="plan-sayi">{"Tahmin " + bin_ayir(x["tah"]) + " satır, gerçek" if x["tah"] is not None else "Gerçek"} {bin_ayir(x["ger"])} satır, {bin_ayir(x["kez"])} kez, {bin_ayir(x["blok"])} blok</p>' if x else "")))
+    veri = json.dumps(adimlar, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    bas = "".join(f"<th{c}>{a}</th>" for a, c in (("Sıra", ""), ("İşlem", ""), ("Tahmin", ' class="s"'), ("Gerçek", ' class="s"'), ("Kez", ' class="s"'), ("Blok", ' class="s"')))
+    return (f'<figure class="sahne plan" id="{kimlik}" tabindex="0" aria-label="{k(blok["baslik"], True)}"><figcaption>{satir_ici(blok["baslik"])}</figcaption>'
+            f'<div class="sahne-kod"><button type="button" class="kopya" data-metin="{k(blok["sorgu"] + ";", True)}">Kopyala</button><pre>{renkli(blok["sorgu"])}</pre></div>'
+            f'<div class="plan-ic"><div class="kaydir"><table class="veri"><thead><tr>{bas}</tr></thead><tbody>{g}</tbody></table></div><div class="sahne-adim"></div></div>'
+            f'<div class="sahne-alt"><ol class="noktalar"></ol></div><script type="application/json">{veri}</script></figure>')
+
+
 def tahmin_html(blok):
     s = "".join(f'<li><button type="button" data-d="{int(d)}">{satir_ici(m)}</button></li>' for m, d in blok["secenek"])
-    return (f'<div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p>{tahmin_soru(blok["soru"])}<ul>{s}</ul>'
+    return (f'<div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p>{metin_html(blok["soru"])}<ul>{s}</ul>'
             f'<div class="neden" hidden>{metin_html(blok["neden"])}</div></div>')
-
-
-def tahmin_soru(m):
-    """Tahmin sorusunda ~~~ arasındaki satırlar kod olarak gösterilir."""
-    p = re.split(r"^~~~\n(.*?)^~~~$", m, flags=re.S | re.M)
-    return "".join(metin_html(x) if i % 2 == 0 else f"<pre class=\"tek\"><code>{renkli(x.rstrip())}</code></pre>" for i, x in enumerate(p))
 
 
 def baslangic(a):
@@ -375,6 +404,8 @@ def alistirma_html(b, a, r):
         bek = f'<details class="beklenen"><summary>Beklenen çıktı</summary><pre class="cikti">{k(chr(10).join(r["cikti"]))}</pre></details>'
     ip = f'<details><summary>İpucu</summary>{metin_html(a["ipucu"])}</details>' if a["ipucu"] else ""
     haz = f'<p>Önce bunu çalıştır:</p>{kod_kutusu(a["hazirlik"])}' if a["hazirlik"] else ""
+    if a["hazirlik"].count("\n") > 9:
+        haz = f'<details><summary>Önce bunu çalıştır</summary>{kod_kutusu(a["hazirlik"])}</details>'
     basla = baslangic(a)
     cozum = a["cozum"]
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
@@ -397,9 +428,9 @@ def bolum_html(b, uretim, surumler):
             p.append(f'<pre class="tek">{k(blok["kod"])}</pre>')
         elif t == "sql":
             p.append(sql_html(blok, r, surumler.get(f"{b['no']}.{blok['sira']}")))
-        elif t in ("sahne", "iz"):
+        elif t in ("sahne", "iz", "plan"):
             sahne += 1
-            p.append((sahne_html if t == "sahne" else iz_html)(blok, r, f"b{b['no']}-sahne{sahne}"))
+            p.append(dict(sahne=sahne_html, iz=iz_html, plan=plan_html)[t](blok, r, f"b{b['no']}-sahne{sahne}"))
         elif t == "cizim":
             p.append(cizim.ciz(blok["baslik"], blok["kod"], f"{b['no']}-{blok['sira']}"))
         elif t == "tahmin":
@@ -430,7 +461,7 @@ def cozum_deposu(a):
 
 
 def testler(a):
-    return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say)\s*\(", r"kontrol_motor.\1(", a["test"]) if a["test"] else None
+    return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", a["test"]) if a["test"] else None
 
 
 def katalog_sql(bolumler):
@@ -489,7 +520,15 @@ def duz_metin(m):
 
 def yorum(m, en=100):
     cikti = []
-    for paragraf in duz_metin(m).split("\n"):
+    kodda = False
+    for paragraf in m.split("\n"):
+        if paragraf.strip() == "~~~":
+            kodda = not kodda
+            continue
+        if kodda:
+            cikti.append(("--     " + paragraf).rstrip())
+            continue
+        paragraf = duz_metin(paragraf)
         satir = ""
         for s in paragraf.split(" "):
             if len(satir) + len(s) + 1 > en:

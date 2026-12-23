@@ -104,6 +104,19 @@ def _sahne(baslik, govde):
     return dict(tur="sahne", baslik=baslik, sorgu=sorgu.strip().rstrip(";"), adimlar=adimlar)
 
 
+def _plan(baslik, govde):
+    """Sorgu, ===, sonra çalışma sırasıyla 'plan satırı no: anlatım'."""
+    sorgu, _, kalan = govde.partition("\n===")
+    adimlar = []
+    for s in kalan.split("\n")[1:]:
+        m = re.match(r"(\d+): (.*)", s)
+        if m:
+            adimlar.append([int(m.group(1)), m.group(2)])
+        elif s.strip():
+            adimlar[-1][1] += "\n" + s
+    return dict(tur="plan", baslik=baslik, sorgu=sorgu.strip().rstrip(";"), adimlar=adimlar)
+
+
 def _tahmin(govde):
     soru, secenek, neden, kanit = [], [], [], None
     for s in govde.strip("\n").split("\n"):
@@ -179,6 +192,8 @@ def bolum_oku(yol):
             b["bloklar"].append(dict(tur="iz", baslik=kalan_ilk.strip(), kod=govde.rstrip("\n")))
         elif dil == "cizim":
             b["bloklar"].append(dict(tur="cizim", baslik=kalan_ilk.strip(), kod=govde))
+        elif dil == "plan":
+            b["bloklar"].append(_plan(kalan_ilk.strip(), govde))
         elif dil == "tahmin":
             b["bloklar"].append(_tahmin(govde))
         elif dil == "alistirma":

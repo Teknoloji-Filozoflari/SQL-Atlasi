@@ -153,7 +153,7 @@ END;
 
 ```tahmin
 Şu döngü kaç satır yazar?
-~~~plsql
+~~~
 FOR i IN 5 .. 2 LOOP
   DBMS_OUTPUT.PUT_LINE(i);
 END LOOP;

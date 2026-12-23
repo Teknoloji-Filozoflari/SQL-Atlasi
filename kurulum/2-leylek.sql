@@ -644,6 +644,7 @@ CREATE OR REPLACE PACKAGE kontrol_motor AS
   PROCEDURE dogru(p_ad VARCHAR2, p_kosul BOOLEAN);
   PROCEDURE hata_bekle(p_ad VARCHAR2, p_blok VARCHAR2, p_kod NUMBER);
   FUNCTION  say(p_sorgu VARCHAR2) RETURN NUMBER;
+  FUNCTION  plan_metni(p_sorgu VARCHAR2) RETURN VARCHAR2;
 END kontrol_motor;
 /
 
@@ -723,6 +724,18 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     RETURN n;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN RETURN NULL;
+  END;
+
+  -- Sorgunun çalışma planını tek satırda verir: 'INDEX RANGE SCAN IX_ORNEK; ...'
+  FUNCTION plan_metni(p_sorgu VARCHAR2) RETURN VARCHAR2 IS
+    v VARCHAR2(4000);
+  BEGIN
+    EXECUTE IMMEDIATE 'DELETE FROM plan_table WHERE statement_id = ''ATLAS''';
+    EXECUTE IMMEDIATE 'EXPLAIN PLAN SET STATEMENT_ID = ''ATLAS'' FOR ' || p_sorgu;
+    EXECUTE IMMEDIATE q'[SELECT LISTAGG(operation || NVL2(options, ' ' || options, '') || NVL2(object_name, ' ' || object_name, ''), '; ')
+                                WITHIN GROUP (ORDER BY id)
+                         FROM   plan_table WHERE statement_id = 'ATLAS']' INTO v;
+    RETURN v;
   END;
 
   -------------------------------------------- bir sorgunun sonucunu metne çevir
@@ -2775,6 +2788,56 @@ kontrol_motor.esit(''desi 6'', fiyat_grubu(6), ''ORTA'');
 kontrol_motor.esit(''desi 15'', fiyat_grubu(15), ''ORTA'');
 kontrol_motor.esit(''desi 30'', fiyat_grubu(30), ''BUYUK'');
 kontrol_motor.esit(''desi 31'', fiyat_grubu(31), ''OZEL'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 45, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('45.1', 'Doğru sütun sırası', 'NESNE', 'H', 'ODEV_45_IX', NULL, NULL, NULL, 'kontrol_motor.esit(''Index üç sütunlu olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'']''), 3);
+kontrol_motor.esit(''KABUL_TARIHI en sonda olmalı'', kontrol_motor.say(q''[SELECT MAX(column_position) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'' AND column_name = ''KABUL_TARIHI'']''), 3);
+kontrol_motor.esit(''MUSTERI_ID ve DURUM başta olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'' AND column_name IN (''MUSTERI_ID'',''DURUM'') AND column_position <= 2]''), 2);
+kontrol_motor.dogru(''Sorgu bu index''''i kullanmalı'', kontrol_motor.plan_metni(q''[SELECT takip_no, ucret FROM arsiv WHERE durum = ''IADE'' AND musteri_id = 42 AND kabul_tarihi >= DATE ''2023-01-01'']'') LIKE ''%INDEX RANGE SCAN ODEV_45_IX%'');');
+  soru('45.2', 'Fonksiyonu sütundan kurtar', 'NESNE', 'H', 'HAFTA_ARSIVI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE TRUNC(kabul_tarihi, ''IW'') = DATE ''2024-03-04'']''));
+kontrol_motor.esit(''Ücret toplamı'', kontrol_motor.say(''SELECT SUM(ucret) FROM hafta_arsivi''), kontrol_motor.say(q''[SELECT SUM(ucret) FROM arsiv WHERE TRUNC(kabul_tarihi, ''IW'') = DATE ''2024-03-04'']''));
+kontrol_motor.dogru(''Tarih index''''i aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT * FROM hafta_arsivi'') LIKE ''%INDEX RANGE SCAN ODEV_45_TARIH_IX%'');');
+  soru('45.3', 'Son dört hane', 'NESNE', 'H', 'ODEV_45_SON4_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Sorgu bu index''''i kullanmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE SUBSTR(takip_no, -4) = ''3456'']'') LIKE ''%INDEX RANGE SCAN ODEV_45_SON4_IX%'');');
+  soru('45.4', 'Tabloya hiç gitmeden', 'NESNE', 'H', 'ODEV_45_KAPSAYAN_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Index aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42'') LIKE ''%INDEX RANGE SCAN ODEV_45_KAPSAYAN_IX%'');
+kontrol_motor.dogru(''Planda tabloya erişim olmamalı'', kontrol_motor.plan_metni(''SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42'') NOT LIKE ''%TABLE ACCESS%'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 46, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('46.1', 'Üç tarama yerine bir', 'NESNE', 'H', 'SUBE_OZETI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı (her şube bir satır)'', kontrol_motor.say(''SELECT COUNT(*) FROM sube_ozeti''), kontrol_motor.say(''SELECT COUNT(*) FROM sube''));
+kontrol_motor.esit(''Toplam kayıp'', kontrol_motor.say(''SELECT SUM(kayip) FROM sube_ozeti''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE durum = ''KAYIP'']''));
+kontrol_motor.esit(''Toplam iade'', kontrol_motor.say(''SELECT SUM(iade) FROM sube_ozeti''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE durum = ''IADE'']''));
+kontrol_motor.esit(''Şube 5''''in cirosu'', kontrol_motor.say(''SELECT ciro FROM sube_ozeti WHERE sube_id = 5''), kontrol_motor.say(''SELECT SUM(ucret) FROM arsiv WHERE sube_id = 5''));
+kontrol_motor.esit(''ARSIV kaç kez taranıyor'', REGEXP_COUNT(kontrol_motor.plan_metni(''SELECT * FROM sube_ozeti''), ''TABLE ACCESS FULL ARSIV''), 1);');
+  soru('46.2', 'Sıralamadan kurtul', 'NESNE', 'H', 'ODEV_46_SON_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Index tersten taranmalı'', kontrol_motor.plan_metni(''SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY'') LIKE ''%INDEX RANGE SCAN DESCENDING ODEV_46_SON_IX%'');
+kontrol_motor.dogru(''Planda sıralama olmamalı'', kontrol_motor.plan_metni(''SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY'') NOT LIKE ''%SORT%'');');
+  soru('46.3', 'OR''un eksik ayağı', 'NESNE', 'H', 'ODEV_46_OR_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Tablo da index de baştan sona okunmamalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') NOT LIKE ''%FULL%'');
+kontrol_motor.dogru(''Index atlanarak da taranmamalı (SKIP SCAN)'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') NOT LIKE ''%SKIP%'');
+kontrol_motor.dogru(''Yeni index kullanılmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') LIKE ''%ODEV_46_OR_IX%'');');
   COMMIT;
 END;
 /
