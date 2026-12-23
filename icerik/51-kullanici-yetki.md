@@ -121,7 +121,7 @@ Aynı kullanıcı, aynı view. Sorgu editörde çalışıyor, function içinde n
 - Function içinde view kullanılamaz.
 * Yetki rolden geliyor. Derlenen kod rollere bakmaz.
 - `CREATE PROCEDURE` yetkisi eksik.
-> Rol açılıp kapanabilir, derlenmiş kod ise hep aynı davranmak zorunda. Bu yüzden Oracle derlerken yalnızca **doğrudan** verilmiş yetkilere bakar. İki çare var: yetkiyi kullanıcıya doğrudan vermek ya da kodu `AUTHID CURRENT_USER` ile, çalıştıranın yetkisiyle yazmak ([[34]]. bölüm).
+> Rol açılıp kapanabilir, derlenmiş kod ise hep aynı davranmak zorunda. Bu yüzden Oracle derlerken yalnızca **doğrudan** verilmiş yetkilere bakar. İki çare var: yetkiyi kullanıcıya doğrudan vermek ya da kodu `AUTHID CURRENT_USER` ile, çalıştıranın yetkisiyle yazmak ([[44]]. bölüm).
 ```
 
 ```sql

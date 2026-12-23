@@ -1,0 +1,236 @@
+{
+"11": {
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "107c3b5b5e56"
+},
+"13": {
+"mesaj": "7 satırın hepsi tutuyor.",
+"ozut": "af26127a89e4",
+"sonuc": {
+"kolon": [
+"SUBE",
+"TESLIM",
+"GECIKEN",
+"YUZDE",
+"TAZMINAT"
+],
+"satir": [
+[
+"Karşıyaka",
+"10",
+"4",
+"40",
+"356,38"
+],
+[
+"Kadıköy",
+"13",
+"6",
+"46,2",
+"290,4"
+],
+[
+"Nilüfer",
+"2",
+"1",
+"50",
+"70"
+],
+[
+"Çankaya",
+"9",
+"3",
+"33,3",
+"62,45"
+],
+[
+"Seyhan",
+"6",
+"2",
+"33,3",
+"18,05"
+],
+[
+"Ortahisar",
+"3",
+"1",
+"33,3",
+"8,55"
+],
+[
+"TOPLAM",
+"43",
+"17",
+"39,5",
+"805,83"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 7
+}
+},
+"15": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "67b48e8904c8"
+},
+"17": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "7f854d48cb6d"
+},
+"19": {
+"ozut": "64d2e11c04b2",
+"sonuc": [
+{
+"cikti": [
+"17 yeni tazminat",
+"16 tanesi onaylandı"
+],
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "31acd4f8537b",
+"sonuc": [
+{
+"kolon": [
+"MUSTERI",
+"KARGO",
+"TUTAR",
+"SEKIL",
+"BEKLEYEN"
+],
+"satir": [
+[
+"Mavi Fincan Seramik",
+"3",
+"321,38",
+"BEKLE, MAHSUP",
+"150"
+],
+[
+"Defne Kitabevi",
+"4",
+"221,4",
+"MAHSUP",
+"0"
+],
+[
+"Doruk Aslan",
+"1",
+"70",
+"GERI_ODE",
+"0"
+],
+[
+"Ayşe Tunalı",
+"2",
+"69",
+"GERI_ODE",
+"0"
+],
+[
+"Cansu Erol",
+"1",
+"35",
+"GERI_ODE",
+"0"
+],
+[
+"Halil Sezer",
+"1",
+"35",
+"GERI_ODE",
+"0"
+],
+[
+"Anka Elektronik",
+"2",
+"27,45",
+"MAHSUP",
+"0"
+],
+[
+"Esra Bilgin",
+"1",
+"9,5",
+"GERI_ODE",
+"0"
+],
+[
+"Karadeniz Fındık Evi",
+"1",
+"8,55",
+"MAHSUP",
+"0"
+],
+[
+"Toros Zeytin",
+"1",
+"8,55",
+"MAHSUP",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"m",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"22": {
+"ozut": "189b21d8f9b5",
+"sonuc": [
+{
+"kolon": [
+"KIM",
+"ESKI",
+"YENI",
+"ADET"
+],
+"satir": [
+[
+"OGREN",
+"BEKLIYOR",
+"ONAYLANDI",
+"16"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"3": {
+"mesaj": "15 testin hepsi geçti.",
+"ozut": "8431a1f72f0a"
+},
+"5": {
+"mesaj": "13 testin hepsi geçti.",
+"ozut": "6f90dfe48fdb"
+},
+"7": {
+"mesaj": "10 testin hepsi geçti.",
+"ozut": "a60188c322a2"
+},
+"9": {
+"mesaj": "14 testin hepsi geçti.",
+"ozut": "1f890b0ba812"
+}
+}

@@ -30,7 +30,7 @@ CONNECT BY level <= 200000;
 SELECT * FROM arsiv WHERE arsiv_id <= 3;
 ```
 
-`CONNECT BY level <= n` satır üretir ([[16]]. bölüm), `ORA_HASH` de aynı girdiye hep aynı "rastgele" sayıyı verir. Böylece senin tablon benimkiyle aynı olur.
+`CONNECT BY level <= n` satır üretir ([[20]]. bölüm), `ORA_HASH` de aynı girdiye hep aynı "rastgele" sayıyı verir. Böylece senin tablon benimkiyle aynı olur.
 
 ## Oracle nasıl arar?
 

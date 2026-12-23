@@ -64,7 +64,7 @@ ORDER  BY constraint_type, constraint_name;
 
 ### 4. Bu tabloya kim bağlı?
 
-Bir tabloyu silmeden ya da değiştirmeden önce sorulacak soru. Yabancı anahtarın iki ucunu bulmak için `USER_CONSTRAINTS` kendisiyle birleştirilir ([[12]]. bölümdeki self join):
+Bir tabloyu silmeden ya da değiştirmeden önce sorulacak soru. Yabancı anahtarın iki ucunu bulmak için `USER_CONSTRAINTS` kendisiyle birleştirilir ([[10]]. bölümdeki yönetici sorgusu gibi):
 
 ```sahne sube tablosuna bağlı olanlar
 SELECT cocuk.table_name       AS bagli_tablo,

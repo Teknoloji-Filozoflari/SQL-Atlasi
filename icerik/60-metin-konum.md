@@ -197,7 +197,7 @@ kanit: SELECT 'Yalnızca ' || LISTAGG(yorum_id, ', ') FROM yorum WHERE CONTAINS(
 > 3'te ç yerine c var. 4'te ise sorun son harfte: index kelimeleri büyütürken Türkçe kuralını bilmiyor, `geldi` onun için `GELDI`. Bağıran müşterinin yazdığı `GELDİ` başka bir kelime sayılıyor.
 ```
 
-[[4]]. bölümdeki `UPPER('i')` derdinin aynısı. Çözüm, index'e harfleri şapkasız ve noktasız haline indirmesini söylemek. Bunun için bir **lexer** (metni kelimelere bölen parça) ayarı yapılır:
+[[6]]. bölümdeki `UPPER('i')` derdinin aynısı. Çözüm, index'e harfleri şapkasız ve noktasız haline indirmesini söylemek. Bunun için bir **lexer** (metni kelimelere bölen parça) ayarı yapılır:
 
 ```sql ad="ç ile c, İ ile i aynı sayılsın"
 BEGIN

@@ -3498,4 +3498,189 @@ END;');
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 62, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('62.1', 'Kural tablosu', 'NESNE', 'H', 'TAZMINAT_KURAL', NULL, NULL, NULL, 'kontrol_motor.esit(''Kural sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat_kural''), 7);
+---
+DECLARE
+  PROCEDURE sina(p_h VARCHAR2, p_gun NUMBER, p_bek NUMBER) IS
+  BEGIN
+    kontrol_motor.esit(p_h || '', '' || p_gun || '' gün'', kontrol_motor.say(''SELECT SUM(oran) FROM tazminat_kural WHERE hizmet = '''''' || p_h || '''''' AND '' || p_gun || '' BETWEEN gun_alt AND NVL(gun_ust, 999)''), p_bek);
+  END;
+BEGIN
+  sina(''STANDART'', 1, 10); sina(''STANDART'', 3, 25); sina(''STANDART'', 30, 50);
+  sina(''HIZLI'', 1, 25); sina(''HIZLI'', 2, 50); sina(''HIZLI'', 4, 100); sina(''AYNI_GUN'', 1, 100);
+END;
+---
+kontrol_motor.hata_bekle(''Aynı basamak ikinci kez girememeli'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 2, 5, 60)]'', -1);
+---
+kontrol_motor.hata_bekle(''Olmayan hizmet girememeli'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''GECE'', 1, NULL, 50)]'', -2290);
+---
+kontrol_motor.hata_bekle(''Oran 100''''den büyük olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, NULL, 120)]'', -2290);
+---
+kontrol_motor.hata_bekle(''Oran 0 olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, NULL, 0)]'', -2290);
+---
+kontrol_motor.hata_bekle(''gun_ust, gun_alt''''tan küçük olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, 5, 50)]'', -2290);
+---
+kontrol_motor.hata_bekle(''gun_alt 0 olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 0, 0, 50)]'', -2290);
+---
+kontrol_motor.hata_bekle(''Oran boş olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust) VALUES (''HIZLI'', 9, NULL)]'', -1400);');
+  soru('62.2', 'Geciken kargolar', 'NESNE', 'H', 'GECIKEN_KARGO', NULL, NULL, NULL, 'kontrol_motor.esit(''Geciken kargo'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo''), 17);
+---
+kontrol_motor.esit(''LK2600418: 2 gün geç, 140 liranın yüzde 25''''i'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1001''), 35);
+kontrol_motor.esit(''LK2601158: kuruşa yuvarlama'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1021''), 21.38);
+kontrol_motor.esit(''LK2601491: 150 lira sınırı'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1030''), 150);
+kontrol_motor.esit(''LK2601713: hızlı, 1 gün'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1036''), 35);
+kontrol_motor.esit(''gun toplamı'', kontrol_motor.say(''SELECT SUM(gun) FROM geciken_kargo''), 31);
+kontrol_motor.esit(''musteri_id gönderen olmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo k JOIN gonderi g ON g.gonderi_id = k.gonderi_id AND g.gonderen_id = k.musteri_id''), 17);
+---
+kontrol_motor.esit(''BEKLE'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE sekil = ''BEKLE'']''), 1);
+kontrol_motor.esit(''MAHSUP'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE sekil = ''MAHSUP'']''), 10);
+kontrol_motor.esit(''GERI_ODE'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE sekil = ''GERI_ODE'']''), 6);
+---
+UPDATE odeme SET tutar = tutar - 40 WHERE gonderi_id = 1001;
+kontrol_motor.esit(''Ücretin 100 lirası ödenmişse BEKLE'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1001 AND sekil = ''BEKLE'']''), 1);
+INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (999999, 1001, ''KART'', 40, DATE ''2026-03-26'');
+kontrol_motor.esit(''Kalan 40 lira da gelince tek satır, GERI_ODE'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1001 AND sekil = ''GERI_ODE'']''), 1);
+---
+UPDATE tazminat_kural SET oran = 20 WHERE hizmet = ''STANDART'' AND gun_alt = 1;
+kontrol_motor.esit(''Kural değişince tutar da değişmeli'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1002''), 19);');
+  soru('62.3', 'Tazminat tablosu', 'NESNE', 'H', 'TAZMINAT', NULL, NULL, NULL, 'INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1005, 1, 10, 12.5, ''MAHSUP'');
+kontrol_motor.esit(''Varsayılan durum BEKLIYOR'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1005 AND durum = ''BEKLIYOR'']''), 1);
+kontrol_motor.esit(''Tarih kendiliğinden dolmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1005 AND kayit_tarihi > SYSDATE - 1''), 1);
+kontrol_motor.esit(''Numara kendiliğinden gelmeli'', kontrol_motor.say(''SELECT COUNT(tazminat_id) FROM tazminat WHERE gonderi_id = 1005''), 1);
+kontrol_motor.hata_bekle(''Aynı kargo ikinci kez girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1005, 1, 10, 10, ''MAHSUP'')]'', -1);
+---
+kontrol_motor.hata_bekle(''Olmayan kargo girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (99, 1, 10, 10, ''MAHSUP'')]'', -2291);
+---
+kontrol_motor.hata_bekle(''151 lira girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 151, ''MAHSUP'')]'', -2290);
+---
+kontrol_motor.hata_bekle(''0 lira girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 0, ''MAHSUP'')]'', -2290);
+---
+kontrol_motor.hata_bekle(''Bilinmeyen şekil girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 10, ''HEDIYE'')]'', -2290);
+---
+kontrol_motor.hata_bekle(''Bilinmeyen durum girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 10, ''MAHSUP'', ''BELKI'')]'', -2290);
+---
+kontrol_motor.hata_bekle(''Tutar boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, sekil) VALUES (1006, 1, 10, ''MAHSUP'')]'', -1400);');
+  soru('62.4', 'tazminat_pkg', 'NESNE', 'H', 'TAZMINAT_PKG', NULL, NULL, NULL, 'DECLARE
+  n NUMBER; v_once NUMBER := kontrol_motor.say(''SELECT COUNT(*) FROM tazminat'');
+BEGIN
+  tazminat_pkg.olustur(n);
+  kontrol_motor.esit(''İlk çalıştırmada eklenen'', n, 17 - v_once);
+  kontrol_motor.esit(''Tablodaki satır'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat''), 17);
+  kontrol_motor.dogru(''olustur COMMIT ya da ROLLBACK yazmamalı'', DBMS_TRANSACTION.LOCAL_TRANSACTION_ID IS NOT NULL);
+  tazminat_pkg.olustur(n);
+  kontrol_motor.esit(''İkinci çalıştırmada eklenen'', n, 0);
+  kontrol_motor.esit(''Tutarlar view ile aynı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat t JOIN geciken_kargo k ON k.gonderi_id = t.gonderi_id AND k.tutar = t.tutar AND k.sekil = t.sekil''), 17);
+END;
+---
+DECLARE
+  n NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (999999, 1010, ''HAVALE'', 184.5, DATE ''2026-03-26'');
+  tazminat_pkg.olustur(n);
+  kontrol_motor.esit(''Ödemesi gelen 1010 artık MAHSUP'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1010 AND sekil = ''MAHSUP'']''), 1);
+  kontrol_motor.esit(''Bu, yeni kayıt sayılmamalı'', n, 0);
+END;
+---
+DECLARE
+  n NUMBER; v_id NUMBER; v_bekle NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  UPDATE tazminat SET durum = ''BEKLIYOR'' WHERE gonderi_id IN (1001, 1010) AND durum <> ''BEKLIYOR'';
+  UPDATE tazminat SET sekil = ''BEKLE'' WHERE gonderi_id = 1010;
+  SELECT MAX(CASE WHEN gonderi_id = 1001 THEN tazminat_id END), MAX(CASE WHEN gonderi_id = 1010 THEN tazminat_id END) INTO v_id, v_bekle FROM tazminat;
+  tazminat_pkg.onayla(v_id);
+  kontrol_motor.esit(''Onaylanan kayıt'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1001 AND durum = ''ONAYLANDI'']''), 1);
+  kontrol_motor.hata_bekle(''İkinci kez onaylanamaz'', ''BEGIN tazminat_pkg.onayla('' || v_id || ''); END;'', -20620);
+  kontrol_motor.hata_bekle(''Ödemesi gelmemiş olan onaylanamaz'', ''BEGIN tazminat_pkg.onayla('' || v_bekle || ''); END;'', -20620);
+  kontrol_motor.hata_bekle(''Olmayan kayıt'', ''BEGIN tazminat_pkg.onayla(-5); END;'', -20621);
+END;
+---
+DECLARE
+  n NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  kontrol_motor.esit(''Defne Kitabevi''''nin bekleyeni'', tazminat_pkg.bekleyen(1), kontrol_motor.say(q''[SELECT SUM(tutar) FROM geciken_kargo WHERE musteri_id = 1]''));
+  kontrol_motor.esit(''Tazminatı olmayan müşteri'', tazminat_pkg.bekleyen(18), 0);
+  UPDATE tazminat SET durum = ''ODENDI'' WHERE gonderi_id = 1001;
+  kontrol_motor.esit(''Ödenen sayılmamalı (Cansu Erol)'', tazminat_pkg.bekleyen(10), 0);
+END;');
+  soru('62.5', 'İz bırakan trigger', 'NESNE', 'H', 'TRG_TAZMINAT', NULL, NULL, NULL, 'DECLARE
+  n NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  DELETE FROM tazminat_iz;
+  UPDATE tazminat SET durum = ''BEKLIYOR'' WHERE gonderi_id = 1001;
+  DELETE FROM tazminat_iz;
+  UPDATE tazminat SET durum = ''ONAYLANDI'' WHERE gonderi_id = 1001;
+  kontrol_motor.esit(''Durum değişince bir iz'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat_iz WHERE eski = ''BEKLIYOR'' AND yeni = ''ONAYLANDI'' AND kim IS NOT NULL]''), 1);
+  UPDATE tazminat SET tutar = tutar WHERE gonderi_id = 1001;
+  kontrol_motor.esit(''Durum aynı kalırsa iz olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat_iz''), 1);
+  UPDATE tazminat SET durum = ''ODENDI'' WHERE gonderi_id = 1001;
+  kontrol_motor.hata_bekle(''Ödenenin tutarı değişmemeli'', ''BEGIN UPDATE tazminat SET tutar = 1 WHERE gonderi_id = 1001; END;'', -20622);
+  kontrol_motor.hata_bekle(''Ödenenin durumu geri dönmemeli'', q''[BEGIN UPDATE tazminat SET durum = ''BEKLIYOR'' WHERE gonderi_id = 1001; END;]'', -20622);
+  kontrol_motor.hata_bekle(''Ödenen silinememeli'', ''BEGIN DELETE FROM tazminat WHERE gonderi_id = 1001; END;'', -20622);
+END;
+---
+DECLARE
+  n NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  DELETE FROM tazminat WHERE gonderi_id = 1002;
+  kontrol_motor.esit(''Ödenmemiş olan silinebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1002''), 0);
+END;');
+  soru('62.6', 'Şube raporu', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube,
+       COUNT(*)                                       AS teslim,
+       COUNT(k.gonderi_id)                            AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde,
+       NVL(SUM(k.tutar), 0)                           AS tazminat
+FROM   gonderi g
+JOIN   sube s ON s.sube_id = g.cikis_sube_id
+LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+WHERE  g.durum = ''TESLIM''
+GROUP BY ROLLUP (s.ad)
+ORDER BY GROUPING(s.ad), tazminat DESC, sube', NULL);
+  yanlis('62.6', 1, '`LEFT JOIN` yerine `JOIN` kullanılmış: yalnızca geciken kargolar sayılıyor, yüzde hep 100.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
+FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+WHERE g.durum = ''TESLIM'' GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC, sube');
+  yanlis('62.6', 2, 'Teslim edilmemiş kargolar da sayılmış. Payda yalnızca `TESLIM` olanlar olmalı.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
+FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC, sube');
+  yanlis('62.6', 3, '`TOPLAM` satırı en altta değil. Sıralamaya önce `GROUPING(s.ad)` yaz.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
+FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+WHERE g.durum = ''TESLIM'' GROUP BY ROLLUP (s.ad) ORDER BY tazminat DESC, sube');
+  soru('62.7', 'Gece işi', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''İş kurulmuş ve açık mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND enabled = ''TRUE'']''), 1);
+kontrol_motor.esit(''olustur çağrılıyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND UPPER(job_action) LIKE ''%OLUSTUR%'']''), 1);
+kontrol_motor.esit(''COMMIT var mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND UPPER(job_action) LIKE ''%COMMIT%'']''), 1);
+---
+DECLARE
+  v_kural VARCHAR2(4000); v_ilk TIMESTAMP WITH TIME ZONE; v_iki TIMESTAMP WITH TIME ZONE;
+BEGIN
+  SELECT MAX(repeat_interval) INTO v_kural FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'';
+  DBMS_SCHEDULER.EVALUATE_CALENDAR_STRING(v_kural, TIMESTAMP ''2026-03-26 12:00:00 +03:00'', TIMESTAMP ''2026-03-26 12:00:00 +03:00'', v_ilk);
+  DBMS_SCHEDULER.EVALUATE_CALENDAR_STRING(v_kural, TIMESTAMP ''2026-03-26 12:00:00 +03:00'', v_ilk, v_iki);
+  kontrol_motor.esit(''26 Mart öğleden sonraki ilk çalışma'', TO_CHAR(v_ilk, ''YYYY-MM-DD HH24:MI''), ''2026-03-27 02:30'');
+  kontrol_motor.esit(''Ondan sonraki'', TO_CHAR(v_iki, ''YYYY-MM-DD HH24:MI''), ''2026-03-28 02:30'');
+END;');
+  soru('62.8', 'Muhasebenin rolü', 'NESNE', 'H', 'TAZMINAT_PKG', NULL, NULL, NULL, 'kontrol_motor.esit(''tazminat ve geciken_kargo okunuyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege = ''READ'' AND table_name IN (''TAZMINAT'', ''GECIKEN_KARGO'')]''), 2);
+kontrol_motor.esit(''Paket çalıştırılabiliyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege = ''EXECUTE'' AND table_name = ''TAZMINAT_PKG'']''), 1);
+kontrol_motor.esit(''Fazladan yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege NOT IN (''READ'', ''EXECUTE'')]''), 0);');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
