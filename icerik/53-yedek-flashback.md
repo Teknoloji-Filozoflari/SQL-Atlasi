@@ -16,7 +16,7 @@ Cuma akşamı biri `WHERE` yazmayı unuttu ve bütün fiyatlar sıfır oldu. Ya 
 
 ## Geçmişe bakmak
 
-[[27]]. bölümde Oracle'ın değişen satırın eski halini **undo**'da tuttuğunu görmüştük. Flashback query o eski hali sorgulamana izin verir. Önce bir tablo ve geri dönebileceğimiz bir **restore point**, yani yer imi:
+[[26]]. bölümde Oracle'ın değişen satırın eski halini **undo**'da tuttuğunu görmüştük. Flashback query o eski hali sorgulamana izin verir. Önce bir tablo ve geri dönebileceğimiz bir **restore point**, yani yer imi:
 
 ```sql
 CREATE TABLE fiyat_listesi ENABLE ROW MOVEMENT AS SELECT * FROM tarife;

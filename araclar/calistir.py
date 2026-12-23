@@ -35,7 +35,8 @@ hatalar = []
 
 
 def baglan(kul=KUL, par=PAR):
-    c = oracledb.connect(user=kul, password=par, dsn=DSN)
+    # DBeaver gibi: kapanan sorgu sunucuda da kapanır (açık kalırsa database link kapatılamıyor)
+    c = oracledb.connect(user=kul, password=par, dsn=DSN, stmtcachesize=0)
     with c.cursor() as k:
         for n in NLS:
             k.execute(n)
@@ -71,7 +72,7 @@ def yaz(v):
         return f"{v.type.name}({', '.join(str(yaz(x)) for x in (v.aslist() if v.type.iscollection else [getattr(v, a.name) for a in v.type.attributes]))})"
     if isinstance(v, bytes):
         return v.hex().upper()
-    return str(v)
+    return str(v).rstrip("\x00")
 
 
 def tip(d):
@@ -367,6 +368,8 @@ def blok_kos(b, blok, c, c2):
         if "goster" in sec:
             return dict(calismadi=True)
         sonuclar = []
+        if "kapat" in sec:
+            c2.kapat(sec["kapat"])
         bag = c2(sec["oturum"]) if "oturum" in sec else c
         komutlar = icerik.komutlara_bol(blok["kod"])
         for i, komut in enumerate(komutlar):
@@ -450,6 +453,12 @@ def bolum_kos(b):
                 raise ValueError(f"bilinmeyen oturum: {ad}")
             baska[ad] = baglan() if ad == "2" else baglan("system", os.environ.get("ATLAS_YONETICI_PAROLA", "atlas")) if ad == "yonetici" else baglan(*ad.split(":", 1))
         return baska[ad]
+
+    def kapat(kullanicilar):
+        # sql kapat=ali,veli: bu kullanıcıların açık bağlantılarını kapatır (DBeaver'da bağlantıyı kapatmanın karşılığı)
+        for ad in [x for x in baska if x.split(":")[0] in kullanicilar.split(",")]:
+            baska.pop(ad).close()
+    c2.kapat = kapat
 
     def birak():
         for x in [c, *baska.values()]:

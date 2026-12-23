@@ -3117,4 +3117,77 @@ WHERE bitis BETWEEN DATE ''2026-03-22'' AND DATE ''2026-03-28'' ORDER BY bitis')
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 54, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('54.1', 'Banka dosyasındaki temiz satırlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT dekont,
+       TO_NUMBER(tutar, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') AS tutar,
+       TO_DATE(tarih, ''DD/MM/YYYY'') AS tarih
+FROM   odev_54_banka
+WHERE  tutar IS NOT NULL
+AND    tarih IS NOT NULL
+AND    VALIDATE_CONVERSION(tutar AS NUMBER, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') = 1
+AND    VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1', NULL);
+  yanlis('54.1', 1, 'Boş tutarı temiz saymak', 'SELECT dekont, TO_NUMBER(tutar, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') AS tutar, TO_DATE(tarih, ''DD/MM/YYYY'') AS tarih
+FROM odev_54_banka
+WHERE VALIDATE_CONVERSION(tutar AS NUMBER, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') = 1
+AND VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1');
+  yanlis('54.1', 2, 'Nokta ile virgülü ters çevirmek', 'SELECT dekont, TO_NUMBER(REPLACE(tutar, '','', '''') DEFAULT NULL ON CONVERSION ERROR, ''999999999D99'', q''[NLS_NUMERIC_CHARACTERS=''.,'']'') AS tutar, TO_DATE(tarih, ''DD/MM/YYYY'') AS tarih
+FROM odev_54_banka
+WHERE tutar IS NOT NULL AND VALIDATE_CONVERSION(REPLACE(tutar, '','', '''') AS NUMBER, ''999999999D99'', q''[NLS_NUMERIC_CHARACTERS=''.,'']'') = 1
+AND VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1');
+  soru('54.2', 'Dosyanın tarifini sen yaz', 'NESNE', 'H', 'ODEV_54_KUR', NULL, NULL, NULL, 'kontrol_motor.esit(''External table mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_external_tables WHERE table_name = ''ODEV_54_KUR'']''), 1);
+kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_54_kur''), 3);
+kontrol_motor.esit(''Türkçe harfler yerinde'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_kur WHERE ad IN (''Amerikan Doları'', ''İngiliz Sterlini'')]''), 2);');
+  soru('54.3', 'Tekrar gelen dosya', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Bayi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_54_bayi''), 4);
+kontrol_motor.esit(''B1 yeni limit'', kontrol_motor.say(q''[SELECT limit_tl FROM odev_54_bayi WHERE kod = ''B1'']''), 6500);
+kontrol_motor.esit(''B2 olduğu gibi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = ''B2'' AND unvan = ''Boran Market'' AND limit_tl = 7500]''), 1);
+kontrol_motor.esit(''B3 duruyor'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = ''B3'']''), 1);
+kontrol_motor.esit(''B4 eklendi'', kontrol_motor.say(q''[SELECT limit_tl FROM odev_54_bayi WHERE kod = ''B4'']''), 2250.5);');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 55, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('55.1', 'Şikayetler kendi şubesine', 'NESNE', 'H', 'ODEV_55_KURAL', NULL, NULL, NULL, 'kontrol_motor.esit(''Şikayet sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet WHERE '' || odev_55_kural(''OGREN'', ''SIKAYET'')), 3);
+kontrol_motor.esit(''Başka şube sızmıyor'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet s JOIN gonderi g USING (gonderi_id) WHERE g.cikis_sube_id NOT IN (4, 7) AND '' || odev_55_kural(''OGREN'', ''SIKAYET'')), 0);
+kontrol_motor.dogru(''Kullanıcı adı metnin içinde sabit değil'', INSTR(UPPER(odev_55_kural(''OGREN'', ''SIKAYET'')), ''SESSION_USER'') > 0);');
+  soru('55.2', 'Parola denemesi yapan kim?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT adres, MAX(pencerede) AS en_cok
+FROM   (SELECT adres,
+               COUNT(*) OVER (PARTITION BY adres ORDER BY zaman
+                              RANGE BETWEEN INTERVAL ''10'' MINUTE PRECEDING AND CURRENT ROW) AS pencerede
+        FROM   odev_55_giris
+        WHERE  kod = 1017)
+GROUP  BY adres
+HAVING MAX(pencerede) >= 5', NULL);
+  yanlis('55.2', 1, 'Günün toplamına bakmak', 'SELECT adres, COUNT(*) AS en_cok FROM odev_55_giris WHERE kod = 1017 GROUP BY adres HAVING COUNT(*) >= 5');
+  yanlis('55.2', 2, 'Saat başlarına bölmek', 'SELECT adres, MAX(n) AS en_cok FROM (SELECT adres, TRUNC(zaman, ''HH24'') s, COUNT(*) n FROM odev_55_giris WHERE kod = 1017 GROUP BY adres, TRUNC(zaman, ''HH24'')) GROUP BY adres HAVING MAX(n) >= 5');
+  yanlis('55.2', 3, 'Başarılı girişleri de saymak', 'SELECT adres, MAX(p) AS en_cok FROM (SELECT adres, COUNT(*) OVER (PARTITION BY adres ORDER BY zaman RANGE BETWEEN INTERVAL ''10'' MINUTE PRECEDING AND CURRENT ROW) p FROM odev_55_giris) GROUP BY adres HAVING MAX(p) >= 5');
+  soru('55.3', 'Aynı kişi, her yerde aynı takma ad', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Takma adlar'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT tc) FROM odev_55_hasta WHERE tc IN (''K0001'', ''K0002'', ''K0003'')]''), 3);
+kontrol_motor.esit(''Gerçek ad kalmadı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_hasta WHERE ad <> tc]''), 0);
+kontrol_motor.esit(''Zuhal iki tabloda da aynı kişi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0003'']''), 2);
+kontrol_motor.esit(''Randevular yerinde'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc''), 4);
+kontrol_motor.esit(''Eşleme tablosu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE table_name = ''ODEV_55_ESLEME'']''), 0);');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

@@ -1,0 +1,821 @@
+{
+"1": {
+"ozut": "0ca93df23d29",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "49ddb45cae02",
+"sonuc": [
+{
+"adet": 0
+}
+]
+},
+"12": {
+"ozut": "843f226f8571",
+"sonuc": [
+{
+"hata": "ORA-28115: kuralda onay seçeneği ihlali var"
+}
+]
+},
+"14": {
+"ozut": "c80509922299",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "006d95ac6605",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "869cc32ff791",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "b2cba30028aa",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"ALICI_AD",
+"DURUM",
+"UCRET"
+],
+"satir": [
+[
+"1056",
+"Ege Taş",
+"DAGITIMDA",
+null
+],
+[
+"1048",
+"Lale Bulut",
+"DAGITIMDA",
+null
+],
+[
+"1046",
+"Hale Orhan",
+"TESLIM",
+null
+],
+[
+"1044",
+"Taner Koç",
+"TESLIM",
+null
+],
+[
+"1042",
+"Rüzgar Tan",
+"TESLIM",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"21": {
+"ozut": "d1e865018231",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"adet": 0
+},
+{
+"tamam": true
+}
+]
+},
+"23": {
+"cikti": [
+"     KARGO",
+"----------",
+"        10",
+"",
+"SELECT COUNT(*) FROM ogren.musteri",
+"                           *",
+"ERROR at line 1:",
+"ORA-00942: table or view \"OGREN\".\"MUSTERI\" does not exist",
+"Help: https://docs.oracle.com/error-help/db/ora-00942/"
+],
+"ozut": "20143a5d9ce5"
+},
+"25": {
+"ozut": "8e95412ac0b5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "2b1bf4fadb20",
+"sonuc": [
+{
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"TELEFON"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi",
+"*** ** 01"
+],
+[
+"2",
+"Mavi Fincan Seramik",
+"*** ** 02"
+],
+[
+"3",
+"Toros Zeytin",
+"*** ** 03"
+],
+[
+"4",
+"Anka Elektronik",
+"*** ** 04"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 18
+}
+]
+},
+"3": {
+"ozut": "f6ad6e3f6418",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"ozut": "642b090cf520",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"TELEFON"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"*** ** 08"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"32": {
+"ozut": "c69e422b2b64",
+"sonuc": [
+{
+"hata": "ORA-28081: Yetersiz yetki. Komut düzeltilen bir nesneyi referans gösteriyor."
+}
+]
+},
+"34": {
+"ozut": "ca5ad289be48",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"36": {
+"ozut": "050858ac79ca",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"TIP",
+"SEHIR",
+"TELEFON",
+"EPOSTA",
+"KAYIT_TARIHI"
+],
+"satir": [
+[
+"1",
+"Firma 0001",
+"KURUMSAL",
+"İstanbul",
+"0500 565 01 00",
+"musteri1@test.example",
+"2019-01-01"
+],
+[
+"2",
+"Firma 0002",
+"KURUMSAL",
+"İzmir",
+"0500 511 02 00",
+"musteri2@test.example",
+"2020-01-01"
+],
+[
+"3",
+"Firma 0003",
+"KURUMSAL",
+"Adana",
+"0500 328 03 00",
+null,
+"2020-01-01"
+],
+[
+"4",
+"Firma 0004",
+"KURUMSAL",
+"Ankara",
+"0500 384 04 00",
+"musteri4@test.example",
+"2018-01-01"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"38": {
+"ozut": "2c6b7843adb4",
+"sonuc": [
+{
+"kolon": [
+"BULUNAN_NUMARA"
+],
+"satir": [
+[
+"0532 000 00 08"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"4": {
+"ozut": "fbf4c2046e3c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"40": {
+"ozut": "e453bc10543c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"42": {
+"ozut": "517977d33630",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"ADET"
+],
+"satir": [
+[
+"9"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"43": {
+"cikti": [
+"ERROR:",
+"ORA-01017: invalid credential or not authorized; logon denied",
+"SP2-0751: Unable to connect to Oracle.  Exiting SQL*Plus"
+],
+"ozut": "95205d316a02"
+},
+"44": {
+"ozut": "25704287a9fd",
+"sonuc": [
+{
+"kolon": [
+"DBUSERNAME",
+"ACTION_NAME",
+"OBJECT_NAME",
+"RETURN_CODE",
+"SQL_TEXT"
+],
+"satir": [
+[
+"KADIKOY",
+"LOGON",
+null,
+"1017",
+null
+],
+[
+"OGREN",
+"SELECT",
+"SIKAYET",
+"0",
+"SELECT COUNT(*) AS adet FROM sikayet"
+],
+[
+"OGREN",
+"UPDATE",
+"CALISAN",
+"0",
+"UPDATE calisan SET maas = maas + 1000 WHERE calisan_id = 111"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"46": {
+"ozut": "d9118865bc7d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"48": {
+"ozut": "fe0ca0ed1701",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SEHIR"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"İstanbul"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"50": {
+"ozut": "f4fccc0d7cbb",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"51": {
+"ozut": "ffb229991a37",
+"sonuc": [
+{
+"kolon": [
+"SQL_TEXT"
+],
+"satir": [
+[
+"SELECT AD,SEHIR FROM OGREN.MUSTERI WHERE MUSTERI_ID=:\"SYS_B_0\""
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"53": {
+"ozut": "9cb4326af63b",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SEHIR"
+],
+"satir": [
+[
+"Minik Adımlar Oyuncak",
+"İstanbul"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"54": {
+"ozut": "f61da9fe1e6e",
+"sonuc": [
+{
+"hata": "ORA-47605: SQL Güvenlik Duvarı ihlali"
+}
+]
+},
+"56": {
+"ozut": "c53d2349e627",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"58": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "5e3ea79a23bc"
+},
+"59": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "e87a6012fac4",
+"sonuc": {
+"kolon": [
+"ADRES",
+"EN_COK"
+],
+"satir": [
+[
+"10.0.0.66",
+"8"
+],
+[
+"10.0.0.70",
+"5"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+},
+"6": {
+"ozut": "aadf6ca7f3f4",
+"sonuc": [
+{
+"kolon": [
+"CIKIS_SUBE_ID",
+"ADET"
+],
+"satir": [
+[
+"4",
+"16"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"60": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "5daa3ee9a169"
+},
+"8": {
+"adimlar": [
+[
+{
+"ad": "gonderi, ilk satırlar",
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1001",
+"7",
+"TESLIM"
+]
+},
+{
+"h": [
+"1002",
+"8",
+"TESLIM"
+]
+},
+{
+"h": [
+"1003",
+"4",
+"TESLIM"
+]
+},
+{
+"h": [
+"1004",
+"8",
+"TESLIM"
+]
+},
+{
+"h": [
+"1005",
+"6",
+"TESLIM"
+]
+},
+{
+"h": [
+"1006",
+"6",
+"TESLIM"
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Hangi satırlar kaldı",
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1001",
+"7",
+"TESLIM"
+],
+"t": "sil"
+},
+{
+"h": [
+"1002",
+"8",
+"TESLIM"
+],
+"t": "sil"
+},
+{
+"h": [
+"1003",
+"4",
+"TESLIM"
+],
+"t": "tut"
+},
+{
+"h": [
+"1004",
+"8",
+"TESLIM"
+],
+"t": "sil"
+},
+{
+"h": [
+"1005",
+"6",
+"TESLIM"
+],
+"t": "sil"
+},
+{
+"h": [
+"1006",
+"6",
+"TESLIM"
+],
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Kadıköy'ün ekranı",
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+{
+"h": [
+"TESLIM",
+"13"
+]
+},
+{
+"h": [
+"DAGITIMDA",
+"1"
+]
+},
+{
+"h": [
+"YOLDA",
+"1"
+]
+},
+{
+"h": [
+"IADE",
+"1"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "21e9d2bd2df6"
+}
+}

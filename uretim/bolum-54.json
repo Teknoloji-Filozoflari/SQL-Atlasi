@@ -1,0 +1,724 @@
+{
+"1": {
+"cikti": [],
+"ozut": "8c8efc025476"
+},
+"11": {
+"ozut": "ef00158111ab",
+"sonuc": [
+{
+"kolon": [
+"KOD",
+"UNVAN",
+"SEHIR"
+],
+"satir": [
+[
+"F001",
+"Çýnar Kýrtasiye",
+"Ýzmir"
+],
+[
+"F002",
+"Güneþ Optik",
+"Muðla"
+],
+[
+"F003",
+"Iþýk; Avize ve Lamba",
+"Þanlýurfa"
+],
+[
+"F004",
+"Þahin Lastik",
+"Ordu"
+],
+[
+"F005",
+"Dað Evi Mobilya",
+"Iðdýr"
+],
+[
+"F006",
+"Ülkü Eczanesi",
+"Muþ"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"14": {
+"ozut": "bba868d9e9bd",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"15": {
+"adimlar": [
+[
+{
+"ad": "flamingo_dosya",
+"kolon": [
+"KOD",
+"UNVAN",
+"BAKIYE",
+"KAYIT"
+],
+"satir": [
+{
+"h": [
+"F001",
+"Çınar Kırtasiye",
+"1.250,50",
+"14.03.2024"
+]
+},
+{
+"h": [
+"F002",
+"Güneş Optik",
+"0",
+"02.11.2023"
+]
+},
+{
+"h": [
+"F003",
+"Işık; Avize ve Lamba",
+"318,75",
+"27.01.2025"
+]
+},
+{
+"h": [
+"F004",
+"Şahin Lastik",
+"belli değil",
+"09.06.2024"
+]
+},
+{
+"h": [
+"F005",
+"Dağ Evi Mobilya",
+"2.040",
+"31.02.2025"
+]
+},
+{
+"h": [
+"F006",
+"Ülkü Eczanesi",
+null,
+"18.09.2024"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Çevrilmiş sütunlar",
+"kolon": [
+"KOD",
+"BAKIYE",
+"BAKIYE_N",
+"KAYIT",
+"KAYIT_T"
+],
+"satir": [
+{
+"h": [
+"F001",
+"1.250,50",
+"1250,5",
+"14.03.2024",
+"2024-03-14"
+]
+},
+{
+"h": [
+"F002",
+"0",
+"0",
+"02.11.2023",
+"2023-11-02"
+]
+},
+{
+"h": [
+"F003",
+"318,75",
+"318,75",
+"27.01.2025",
+"2025-01-27"
+]
+},
+{
+"h": [
+"F004",
+"belli değil",
+null,
+"09.06.2024",
+"2024-06-09"
+],
+"t": "sil"
+},
+{
+"h": [
+"F005",
+"2.040",
+"2040",
+"31.02.2025",
+null
+],
+"t": "sil"
+},
+{
+"h": [
+"F006",
+null,
+null,
+"18.09.2024",
+"2024-09-18"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"m",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Karar",
+"kolon": [
+"KOD",
+"BAKIYE",
+"KAYIT",
+"NEDEN"
+],
+"satir": [
+{
+"h": [
+"F001",
+"1.250,50",
+"14.03.2024",
+null
+],
+"t": "tut"
+},
+{
+"h": [
+"F002",
+"0",
+"02.11.2023",
+null
+],
+"t": "tut"
+},
+{
+"h": [
+"F003",
+"318,75",
+"27.01.2025",
+null
+],
+"t": "tut"
+},
+{
+"h": [
+"F004",
+"belli değil",
+"09.06.2024",
+"bakiye sayı değil"
+],
+"t": "sil"
+},
+{
+"h": [
+"F005",
+"2.040",
+"31.02.2025",
+"böyle bir tarih yok"
+],
+"t": "sil"
+},
+{
+"h": [
+"F006",
+null,
+"18.09.2024",
+null
+],
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+],
+"ozut": "73124098671c"
+},
+"17": {
+"ozut": "eb7eb64ea3f2",
+"sonuc": [
+{
+"adet": 6
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"KOD",
+"UNVAN",
+"SEHIR",
+"BAKIYE",
+"KAYIT"
+],
+"satir": [
+[
+"F001",
+"Çınar Kırtasiye",
+"İzmir",
+"1250,5",
+"2024-03-14"
+],
+[
+"F002",
+"Güneş Optik",
+"Muğla",
+"0",
+"2023-11-02"
+],
+[
+"F003",
+"Işık; Avize ve Lamba",
+"Şanlıurfa",
+"318,75",
+"2025-01-27"
+],
+[
+"F006",
+"Ülkü Eczanesi",
+"Muş",
+null,
+"2024-09-18"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 4
+},
+{
+"kolon": [
+"KOD",
+"SATIR",
+"NEDEN"
+],
+"satir": [
+[
+"F004",
+"F004;Şahin Lastik;Ordu;belli değil;09.06.2024",
+"bakiye sayı değil"
+],
+[
+"F005",
+"F005;Dağ Evi Mobilya;Iğdır;2.040;31.02.2025",
+"böyle bir tarih yok"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"2": {
+"ozut": "0e1148a466a8",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"cikti": [],
+"ozut": "233d6db3e0f6"
+},
+"23": {
+"cikti": [
+"Commit point reached - logical record count 6",
+"Table FLAMINGO_MUSTERI:",
+"  4 Rows successfully loaded.",
+"çıkış kodu: 2"
+],
+"ozut": "a8b5598dd02e"
+},
+"24": {
+"cikti": [
+"Record 4: Rejected - Error on table FLAMINGO_MUSTERI, column BAKIYE.",
+"ORA-01722: unable to convert string value containing 'b' to a number:",
+"ORA-03302: (ORA-01722 details) invalid string value: belli değil",
+"Help: https://docs.oracle.com/error-help/db/ora-01722/",
+"--",
+"Record 5: Rejected - Error on table FLAMINGO_MUSTERI, column KAYIT.",
+"ORA-01839: date not valid for month specified",
+"Help: https://docs.oracle.com/error-help/db/ora-01839/",
+"",
+"--- yüklenmeyen satır sayısı:",
+"2"
+],
+"ozut": "da0e8eb77be6"
+},
+"26": {
+"cikti": [
+"Starting \"OGREN\".\"SYS_EXPORT_TABLE_01\":  ogren/********@//localhost/FREEPDB1 parfile=teslim.par",
+"Processing object type TABLE_EXPORT/TABLE/TABLE_DATA",
+"Processing object type TABLE_EXPORT/TABLE/TABLE",
+"Processing object type TABLE_EXPORT/TABLE/COMMENT",
+"Processing object type TABLE_EXPORT/TABLE/CONSTRAINT/CONSTRAINT",
+"Processing object type TABLE_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT",
+". . exported \"OGREN\".\"GONDERI\"                            15.6 KB      43 rows",
+". . exported \"OGREN\".\"HAREKET\"                            13.5 KB     226 rows",
+"Master table \"OGREN\".\"SYS_EXPORT_TABLE_01\" successfully loaded/unloaded",
+"Dump file set for OGREN.SYS_EXPORT_TABLE_01 is:",
+"  /opt/oracle/oradata/takas/teslim.dmp",
+"Job \"OGREN\".\"SYS_EXPORT_TABLE_01\" successfully completed at Wed Dec 23 20:35:05 2026 elapsed 0 00:00:14"
+],
+"ozut": "9d842fb37530"
+},
+"28": {
+"cikti": [
+"CREATE TABLE \"OGREN\".\"HAREKET\"",
+"   (    \"HAREKET_ID\" NUMBER(10,0),",
+"        \"GONDERI_ID\" NUMBER(8,0) NOT NULL ENABLE,",
+"        \"SUBE_ID\" NUMBER(4,0) NOT NULL ENABLE,",
+"        \"ISLEM\" VARCHAR2(10 BYTE) NOT NULL ENABLE,",
+"        \"ZAMAN\" DATE NOT NULL ENABLE",
+"   ) PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255",
+" NOCOMPRESS LOGGING",
+"constraint komutu sayısı: 9"
+],
+"ozut": "322483b6d3f6"
+},
+"30": {
+"cikti": [
+"Master table \"OGREN\".\"SYS_IMPORT_TABLE_01\" successfully loaded/unloaded",
+"Starting \"OGREN\".\"SYS_IMPORT_TABLE_01\":  ogren/********@//localhost/FREEPDB1 directory=takas dumpfile=teslim.dmp nologfile=yes tables=gonderi remap_table=gonderi:gonderi_teslim exclude=constraint,index,ref_constraint",
+"Processing object type TABLE_EXPORT/TABLE/TABLE",
+"Processing object type TABLE_EXPORT/TABLE/TABLE_DATA",
+". . imported \"OGREN\".\"GONDERI_TESLIM\"                     15.6 KB      43 rows",
+"Processing object type TABLE_EXPORT/TABLE/COMMENT",
+"Job \"OGREN\".\"SYS_IMPORT_TABLE_01\" successfully completed at Wed Dec 23 20:35:20 2026 elapsed 0 00:00:04"
+],
+"ozut": "f36778497810"
+},
+"31": {
+"ozut": "30dd57534ee5",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"TESLIM",
+"43"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"33": {
+"ozut": "966baeed95fa",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"34": {
+"cikti": [
+"Starting \"SYSTEM\".\"SYS_EXPORT_TABLE_01\":  system/********@//localhost/FREEPDB1 directory=takas dumpfile=sema.dmp logfile=sema.log reuse_dumpfiles=yes flashback_time=systimestamp tables=ogren.sube,ogren.calisan,ogren.musteri,ogren.gonderi exclude=statistics",
+". . exported \"OGREN\".\"GONDERI\"                              17 KB      60 rows",
+". . exported \"OGREN\".\"CALISAN\"                            10.7 KB      26 rows",
+". . exported \"OGREN\".\"MUSTERI\"                             9.1 KB      18 rows",
+". . exported \"OGREN\".\"SUBE\"                                7.9 KB      10 rows",
+"Job \"SYSTEM\".\"SYS_EXPORT_TABLE_01\" successfully completed at Wed Dec 23 20:35:36 2026 elapsed 0 00:00:13",
+"Starting \"SYSTEM\".\"SYS_IMPORT_FULL_01\":  system/********@//localhost/FREEPDB1 directory=takas dumpfile=sema.dmp logfile=sema_al.log remap_schema=ogren:leylek_test",
+". . imported \"LEYLEK_TEST\".\"GONDERI\"                        17 KB      60 rows",
+". . imported \"LEYLEK_TEST\".\"CALISAN\"                      10.7 KB      26 rows",
+". . imported \"LEYLEK_TEST\".\"MUSTERI\"                       9.1 KB      18 rows",
+". . imported \"LEYLEK_TEST\".\"SUBE\"                          7.9 KB      10 rows",
+"Job \"SYSTEM\".\"SYS_IMPORT_FULL_01\" successfully completed at Wed Dec 23 20:35:44 2026 elapsed 0 00:00:04"
+],
+"ozut": "5a837f2d0d76"
+},
+"36": {
+"ozut": "cd9fc9cf23ae",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+}
+]
+},
+"38": {
+"ozut": "1e9d82e87f33",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"TAKIP_NO",
+"GERCEK",
+"TEST"
+],
+"satir": [
+[
+"1003",
+"LK2600492",
+"189",
+"199"
+],
+[
+"1007",
+"LK2600640",
+"220",
+"230"
+]
+],
+"tip": [
+"s",
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"4": {
+"ozut": "ae01947cf302",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"40": {
+"ozut": "cd4cc6996b86",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"41": {
+"ozut": "727dde03d44e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"43": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "b0421a88332e",
+"sonuc": {
+"kolon": [
+"DEKONT",
+"TUTAR",
+"TARIH"
+],
+"satir": [
+[
+"B-01",
+"1250,5",
+"2026-03-24"
+],
+[
+"B-02",
+"95",
+"2026-03-25"
+],
+[
+"B-06",
+"1480,75",
+"2026-03-26"
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 3
+}
+},
+"44": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "a61dd65694b8"
+},
+"45": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "7a3e848f2291"
+},
+"5": {
+"cikti": [
+"takip_no;alici;durum;ucret",
+"LK2600418;Umay Çelik;TESLIM;140,00",
+"LK2600455;Filiz Akın;TESLIM;95,00",
+"LK2600492;Lale Bulut;TESLIM;189,00",
+"61 /opt/oracle/oradata/takas/kargolar.csv"
+],
+"ozut": "0c77b4aac841"
+},
+"7": {
+"ozut": "6560dabf6d00",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "ff820a51d0c2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"KOD",
+"UNVAN",
+"SEHIR",
+"BAKIYE",
+"KAYIT"
+],
+"satir": [
+[
+"F001",
+"Çınar Kırtasiye",
+"İzmir",
+"1.250,50",
+"14.03.2024"
+],
+[
+"F002",
+"Güneş Optik",
+"Muğla",
+"0",
+"02.11.2023"
+],
+[
+"F003",
+"Işık; Avize ve Lamba",
+"Şanlıurfa",
+"318,75",
+"27.01.2025"
+],
+[
+"F004",
+"Şahin Lastik",
+"Ordu",
+"belli değil",
+"09.06.2024"
+],
+[
+"F005",
+"Dağ Evi Mobilya",
+"Iğdır",
+"2.040",
+"31.02.2025"
+],
+[
+"F006",
+"Ülkü Eczanesi",
+"Muş",
+null,
+"18.09.2024"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+}
+}
