@@ -189,7 +189,7 @@ def satir_ici(m):
 
     m = re.sub(r"`([^`]+)`", lambda e: koy(f"<code>{k(e.group(1))}</code>"), m)
     m = k(m, quote=False)
-    m = re.sub(r"\[\[(\d+)(?:\|([^\]]+))?\]\]", lambda e: koy(f'<a href="#/{e.group(1)}">{e.group(2) or e.group(1) + ". bölüm"}</a>'), m)
+    m = re.sub(r"\[\[(\d+)(?:\|([^\]]+))?\]\]", lambda e: koy(f'<a href="#bolum-{e.group(1)}">{e.group(2) or e.group(1) + ". bölüm"}</a>'), m)
     m = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda e: koy(f'<a href="{e.group(2)}" target="_blank" rel="noopener">{e.group(1)}</a>'), m)
     m = re.sub(r"\{(\d+[a-z]*)\+\}", lambda e: koy(f'<span class="surum" title="Oracle {e.group(1)} ve sonrasında var">{e.group(1)}+</span>'), m)
     m = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", m)
@@ -377,7 +377,7 @@ def alistirma_html(b, a, r):
     basla = baslangic(a)
     cozum = a["cozum"]
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
-    return (f'<section class="soru" id="s{a["no"]}" data-soru="{a["no"]}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
+    return (f'<section class="soru" id="soru-{a["no"].replace(".", "-")}" data-soru="{a["no"]}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
             f'{metin_html(a["soru"])}{haz}{kod_kutusu(basla) if basla else ""}{bek}{ip}'
             f'<details><summary>Çözüm</summary>{kod_kutusu(cozum)}{ac}</details>'
             f'<div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol(\'{a["no"]}\');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol(\'{a["no"]}\');">Kopyala</button>'
@@ -541,8 +541,8 @@ def sayfa_yaz(bolumler):
             b = var.get(no)
             if b:
                 soru = [a["no"] for a in b["bloklar"] if a["tur"] == "alistirma"]
-                satir.append(f'<li><a href="#/{no}" data-no="{no}"><span class="no">{no}</span><span>{satir_ici(ad)}</span></a></li>')
-                msatir.append(f'<li><a href="#/{no}" data-no="{no}" data-sorular="{" ".join(soru)}"><span class="no">{no}</span><span class="ad">{satir_ici(ad)}<small>{satir_ici(b["ozet"])}</small></span><span class="kac"></span></a></li>')
+                satir.append(f'<li><a href="#bolum-{no}" data-no="{no}"><span class="no">{no}</span><span>{satir_ici(ad)}</span></a></li>')
+                msatir.append(f'<li><a href="#bolum-{no}" data-no="{no}" data-sorular="{" ".join(soru)}"><span class="no">{no}</span><span class="ad">{satir_ici(ad)}<small>{satir_ici(b["ozet"])}</small></span><span class="kac"></span></a></li>')
             else:
                 satir.append(f'<li class="yok"><span><span class="no">{no}</span><span>{satir_ici(ad)}</span></span></li>')
                 msatir.append(f'<li class="yok"><span><span class="no">{no}</span><span class="ad">{satir_ici(ad)}</span><span class="kac">hazırlanıyor</span></span></li>')
@@ -553,10 +553,10 @@ def sayfa_yaz(bolumler):
         b = var[no]
         yol = KOK / "uretim" / f"bolum-{no:02d}.json"
         uretim = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
-        once = f'<a href="#/{sirali[i-1]}" class="onceki"><small>Önceki</small>{satir_ici(var[sirali[i-1]]["ad"])}</a>' if i else "<span></span>"
-        sonra = f'<a href="#/{sirali[i+1]}" class="sonraki"><small>Sıradaki</small>{satir_ici(var[sirali[i+1]]["ad"])}</a>' if i + 1 < len(sirali) else "<span></span>"
+        once = f'<a href="#bolum-{sirali[i-1]}" class="onceki"><small>Önceki</small>{satir_ici(var[sirali[i-1]]["ad"])}</a>' if i else "<span></span>"
+        sonra = f'<a href="#bolum-{sirali[i+1]}" class="sonraki"><small>Sıradaki</small>{satir_ici(var[sirali[i+1]]["ad"])}</a>' if i + 1 < len(sirali) else "<span></span>"
         kisim = next(ks["ad"] for ks in kisimlar if any(x["no"] == no for x in ks["konular"]))
-        govde.append(f'<article class="bolum" id="bolum-{no}" data-no="{no}" data-ad="{k(b["ad"], True)}" hidden><header><p class="yer"><a href="#/">Konular</a> / {k(kisim)}</p>'
+        govde.append(f'<article class="bolum" id="bolum-{no}" data-no="{no}" data-ad="{k(b["ad"], True)}" hidden><header><p class="yer"><a href="#ana">Konular</a> / {k(kisim)}</p>'
                      f'<h1>{satir_ici(b["ad"])}</h1><p class="ozet">{satir_ici(b["ozet"])}</p></header>{bolum_html(b, uretim, surumler)}<nav class="gec">{once}{sonra}</nav></article>')
     kahraman = ""
     hb = var.get(PROJE.get("vitrin_bolum"))
@@ -566,7 +566,7 @@ def sayfa_yaz(bolumler):
         r = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
         if blok:
             kahraman = sahne_html(blok, r.get(str(blok["sira"])), "vitrin")
-    sayi = dict(bolum=len([n for n in sirali if n]), soru=sum(1 for b in bolumler for x in b["bloklar"] if x["tur"] == "alistirma"))
+    sayi = dict(bolum=len(sirali), soru=sum(1 for b in bolumler for x in b["bloklar"] if x["tur"] == "alistirma"))
     kalip = (SAYFA / "sayfa.html").read_text(encoding="utf-8")
     degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
                     KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), MENU="\n".join(menu), HARITA="\n".join(harita), BOLUMLER="\n".join(govde),
