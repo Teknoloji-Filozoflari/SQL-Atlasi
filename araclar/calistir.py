@@ -3,6 +3,8 @@
 
 Kullanım:  python3 araclar/calistir.py [bölüm no ...]
 Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATLAS_PAROLA
+           ATLAS_YONETICI_PAROLA (SYSTEM parolası, varsayılan atlas): oturum=yonetici blokları için
+           ATLAS_KUTU (Docker kutusunun adı, varsayılan ora): komut blokları bunun içinde çalışır
 Gerekli:   python3 -m pip install oracledb
 """
 import datetime
@@ -11,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 import oracledb
@@ -30,8 +33,8 @@ NLS = [f"ALTER SESSION SET NLS_LANGUAGE='{DIL.split('/')[0]}'",
 hatalar = []
 
 
-def baglan():
-    c = oracledb.connect(user=KUL, password=PAR, dsn=DSN)
+def baglan(kul=KUL, par=PAR):
+    c = oracledb.connect(user=kul, password=par, dsn=DSN)
     with c.cursor() as k:
         for n in NLS:
             k.execute(n)
@@ -335,6 +338,26 @@ def alistirma_kos(c, b, a):
     return son
 
 
+def komut_kos(b, blok):
+    """komut bloğu: Docker kutusunun içindeki kabukta çalışır, ekrana yazdığı kaydedilir."""
+    sec = blok["sec"]
+    if "goster" in sec:
+        return dict(calismadi=True)
+    s = subprocess.run(["docker", "exec", "-i", os.environ.get("ATLAS_KUTU", "ora"), "bash", "-l"], input=blok["kod"] + "\n",
+                       capture_output=True, text=True, timeout=600)
+    cikti = [x.rstrip() for x in (s.stdout + s.stderr).split("\n")]
+    if s.returncode and "hata" not in sec:
+        bildir(b, blok, f"komut {s.returncode} ile bitti:\n" + "\n".join(cikti[-15:]))
+    if "atla" in sec:
+        cikti = [x for x in cikti if not re.search(sec["atla"], x)]
+    while cikti and not cikti[-1]:
+        cikti.pop()
+    while cikti and not cikti[0]:
+        cikti.pop(0)
+    n = int(sec.get("satir", 40))
+    return dict(cikti=cikti[:n] + (["..."] if len(cikti) > n else []))
+
+
 def blok_kos(b, blok, c, c2):
     """Bir bloğu çalıştırır; sayfada gösterilecek sonucu verir."""
     if blok["tur"] == "sql":
@@ -342,7 +365,7 @@ def blok_kos(b, blok, c, c2):
         if "goster" in sec:
             return dict(calismadi=True)
         sonuclar = []
-        bag = c2() if sec.get("oturum") == "2" else c
+        bag = c2(sec["oturum"]) if "oturum" in sec else c
         komutlar = icerik.komutlara_bol(blok["kod"])
         for i, komut in enumerate(komutlar):
             s = kos(bag, komut, int(sec.get("satir", 10)))
@@ -354,6 +377,8 @@ def blok_kos(b, blok, c, c2):
         if "hata" in sec and not any("hata" in s or "derleme" in s for s in sonuclar):
             bildir(b, blok, "hata bekleniyordu, çıkmadı: " + blok["kod"][:100])
         return dict(sonuc=sonuclar)
+    if blok["tur"] == "komut":
+        return komut_kos(b, blok)
     if blok["tur"] == "sahne":
         ana = kos(c, blok["sorgu"])
         if "hata" in ana:
@@ -415,12 +440,14 @@ def ozut(blok):
 
 def bolum_kos(b):
     sifirla()
-    c, ikinci = baglan(), []
+    c, baska = baglan(), {}
 
-    def c2():
-        if not ikinci:
-            ikinci.append(baglan())
-        return ikinci[0]
+    def c2(ad="2"):
+        if ad not in baska:
+            if ad not in ("2", "yonetici") and ":" not in ad:
+                raise ValueError(f"bilinmeyen oturum: {ad}")
+            baska[ad] = baglan() if ad == "2" else baglan("system", os.environ.get("ATLAS_YONETICI_PAROLA", "atlas")) if ad == "yonetici" else baglan(*ad.split(":", 1))
+        return baska[ad]
 
     with c.cursor() as k:
         for komut in icerik.komutlara_bol(uret.katalog_sql([b])):
@@ -431,7 +458,7 @@ def bolum_kos(b):
         s = blok_kos(b, blok, c, c2)
         if s is not None:
             sonuc[str(blok["sira"])] = dict(s, ozut=ozut(blok))
-    for x in [c] + ikinci:
+    for x in [c, *baska.values()]:
         try:
             x.rollback()
             x.close()

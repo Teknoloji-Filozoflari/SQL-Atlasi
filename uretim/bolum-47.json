@@ -1,0 +1,565 @@
+{
+"1": {
+"ozut": "32d3a788b477",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "91c9c862fefc",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 60000
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "677f90dd1afe",
+"plan": [
+{
+"blok": 247,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 247,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 247,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 60000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "GUNLUK_YUKLEME",
+"no": 2,
+"suzgec": null,
+"tah": 1,
+"ust": 1
+}
+],
+"satir": 1
+},
+"13": {
+"ozut": "4e3ed9efd809",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"NUM_ROWS",
+"STALE_STATS"
+],
+"satir": [
+[
+"60000",
+"NO"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "20c8adc6c75a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"YONTEM",
+"BELLEKTEKI_SORGU",
+"KB"
+],
+"satir": [
+[
+"değer metne yapıştırıldı",
+"200",
+"7763"
+],
+[
+"değer değişkenle verildi",
+"1",
+"39"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"17": {
+"ozut": "b78cc480a030",
+"sonuc": [
+{
+"cikti": [
+"TESLIM  3282 blok",
+"KAYIP   3282 blok"
+],
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "2b786a3834a4",
+"plan": [
+{
+"blok": 4158,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 195800,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 4158,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 195800,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": null,
+"tah": 195800,
+"ust": 0
+},
+{
+"blok": 690,
+"bol": null,
+"d": 2,
+"erisim": "DURUM='TESLIM'",
+"ger": 195800,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_DURUM_IX",
+"no": 2,
+"suzgec": null,
+"tah": 195800,
+"ust": 1
+}
+],
+"satir": 195800
+},
+"23": {
+"ozut": "1289ea2b1d50",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"PLAN_TABLE_OUTPUT"
+],
+"satir": [
+[
+"Plan hash value: 3008640531"
+],
+[
+" "
+],
+[
+"-----------------------------------"
+],
+[
+"| Id  | Operation         | Name  |"
+],
+[
+"-----------------------------------"
+],
+[
+"|   0 | SELECT STATEMENT  |       |"
+],
+[
+"|   1 |  TABLE ACCESS FULL| ARSIV |"
+],
+[
+"-----------------------------------"
+],
+[
+" "
+],
+[
+"Hint Report (identified by operation id / Query Block Name / Object Alias):"
+],
+[
+"Total hints for statement: 1 (N - Unresolved (1))"
+],
+[
+"---------------------------------------------------------------------------"
+],
+[
+" "
+],
+[
+"   1 -  SEL$1"
+],
+[
+"         N -  INDEX(arsiv arsiv_durum_ix)"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 15
+}
+]
+},
+"25": {
+"ozut": "b253214da3f9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"PLAN_TABLE_OUTPUT"
+],
+"satir": [
+[
+"Plan hash value: 1110183304"
+],
+[
+" "
+],
+[
+"--------------------------------------------------------------"
+],
+[
+"| Id  | Operation                           | Name           |"
+],
+[
+"--------------------------------------------------------------"
+],
+[
+"|   0 | SELECT STATEMENT                    |                |"
+],
+[
+"|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| ARSIV          |"
+],
+[
+"|   2 |   INDEX RANGE SCAN                  | ARSIV_DURUM_IX |"
+],
+[
+"--------------------------------------------------------------"
+],
+[
+" "
+],
+[
+"Hint Report (identified by operation id / Query Block Name / Object Alias):"
+],
+[
+"Total hints for statement: 1 (E - Syntax error (1))"
+],
+[
+"---------------------------------------------------------------------------"
+],
+[
+" "
+],
+[
+"   1 -  SEL$1"
+],
+[
+"         E -  INDEKS"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 16
+}
+]
+},
+"27": {
+"mesaj": "1 testin hepsi geçti.",
+"ozut": "8c4c360be250"
+},
+"28": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "380e0346a33e"
+},
+"29": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "5b4b1b72888d"
+},
+"3": {
+"ozut": "9d82f411ade2",
+"sonuc": [
+{
+"kolon": [
+"NUM_ROWS",
+"BLOCKS",
+"AVG_ROW_LEN",
+"STALE_STATS"
+],
+"satir": [
+[
+"200000",
+"3338",
+"112",
+"NO"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"COLUMN_NAME",
+"NUM_DISTINCT",
+"NUM_NULLS",
+"HISTOGRAM"
+],
+"satir": [
+[
+"NOTLAR",
+"1",
+"0",
+"NONE"
+],
+[
+"DURUM",
+"3",
+"0",
+"NONE"
+],
+[
+"SUBE_ID",
+"6",
+"0",
+"NONE"
+],
+[
+"UCRET",
+"41",
+"0",
+"NONE"
+],
+[
+"MUSTERI_ID",
+"5000",
+"0",
+"NONE"
+],
+[
+"KABUL_TARIHI",
+"194848",
+"0",
+"NONE"
+],
+[
+"TAKIP_NO",
+"199536",
+"0",
+"NONE"
+],
+[
+"ARSIV_ID",
+"200000",
+"0",
+"NONE"
+],
+[
+"FIS_NO",
+"200000",
+"0",
+"NONE"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"m"
+],
+"toplam": 9
+}
+]
+},
+"5": {
+"ozut": "c8dd0310746b",
+"plan": [
+{
+"blok": 3283,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 200,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3283,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 200,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": "DURUM='KAYIP'",
+"tah": 66667,
+"ust": 0
+}
+],
+"satir": 200
+},
+"7": {
+"ozut": "b0692d053b99",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"IADE",
+"4000"
+],
+[
+"KAYIP",
+"200"
+],
+[
+"TESLIM",
+"195800"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"8": {
+"ozut": "c735177b43b9",
+"plan": [
+{
+"blok": 205,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 200,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 205,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 200,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": null,
+"tah": 200,
+"ust": 0
+},
+{
+"blok": 5,
+"bol": null,
+"d": 2,
+"erisim": "DURUM='KAYIP'",
+"ger": 200,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_DURUM_IX",
+"no": 2,
+"suzgec": null,
+"tah": 200,
+"ust": 1
+}
+],
+"satir": 200
+}
+}

@@ -1,0 +1,485 @@
+{
+"10": {
+"ozut": "e3ab2f8ff140",
+"plan": [
+{
+"blok": 3360,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3360,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 3360,
+"bol": "1 - 1048575",
+"d": 2,
+"erisim": null,
+"ger": 3410,
+"islem": "PARTITION RANGE ALL",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": 2000,
+"ust": 1
+},
+{
+"blok": 3360,
+"bol": "1 - 1048575",
+"d": 3,
+"erisim": null,
+"ger": 3410,
+"islem": "TABLE ACCESS FULL",
+"kez": 60,
+"nesne": "ARSIV_AYLIK",
+"no": 3,
+"suzgec": "TO_CHAR(INTERNAL_FUNCTION(KABUL_TARIHI),'YYYY-MM')='2024-03'",
+"tah": 2000,
+"ust": 2
+}
+],
+"satir": 1
+},
+"13": {
+"ozut": "7feadf026fd7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"PARTITION_NAME",
+"HIGH_VALUE"
+],
+"satir": [
+[
+"P_MARMARA",
+"'Marmara'"
+],
+[
+"SYS_P919",
+"'İç Anadolu'"
+],
+[
+"SYS_P920",
+"'Ege'"
+],
+[
+"SYS_P921",
+"'Akdeniz'"
+],
+[
+"SYS_P922",
+"'Karadeniz'"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+},
+"15": {
+"ozut": "c40b419d63a0",
+"sonuc": [
+{
+"cikti": [
+"DELETE:         381 KB kayıt",
+"DROP PARTITION: 8 KB kayıt"
+],
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "b69d68fe5815",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"INDEX_NAME",
+"PARTITIONED",
+"STATUS"
+],
+"satir": [
+[
+"ARSIV_AYLIK_MUSTERI_IX",
+"YES",
+"N/A"
+],
+[
+"ARSIV_AYLIK_FIS_IX",
+"NO",
+"UNUSABLE"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"19": {
+"ozut": "6274cc156a65",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"INDEX_NAME",
+"PARTITIONED",
+"STATUS"
+],
+"satir": [
+[
+"ARSIV_AYLIK_MUSTERI_IX",
+"YES",
+"N/A"
+],
+[
+"ARSIV_AYLIK_FIS_IX",
+"NO",
+"VALID"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"21": {
+"ozut": "d0f6f7a89b3d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1000
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"TABLODA",
+"YAN_TABLODA"
+],
+"satir": [
+[
+"1000",
+"0"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"23": {
+"ozut": "2c5f7096525a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"PARTITION_POSITION",
+"HIGH_VALUE"
+],
+"satir": [
+[
+"1",
+"TO_DATE(' 2022-01-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"2",
+"TO_DATE(' 2023-01-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"3",
+"TO_DATE(' 2024-01-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"4",
+"TO_DATE(' 2025-01-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"5",
+"TO_DATE(' 2026-01-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+}
+]
+},
+"25": {
+"ozut": "5271345b4137",
+"sonuc": [
+{
+"hata": "ORA-14402: güncelleme bölümü anahtar sütunu bölüm değişikliğine neden oldu"
+}
+]
+},
+"27": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "5115e8f91cc7"
+},
+"28": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "7f54c03643b4"
+},
+"29": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "b337e2c8cc0e"
+},
+"3": {
+"ozut": "8818eade8d28",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "b6c9abbbe343",
+"sonuc": [
+{
+"kolon": [
+"PARTITION_NAME",
+"PARTITION_POSITION",
+"HIGH_VALUE"
+],
+"satir": [
+[
+"P_2021_01",
+"1",
+"TO_DATE(' 2021-02-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"SYS_P860",
+"2",
+"TO_DATE(' 2021-03-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"SYS_P861",
+"3",
+"TO_DATE(' 2021-04-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"SYS_P862",
+"4",
+"TO_DATE(' 2021-05-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+],
+[
+"SYS_P863",
+"5",
+"TO_DATE(' 2021-06-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 60
+},
+{
+"kolon": [
+"MART_2024"
+],
+"satir": [
+[
+"3410"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "cef8290126b1",
+"plan": [
+{
+"blok": 3282,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 3410,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 2,
+"suzgec": "(KABUL_TARIHI>=DATE '2024-03-01' AND KABUL_TARIHI<DATE '2024-04-01')",
+"tah": 3410,
+"ust": 1
+}
+],
+"satir": 1
+},
+"8": {
+"ozut": "c7168ad1d728",
+"plan": [
+{
+"blok": 57,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 57,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 57,
+"bol": "39",
+"d": 2,
+"erisim": null,
+"ger": 3410,
+"islem": "PARTITION RANGE SINGLE",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": 3410,
+"ust": 1
+},
+{
+"blok": 57,
+"bol": "39",
+"d": 3,
+"erisim": null,
+"ger": 3410,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV_AYLIK",
+"no": 3,
+"suzgec": null,
+"tah": 3410,
+"ust": 2
+}
+],
+"satir": 1
+}
+}

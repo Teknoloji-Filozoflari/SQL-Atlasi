@@ -201,6 +201,9 @@ def bolum_oku(yol):
         elif dil in ("sql", "plsql"):
             _, sec = _anahtarlar(ilk)
             b["bloklar"].append(dict(tur="sql", dil=dil, sec=sec, kod=govde.rstrip("\n")))
+        elif dil == "komut":
+            _, sec = _anahtarlar(ilk)
+            b["bloklar"].append(dict(tur="komut", sec=sec, kod=govde.rstrip("\n")))
         elif dil in ("metin", ""):
             b["bloklar"].append(dict(tur="duz", kod=govde.rstrip("\n")))
         else:

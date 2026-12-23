@@ -299,18 +299,29 @@ def sonuc_html(s):
     return "".join(p)
 
 
-def kod_kutusu(kod, ek="", surum=None):
+def kod_kutusu(kod, ek="", surum=None, etiket="", duz=False):
     ch = f'<span class="surum" title="Oracle {surum} ve sonrasında çalışır">{surum}+</span>' if surum else ""
+    if etiket:
+        ch = f'<span class="nerede">{satir_ici(etiket)}</span>' + ch
     return (f'<div class="kod {ek}"><div class="kod-ust">{ch}<button type="button" class="kopya">Kopyala</button></div>'
-            f"<pre><code>{renkli(kod)}</code></pre></div>")
+            f"<pre><code>{k(kod) if duz else renkli(kod)}</code></pre></div>")
 
 
 def sql_html(blok, r, surum):
     ic = "".join(sonuc_html(s) for s in (r or {}).get("sonuc", []))
-    ust = kod_kutusu(blok["kod"], "", surum)
+    oturum = str(blok["sec"].get("oturum", "2"))
+    ust = kod_kutusu(blok["kod"], "", surum, "" if oturum == "2" else ("SYSTEM" if oturum == "yonetici" else oturum.split(":")[0]) + " bağlantısında")
     ad = blok["sec"].get("ad")
     bas = f'<p class="kod-ad">{satir_ici(ad)}</p>' if ad else ""
     return f'<div class="calisan">{bas}{ust}{f"<div class=sonuc>{ic}</div>" if ic else ""}</div>'
+
+
+def komut_html(blok, r):
+    ad = blok["sec"].get("ad")
+    bas = f'<p class="kod-ad">{satir_ici(ad)}</p>' if ad else ""
+    cikti = (r or {}).get("cikti")
+    ic = f'<div class="sonuc"><pre class="cikti komut-cikti">{k(chr(10).join(cikti))}</pre></div>' if cikti else ""
+    return f'<div class="calisan">{bas}{kod_kutusu(blok["kod"], "", None, "komut satırında", True)}{ic}</div>'
 
 
 def sahne_html(blok, r, kimlik):
@@ -360,7 +371,8 @@ def plan_html(blok, r, kimlik):
     sira = {no: i + 1 for i, (no, _) in enumerate(blok["adimlar"])}
     g = ""
     for x in plan:
-        ek = f' <span class="plan-bol">partition {k(x["bol"])}</span>' if x.get("bol") else ""
+        bol = {"ROW LOCATION": "", "1 - 1048575": "hepsi"}.get(x.get("bol"), x.get("bol"))
+        ek = f' <span class="plan-bol">parça {k(bol)}</span>' if bol else ""
         g += (f'<tr data-n="{x["no"]}"><td class="plan-sira">{sira.get(x["no"], "")}</td>'
               f'<td class="plan-islem"><span style="padding-left:{x["d"] * 1.25:g}em">{k(x["islem"])}{" <b>" + k(x["nesne"]) + "</b>" if x["nesne"] else ""}{ek}</span></td>'
               + "".join(f'<td class="s">{bin_ayir(x[a])}</td>' for a in ("tah", "ger", "kez", "blok")) + "</tr>")
@@ -428,6 +440,8 @@ def bolum_html(b, uretim, surumler):
             p.append(f'<pre class="tek">{k(blok["kod"])}</pre>')
         elif t == "sql":
             p.append(sql_html(blok, r, surumler.get(f"{b['no']}.{blok['sira']}")))
+        elif t == "komut":
+            p.append(komut_html(blok, r))
         elif t in ("sahne", "iz", "plan"):
             sahne += 1
             p.append(dict(sahne=sahne_html, iz=iz_html, plan=plan_html)[t](blok, r, f"b{b['no']}-sahne{sahne}"))

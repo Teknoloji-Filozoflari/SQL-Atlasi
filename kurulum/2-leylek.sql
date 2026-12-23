@@ -2842,4 +2842,47 @@ kontrol_motor.dogru(''Yeni index kullanılmalı'', kontrol_motor.plan_metni(q''[
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 47, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('47.1', 'Yüklemeden sonra', 'NESNE', 'H', 'ODEV_47_YUKLEME', NULL, NULL, NULL, 'kontrol_motor.esit(''Oracle''''ın bildiği satır sayısı'', kontrol_motor.say(q''[SELECT num_rows FROM user_tab_statistics WHERE table_name = ''ODEV_47_YUKLEME'']''), 25000);');
+  soru('47.2', 'Dengesiz sütun', 'NESNE', 'H', 'ODEV_47_TALEP', NULL, NULL, NULL, 'kontrol_motor.dogru(''oncelik sütununda histogram olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_col_statistics WHERE table_name = ''ODEV_47_TALEP'' AND column_name = ''ONCELIK'' AND histogram <> ''NONE'']'') = 1);
+kontrol_motor.dogru(''Index kullanılmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM odev_47_talep WHERE oncelik = ''ACIL'']'') LIKE ''%INDEX RANGE SCAN ODEV_47_TALEP_IX%'');');
+  soru('47.3', 'Dinlenmeyen hint', 'NESNE', 'H', 'YENI_TALEPLER', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM yeni_talepler''), 10000);
+kontrol_motor.dogru(''Index kullanılmalı'', kontrol_motor.plan_metni(''SELECT * FROM yeni_talepler'') LIKE ''%INDEX RANGE SCAN ODEV_47_IS_IX%'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 48, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('48.1', 'Kargoları aylara böl', 'NESNE', 'H', 'ODEV_48_GONDERI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_gonderi''), 60);
+kontrol_motor.esit(''Bölünmüş mü'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_part_tables WHERE table_name = ''ODEV_48_GONDERI'' AND interval IS NOT NULL]''), 1);
+kontrol_motor.esit(''Mart 2026 parçasındaki kargolar'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_48_gonderi PARTITION FOR (DATE ''2026-03-15'')]''), kontrol_motor.say(q''[SELECT COUNT(*) FROM gonderi WHERE kabul_tarihi >= DATE ''2026-03-01'' AND kabul_tarihi < DATE ''2026-04-01'']''));');
+  soru('48.2', 'Tek parça oku', 'NESNE', 'H', 'AGUSTOS_2024', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM agustos_2024''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv_aylik PARTITION FOR (DATE ''2024-08-15'')]''));
+kontrol_motor.dogru(''Tek parça okunmalı'', kontrol_motor.plan_metni(''SELECT * FROM agustos_2024'') LIKE ''%PARTITION RANGE SINGLE%'');');
+  soru('48.3', 'Eski yılı at, index''i koru', 'NESNE', 'H', 'ODEV_48_LOG', NULL, NULL, NULL, 'kontrol_motor.esit(''2023''''ten kalan satır'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_48_log WHERE zaman >= DATE ''2023-01-01'' AND zaman < DATE ''2024-01-01'']''), 0);
+kontrol_motor.esit(''Kalan toplam satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_log''), 10350);
+kontrol_motor.esit(''Index kullanılabilir mi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE index_name = ''ODEV_48_LOG_IX'' AND status = ''VALID'']''), 1);');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
