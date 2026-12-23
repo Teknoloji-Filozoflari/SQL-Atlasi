@@ -303,6 +303,7 @@ def kod_kutusu(kod, ek="", surum=None, etiket="", duz=False):
     ch = f'<span class="surum" title="Oracle {surum} ve sonrasında çalışır">{surum}+</span>' if surum else ""
     if etiket:
         ch = f'<span class="nerede">{satir_ici(etiket)}</span>' + ch
+        ek += " etiketli"
     return (f'<div class="kod {ek}"><div class="kod-ust">{ch}<button type="button" class="kopya">Kopyala</button></div>'
             f"<pre><code>{k(kod) if duz else renkli(kod)}</code></pre></div>")
 

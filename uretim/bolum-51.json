@@ -1,0 +1,393 @@
+{
+"1": {
+"ozut": "c9400d8a2ad5",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "822f17995c15",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "9ee99d325a4a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"TAKIP_NO",
+"DURUM",
+"SOZ_TARIHI",
+"TESLIM_TARIHI"
+],
+"satir": [
+[
+"LK2600418",
+"TESLIM",
+"2026-01-09",
+"2026-01-11 12:50"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "1e1f5b47b7a8",
+"sonuc": [
+{
+"hata": "ORA-41900: \"SELECT\".\"OGREN\" üzerinde eksik TAKIP_EKRANI yetkisi"
+}
+]
+},
+"16": {
+"ozut": "190f7773ecf9",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "eab84964d56e",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"TESLIM",
+"43"
+],
+[
+"IADE",
+"5"
+],
+[
+"YOLDA",
+"5"
+],
+[
+"DAGITIMDA",
+"4"
+],
+[
+"KABUL",
+"3"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"19": {
+"ozut": "083f80c9cc52",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "aa25c7746acd",
+"sonuc": [
+{
+"derleme": [
+"YOLDAKI_KARGO 4. satır: PL/SQL: ORA-00942:  \"OGREN\".\"TAKIP_EKRANI\" tablo veya görüntü mevcut değil",
+"YOLDAKI_KARGO 4. satır: PL/SQL: SQL Statement ignored"
+],
+"tamam": true
+}
+]
+},
+"22": {
+"ozut": "378f90b5b8d8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"23": {
+"ozut": "4da092ba43eb",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"YOLDAKI_KARGO"
+],
+"satir": [
+[
+"5"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"25": {
+"ozut": "07c3e95293e1",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"27": {
+"ozut": "6e51ea477d03",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"29": {
+"cikti": [
+"ORA-01017: invalid credential or not authorized; logon denied",
+"ORA-01017: invalid credential or not authorized; logon denied",
+"ORA-01017: invalid credential or not authorized; logon denied",
+"ORA-28000: The account is locked; login denied."
+],
+"ozut": "810678f8262c"
+},
+"3": {
+"cikti": [
+"ERROR:",
+"ORA-01045: Login denied. User CAGRI does not have CREATE SESSION privilege."
+],
+"ozut": "f8b5f4f98725"
+},
+"31": {
+"ozut": "54c483bfa641",
+"sonuc": [
+{
+"kolon": [
+"USERNAME",
+"ACCOUNT_STATUS",
+"PROFILE"
+],
+"satir": [
+[
+"CAGRI",
+"LOCKED(TIMED)",
+"CAGRI_PROFILI"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "f05c5104c975",
+"sonuc": [
+{
+"kolon": [
+"PRIVILEGE"
+],
+"satir": [
+[
+"ALTER SESSION"
+],
+[
+"CREATE ANALYTIC VIEW"
+],
+[
+"CREATE ASSERTION"
+],
+[
+"CREATE ATTRIBUTE DIMENSION"
+],
+[
+"CREATE CLUSTER"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 32
+}
+]
+},
+"34": {
+"ozut": "de74d62ace2e",
+"sonuc": [
+{
+"kolon": [
+"GRANTEE",
+"TABLE_NAME",
+"PRIVILEGE",
+"GRANTABLE"
+],
+"satir": [
+[
+"CAGRI",
+"TAKIP_EKRANI",
+"READ",
+"NO"
+],
+[
+"CAGRI_ROLU",
+"TAKIP_EKRANI",
+"READ",
+"NO"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"36": {
+"ozut": "0a4e6f5bc713",
+"sonuc": [
+{
+"cikti": [
+"Bir oturum kapatıldı"
+],
+"tamam": true
+}
+]
+},
+"37": {
+"ozut": "7826fb428bcd",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"38": {
+"ozut": "322399155435",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"40": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "7f25e4d137e5"
+},
+"41": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "4ff9ae67ebc5"
+},
+"42": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "f9677c5fa9a1",
+"sonuc": {
+"kolon": [
+"YETKI",
+"YOL"
+],
+"satir": [
+[
+"CREATE SESSION",
+"SUBE_MUDURU>GISE>TEMEL"
+],
+[
+"CREATE SESSION",
+"SUBE_MUDURU>RAPOR>TEMEL"
+],
+[
+"INSERT ON GONDERI",
+"SUBE_MUDURU>GISE"
+],
+[
+"READ ON GONDERI",
+"SUBE_MUDURU>RAPOR"
+],
+[
+"UPDATE ON CALISAN",
+"SUBE_MUDURU"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 5
+}
+},
+"5": {
+"ozut": "2a2d10cd6fc5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "e550a3332c5c",
+"sonuc": [
+{
+"hata": "ORA-00942:  \"OGREN\".\"GONDERI\" tablo veya görüntü mevcut değil"
+}
+]
+}
+}

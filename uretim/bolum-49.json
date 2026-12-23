@@ -1,0 +1,457 @@
+{
+"10": {
+"ozut": "28d30ac42c97",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "d129a9750ae9",
+"sonuc": [
+{
+"kolon": [
+"BEKLEYEN_IS",
+"OLAY",
+"SINIF",
+"BEKLETEN",
+"CUMLE"
+],
+"satir": [
+[
+"GECE_ZAMMI",
+"enq: TX - row lock contention",
+"Application",
+"bu pencere",
+"UPDATE GONDERI SET UCRET = UCRET * 1.1 WHERE GONDERI_ID = 1001"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "339902d7bebd",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "0b4362e16996",
+"sonuc": [
+{
+"kolon": [
+"BEKLEYEN"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "2035c2cfe6d0",
+"sonuc": [
+{
+"kolon": [
+"IS_ADI",
+"NEREDE",
+"YAKLASIK_SANIYE"
+],
+"satir": [
+[
+"KARGO_PROGRAMI",
+"işlemcide",
+"6"
+],
+[
+"GECE_ZAMMI",
+"enq: TX - row lock contention",
+"5"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"20": {
+"ozut": "7a158eed6206",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"22": {
+"ozut": "281c1da86f6f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"cikti": [
+"SELECT COUNT(*)",
+"FROM",
+" ARSIV WHERE MUSTERI_ID = :B1",
+"call     count       cpu    elapsed       disk      query    current        rows",
+"------- ------  -------- ---------- ---------- ---------- ----------  ----------",
+"Parse        1      0.00       0.00          0          0          0           0",
+"Execute    100      0.00       0.00          0          0          0           0",
+"Fetch      100      0.87       0.88          0     328200          0         100",
+"------- ------  -------- ---------- ---------- ---------- ----------  ----------",
+"total      201      0.88       0.88          0     328200          0         100",
+"Misses in library cache during parse: 1",
+"Misses in library cache during execute: 1",
+"Optimizer mode: ALL_ROWS",
+"Parsing user id: 137     (recursive depth: 1)",
+"Number of plan statistics captured: 1",
+"Rows (1st) Rows (avg) Rows (max)  Row Source Operation",
+"---------- ---------- ----------  ---------------------------------------------------",
+"         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=9170 us starts=1 direct read=0 direct write=0)",
+"        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=4892 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)"
+],
+"ozut": "c525f71d57bc"
+},
+"27": {
+"ozut": "7ed7c41164e2",
+"sonuc": [
+{
+"cikti": [
+"Önce: 984600 blok, 2800 ms",
+"Sonra: 625 blok, 0 ms"
+],
+"tamam": true
+}
+]
+},
+"29": {
+"ozut": "f118599c7324",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "3d6a4f6b6889",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"ozut": "40deb009a943",
+"plan": [
+{
+"blok": 3283,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 200,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3283,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 200,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": "DURUM='KAYIP'",
+"tah": 66667,
+"ust": 0
+}
+],
+"satir": 200
+},
+"32": {
+"ozut": "17cca03e7f55",
+"sonuc": [
+{
+"cikti": [
+"ATLAS_KAYIP hazır"
+],
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "d0bb4c490d9c",
+"plan": [
+{
+"blok": 205,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 200,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 205,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 200,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": null,
+"tah": 66667,
+"ust": 0
+},
+{
+"blok": 5,
+"bol": null,
+"d": 2,
+"erisim": "DURUM='KAYIP'",
+"ger": 200,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_DURUM_IX",
+"no": 2,
+"suzgec": null,
+"tah": 66667,
+"ust": 1
+}
+],
+"satir": 200
+},
+"35": {
+"ozut": "999b3c4b9d87",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"37": {
+"ozut": "d799f27a4385",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"39": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "46fa8196d9dc",
+"sonuc": {
+"kolon": [
+"SQL_ID",
+"TEK_MS",
+"PAY"
+],
+"satir": [
+[
+"7fk2m9xq41abc",
+"7,5",
+"40,4"
+],
+[
+"g4u1ndq8e0r5p",
+"38",
+"27,2"
+],
+[
+"b1zz80ptr5w0n",
+"92000",
+"20,6"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+},
+"40": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "e3b654ccdaef",
+"sonuc": {
+"kolon": [
+"SID",
+"KIM",
+"BEKLEYEN"
+],
+"satir": [
+[
+"47",
+"Gişe Kadıköy",
+"3"
+],
+[
+"22",
+"Gişe Çankaya",
+"1"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 2
+}
+},
+"41": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "ddb2b3b9ea1c",
+"sonuc": {
+"kolon": [
+"SQL_ID",
+"NEREDE",
+"SANIYE",
+"PAY"
+],
+"satir": [
+[
+"b1zz80ptr5w0n",
+"direct path read temp",
+"16",
+"64"
+],
+[
+"g4u1ndq8e0r5p",
+"enq: TX - row lock contention",
+"11",
+"73"
+],
+[
+"7fk2m9xq41abc",
+"işlemci",
+"29",
+"73"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+},
+"42": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "ad948f44d8e2"
+},
+"5": {
+"ozut": "fe89d1adff48",
+"sonuc": [
+{
+"kolon": [
+"CALISMA",
+"TOPLAM_MS",
+"TEK_MS",
+"TEK_BLOK",
+"CUMLE"
+],
+"satir": [
+[
+"300",
+"2765",
+"9,22",
+"3282",
+"SELECT COUNT(*) FROM ARSIV WHERE MUSTERI_ID ="
+],
+[
+"1",
+"225",
+"224,51",
+"3365",
+"SELECT COUNT(*) FROM (SELECT SUM(UCRET) OVER "
+],
+[
+"5000",
+"16",
+"0",
+"2",
+"SELECT FIYAT FROM TARIFE WHERE HIZMET = 'HIZL"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"8": {
+"ozut": "6d05e9e13029",
+"sonuc": [
+{
+"adet": 1
+}
+]
+}
+}

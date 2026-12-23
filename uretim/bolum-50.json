@@ -1,0 +1,412 @@
+{
+"10": {
+"ozut": "e21d11b60fc2",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "9eb84bd1fdf3",
+"sonuc": [
+{
+"cikti": [
+"1. okuma: 56 blok gerekti, 21 tanesi diskten geldi",
+"2. okuma: 6 blok gerekti, 0 tanesi diskten geldi"
+],
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "867c7ae1f8f3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 5000
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"KIRLI_BLOK"
+],
+"satir": [
+[
+"160"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "a6b2e87904b8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "fbc7417090a3",
+"sonuc": [
+{
+"kolon": [
+"KIRLI_BLOK"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"19": {
+"cikti": [
+"ORACLE instance shut down.",
+"ORACLE instance started.",
+"",
+"Total System Global Area 1603452272 bytes",
+"Fixed Size\t\t    5086576 bytes",
+"Variable Size\t\t  671088640 bytes",
+"Database Buffers\t  922746880 bytes",
+"Redo Buffers\t\t    4530176 bytes",
+"Database mounted.",
+"Database opened.",
+"",
+"MESAJ",
+"----------------------------------------",
+"commit edildi",
+"",
+"",
+"Table dropped."
+],
+"ozut": "4a7bca5c76c4"
+},
+"21": {
+"ozut": "3a2577992a09",
+"sonuc": [
+{
+"kolon": [
+"NAME",
+"VALUE",
+"OTURUMDA",
+"SISTEMDE",
+"PDB_DE"
+],
+"satir": [
+[
+"open_cursors",
+"300",
+"FALSE",
+"IMMEDIATE",
+"TRUE"
+],
+[
+"optimizer_mode",
+"ALL_ROWS",
+"TRUE",
+"IMMEDIATE",
+"TRUE"
+],
+[
+"processes",
+"200",
+"FALSE",
+"IMMEDIATE",
+"FALSE"
+],
+[
+"sga_max_size",
+"1610612736",
+"FALSE",
+"FALSE",
+"FALSE"
+],
+[
+"undo_retention",
+"900",
+"FALSE",
+"IMMEDIATE",
+"TRUE"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+},
+"23": {
+"ozut": "fa7f28950ecb",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"VALUE"
+],
+"satir": [
+[
+"500"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"cikti": [
+"Services Summary...",
+"Service \"607ec3511a391367e0636402000a78d4\" has 1 instance(s).",
+"      \"DEDICATED\" established:3 refused:0 state:ready",
+"Service \"FREE\" has 1 instance(s).",
+"      \"DEDICATED\" established:3 refused:0 state:ready",
+"Service \"FREEXDB\" has 1 instance(s).",
+"Service \"freepdb1\" has 1 instance(s).",
+"      \"DEDICATED\" established:3 refused:0 state:ready"
+],
+"ozut": "21bba92577aa"
+},
+"27": {
+"cikti": [
+"Instance shutdown (abort)  complete (OS id: 249)",
+"[kcv.c:24922] kcvcrv: Beginning crash recovery of 1 threads",
+"Completed crash recovery at",
+"Completed: ALTER DATABASE OPEN"
+],
+"ozut": "5c1ca06e8afd"
+},
+"29": {
+"mesaj": "25 satırın hepsi tutuyor.",
+"ozut": "ed853e4e0bd6",
+"sonuc": {
+"kolon": [
+"NAME",
+"VALUE"
+],
+"satir": [
+[
+"common_user_prefix",
+null
+],
+[
+"compatible",
+"23.6.0"
+],
+[
+"control_files",
+"/opt/oracle/oradata/FREE/control01.ctl, /opt/oracle/oradata/FREE/control02.ctl"
+],
+[
+"control_management_pack_access",
+"DIAGNOSTIC+TUNING"
+],
+[
+"cpu_count",
+"2"
+],
+[
+"db_block_size",
+"8192"
+],
+[
+"db_name",
+"FREE"
+],
+[
+"diagnostic_dest",
+"/opt/oracle"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 25
+}
+},
+"3": {
+"ozut": "00e0f8d2cb8d",
+"sonuc": [
+{
+"kolon": [
+"NAME",
+"MB"
+],
+"satir": [
+[
+"Redo Buffers",
+"4"
+],
+[
+"Buffer Cache Size",
+"880"
+],
+[
+"Shared Pool Size",
+"480"
+],
+[
+"Maximum SGA Size",
+"1529"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"30": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "cd3c2d2565e4",
+"sonuc": {
+"kolon": [
+"NAME",
+"MB",
+"PAY"
+],
+"satir": [
+[
+"Buffer Cache Size",
+"880",
+"56"
+],
+[
+"Shared Pool Size",
+"480",
+"30"
+],
+[
+"Java Pool Size",
+"128",
+"8"
+],
+[
+"Shared IO Pool Size",
+"80",
+"5"
+],
+[
+"Large Pool Size",
+"16",
+"1"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+},
+"31": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "074dce050604"
+},
+"5": {
+"ozut": "8c0d28f6e525",
+"sonuc": [
+{
+"kolon": [
+"NAME",
+"DESCRIPTION"
+],
+"satir": [
+[
+"PMON",
+"process cleanup"
+],
+[
+"DBW0",
+"db writer process 0"
+],
+[
+"LGWR",
+"Redo etc."
+],
+[
+"CKPT",
+"checkpoint"
+],
+[
+"SMON",
+"System Monitor Process"
+],
+[
+"CJQ0",
+"Job Queue Coordinator"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"8": {
+"ozut": "078c70c41f06",
+"sonuc": [
+{
+"kolon": [
+"CDB",
+"PDB",
+"SERVIS",
+"KULLANICI"
+],
+"satir": [
+[
+"FREE",
+"FREEPDB1",
+"freepdb1",
+"OGREN"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+}
+}

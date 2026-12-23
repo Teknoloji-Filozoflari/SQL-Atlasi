@@ -449,6 +449,15 @@ def bolum_kos(b):
             baska[ad] = baglan() if ad == "2" else baglan("system", os.environ.get("ATLAS_YONETICI_PAROLA", "atlas")) if ad == "yonetici" else baglan(*ad.split(":", 1))
         return baska[ad]
 
+    def birak():
+        for x in [c, *baska.values()]:
+            try:
+                x.rollback()
+                x.close()
+            except oracledb.Error:
+                pass
+        baska.clear()
+
     with c.cursor() as k:
         for komut in icerik.komutlara_bol(uret.katalog_sql([b])):
             k.execute(komut if not icerik.plsql_mi(komut) else komut)
@@ -458,12 +467,10 @@ def bolum_kos(b):
         s = blok_kos(b, blok, c, c2)
         if s is not None:
             sonuc[str(blok["sira"])] = dict(s, ozut=ozut(blok))
-    for x in [c, *baska.values()]:
-        try:
-            x.rollback()
-            x.close()
-        except oracledb.Error:
-            pass
+        if "yeniden" in blok.get("sec", {}):      # veritabanı kapanıp açıldı, eski bağlantılar ölü
+            birak()
+            c = baglan()
+    birak()
     return sonuc
 
 

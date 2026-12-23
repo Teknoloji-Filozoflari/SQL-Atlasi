@@ -2885,4 +2885,152 @@ kontrol_motor.esit(''Index kullanılabilir mi'', kontrol_motor.say(q''[SELECT CO
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 49, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('49.1', 'Listenin başı', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sql_id,
+       ROUND(toplam_ms / calisma, 1) AS tek_ms,
+       ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
+FROM   odev_49_sql
+ORDER  BY toplam_ms DESC
+FETCH  FIRST 3 ROWS ONLY', NULL);
+  yanlis('49.1', 1, 'Tek çalışmaya göre sıralamak', 'SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
+FROM   odev_49_sql
+ORDER  BY toplam_ms / calisma DESC
+FETCH  FIRST 3 ROWS ONLY');
+  yanlis('49.1', 2, 'Payı ilk üçün toplamına bölmek', 'SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
+FROM  (SELECT * FROM odev_49_sql ORDER BY toplam_ms DESC FETCH FIRST 3 ROWS ONLY)
+ORDER  BY toplam_ms DESC');
+  soru('49.2', 'Zincirin başı', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT kok AS sid, kok_kim AS kim, COUNT(*) AS bekleyen
+FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim, LEVEL AS derinlik
+       FROM   odev_49_oturum
+       START  WITH engelleyen IS NULL
+       CONNECT BY PRIOR sid = engelleyen)
+WHERE  derinlik > 1
+GROUP  BY kok, kok_kim
+ORDER  BY bekleyen DESC', NULL);
+  yanlis('49.2', 1, 'Yalnızca bir üst basamağa bakmak', 'SELECT o.sid, o.kim, COUNT(*) AS bekleyen
+FROM   odev_49_oturum o JOIN odev_49_oturum b ON b.engelleyen = o.sid
+GROUP  BY o.sid, o.kim
+ORDER  BY bekleyen DESC, o.sid');
+  yanlis('49.2', 2, 'Kökün kendisini de saymak', 'SELECT kok AS sid, kok_kim AS kim, COUNT(*) AS bekleyen
+FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim
+       FROM odev_49_oturum START WITH engelleyen IS NULL CONNECT BY PRIOR sid = engelleyen)
+GROUP  BY kok, kok_kim
+HAVING COUNT(*) > 1
+ORDER  BY bekleyen DESC');
+  soru('49.3', 'Her cümle en çok neyi beklemiş?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sql_id, nerede, saniye, pay
+FROM  (SELECT sql_id,
+              NVL(olay, ''işlemci'') AS nerede,
+              COUNT(*)             AS saniye,
+              ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY sql_id)) AS pay,
+              ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(*) DESC)   AS sira
+       FROM   odev_49_ornek
+       GROUP  BY sql_id, olay)
+WHERE  sira = 1
+ORDER  BY sql_id', NULL);
+  yanlis('49.3', 1, 'COUNT(olay) boşları saymaz', 'SELECT sql_id, nerede, saniye, pay
+FROM  (SELECT sql_id, NVL(olay, ''işlemci'') AS nerede, COUNT(olay) AS saniye,
+              ROUND(100 * COUNT(olay) / SUM(COUNT(olay)) OVER (PARTITION BY sql_id)) AS pay,
+              ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(olay) DESC) AS sira
+       FROM odev_49_ornek GROUP BY sql_id, olay)
+WHERE sira = 1 ORDER BY sql_id');
+  yanlis('49.3', 2, 'Payı bütün tabloya bölmek', 'SELECT sql_id, nerede, saniye, pay
+FROM  (SELECT sql_id, NVL(olay, ''işlemci'') AS nerede, COUNT(*) AS saniye,
+              ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER ()) AS pay,
+              ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(*) DESC) AS sira
+       FROM odev_49_ornek GROUP BY sql_id, olay)
+WHERE sira = 1 ORDER BY sql_id');
+  soru('49.4', 'İşine ad ver', 'NESNE', 'H', 'ODEV_49_IS', NULL, NULL, NULL, 'odev_49_is(''fatura'', ''kdv'');
+kontrol_motor.esit(''Modül'', SYS_CONTEXT(''USERENV'', ''MODULE''), ''LEYLEK:FATURA'');
+kontrol_motor.esit(''Action'', SYS_CONTEXT(''USERENV'', ''ACTION''), ''kdv'');
+---
+odev_49_is(''fatura'', ''kdv'');
+odev_49_is(NULL);
+kontrol_motor.esit(''Temizlenen modül'', NVL(SYS_CONTEXT(''USERENV'', ''MODULE''), ''(boş)''), ''(boş)'');
+kontrol_motor.esit(''Temizlenen action'', NVL(SYS_CONTEXT(''USERENV'', ''ACTION''), ''(boş)''), ''(boş)'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 50, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('50.1', 'Elle değiştirilmiş ayarlar', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT name, value
+FROM   v$parameter
+WHERE  isdefault = ''FALSE''
+AND    name NOT LIKE ''\_%'' ESCAPE ''\''
+ORDER  BY name', NULL);
+  yanlis('50.1', 1, 'Alt çizgi joker kaldı', 'SELECT name, value FROM v$parameter WHERE isdefault = ''FALSE'' AND name NOT LIKE ''_%'' ORDER BY name');
+  yanlis('50.1', 2, 'Gizli ayarları da almak', 'SELECT name, value FROM v$parameter WHERE isdefault = ''FALSE'' ORDER BY name');
+  soru('50.2', 'Bellek kime gitmiş?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT name,
+       ROUND(bytes / 1048576) AS mb,
+       ROUND(100 * RATIO_TO_REPORT(bytes) OVER ()) AS pay
+FROM   v$sgainfo
+WHERE  resizeable = ''Yes''
+AND    bytes > 0
+ORDER  BY bytes DESC, name', NULL);
+  yanlis('50.2', 1, 'Bütün satırlara bölmek', 'SELECT name, ROUND(bytes / 1048576) AS mb,
+       ROUND(100 * bytes / (SELECT SUM(bytes) FROM v$sgainfo)) AS pay
+FROM   v$sgainfo WHERE resizeable = ''Yes'' AND bytes > 0 ORDER BY bytes DESC, name');
+  soru('50.3', 'Doğru yerde miyim?', 'NESNE', 'H', 'ODEV_50_NEREDEYIM', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_50_neredeyim''), 1);
+kontrol_motor.esit(''Kullanıcı ve PDB'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_50_neredeyim WHERE kullanici = USER AND pdb = SYS_CONTEXT(''USERENV'', ''CON_NAME'')]''), 1);
+kontrol_motor.esit(''Servis küçük harf'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_50_neredeyim WHERE servis = LOWER(SYS_CONTEXT(''USERENV'', ''SERVICE_NAME''))]''), 1);
+kontrol_motor.esit(''Gün sayısı'', kontrol_motor.say(''SELECT acik_kalma FROM odev_50_neredeyim''), kontrol_motor.say(''SELECT TRUNC(SYSDATE - startup_time) FROM v$instance''));');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 51, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('51.1', 'Gişe rolü', 'NESNE', 'H', 'GONDERI', NULL, NULL, NULL, 'kontrol_motor.esit(''Tabloya verilen yetkiler'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_GISE'' AND table_name = ''GONDERI'' AND privilege IN (''READ'', ''INSERT'')]''), 2);
+kontrol_motor.esit(''Fazladan yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege NOT IN (''READ'', ''INSERT'')]''), 0);
+kontrol_motor.esit(''Güncellenebilen sütun'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_col_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege = ''UPDATE'']''), 1);
+kontrol_motor.esit(''O sütun durum mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_col_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege = ''UPDATE'' AND column_name = ''DURUM'']''), 1);');
+  soru('51.2', 'Telefonu göstermeden rehber', 'NESNE', 'H', 'ODEV_51_REHBER', NULL, NULL, NULL, 'kontrol_motor.esit(''Müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri''));
+kontrol_motor.esit(''Doğru maskelenen telefon'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_51_rehber r JOIN musteri m ON m.musteri_id = r.musteri_id WHERE LENGTH(r.telefon) = LENGTH(m.telefon) AND SUBSTR(r.telefon, -2) = SUBSTR(m.telefon, -2) AND LTRIM(SUBSTR(r.telefon, 1, LENGTH(r.telefon) - 2), ''*'') IS NULL]''), kontrol_motor.say(''SELECT COUNT(telefon) FROM musteri''));
+kontrol_motor.esit(''Telefonu boş olan'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber WHERE telefon IS NULL''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri WHERE telefon IS NULL''));
+kontrol_motor.esit(''Rolün view yetkisi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_KURYE'' AND table_name = ''ODEV_51_REHBER'' AND privilege = ''READ'']''), 1);
+kontrol_motor.esit(''musteri tablosunda yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_KURYE'' AND table_name = ''MUSTERI'']''), 0);');
+  soru('51.3', 'İç içe roller', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT i.yetki, v.yol
+FROM  (SELECT rol, LTRIM(SYS_CONNECT_BY_PATH(rol, ''>''), ''>'') AS yol
+       FROM   odev_51_verilen
+       START  WITH alan = ''BURAK''
+       CONNECT BY PRIOR rol = alan) v
+JOIN   odev_51_icerik i ON i.rol = v.rol
+ORDER  BY i.yetki, v.yol', NULL);
+  yanlis('51.3', 1, 'Yalnızca ilk basamak', 'SELECT i.yetki, v.rol AS yol FROM odev_51_verilen v JOIN odev_51_icerik i ON i.rol = v.rol WHERE v.alan = ''BURAK'' ORDER BY i.yetki, yol');
+  yanlis('51.3', 2, 'İki yoldan geleni teke indirmek', 'SELECT i.yetki, MIN(v.yol) AS yol
+FROM  (SELECT rol, LTRIM(SYS_CONNECT_BY_PATH(rol, ''>''), ''>'') AS yol
+       FROM odev_51_verilen START WITH alan = ''BURAK'' CONNECT BY PRIOR rol = alan) v
+JOIN odev_51_icerik i ON i.rol = v.rol GROUP BY i.yetki ORDER BY i.yetki, yol');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
