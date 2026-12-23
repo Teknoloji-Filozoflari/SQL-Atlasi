@@ -1,0 +1,429 @@
+{
+"1": {
+"ozut": "dfa96cce76ed",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "1a21cf7b2ee5",
+"sonuc": [
+{
+"hata": "ORA-40938: JSON İlişkisel İkililik Görünümü 'GONDERI' içinde 'MUSTERI_BELGE' tablosundan silinemiyor: Eksik DELETE veya NODELETE ek açıklaması belirtildi."
+}
+]
+},
+"13": {
+"ozut": "08e4212227df",
+"sonuc": [
+{
+"hata": "ORA-42699: JSON İlişkisel İkililik Görünümü 'update' için MUSTERI_BELGE yapılamaz. Veritabanındaki 'FB03C11000' No'lu dokümana ait ETAG iletilen ETAG ile eşleşmiyor.\nORA-06512: konum  satır 11"
+}
+]
+},
+"15": {
+"ozut": "e6eb22fd3d0f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "d90af1f12d35",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"HAREKET_ID",
+"GONDERI_ID",
+"SUBE_ID",
+"ISLEM",
+"ZAMAN"
+],
+"satir": [
+[
+"9001",
+"1056",
+"4",
+"TESLIM",
+"2026-03-26 14:05"
+],
+[
+"276",
+"1056",
+"4",
+"DAGITIM",
+"2026-03-24 15:57"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "d42c330d8566",
+"plan": [
+{
+"blok": 2,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 2,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "TABLE ACCESS BY INDEX ROWID",
+"kez": 1,
+"nesne": "MUSTERI",
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 1,
+"bol": null,
+"d": 2,
+"erisim": "M.MUSTERI_ID=15",
+"ger": 1,
+"islem": "INDEX UNIQUE SCAN",
+"kez": 1,
+"nesne": "MUSTERI_PK",
+"no": 2,
+"suzgec": null,
+"tah": 1,
+"ust": 1
+}
+],
+"satir": 1
+},
+"21": {
+"ozut": "20c2fe6147f8",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"KIM",
+"PUAN",
+"KONULAR"
+],
+"satir": [
+[
+"Kerem",
+"2",
+"[\"gecikme\", \"paket\"]"
+],
+[
+"Oya",
+"4",
+null
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"23": {
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "65f2f2a5dc61"
+},
+"24": {
+"mesaj": "14 satırın hepsi tutuyor.",
+"ozut": "2226d6554588",
+"sonuc": {
+"kolon": [
+"AD",
+"ADET",
+"IADE"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"9",
+"1"
+],
+[
+"Mavi Fincan Seramik",
+"7",
+"0"
+],
+[
+"Toros Zeytin",
+"5",
+"0"
+],
+[
+"Anka Elektronik",
+"9",
+"1"
+],
+[
+"Yeşil Vadi Tekstil",
+"6",
+"1"
+],
+[
+"Karadeniz Fındık Evi",
+"4",
+"1"
+],
+[
+"Ayşe Tunalı",
+"4",
+"0"
+],
+[
+"Burak Keskin",
+"3",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 14
+}
+},
+"25": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "290afc3d76ce"
+},
+"3": {
+"ozut": "735cca0302e1",
+"sonuc": [
+{
+"kolon": [
+"BELGE"
+],
+"satir": [
+[
+"{\n  \"_id\" : 15,\n  \"_metadata\" :\n  {\n    \"etag\" : \"3BEFE55F42C6887705C4FAD16FAFD5FC\",\n    \"asof\" : \"0000000000753C12\"\n  },\n  \"ad\" : \"Halil Sezer\",\n  \"sehir\" : \"Ankara\",\n  \"telefon\" : \"0538 000 00 15\",\n  \"kargolar\" :\n  [\n    {\n      \"no\" : 1012,\n      \"takip\" : \"LK2600825\",\n      \"alici\" : \"Perihan Kaya\",\n      \"durum\" : \"TESLIM\",\n      \"ucret\" : 140\n    }\n  ]\n}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"5": {
+"adimlar": [
+[
+{
+"ad": "Belgede şu an görünen",
+"kolon": [
+"AD",
+"TELEFON",
+"kargolar[0].durum"
+],
+"satir": [
+{
+"h": [
+"Halil Sezer",
+"0538 000 00 15",
+"TESLIM"
+]
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "musteri tablosu, önce",
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"TELEFON"
+],
+"satir": [
+{
+"h": [
+"15",
+"Halil Sezer",
+"0538 000 00 15"
+]
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"ad": "musteri tablosu, sonra",
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"TELEFON"
+],
+"satir": [
+{
+"h": [
+"15",
+"Halil Sezer",
+"0555 111 22 33"
+],
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "gonderi tablosu, önce",
+"kolon": [
+"GONDERI_ID",
+"GONDEREN_ID",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1012",
+"15",
+"TESLIM"
+]
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 1
+},
+{
+"ad": "gonderi tablosu, sonra",
+"kolon": [
+"GONDERI_ID",
+"GONDEREN_ID",
+"DURUM"
+],
+"satir": [
+{
+"h": [
+"1012",
+"15",
+"IADE"
+],
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+],
+"ozut": "f52816cc6a2a"
+},
+"7": {
+"ozut": "b18a2168ff7b",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"TELEFON",
+"GONDERI_ID",
+"DURUM"
+],
+"satir": [
+[
+"0555 111 22 33",
+"1012",
+"IADE"
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "5e4ec749e057",
+"sonuc": [
+{
+"hata": "ORA-40940: JSON İlişkisel İkililik Görünümü 'ucret' içinde 'UCRET' tablosunun 'GONDERI' sütununa karşılık gelen 'MUSTERI_BELGE' alanı güncellenemiyor: Eksik UPDATE veya NOUPDATE ek açıklaması belirtildi."
+}
+]
+}
+}

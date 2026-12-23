@@ -3236,4 +3236,55 @@ kontrol_motor.esit(''Yer değiştiren parça'', kontrol_motor.say(''SELECT COUNT
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 57, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('57.1', 'Şube belgesi', 'NESNE', 'H', 'ODEV_57_SUBE', NULL, NULL, NULL, 'kontrol_motor.esit(''Belge sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_sube''), 2);
+kontrol_motor.esit(''Kadıköy çalışanları'', kontrol_motor.say(q''~SELECT COUNT(*) FROM odev_57_sube v, JSON_TABLE(v.data, ''$.calisanlar[*]'' COLUMNS (no NUMBER, ad, maas NUMBER)) WHERE v.data."_id" = 4 AND no IS NOT NULL AND ad IS NOT NULL AND maas IS NOT NULL~''), kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_c WHERE sube_id = 4''));
+---
+EXECUTE IMMEDIATE q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.calisanlar[0].maas'' = 77777) WHERE v.data."_id" = 4~'';
+kontrol_motor.esit(''Maaş tabloya yazıldı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_c WHERE maas = 77777''), 1);
+---
+kontrol_motor.hata_bekle(''Çalışan adı değişmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.calisanlar[0].ad'' = ''X'') WHERE v.data."_id" = 4~'', -40940);
+kontrol_motor.hata_bekle(''Şube adı değişmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.ad'' = ''X'') WHERE v.data."_id" = 4~'', -40939);
+kontrol_motor.hata_bekle(''Çalışan silinmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, REMOVE ''$.calisanlar[0]'') WHERE v.data."_id" = 4~'', -40938);');
+  soru('57.2', 'Belgeden rapor', 'SORGU', 'H', NULL, 'odev_57_musteri', 'Yalnızca odev_57_musteri view''ını kullan.', 'SELECT v.data.ad.string() AS ad,
+       COUNT(*) AS adet,
+       COUNT(CASE WHEN k.durum = ''IADE'' THEN 1 END) AS iade
+FROM   odev_57_musteri v,
+       JSON_TABLE(v.data, ''$.kargolar[*]'' COLUMNS (no NUMBER, durum VARCHAR2(10))) k
+GROUP  BY v.data."_id".number(), v.data.ad.string()', NULL);
+  yanlis('57.2', 1, 'Kargosu olmayan müşterileri de saymak', 'SELECT v.data.ad.string() AS ad, COUNT(*) AS adet, COUNT(CASE WHEN k.durum = ''IADE'' THEN 1 END) AS iade FROM odev_57_musteri v LEFT JOIN JSON_TABLE(v.data, ''$.kargolar[*]'' COLUMNS (no NUMBER, durum VARCHAR2(10))) k ON 1 = 1 GROUP BY v.data."_id".number(), v.data.ad.string()');
+  soru('57.3', 'Eskimiş belgeyi reddet', 'NESNE', 'H', 'ODEV_57_KAYDET', NULL, NULL, NULL, 'DECLARE
+  d JSON; r VARCHAR2(40);
+BEGIN
+  SELECT data INTO d FROM odev_57_kart v WHERE v.data."_id" = 1;
+  SELECT JSON_TRANSFORM(d, SET ''$.puan'' = 55) INTO d;
+  EXECUTE IMMEDIATE ''BEGIN :r := odev_57_kaydet(:d); END;'' USING OUT r, IN d;
+  kontrol_motor.dogru(''Taze belge KAYDEDILDI döndürür'', r = ''KAYDEDILDI'');
+  kontrol_motor.esit(''Puan tabloya yazıldı'', kontrol_motor.say(''SELECT puan FROM odev_57_k WHERE id = 1''), 55);
+  EXECUTE IMMEDIATE ''BEGIN :r := odev_57_kaydet(:d); END;'' USING OUT r, IN d;
+  kontrol_motor.dogru(''Aynı belge ikinci kez gelince ESKIMIS'', r = ''ESKIMIS'');
+END;
+---
+DECLARE
+  r VARCHAR2(40);
+BEGIN
+  EXECUTE IMMEDIATE q''[BEGIN :r := odev_57_kaydet(JSON(''{"_id" : 999, "ad" : "Yok", "puan" : 1}'')); END;]'' USING OUT r;
+  kontrol_motor.dogru(''Olmayan kayıt YOK döndürür'', r = ''YOK'');
+END;
+---
+kontrol_motor.hata_bekle(''Başka hata yutulmamalı'', q''[DECLARE r VARCHAR2(40); BEGIN r := odev_57_kaydet(JSON(''{"_id" : 2, "ad" : "Kerem", "puan" : 500}'')); END;]'', -42692);');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
