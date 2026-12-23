@@ -8,6 +8,6 @@ calistir() {  # kullanıcı, parola, dosya
 }
 
 if calistir system "$ORACLE_PASSWORD" /atlas/1-kullanici.sql && calistir ogren ogren /atlas/2-leylek.sql
-then echo "SQL Atlası hazır. DBeaver ile bağlan: localhost, 1521, FREEPDB1, ogren / ogren"
+then echo "SQL Atlası hazır. DBeaver ile bağlan: localhost, ${ATLAS_PORT:-1521}, FREEPDB1, ogren / ogren"
 else echo "SQL Atlası yüklenemedi. Üstteki hataya bak."; exit 1
 fi

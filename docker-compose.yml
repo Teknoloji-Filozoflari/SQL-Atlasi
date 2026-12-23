@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:${ATLAS_PORT:-1521}:1521"   # yalnızca bu bilgisayardan erişilir
     environment:
       ORACLE_PASSWORD: atlas    # SYS ve SYSTEM parolası
+      ATLAS_PORT: ${ATLAS_PORT:-1521}
     volumes:
       - veri:/opt/oracle/oradata
       - ./kurulum:/atlas:ro
@@ -27,6 +28,7 @@ services:
       - "127.0.0.1:${ATLAS_TAM_PORT:-1522}:1521"
     environment:
       ORACLE_PASSWORD: atlas
+      ATLAS_PORT: ${ATLAS_TAM_PORT:-1522}
     volumes:
       - veri_tam:/opt/oracle/oradata
       - ./kurulum:/atlas:ro

@@ -560,6 +560,8 @@ def alistirma_yaz(b):
         return
     p = [f"-- {b['no']}. bölüm: {b['ad']}",
          "-- Komutun içine tıkla, Ctrl+Enter ile çalıştır. Takılırsan sayfadaki ipucuna bak."]
+    if b["kutu"] == "tam":
+        p.append("-- Bu bölümün soruları tam kurulumda çözülür (port 1522). Nasıl açılacağı bölümün başında.")
     for a in sorular:
         p.append("\n" + "-" * 100)
         p.append(f"-- {a['no']}  {duz_metin(a['baslik'])}\n--")

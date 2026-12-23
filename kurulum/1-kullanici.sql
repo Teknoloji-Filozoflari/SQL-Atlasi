@@ -14,3 +14,11 @@ GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE MATERIALIZED VIEW,
 
 -- Yönetim bölümlerinde Oracle'ın kendi görünümlerine bakabilmek için. Gerçek bir uygulama kullanıcısına verilmez.
 GRANT SELECT ANY DICTIONARY TO ogren;
+
+-- Tam kurulumda metin arama (Oracle Text) yetkisi, 60. bölüm için. Hafif kurulumda bu rol yoktur, atlanır.
+BEGIN
+  FOR r IN (SELECT role FROM dba_roles WHERE role = 'CTXAPP') LOOP
+    EXECUTE IMMEDIATE 'GRANT CTXAPP TO ogren';
+  END LOOP;
+END;
+/

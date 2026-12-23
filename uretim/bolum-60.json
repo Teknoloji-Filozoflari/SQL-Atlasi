@@ -1,0 +1,876 @@
+{
+"10": {
+"ozut": "bbbe0beadfca",
+"sonuc": [
+{
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+[
+"4",
+"ÇOK GEÇ GELDİ!!! Bir daha asla."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"12": {
+"ozut": "d1e2e3980fec",
+"plan": [
+{
+"blok": 12,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 2,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 12,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 2,
+"islem": "TABLE ACCESS BY INDEX ROWID",
+"kez": 1,
+"nesne": "YORUM",
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 11,
+"bol": null,
+"d": 2,
+"erisim": "CTXSYS.CONTAINS(METIN,'geç')>0",
+"ger": 2,
+"islem": "DOMAIN INDEX",
+"kez": 1,
+"nesne": "YORUM_ARA",
+"no": 2,
+"suzgec": null,
+"tah": null,
+"ust": 1
+}
+],
+"satir": 2
+},
+"14": {
+"ozut": "1dd5eada2b96",
+"sonuc": [
+{
+"kolon": [
+"TOKEN_TEXT",
+"TOKEN_COUNT"
+],
+"satir": [
+[
+"ÇOK",
+"3"
+],
+[
+"KURYE",
+"3"
+],
+[
+"PAKETI",
+"3"
+],
+[
+"GEÇ",
+"2"
+],
+[
+"GELDI",
+"2"
+],
+[
+"PAKET",
+"2"
+],
+[
+"AÇMADI",
+"1"
+],
+[
+"ALDI",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 8
+}
+]
+},
+"16": {
+"ozut": "b412bbb719c0",
+"sonuc": [
+{
+"kolon": [
+"ARANAN",
+"BULUNAN"
+],
+"satir": [
+[
+"kurye",
+"1, 3, 7"
+],
+[
+"kurye%",
+"1, 3, 7, 9"
+],
+[
+"kurye% AND paket%",
+"7, 9"
+],
+[
+"kurye% NOT paket%",
+"1, 3"
+],
+[
+"hasar% OR kırık",
+"2, 8"
+],
+[
+"kurye telefonu",
+"1"
+],
+[
+"NEAR((geç, kurye), 5)",
+"1"
+],
+[
+"fuzzy(telefn)",
+"1"
+],
+[
+"%di",
+"1, 3, 6, 8, 9, 10"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 9
+}
+]
+},
+"18": {
+"adimlar": [
+[
+{
+"ad": "Kelime listesinde",
+"kolon": [
+"KELIME",
+"SATIR_SAYISI"
+],
+"satir": [
+{
+"h": [
+"KURYE",
+"3"
+]
+},
+{
+"h": [
+"KURYENIZ",
+"1"
+]
+},
+{
+"h": [
+"PAKET",
+"2"
+]
+},
+{
+"h": [
+"PAKETI",
+"3"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Yorumlar",
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+{
+"h": [
+"1",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+"t": "tut"
+},
+{
+"h": [
+"2",
+"Paket ezilmişti, içindeki kupa kırık çıktı."
+],
+"t": "tut"
+},
+{
+"h": [
+"3",
+"Gec geldi ama kurye cok kibardi."
+],
+"t": "tut"
+},
+{
+"h": [
+"4",
+"ÇOK GEÇ GELDİ!!! Bir daha asla."
+],
+"t": "sil"
+},
+{
+"h": [
+"5",
+"Geçen seferki gibi hızlı ve sorunsuz, teşekkürler."
+],
+"t": "sil"
+},
+{
+"h": [
+"6",
+"Ücreti görünce vazgeçtim, sonra başka çarem kalmadı."
+],
+"t": "sil"
+},
+{
+"h": [
+"7",
+"Kurye kapıyı çalmadan paketi komşuya bırakmış."
+],
+"t": "tut"
+},
+{
+"h": [
+"8",
+"Paket hasarlıydı, İzmir şubesi paketi hemen geri aldı."
+],
+"t": "tut"
+},
+{
+"h": [
+"9",
+"Kuryeniz çok nazikti, paketi üçüncü kata kadar çıkardı."
+],
+"t": "tut"
+},
+{
+"h": [
+"10",
+"Tam on dakikada teslim aldım, şube çok düzenliydi."
+],
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"YORUM_ID",
+"PUAN",
+"METIN"
+],
+"satir": [
+{
+"h": [
+"8",
+"8",
+"Paket hasarlıydı, İzmir şubesi paketi hemen geri aldı."
+]
+},
+{
+"h": [
+"1",
+"5",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+]
+},
+{
+"h": [
+"3",
+"5",
+"Gec geldi ama kurye cok kibardi."
+]
+},
+{
+"h": [
+"7",
+"5",
+"Kurye kapıyı çalmadan paketi komşuya bırakmış."
+]
+},
+{
+"h": [
+"9",
+"5",
+"Kuryeniz çok nazikti, paketi üçüncü kata kadar çıkardı."
+]
+},
+{
+"h": [
+"2",
+"4",
+"Paket ezilmişti, içindeki kupa kırık çıktı."
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 6
+}
+]
+],
+"ozut": "b79601504ddf"
+},
+"20": {
+"ozut": "b3139c7bae59",
+"sonuc": [
+{
+"kolon": [
+"YORUM_ID",
+"PARCA"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi, üstelik [kurye] telefonu açmadı."
+],
+[
+"3",
+"Gec geldi ama [kurye] cok kibardi."
+],
+[
+"7",
+"[Kurye] kapıyı çalmadan paketi komşuya bırakmış."
+],
+[
+"9",
+"[Kuryeniz] çok nazikti, paketi üçüncü kata"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"22": {
+"kanit": "Yalnızca 1",
+"ozut": "31a25a0d6953"
+},
+"24": {
+"ozut": "ed2c3acccd93",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+[
+"3",
+"Gec geldi ama kurye cok kibardi."
+],
+[
+"4",
+"ÇOK GEÇ GELDİ!!! Bir daha asla."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"26": {
+"ozut": "a1817597e794",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"COMMIT_ONCESI"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"COMMIT_SONRASI"
+],
+"satir": [
+[
+"1"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"28": {
+"ozut": "a253d940dffe",
+"sonuc": [
+{
+"hata": "ORA-29902: \"OGREN\".\"YORUM_ARA\" dizini için ODCIINDEXSTART yordamı işlenirken hata oluştu.\nORA-30600: Oracle Text hatası\nDRG-50901: metin sorgusu ayrıştırıcısı sözdizimi hatası: satır 1, sütun 12"
+}
+]
+},
+"3": {
+"ozut": "34463d153b43",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 10
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"ozut": "acab4c9eddc3",
+"sonuc": [
+{
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+[
+"3",
+"Gec geldi ama kurye cok kibardi."
+],
+[
+"4",
+"ÇOK GEÇ GELDİ!!! Bir daha asla."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"32": {
+"ozut": "12f859ff721e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 7
+},
+{
+"tamam": true
+}
+]
+},
+"34": {
+"ozut": "de93d56accca",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"KM"
+],
+"satir": [
+[
+"Nilüfer",
+"86"
+],
+[
+"Tepebaşı",
+"183"
+],
+[
+"Karşıyaka",
+"326"
+],
+[
+"Çankaya",
+"347"
+],
+[
+"Seyhan",
+"703"
+],
+[
+"Ortahisar",
+"899"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"36": {
+"kanit": "1654 km, nokta başka bir ülkeye gider",
+"ozut": "05f720ccbbb9"
+},
+"39": {
+"ozut": "aa90e52f54b2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"AD",
+"KM"
+],
+"satir": [
+[
+"Kadıköy",
+"79"
+],
+[
+"Nilüfer",
+"102"
+],
+[
+"Tepebaşı",
+"119"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"41": {
+"ozut": "97c9a8e165cb",
+"sonuc": [
+{
+"kolon": [
+"AD"
+],
+"satir": [
+[
+"Kadıköy"
+],
+[
+"Nilüfer"
+],
+[
+"Tepebaşı"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 3
+}
+]
+},
+"43": {
+"ozut": "cb65d487b51a",
+"sonuc": [
+{
+"kolon": [
+"AD"
+],
+"satir": [
+[
+"Kadıköy"
+],
+[
+"Karşıyaka"
+],
+[
+"Nilüfer"
+],
+[
+"Tepebaşı"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 4
+}
+]
+},
+"45": {
+"ozut": "bc8ad6593fbe",
+"sonuc": [
+{
+"kolon": [
+"SUBE_ID",
+"GEOJSON"
+],
+"satir": [
+[
+"4",
+"{ \"type\": \"Point\", \"coordinates\": [29.03, 40.99] }"
+],
+[
+"7",
+"{ \"type\": \"Point\", \"coordinates\": [27.11, 38.46] }"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"46": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "7ae308243109",
+"sonuc": {
+"kolon": [
+"TAKIP_NO",
+"KURYE",
+"METIN"
+],
+"satir": [
+[
+"LK2600418",
+"Elif",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+[
+"LK2600529",
+"Oya",
+"Gec geldi ama kurye cok kibardi."
+],
+[
+"LK2601232",
+"Oya",
+"ÇOK GEÇ GELDİ!!! Bir daha asla."
+],
+[
+"LK2601898",
+"Tuncay",
+"Geç kaldı ama özür dilediler."
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+},
+"47": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "e8cfe64b2f93"
+},
+"48": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "75edc2469cbb",
+"sonuc": {
+"kolon": [
+"AD",
+"KM"
+],
+"satir": [
+[
+"Ortahisar",
+"286"
+],
+[
+"Çankaya",
+"332"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+},
+"49": {
+"mesaj": "7 satırın hepsi tutuyor.",
+"ozut": "d055b24a2eb1",
+"sonuc": {
+"kolon": [
+"SUBE",
+"KOMSU",
+"KM"
+],
+"satir": [
+[
+"Çankaya",
+"Tepebaşı",
+"202"
+],
+[
+"Kadıköy",
+"Nilüfer",
+"86"
+],
+[
+"Karşıyaka",
+"Nilüfer",
+"252"
+],
+[
+"Nilüfer",
+"Kadıköy",
+"86"
+],
+[
+"Ortahisar",
+"Seyhan",
+"586"
+],
+[
+"Seyhan",
+"Çankaya",
+"387"
+],
+[
+"Tepebaşı",
+"Nilüfer",
+"140"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 7
+}
+},
+"5": {
+"ozut": "8053fffc4f99",
+"sonuc": [
+{
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi, üstelik kurye telefonu açmadı."
+],
+[
+"6",
+"Ücreti görünce vazgeçtim, sonra başka çarem kalmadı."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"8": {
+"ozut": "db3ca5c38e53",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

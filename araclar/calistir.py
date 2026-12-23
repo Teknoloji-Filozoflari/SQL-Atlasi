@@ -3,6 +3,7 @@
 
 Kullanım:  python3 araclar/calistir.py [bölüm no ...]
 Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATLAS_PAROLA
+           ATLAS_DSN_TAM (varsayılan localhost:1522/FREEPDB1): başında "kutu: tam" yazan bölüm burada çalışır
            ATLAS_YONETICI_PAROLA (SYSTEM parolası, varsayılan atlas): oturum=yonetici blokları için
            ATLAS_KUTU (Docker kutusunun adı, varsayılan ora): komut blokları bunun içinde çalışır
           ATLAS_KUTU_TAM (varsayılan sql-atlasi-tam): kutu=tam yazan komut blokları bunun içinde çalışır
@@ -25,6 +26,7 @@ import uret
 oracledb.defaults.fetch_lobs = False
 KOK = icerik.KOK
 DSN = os.environ.get("ATLAS_DSN", "localhost:1521/FREEPDB1")
+DSN_TAM = os.environ.get("ATLAS_DSN_TAM", "localhost:1522/FREEPDB1")
 KUL = os.environ.get("ATLAS_KULLANICI", "ogren")
 PAR = os.environ.get("ATLAS_PAROLA", "ogren")
 DIL = os.environ.get("ATLAS_NLS", "TURKISH/TURKEY")
@@ -152,6 +154,12 @@ def temizle(c):
                     k.execute(f'DROP {t} "{ad}"' + {"TABLE": " CASCADE CONSTRAINTS PURGE", "TYPE": " FORCE", "DOMAIN": " FORCE"}.get(t, ""))
             except oracledb.Error:
                 pass
+        try:  # metin arama ayarları (yalnızca Oracle Text olan kurulumda)
+            k.execute("SELECT pre_name FROM ctxsys.ctx_user_preferences")
+            for (ad,) in k.fetchall():
+                k.execute("BEGIN ctx_ddl.drop_preference(:1); END;", [ad])
+        except oracledb.Error:
+            pass
 
 
 def sifirla():
@@ -486,12 +494,15 @@ def bolum_kos(b):
 
 
 def main():
+    global DSN
+    asil = DSN
     istenen = {int(x) for x in sys.argv[1:]}
     sayac = 0
     for b in icerik.hepsi():
         if istenen and b["no"] not in istenen:
             continue
         print(f"{b['no']:>2} {b['ad']}")
+        DSN = DSN_TAM if b.get("kutu") == "tam" else asil
         s = bolum_kos(b)
         sayac += len(s)
         yol = KOK / "uretim" / f"bolum-{b['no']:02d}.json"

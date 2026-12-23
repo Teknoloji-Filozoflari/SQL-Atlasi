@@ -177,7 +177,7 @@ def bolum_oku(yol):
     metin = yol.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n", metin, re.S)
     ust = dict(re.findall(r"^(\w+):\s*(.*)$", m.group(1), re.M))
-    b = dict(no=int(ust["no"]), ad=ust["ad"], kisim=int(ust["kisim"]), ozet=ust.get("ozet", ""), dosya=yol.name, bloklar=[])
+    b = dict(no=int(ust["no"]), ad=ust["ad"], kisim=int(ust["kisim"]), ozet=ust.get("ozet", ""), kutu=ust.get("kutu", ""), dosya=yol.name, bloklar=[])
     kalan = metin[m.end():]
     i = 0
     for f in re.finditer(r"^```([^\n]*)\n(.*?)^```[ \t]*$", kalan, re.S | re.M):

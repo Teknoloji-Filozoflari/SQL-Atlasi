@@ -3357,4 +3357,84 @@ kontrol_motor.esit(''Esra''''yı kim getirdi?'', kontrol_motor.say(q''[SELECT uy
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 60, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('60.1', 'Geç kaldığını söyleyenler', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT g.takip_no, c.ad AS kurye, y.metin
+FROM   yorum y
+JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
+JOIN   calisan c ON c.calisan_id = g.kurye_id
+WHERE  CONTAINS(y.metin, ''geç geldi OR geç kaldı'') > 0
+ORDER BY g.takip_no', NULL);
+  yanlis('60.1', 1, 'Kelimenin başıyla aramak memnun müşteriyi de getirir', 'SELECT g.takip_no, c.ad AS kurye, y.metin
+FROM   yorum y
+JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
+JOIN   calisan c ON c.calisan_id = g.kurye_id
+WHERE  CONTAINS(y.metin, ''geç%'') > 0
+ORDER BY g.takip_no');
+  yanlis('60.1', 2, '`LIKE` hem fazlasını hem eksiğini getirir', 'SELECT g.takip_no, c.ad AS kurye, y.metin
+FROM   yorum y
+JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
+JOIN   calisan c ON c.calisan_id = g.kurye_id
+WHERE  y.metin LIKE ''%geç%''
+ORDER BY g.takip_no');
+  soru('60.2', 'Müşteri arama kutusu', 'NESNE', 'H', 'ODEV_60_ARA', NULL, NULL, NULL, 'kontrol_motor.esit(''isil araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''isil'') > 0]''), 1);
+---
+kontrol_motor.esit(''ayse tunali araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''ayse tunali'') > 0]''), 1);
+---
+kontrol_motor.esit(''FINDIK araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''FINDIK'') > 0]''), 1);
+---
+kontrol_motor.esit(''COMMIT ile güncellenme'', kontrol_motor.say(q''[SELECT COUNT(*) FROM ctx_user_indexes WHERE idx_name = ''ODEV_60_ARA'' AND idx_sync_type = ''ON COMMIT'']''), 1);');
+  soru('60.3', 'Samsun''a en yakın iki şube', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
+FROM   sube_konum k
+JOIN   sube s ON s.sube_id = k.sube_id
+WHERE  SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29),
+              ''sdo_num_res=2 unit=KM'', 1) = ''TRUE''
+ORDER BY km', NULL);
+  yanlis('60.3', 1, 'Enlem önce yazılınca nokta güneye, başka bir ülkeye kayar', 'SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
+FROM   sube_konum k
+JOIN   sube s ON s.sube_id = k.sube_id
+WHERE  SDO_NN(k.yer, SDO_GEOMETRY(41.29, 36.33),
+              ''sdo_num_res=2 unit=KM'', 1) = ''TRUE''
+ORDER BY km');
+  yanlis('60.3', 2, 'Birim yazılmazsa uzaklık metre gelir', 'SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
+FROM   sube_konum k
+JOIN   sube s ON s.sube_id = k.sube_id
+WHERE  SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29),
+              ''sdo_num_res=2'', 1) = ''TRUE''
+ORDER BY km');
+  soru('60.4', 'Her şubenin en yakın komşusu', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sube, komsu, km
+FROM  (SELECT s1.ad AS sube, s2.ad AS komsu,
+              ROUND(SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05, ''unit=KM'')) AS km,
+              ROW_NUMBER() OVER (PARTITION BY k1.sube_id
+                                 ORDER BY SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05)) AS sira
+       FROM   sube_konum k1
+       JOIN   sube_konum k2 ON k2.sube_id <> k1.sube_id
+       JOIN   sube s1 ON s1.sube_id = k1.sube_id
+       JOIN   sube s2 ON s2.sube_id = k2.sube_id)
+WHERE  sira = 1
+ORDER BY sube', NULL);
+  yanlis('60.4', 1, 'Kendisiyle eşleşmeyi engellemezsen herkesin en yakını kendisi olur', 'SELECT sube, komsu, km
+FROM  (SELECT s1.ad AS sube, s2.ad AS komsu,
+              ROUND(SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05, ''unit=KM'')) AS km,
+              ROW_NUMBER() OVER (PARTITION BY k1.sube_id
+                                 ORDER BY SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05)) AS sira
+       FROM   sube_konum k1
+       CROSS JOIN sube_konum k2
+       JOIN   sube s1 ON s1.sube_id = k1.sube_id
+       JOIN   sube s2 ON s2.sube_id = k2.sube_id)
+WHERE  sira = 1
+ORDER BY sube');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
