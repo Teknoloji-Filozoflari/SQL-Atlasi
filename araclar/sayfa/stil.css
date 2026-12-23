@@ -113,6 +113,10 @@ table.veri .bos{color:var(--soluk);opacity:.75}
 .kod.etiketli pre{padding-top:46px;padding-right:18px}
 .nerede{display:inline-block;font:600 .8rem/1.3 var(--yazi);color:var(--mavi);background:var(--mavi-ac);border-radius:5px;padding:.1em .45em;white-space:nowrap}
 .komut-cikti{white-space:pre;font-size:.8rem}
+.diller{display:flex;gap:6px;margin:0 0 .5em}
+.diller button{font:600 .95rem/1 var(--yazi);height:34px;padding:0 13px;border-radius:9px;border:1.5px solid var(--cizgi);background:var(--yuzey);color:var(--soluk);cursor:pointer}
+.diller button:hover{border-color:var(--mavi);color:var(--mavi)}
+.diller button[aria-pressed=true]{background:var(--mavi);border-color:var(--mavi);color:var(--yuzey)}
 .calisan{margin:0 0 1.7em}.kod-ad{font-weight:650;margin:0 0 .3em!important}
 .kod{position:relative;margin:0 0 .7em}
 .kod pre,.tek{margin:0;padding:15px 18px;overflow-x:auto;background:var(--yuzey);border:1.5px solid var(--cizgi);border-radius:12px;font-size:.93rem;line-height:1.58;tab-size:2}

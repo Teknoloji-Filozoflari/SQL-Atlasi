@@ -134,13 +134,22 @@ def _tahmin(govde):
     return dict(tur="tahmin", soru="\n".join(soru).strip(), secenek=secenek, neden="\n".join(neden), kanit=kanit)
 
 
-ALAN = re.compile(r"^(soru|ipucu|sirali|sart|baslangic|cozum|aciklama|yanlis|tur|nesne|test|hazirlik|temizlik):[ \t]*(.*)$")
+def _uygulama(baslik, govde):
+    """uygulama bloğu: her satır "Etiket: ornekler/…" biçiminde bir program dosyası gösterir."""
+    diller = []
+    for s in govde.strip().split("\n"):
+        ad, _, yol = s.partition(": ")
+        diller.append(dict(ad=ad.strip(), yol=yol.strip(), kod=(KOK / yol.strip()).read_text(encoding="utf-8").rstrip("\n")))
+    return dict(tur="uygulama", baslik=baslik, diller=diller)
+
+
+ALAN = re.compile(r"^(soru|ipucu|sirali|sart|baslangic|cozum|aciklama|yanlis|tur|nesne|test|hazirlik|temizlik|program):[ \t]*(.*)$")
 
 
 def _alistirma(baslik, govde):
     no, _, ad = baslik.partition(" ")
     a = dict(tur="alistirma", no=no, baslik=ad.strip(), soru="", ipucu="", sirali=False, sart=None, baslangic="",
-             cozum="", aciklama="", yanlis=[], ctur="SORGU", nesne=None, test="", hazirlik="", temizlik="")
+             cozum="", aciklama="", yanlis=[], ctur="SORGU", nesne=None, test="", hazirlik="", temizlik="", program=None)
     alan, tampon = "soru", []
 
     def bosalt():
@@ -157,6 +166,9 @@ def _alistirma(baslik, govde):
             a["ctur"] = metin.strip().upper()
         elif alan == "nesne":
             a["nesne"] = metin.strip().upper()
+        elif alan == "program":   # çözümü SQL değil, bir uygulama olan sorular
+            a["program"] = _uygulama("", metin)["diller"]
+            a["cozum"] = a["program"][0]["kod"]
         else:
             a[alan] = (a[alan] + "\n" + metin).strip("\n") if a[alan] else metin
 
@@ -198,6 +210,8 @@ def bolum_oku(yol):
             b["bloklar"].append(_tahmin(govde))
         elif dil == "alistirma":
             b["bloklar"].append(_alistirma(kalan_ilk.strip(), govde))
+        elif dil == "uygulama":
+            b["bloklar"].append(_uygulama(kalan_ilk.strip(), govde))
         elif dil in ("sql", "plsql"):
             _, sec = _anahtarlar(ilk)
             b["bloklar"].append(dict(tur="sql", dil=dil, sec=sec, kod=govde.rstrip("\n")))

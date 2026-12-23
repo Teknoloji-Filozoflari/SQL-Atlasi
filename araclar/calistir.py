@@ -3,6 +3,7 @@
 
 Kullanım:  python3 araclar/calistir.py [bölüm no ...]
 Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATLAS_PAROLA
+           ATLAS_OJDBC: ojdbc11.jar dosyasının yolu, 61. bölümdeki Java örnekleri için
            ATLAS_DSN_TAM (varsayılan localhost:1522/FREEPDB1): başında "kutu: tam" yazan bölüm burada çalışır
            ATLAS_YONETICI_PAROLA (SYSTEM parolası, varsayılan atlas): oturum=yonetici blokları için
            ATLAS_KUTU (Docker kutusunun adı, varsayılan ora): komut blokları bunun içinde çalışır
@@ -323,7 +324,19 @@ def alistirma_kos(c, b, a):
             for komut in icerik.komutlara_bol(a["hazirlik"]):
                 kos(c, komut)
             c.commit()
-    s = dene(a["cozum"])
+    if a["program"]:
+        son["program"] = {}
+        for d in a["program"]:    # her dildeki çözüm ayrı ayrı denenir
+            for komut in icerik.komutlara_bol(a["hazirlik"]):
+                kos(c, komut)
+            c.commit()
+            son["program"] |= uygulama_kos(b, a, [d])
+            r = kontrol_et(c, a["no"])
+            if not r or r[0][0] != "DOĞRU":
+                bildir(b, a, f"{a['no']} {d['yol']} doğru sayılmadı: {r}")
+        s = {}
+    else:
+        s = dene(a["cozum"])
     if "hata" in s or "derleme" in s:
         bildir(b, a, f"{a['no']} çözüm: {s}")
         return son
@@ -369,6 +382,21 @@ def komut_kos(b, blok):
     return dict(cikti=cikti[:n] + (["..."] if len(cikti) > n else []))
 
 
+def uygulama_kos(b, blok, diller):
+    """Örnek programları gerçekten çalıştırır: .cs (dotnet), .java (java ve ojdbc), .py (bu Python)."""
+    ortam = {k: v for k, v in os.environ.items() if k != "JAVA_TOOL_OPTIONS"} | dict(LANG="C.UTF-8", DOTNET_NOLOGO="1")
+    son = {}
+    for d in diller:
+        yol = str(KOK / d["yol"])
+        komut = dict(cs=["dotnet", "run", yol], java=["java", "-cp", os.environ.get("ATLAS_OJDBC", "ojdbc11.jar"), yol],
+                     py=[sys.executable, yol])[yol.rsplit(".", 1)[1]]
+        s = subprocess.run(komut, capture_output=True, text=True, timeout=300, env=ortam, cwd=KOK)
+        if s.returncode or s.stderr.strip():
+            bildir(b, blok, f"{d['yol']}:\n{s.stdout[-600:]}{s.stderr[-900:]}")
+        son[d["ad"]] = s.stdout.rstrip().split("\n")
+    return son
+
+
 def blok_kos(b, blok, c, c2):
     """Bir bloğu çalıştırır; sayfada gösterilecek sonucu verir."""
     if blok["tur"] == "sql":
@@ -392,6 +420,9 @@ def blok_kos(b, blok, c, c2):
         return dict(sonuc=sonuclar)
     if blok["tur"] == "komut":
         return komut_kos(b, blok)
+    if blok["tur"] == "uygulama":
+        c.commit()
+        return dict(cikti=uygulama_kos(b, blok, blok["diller"]))
     if blok["tur"] == "sahne":
         ana = kos(c, blok["sorgu"])
         if "hata" in ana:

@@ -127,6 +127,10 @@ table.veri .bos{color:var(--soluk);opacity:.75}
 .kod.etiketli pre{padding-top:46px;padding-right:18px}
 .nerede{display:inline-block;font:600 .8rem/1.3 var(--yazi);color:var(--mavi);background:var(--mavi-ac);border-radius:5px;padding:.1em .45em;white-space:nowrap}
 .komut-cikti{white-space:pre;font-size:.8rem}
+.diller{display:flex;gap:6px;margin:0 0 .5em}
+.diller button{font:600 .95rem/1 var(--yazi);height:34px;padding:0 13px;border-radius:9px;border:1.5px solid var(--cizgi);background:var(--yuzey);color:var(--soluk);cursor:pointer}
+.diller button:hover{border-color:var(--mavi);color:var(--mavi)}
+.diller button[aria-pressed=true]{background:var(--mavi);border-color:var(--mavi);color:var(--yuzey)}
 .calisan{margin:0 0 1.7em}.kod-ad{font-weight:650;margin:0 0 .3em!important}
 .kod{position:relative;margin:0 0 .7em}
 .kod pre,.tek{margin:0;padding:15px 18px;overflow-x:auto;background:var(--yuzey);border:1.5px solid var(--cizgi);border-radius:12px;font-size:.93rem;line-height:1.58;tab-size:2}
@@ -279,7 +283,7 @@ details>:nth-child(2){margin-top:.4em}
 <section><h2>PL/SQL</h2><ol><li><a href="#bolum-31" data-no="31"><span class="no">31</span><span>İlk PL/SQL bloğu</span></a></li><li><a href="#bolum-32" data-no="32"><span class="no">32</span><span>IF, CASE ve döngüler</span></a></li><li><a href="#bolum-33" data-no="33"><span class="no">33</span><span>PL/SQL içinde SQL</span></a></li><li><a href="#bolum-34" data-no="34"><span class="no">34</span><span>Cursor: satırları tek tek işlemek</span></a></li><li><a href="#bolum-35" data-no="35"><span class="no">35</span><span>Hata yönetimi</span></a></li><li><a href="#bolum-36" data-no="36"><span class="no">36</span><span>Prosedür ve fonksiyon</span></a></li><li><a href="#bolum-37" data-no="37"><span class="no">37</span><span>Paket</span></a></li><li><a href="#bolum-38" data-no="38"><span class="no">38</span><span>Trigger</span></a></li><li><a href="#bolum-39" data-no="39"><span class="no">39</span><span>Record ve koleksiyonlar</span></a></li><li><a href="#bolum-40" data-no="40"><span class="no">40</span><span>BULK COLLECT ve FORALL</span></a></li><li><a href="#bolum-41" data-no="41"><span class="no">41</span><span>Dinamik SQL ve SQL injection</span></a></li><li><a href="#bolum-42" data-no="42"><span class="no">42</span><span>Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri</span></a></li><li><a href="#bolum-43" data-no="43"><span class="no">43</span><span>Hazır paketler ve zamanlanmış işler</span></a></li><li><a href="#bolum-44" data-no="44"><span class="no">44</span><span>Sağlam PL/SQL: yetki, kayıt, test ve ölçüm</span></a></li></ol></section>
 <section><h2>Performans</h2><ol><li><a href="#bolum-45" data-no="45"><span class="no">45</span><span>Index: aradığını taramadan bulmak</span></a></li><li><a href="#bolum-46" data-no="46"><span class="no">46</span><span>Çalışma planını okumak</span></a></li><li><a href="#bolum-47" data-no="47"><span class="no">47</span><span>İstatistik, bind değişkeni ve hint</span></a></li><li><a href="#bolum-48" data-no="48"><span class="no">48</span><span>Partition: büyük tabloyu bölmek</span></a></li><li><a href="#bolum-49" data-no="49"><span class="no">49</span><span>Yavaş sorguyu bulmak</span></a></li></ol></section>
 <section><h2>Yönetim ve güvenlik</h2><ol><li><a href="#bolum-50" data-no="50"><span class="no">50</span><span>Oracle'ın içi: bellek, süreçler ve dosyalar</span></a></li><li><a href="#bolum-51" data-no="51"><span class="no">51</span><span>Kullanıcı, yetki, rol ve profil</span></a></li><li><a href="#bolum-52" data-no="52"><span class="no">52</span><span>Tablespace, segment ve disk alanı</span></a></li><li><a href="#bolum-53" data-no="53"><span class="no">53</span><span>Yedek, geri dönüş ve flashback</span></a></li><li><a href="#bolum-54" data-no="54"><span class="no">54</span><span>Veri taşımak: Data Pump, SQL*Loader, external table</span></a></li><li><a href="#bolum-55" data-no="55"><span class="no">55</span><span>Güvenlik: satır gizleme, maskeleme ve denetim</span></a></li><li><a href="#bolum-56" data-no="56"><span class="no">56</span><span>Büyük kurulumlar: RAC, Data Guard ve ötesi</span></a></li></ol></section>
-<section><h2>Yeni alanlar ve uygulama</h2><ol><li><a href="#bolum-57" data-no="57"><span class="no">57</span><span>JSON duality view: tablo ve belge aynı anda</span></a></li><li><a href="#bolum-58" data-no="58"><span class="no">58</span><span>Vektör arama</span></a></li><li><a href="#bolum-59" data-no="59"><span class="no">59</span><span>Graf sorguları</span></a></li><li><a href="#bolum-60" data-no="60"><span class="no">60</span><span>Metin arama ve konum verisi</span></a></li><li class="yok"><span><span class="no">61</span><span>Uygulamadan bağlanmak: .NET, Java, Python</span></span></li><li class="yok"><span><span class="no">62</span><span>Bitirme projesi</span></span></li></ol></section>
+<section><h2>Yeni alanlar ve uygulama</h2><ol><li><a href="#bolum-57" data-no="57"><span class="no">57</span><span>JSON duality view: tablo ve belge aynı anda</span></a></li><li><a href="#bolum-58" data-no="58"><span class="no">58</span><span>Vektör arama</span></a></li><li><a href="#bolum-59" data-no="59"><span class="no">59</span><span>Graf sorguları</span></a></li><li><a href="#bolum-60" data-no="60"><span class="no">60</span><span>Metin arama ve konum verisi</span></a></li><li><a href="#bolum-61" data-no="61"><span class="no">61</span><span>Uygulamadan bağlanmak: .NET, Java, Python</span></a></li><li class="yok"><span><span class="no">62</span><span>Bitirme projesi</span></span></li></ol></section>
 </nav>
 <main id="icerik" tabindex="-1">
 <div id="ana" hidden>
@@ -309,7 +313,7 @@ WHERE  calisan_id IN (SELECT kurye_id
       <li><h3>Kontrol et</h3><p>Tek bir komut cevabını gerçek veriyle karşılaştırır. Yanlışsa hangi satırın neden farklı olduğunu söyler.</p><pre class="tek"><code>SELECT * FROM kontrol('12.1');</code></pre></li>
     </ol>
   </section>
-  <section id="harita" class="harita"><h2>Konu haritası</h2><p>61 bölüm ve 196 alıştırma. Sırayla gidebilir ya da ihtiyacın olan konudan girebilirsin.</p>
+  <section id="harita" class="harita"><h2>Konu haritası</h2><p>62 bölüm ve 199 alıştırma. Sırayla gidebilir ya da ihtiyacın olan konudan girebilirsin.</p>
   <section class="kisim"><h3>Başlangıç</h3><p>Oracle'ı ve DBeaver'ı kurar, çalışacağın veriyi tanırsın.</p><ol><li><a href="#bolum-0" data-no="0" data-sorular="0.1"><span class="no">0</span><span class="ad">Kurulum: Oracle, DBeaver ve örnek veri<small>Kendi bilgisayarına ücretsiz Oracle kurar, DBeaver ile bağlanır, örnek kargo şirketini yüklersin. Windows ve Linux için ayrı ayrı.</small></span><span class="kac"></span></a></li><li><a href="#bolum-1" data-no="1" data-sorular="1.1 1.2"><span class="no">1</span><span class="ad">Veritabanının içine ilk bakış<small>Tablo, satır, sütun, anahtar ve şema ne demek? Kitap boyunca kullanacağımız kargo şirketinin haritası.</small></span><span class="kac"></span></a></li></ol></section>
 <section class="kisim"><h3>Tek tablodan okumak</h3><p>Bir tablodan istediğin satırı ve sütunu almanın bütün yolları.</p><ol><li><a href="#bolum-2" data-no="2" data-sorular="2.1 2.2 2.3 2.4"><span class="no">2</span><span class="ad">SELECT: hangi sütunlar?<small>Sütun seçmek, ad vermek, hesap yapmak, metin birleştirmek ve tekrarları atmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-3" data-no="3" data-sorular="3.1 3.2 3.3 3.4 3.5"><span class="no">3</span><span class="ad">WHERE, AND, OR: hangi satırlar?<small>WHERE her satıra tek tek sorar, tutanı bırakır. AND ile OR bir araya gelince parantez şart.</small></span><span class="kac"></span></a></li><li><a href="#bolum-4" data-no="4" data-sorular="4.1 4.2 4.3 4.4"><span class="no">4</span><span class="ad">NULL: bilinmeyen değer<small>Boş hücre sıfır da değildir, boş metin de. Karşılaştırmaya girince sonucu belirsiz yapar ve sorgular sessizce satır kaybeder.</small></span><span class="kac"></span></a></li><li><a href="#bolum-5" data-no="5" data-sorular="5.1 5.2 5.3 5.4"><span class="no">5</span><span class="ad">ORDER BY ve FETCH FIRST: sıra ve sınır<small>Sıra istemezsen sıra yoktur. İlk 5, sayfa sayfa listeleme, boş değerlerin yeri ve Türkçe harf sırası.</small></span><span class="kac"></span></a></li><li><a href="#bolum-6" data-no="6" data-sorular="6.1 6.2 6.3 6.4"><span class="no">6</span><span class="ad">Metin ve sayı fonksiyonları<small>Fonksiyona değer verirsin, değer alırsın. İç içe yazılanlar içten dışa okunur.</small></span><span class="kac"></span></a></li><li><a href="#bolum-7" data-no="7" data-sorular="7.1 7.2 7.3 7.4"><span class="no">7</span><span class="ad">Tarih ve zaman<small>Oracle'ın DATE tipi saati de taşır. Gün çıkarma, ay ekleme, aralık seçme ve o bildik "ayın son günü eksik" hatası.</small></span><span class="kac"></span></a></li><li><a href="#bolum-8" data-no="8" data-sorular="8.1 8.2 8.3 8.4 8.5"><span class="no">8</span><span class="ad">CASE WHEN: satıra göre karar vermek<small>Koşulları yukarıdan aşağı dener, ilk tutanın değerini verir. Etiketleme, koşullu toplama ve özel sıralama hep bununla yapılır.</small></span><span class="kac"></span></a></li></ol></section>
 <section class="kisim"><h3>Tabloları ve sorguları birleştirmek</h3><p>İş yerindeki uzun sorguların yapı taşları burada.</p><ol><li><a href="#bolum-9" data-no="9" data-sorular="9.1 9.2 9.3 9.4 9.5"><span class="no">9</span><span class="ad">GROUP BY ve HAVING: özet çıkarmak<small>Satırları kovalara ayır, her kovadan tek satır çıkar. WHERE kovadan önce, HAVING kovadan sonra eler.</small></span><span class="kac"></span></a></li><li><a href="#bolum-10" data-no="10" data-sorular="10.1 10.2 10.3 10.4 10.5"><span class="no">10</span><span class="ad">INNER JOIN: iki tabloyu eşleştirmek<small>Her satır, karşı tablodaki eşini bulur. Eşi yoksa düşer, birden çok eşi varsa çoğalır.</small></span><span class="kac"></span></a></li><li><a href="#bolum-11" data-no="11" data-sorular="11.1 11.2 11.3 11.4 11.5"><span class="no">11</span><span class="ad">LEFT JOIN: eşi olmayanı da tutmak<small>Soldaki tablonun her satırı sonuca girer. Sağda eşi yoksa sağdaki sütunlar boş gelir. Eksikleri bulmanın yolu da budur.</small></span><span class="kac"></span></a></li><li><a href="#bolum-12" data-no="12" data-sorular="12.1 12.2 12.3 12.4 12.5"><span class="no">12</span><span class="ad">İç içe SELECT: önce içteki çalışır<small>En içteki sorguyu bul, tek başına çalıştır, sonucunu yerine koy. İç içe sorguların çoğu bu üç hareketle okunur.</small></span><span class="kac"></span></a></li><li><a href="#bolum-13" data-no="13" data-sorular="13.1 13.2 13.3 13.4 13.5"><span class="no">13</span><span class="ad">İç içe SELECT: her satır için yeniden<small>İçteki sorgu dıştaki satırın değerini kullanıyorsa tek başına çalışmaz. Dıştaki her satır için bir kere daha çalışır. EXISTS de böyledir.</small></span><span class="kac"></span></a></li><li><a href="#bolum-14" data-no="14" data-sorular="14.1 14.2 14.3"><span class="no">14</span><span class="ad">WITH: sorguyu adım adım adlandırmak<small>Her ara sonuca bir ad ver, sırayla yaz. Aynı sorgu, ama okunabilir hâli.</small></span><span class="kac"></span></a></li><li><a href="#bolum-15" data-no="15" data-sorular="15.1 15.2 15.3 15.4"><span class="no">15</span><span class="ad">UNION, INTERSECT, MINUS: sonuçları birleştirmek<small>JOIN tabloları yan yana getirir, küme işlemleri sonuçları alt alta. İki listenin farkını bulmanın en kısa yolu.</small></span><span class="kac"></span></a></li><li><a href="#bolum-16" data-no="16" data-sorular="16.1 16.2 16.3"><span class="no">16</span><span class="ad">Uzun bir sorguyu sökmek<small>İş yerinde önüne kırk satırlık bir sorgu geldi. Korkmadan okumak, parçalara ayırmak ve hatasını bulmak için bir yöntem.</small></span><span class="kac"></span></a></li></ol></section>
@@ -318,7 +322,7 @@ WHERE  calisan_id IN (SELECT kurye_id
 <section class="kisim"><h3>PL/SQL</h3><p>Veritabanının içinde çalışan programlar: prosedür, fonksiyon, paket, trigger ve ötesi.</p><ol><li><a href="#bolum-31" data-no="31" data-sorular="31.1 31.2 31.3"><span class="no">31</span><span class="ad">İlk PL/SQL bloğu<small>SQL'e değişken, sıra ve karar eklemek. Blok, DBMS_OUTPUT, değişken, SELECT INTO.</small></span><span class="kac"></span></a></li><li><a href="#bolum-32" data-no="32" data-sorular="32.1 32.2 32.3"><span class="no">32</span><span class="ad">IF, CASE ve döngüler<small>Karar vermek ve tekrar etmek. LOOP, WHILE, FOR, EXIT, CONTINUE.</small></span><span class="kac"></span></a></li><li><a href="#bolum-33" data-no="33" data-sorular="33.1 33.2"><span class="no">33</span><span class="ad">PL/SQL içinde SQL<small>Blok içinden veri değiştirmek, kaç satır etkilendiğini bilmek, iki dilin arasındaki kapı.</small></span><span class="kac"></span></a></li><li><a href="#bolum-34" data-no="34" data-sorular="34.1 34.2 34.3"><span class="no">34</span><span class="ad">Cursor: satırları tek tek işlemek<small>Birden çok satırı döngüyle gezmek. Cursor FOR döngüsü, açık cursor, parametre, FOR UPDATE.</small></span><span class="kac"></span></a></li><li><a href="#bolum-35" data-no="35" data-sorular="35.1 35.2"><span class="no">35</span><span class="ad">Hata yönetimi<small>EXCEPTION, kendi hatanı üretmek, hatayı yutmamak, nerede çıktığını bulmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-36" data-no="36" data-sorular="36.1 36.2 36.3"><span class="no">36</span><span class="ad">Prosedür ve fonksiyon<small>Bloğa ad vermek, parametre almak, değer döndürmek. IN, OUT, IN OUT, varsayılanlar.</small></span><span class="kac"></span></a></li><li><a href="#bolum-37" data-no="37" data-sorular="37.1 37.2"><span class="no">37</span><span class="ad">Paket<small>İlgili prosedür ve fonksiyonları tek çatı altında toplamak. Dışarıya açık yüz, içeride saklı iş.</small></span><span class="kac"></span></a></li><li><a href="#bolum-38" data-no="38" data-sorular="38.1 38.2"><span class="no">38</span><span class="ad">Trigger<small>Tabloya bir şey olunca kendiliğinden çalışan kod. Ne işe yarar, neden dikkat ister.</small></span><span class="kac"></span></a></li><li><a href="#bolum-39" data-no="39" data-sorular="39.1 39.2"><span class="no">39</span><span class="ad">Record ve koleksiyonlar<small>Birden çok değeri tek değişkende tutmak. Record, associative array, nested table, varray.</small></span><span class="kac"></span></a></li><li><a href="#bolum-40" data-no="40" data-sorular="40.1 40.2"><span class="no">40</span><span class="ad">BULK COLLECT ve FORALL<small>Binlerce satırı tek tek değil, paket paket taşımak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-41" data-no="41" data-sorular="41.1 41.2"><span class="no">41</span><span class="ad">Dinamik SQL ve SQL injection<small>Sorguyu metin olarak kurup çalıştırmak, bunu güvenli yapmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-42" data-no="42" data-sorular="42.1 42.2"><span class="no">42</span><span class="ad">Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri<small>Fonksiyonu FROM içinde tablo gibi kullanmanın üç yolu.</small></span><span class="kac"></span></a></li><li><a href="#bolum-43" data-no="43" data-sorular="43.1 43.2"><span class="no">43</span><span class="ad">Hazır paketler ve zamanlanmış işler<small>Oracle'ın yanında getirdiği kütüphaneler ve geceleri kendi başına çalışan işler.</small></span><span class="kac"></span></a></li><li><a href="#bolum-44" data-no="44" data-sorular="44.1 44.2"><span class="no">44</span><span class="ad">Sağlam PL/SQL: yetki, kayıt, test ve ölçüm<small>Çalışan kodla güvenilen kod arasındaki fark.</small></span><span class="kac"></span></a></li></ol></section>
 <section class="kisim"><h3>Performans</h3><p>Sorgunun neden yavaş olduğunu görmek ve düzeltmek.</p><ol><li><a href="#bolum-45" data-no="45" data-sorular="45.1 45.2 45.3 45.4"><span class="no">45</span><span class="ad">Index: aradığını taramadan bulmak<small>Aynı sorgu neden bir yerde anında, bir yerde dakikalarca sürer? Index nasıl çalışır, ne zaman işe yaramaz?</small></span><span class="kac"></span></a></li><li><a href="#bolum-46" data-no="46" data-sorular="46.1 46.2 46.3"><span class="no">46</span><span class="ad">Çalışma planını okumak<small>Oracle'ın sorgunu hangi yoldan çalıştırdığını görmek, planı doğru sırayla okumak ve işin nerede uzadığını bulmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-47" data-no="47" data-sorular="47.1 47.2 47.3"><span class="no">47</span><span class="ad">İstatistik, bind değişkeni ve hint<small>Optimizer'ın tahminleri nereden gelir, neden şaşar, sorgudaki değer neden değişken olmalı ve optimizer'a karışmak gerekince ne yapılır.</small></span><span class="kac"></span></a></li><li><a href="#bolum-48" data-no="48" data-sorular="48.1 48.2 48.3"><span class="no">48</span><span class="ad">Partition: büyük tabloyu bölmek<small>Tek tabloyu içeriden parçalara ayırmak, sorgunun yalnızca ilgili parçayı okumasını sağlamak ve eski veriyi saniyede atmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-49" data-no="49" data-sorular="49.1 49.2 49.3 49.4"><span class="no">49</span><span class="ad">Yavaş sorguyu bulmak<small>Tahmin etmeden, ölçerek ilerlemek: hangi sorgu, neyi bekliyor, planı nasıl ve düzelttiğin gerçekten işe yaradı mı?</small></span><span class="kac"></span></a></li></ol></section>
 <section class="kisim"><h3>Yönetim ve güvenlik</h3><p>Veritabanının kendisine bakmak: mimari, kullanıcılar, disk, yedek ve denetim.</p><ol><li><a href="#bolum-50" data-no="50" data-sorular="50.1 50.2 50.3"><span class="no">50</span><span class="ad">Oracle'ın içi: bellek, süreçler ve dosyalar<small>Bir SELECT ve bir COMMIT gönderdiğinde içeride kimler çalışıyor? Kapağı açıyoruz, sonra bilerek fişi çekiyoruz.</small></span><span class="kac"></span></a></li><li><a href="#bolum-51" data-no="51" data-sorular="51.1 51.2 51.3"><span class="no">51</span><span class="ad">Kullanıcı, yetki, rol ve profil<small>Çağrı merkezine yalnızca görmesi gerekeni gösteren bir kullanıcı açmak ve "tablo yok" hatasının neden bazen yalan söylediğini anlamak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-52" data-no="52" data-sorular="52.1 52.2 52.3"><span class="no">52</span><span class="ad">Tablespace, segment ve disk alanı<small>Gece yarısı "yer kalmadı" hatası veren bir INSERT, yüz bin satır silindiği halde küçülmeyen bir tablo ve ikisinin de arkasındaki depo düzeni.</small></span><span class="kac"></span></a></li><li><a href="#bolum-53" data-no="53" data-sorular="53.1 53.2 53.3"><span class="no">53</span><span class="ad">Yedek, geri dönüş ve flashback<small>Yanlış UPDATE, silinen tablo, giden disk, batan sürüm. Dört ayrı kaza, dört ayrı çare. Dosyayı gerçekten silip geri getiriyoruz.</small></span><span class="kac"></span></a></li><li><a href="#bolum-54" data-no="54" data-sorular="54.1 54.2 54.3"><span class="no">54</span><span class="ad">Veri taşımak: Data Pump, SQL*Loader, external table<small>Excel'den gelen bozuk dosyayı satır kaybetmeden içeri almak, tabloyu dosyaya yazmak, bütün şemayı başka yere kopyalamak ve iki veritabanını tek sorguda karşılaştırmak.</small></span><span class="kac"></span></a></li><li><a href="#bolum-55" data-no="55" data-sorular="55.1 55.2 55.3"><span class="no">55</span><span class="ad">Güvenlik: satır gizleme, maskeleme ve denetim<small>Aynı tabloya bakan iki kişi farklı satırlar görsün. Telefonun son iki hanesi dışında kalanı gizlensin. Maaşı kim değiştirdi, bilinsin. Uygulamanın hiç yazmadığı bir sorgu gelirse kapı açılmasın.</small></span><span class="kac"></span></a></li><li><a href="#bolum-56" data-no="56" data-sorular="56.1 56.2 56.3"><span class="no">56</span><span class="ad">Büyük kurulumlar: RAC, Data Guard ve ötesi<small>Sunucu bozulursa, bina yanarsa, tek makine yetmezse. İş yerindeki veritabanının arkasında birden çok makine olabilir. Bunun yazdığın SQL'i nerede etkilediğini görüyoruz.</small></span><span class="kac"></span></a></li></ol></section>
-<section class="kisim"><h3>Yeni alanlar ve uygulama</h3><p>Son sürümün getirdikleri ve veritabanını bir uygulamaya bağlamak.</p><ol><li><a href="#bolum-57" data-no="57" data-sorular="57.1 57.2 57.3"><span class="no">57</span><span class="ad">JSON duality view: tablo ve belge aynı anda<small>Uygulama tek parça belge ister, veritabanı düzgün tablolar. İkisini de aynı veriden, kopya tutmadan veriyoruz. Belgeyi değiştirince tablolar değişiyor.</small></span><span class="kac"></span></a></li><li><a href="#bolum-58" data-no="58" data-sorular="58.1 58.2 58.3"><span class="no">58</span><span class="ad">Vektör arama<small>Kelimesi değil anlamı benzeyeni bulmak. Metni sayılara çeviren fikri küçük bir örnekle kuruyor, uzaklığı ölçüyor, on binlerce vektörde index kullanıyoruz.</small></span><span class="kac"></span></a></li><li><a href="#bolum-59" data-no="59" data-sorular="59.1 59.2 59.3"><span class="no">59</span><span class="ad">Graf sorguları<small>Şubeler ve aralarındaki hatlar bir ağdır. Kim kime bağlı, hangi yoldan gidilir, bir durak kapanırsa ne olur? Tabloları ağ gibi sorgulayan MATCH yazımı.</small></span><span class="kac"></span></a></li><li><a href="#bolum-60" data-no="60" data-sorular="60.1 60.2 60.3 60.4"><span class="no">60</span><span class="ad">Metin arama ve konum verisi<small>Binlerce yorumda doğru kelimeyi bulmak ve haritada en yakın şubeyi seçmek. İkisi de sıradan index ile olmaz, Oracle ikisine de özel index verir.</small></span><span class="kac"></span></a></li><li class="yok"><span><span class="no">61</span><span class="ad">Uygulamadan bağlanmak: .NET, Java, Python</span><span class="kac">hazırlanıyor</span></span></li><li class="yok"><span><span class="no">62</span><span class="ad">Bitirme projesi</span><span class="kac">hazırlanıyor</span></span></li></ol></section>
+<section class="kisim"><h3>Yeni alanlar ve uygulama</h3><p>Son sürümün getirdikleri ve veritabanını bir uygulamaya bağlamak.</p><ol><li><a href="#bolum-57" data-no="57" data-sorular="57.1 57.2 57.3"><span class="no">57</span><span class="ad">JSON duality view: tablo ve belge aynı anda<small>Uygulama tek parça belge ister, veritabanı düzgün tablolar. İkisini de aynı veriden, kopya tutmadan veriyoruz. Belgeyi değiştirince tablolar değişiyor.</small></span><span class="kac"></span></a></li><li><a href="#bolum-58" data-no="58" data-sorular="58.1 58.2 58.3"><span class="no">58</span><span class="ad">Vektör arama<small>Kelimesi değil anlamı benzeyeni bulmak. Metni sayılara çeviren fikri küçük bir örnekle kuruyor, uzaklığı ölçüyor, on binlerce vektörde index kullanıyoruz.</small></span><span class="kac"></span></a></li><li><a href="#bolum-59" data-no="59" data-sorular="59.1 59.2 59.3"><span class="no">59</span><span class="ad">Graf sorguları<small>Şubeler ve aralarındaki hatlar bir ağdır. Kim kime bağlı, hangi yoldan gidilir, bir durak kapanırsa ne olur? Tabloları ağ gibi sorgulayan MATCH yazımı.</small></span><span class="kac"></span></a></li><li><a href="#bolum-60" data-no="60" data-sorular="60.1 60.2 60.3 60.4"><span class="no">60</span><span class="ad">Metin arama ve konum verisi<small>Binlerce yorumda doğru kelimeyi bulmak ve haritada en yakın şubeyi seçmek. İkisi de sıradan index ile olmaz, Oracle ikisine de özel index verir.</small></span><span class="kac"></span></a></li><li><a href="#bolum-61" data-no="61" data-sorular="61.1 61.2 61.3"><span class="no">61</span><span class="ad">Uygulamadan bağlanmak: .NET, Java, Python<small>Yazdığın SQL çoğu zaman bir programın içinden çalışır. Bağlanmak, parametre vermek, transaction açmak, prosedür çağırmak ve sunucuya az gidip gelmek.</small></span><span class="kac"></span></a></li><li class="yok"><span><span class="no">62</span><span class="ad">Bitirme projesi</span><span class="kac">hazırlanıyor</span></span></li></ol></section>
   </section>
 </div>
 <article class="bolum" id="bolum-0" data-no="0" data-ad="Kurulum: Oracle, DBeaver ve örnek veri" hidden><header><p class="yer"><a href="#ana">Konular</a> / Başlangıç</p><h1>Kurulum: Oracle, DBeaver ve örnek veri</h1><p class="ozet">Kendi bilgisayarına ücretsiz Oracle kurar, DBeaver ile bağlanır, örnek kargo şirketini yüklersin. Windows ve Linux için ayrı ayrı.</p></header><p>Bu sayfa her şeyi gösterir ama öğrenme asıl DBeaver'da yazınca olur. Kurulumu bir kere yapacaksın. İnternet hızına göre en uzun süren iş Oracle'ı indirmektir.</p>
@@ -9349,7 +9353,716 @@ DRG-50901: metin sorgusu ayrıştırıcısı sözdizimi hatası: satır 1, sütu
        <i class="a">JOIN</i>   sube s1 <i class="a">ON</i> s1.sube_id = k1.sube_id
        <i class="a">JOIN</i>   sube s2 <i class="a">ON</i> s2.sube_id = k2.sube_id)
 <i class="a">WHERE</i>  sira = <i class="s">1</i>
-<i class="a">ORDER</i> <i class="a">BY</i> sube</code></pre></div><p>Komşuluk her zaman karşılıklı değil. Trabzon'un en yakını Adana, ama Adana'nın en yakını Ankara.</p></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('60.4');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('60.4');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section><nav class="gec"><a href="#bolum-59" class="onceki"><small>Önceki</small>Graf sorguları</a><span></span></nav></article>
+<i class="a">ORDER</i> <i class="a">BY</i> sube</code></pre></div><p>Komşuluk her zaman karşılıklı değil. Trabzon'un en yakını Adana, ama Adana'nın en yakını Ankara.</p></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('60.4');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('60.4');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section><nav class="gec"><a href="#bolum-59" class="onceki"><small>Önceki</small>Graf sorguları</a><a href="#bolum-61" class="sonraki"><small>Sıradaki</small>Uygulamadan bağlanmak: .NET, Java, Python</a></nav></article>
+<article class="bolum" id="bolum-61" data-no="61" data-ad="Uygulamadan bağlanmak: .NET, Java, Python" hidden><header><p class="yer"><a href="#ana">Konular</a> / Yeni alanlar ve uygulama</p><h1>Uygulamadan bağlanmak: .NET, Java, Python</h1><p class="ozet">Yazdığın SQL çoğu zaman bir programın içinden çalışır. Bağlanmak, parametre vermek, transaction açmak, prosedür çağırmak ve sunucuya az gidip gelmek.</p></header><p>Bugüne kadar cümleleri DBeaver'dan gönderdin. İş yerinde onları bir program gönderiyor: web sitesi, gece çalışan servis, el terminali. Bu bölümde o programı sen yazacaksın. Örneklerin hepsi üç dilde de var, bir kere dilini seçmen yeterli.</p>
+<p>Kod dosyaları depodaki <code>ornekler</code> klasöründe. Kendi dilinin hazırlığını yap:</p>
+<div class="kaydir"><table class="duz"><thead><tr><th>Dil</th><th>Gerekenler</th><th>Çalıştırmak</th></tr></thead><tbody><tr><td><strong>.NET</strong></td><td><a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">.NET 10 SDK</a>. Oracle sürücüsünü dosyanın ilk satırı indirir.</td><td><code>dotnet run Oku.cs</code></td></tr><tr><td><strong>Java</strong></td><td>JDK 17 ya da üstü ve Oracle'ın sayfasından <a href="https://www.oracle.com/database/technologies/appdev/jdbc-downloads.html" target="_blank" rel="noopener">ojdbc11.jar</a></td><td><code>java -cp ojdbc11.jar Oku.java</code></td></tr><tr><td><strong>Python</strong></td><td><code>pip install oracledb</code></td><td><code>python oku.py</code></td></tr></tbody></table></div>
+<p>Hiçbiri için bilgisayara ayrıca Oracle istemcisi kurman gerekmez. Windows'ta Türkçe harfler bozuk çıkarsa önce <code>chcp 65001</code> yaz.</p>
+<h2 id="b61-i-lk-program">İlk program</h2>
+<p>İzmir'deki müşterileri okuyalım:</p>
+<div class="calisan uygulama"><p class="kod-ad">Bağlan, sor, oku</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Oku.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+
+<i class="a">using</i> <i class="a">var</i> komut = baglanti.<i class="f">CreateCommand</i>();
+komut.BindByName = <i class="a">true</i>;
+komut.CommandText = <i class="m">&quot;&quot;&quot;
+    SELECT ad, kayit_tarihi, telefon
+    FROM   musteri
+    WHERE  sehir = :sehir
+    ORDER BY ad
+    &quot;&quot;&quot;</i>;
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;sehir&quot;</i>, <i class="m">&quot;İzmir&quot;</i>);
+
+<i class="a">using</i> <i class="a">var</i> satir = komut.<i class="f">ExecuteReader</i>();
+<i class="a">while</i> (satir.<i class="f">Read</i>())
+{
+    <i class="a">string</i> ad = satir.<i class="f">GetString</i>(<i class="s">0</i>);
+    DateTime kayit = satir.<i class="f">GetDateTime</i>(<i class="s">1</i>);
+    <i class="a">string</i> telefon = satir.<i class="f">IsDBNull</i>(<i class="s">2</i>) ? <i class="m">&quot;telefon yok&quot;</i> : satir.<i class="f">GetString</i>(<i class="s">2</i>);
+    Console.<i class="f">WriteLine</i>(<i class="m">$&quot;{ad}, {kayit:yyyy-MM-dd}, {telefon}&quot;</i>);
+}</code></pre></div><div class="sonuc"><pre class="cikti">Cansu Erol, 2023-08-25, 5340000010
+Jale Umut, 2025-09-09, telefon yok
+Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Oku.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+
+<i class="a">public</i> <i class="a">class</i> Oku {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> adres = <i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>;
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(adres, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+             <i class="a">var</i> komut = baglanti.<i class="f">prepareStatement</i>(<i class="m">&quot;&quot;&quot;
+                 SELECT ad, kayit_tarihi, telefon
+                 FROM   musteri
+                 WHERE  sehir = ?
+                 ORDER BY ad
+                 &quot;&quot;&quot;</i>)) {
+            komut.<i class="f">setString</i>(<i class="s">1</i>, <i class="m">&quot;İzmir&quot;</i>);
+
+            <i class="a">try</i> (<i class="a">var</i> satir = komut.<i class="f">executeQuery</i>()) {
+                <i class="a">while</i> (satir.<i class="f">next</i>()) {
+                    <i class="a">var</i> telefon = satir.<i class="f">getString</i>(<i class="m">&quot;telefon&quot;</i>);
+                    System.out.<i class="f">println</i>(satir.<i class="f">getString</i>(<i class="m">&quot;ad&quot;</i>) + <i class="m">&quot;, &quot;</i> + satir.<i class="f">getDate</i>(<i class="m">&quot;kayit_tarihi&quot;</i>)
+                            + <i class="m">&quot;, &quot;</i> + (telefon == <i class="a">null</i> ? <i class="m">&quot;telefon yok&quot;</i> : telefon));
+                }
+            }
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">Cansu Erol, 2023-08-25, 5340000010
+Jale Umut, 2025-09-09, telefon yok
+Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/oku.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        komut.<i class="f">execute</i>(<i class="m">&quot;&quot;&quot;
+            SELECT ad, kayit_tarihi, telefon
+            FROM   musteri
+            WHERE  sehir = :sehir
+            ORDER BY ad&quot;&quot;&quot;</i>, sehir=<i class="m">&quot;İzmir&quot;</i>)
+
+        <i class="a">for</i> ad, kayit, telefon <i class="a">in</i> komut:
+            <i class="a">print</i>(<i class="m">f&quot;{ad}, {kayit:%Y-%m-%d}, {telefon or &#x27;telefon yok&#x27;}&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">Cansu Erol, 2023-08-25, 5340000010
+Jale Umut, 2025-09-09, telefon yok
+Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002</pre></div></div></div>
+<p>Üç dilde de aynı dört adım var:</p>
+<ol><li><strong>Bağlan.</strong> Adres üç parça: makine, port, servis adı. DBeaver'a yazdıklarınla aynı.</li><li><strong>Cümleyi hazırla.</strong> Değişen yer <code>:sehir</code>, değeri ayrı veriliyor.</li><li><strong>Satır satır oku.</strong> Bu bir cursor, <a href="#bolum-34">34. bölüm</a>. bölümde PL/SQL'de yaptığının aynısı.</li><li><strong>Kapat.</strong> <code>using</code>, <code>try (...)</code> ve <code>with</code> hata çıksa bile kapatır. Kapatılmayan bağlantılar birikir ve bir gün yeni bağlantı açılamaz.</li></ol>
+<p><code>telefon</code> için ayrı bir kontrol var, çünkü boş olabilir. .NET'te <code>IsDBNull</code> sormadan <code>GetString</code> çağırırsan program o satırda durur. Java <code>null</code> verir, Python <code>None</code>.</p>
+<p>Bağlanamıyorsan hata üçünden biridir:</p>
+<div class="kaydir"><table class="duz"><thead><tr><th>Sorun</th><th>.NET</th><th>Java</th><th>Python</th></tr></thead><tbody><tr><td>Parola yanlış</td><td><code>ORA-01017</code></td><td><code>ORA-01017</code></td><td><code>ORA-01017</code></td></tr><tr><td>Servis adı yanlış</td><td><code>ORA-50201</code></td><td><code>ORA-12514</code></td><td><code>DPY-6001</code></td></tr><tr><td>O adreste Oracle yok</td><td><code>ORA-50201</code></td><td><code>ORA-12541</code></td><td><code>DPY-6005</code></td></tr></tbody></table></div>
+<aside class="not dikkat"><p class="not-ad">Parolayı koda yazma</p><p>Örneklerde parola açıkta, çünkü bu veritabanı senin bilgisayarında ve içindeki her şey uydurma. Gerçek projede parola depoya girerse herkes görür ve geçmişten silmek zordur. Ortam değişkeninde, .NET'te <code>dotnet user-secrets</code> içinde ya da şirketin parola kasasında dursun.</p></aside>
+<h2 id="b61-kullanicinin-yazdigi-metin">Kullanıcının yazdığı metin</h2>
+<p>Ekranda bir arama kutusu var. Birisi oraya müşteri adı yerine <code>x&#x27; OR &#x27;1&#x27; = &#x27;1</code> yazıyor:</p>
+<div class="calisan uygulama"><p class="kod-ad">Aynı kutu, iki yol</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Ara.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+
+<i class="a">string</i> kutuyaYazilan = <i class="m">&quot;x&#x27; OR &#x27;1&#x27; = &#x27;1&quot;</i>;
+
+<i class="y">// Yanlış: kullanıcının yazdığı, SQL&#x27;in parçası oluyor</i>
+<i class="a">using</i> <i class="a">var</i> kotu = baglanti.<i class="f">CreateCommand</i>();
+kotu.CommandText = <i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = &#x27;&quot;</i> + kutuyaYazilan + <i class="m">&quot;&#x27;&quot;</i>;
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Birleştirerek: {kotu.ExecuteScalar()} müşteri&quot;</i>);
+
+<i class="y">// Doğru: kullanıcının yazdığı yalnızca bir değer</i>
+<i class="a">using</i> <i class="a">var</i> iyi = baglanti.<i class="f">CreateCommand</i>();
+iyi.BindByName = <i class="a">true</i>;
+iyi.CommandText = <i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = :ad&quot;</i>;
+iyi.Parameters.<i class="f">Add</i>(<i class="m">&quot;ad&quot;</i>, kutuyaYazilan);
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Parametreyle: {iyi.ExecuteScalar()} müşteri&quot;</i>);</code></pre></div><div class="sonuc"><pre class="cikti">Birleştirerek: 18 müşteri
+Parametreyle: 0 müşteri</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Ara.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+
+<i class="a">public</i> <i class="a">class</i> Ara {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> adres = <i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>;
+        <i class="a">var</i> kutuyaYazilan = <i class="m">&quot;x&#x27; OR &#x27;1&#x27; = &#x27;1&quot;</i>;
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(adres, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>)) {
+
+            <i class="y">// Yanlış: kullanıcının yazdığı, SQL&#x27;in parçası oluyor</i>
+            <i class="a">try</i> (<i class="a">var</i> komut = baglanti.<i class="f">createStatement</i>();
+                 <i class="a">var</i> sonuc = komut.<i class="f">executeQuery</i>(<i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = &#x27;&quot;</i> + kutuyaYazilan + <i class="m">&quot;&#x27;&quot;</i>)) {
+                sonuc.<i class="f">next</i>();
+                System.out.<i class="f">println</i>(<i class="m">&quot;Birleştirerek: &quot;</i> + sonuc.<i class="f">getInt</i>(<i class="s">1</i>) + <i class="m">&quot; müşteri&quot;</i>);
+            }
+
+            <i class="y">// Doğru: kullanıcının yazdığı yalnızca bir değer</i>
+            <i class="a">try</i> (<i class="a">var</i> komut = baglanti.<i class="f">prepareStatement</i>(<i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = ?&quot;</i>)) {
+                komut.<i class="f">setString</i>(<i class="s">1</i>, kutuyaYazilan);
+                <i class="a">try</i> (<i class="a">var</i> sonuc = komut.<i class="f">executeQuery</i>()) {
+                    sonuc.<i class="f">next</i>();
+                    System.out.<i class="f">println</i>(<i class="m">&quot;Parametreyle: &quot;</i> + sonuc.<i class="f">getInt</i>(<i class="s">1</i>) + <i class="m">&quot; müşteri&quot;</i>);
+                }
+            }
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">Birleştirerek: 18 müşteri
+Parametreyle: 0 müşteri</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/ara.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+kutuya_yazilan = <i class="m">&quot;x&#x27; OR &#x27;1&#x27; = &#x27;1&quot;</i>
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        <i class="y"># Yanlış: kullanıcının yazdığı, SQL&#x27;in parçası oluyor</i>
+        komut.<i class="f">execute</i>(<i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = &#x27;&quot;</i> + kutuya_yazilan + <i class="m">&quot;&#x27;&quot;</i>)
+        <i class="a">print</i>(<i class="m">&quot;Birleştirerek:&quot;</i>, komut.<i class="f">fetchone</i>()[<i class="s">0</i>], <i class="m">&quot;müşteri&quot;</i>)
+
+        <i class="y"># Doğru: kullanıcının yazdığı yalnızca bir değer</i>
+        komut.<i class="f">execute</i>(<i class="m">&quot;SELECT COUNT(*) FROM musteri WHERE ad = :ad&quot;</i>, ad=kutuya_yazilan)
+        <i class="a">print</i>(<i class="m">&quot;Parametreyle:&quot;</i>, komut.<i class="f">fetchone</i>()[<i class="s">0</i>], <i class="m">&quot;müşteri&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">Birleştirerek: 18 müşteri
+Parametreyle: 0 müşteri</pre></div></div></div>
+<p>Birinci yolda kutudaki metin cümlenin parçası oldu, <code>OR</code> koşulu herkesi döndürdü. İkinci yolda Oracle böyle bir ad aradı ve bulamadı. <a href="#bolum-41">41. bölüm</a>. bölümdeki SQL injection'ın uygulamadaki hâli bu, çözümü de aynı: <strong>değer hep parametreyle gider</strong>.</p>
+<p>Parametrenin ikinci faydası hız. Cümlenin metni hiç değişmediği için Oracle planı bir kere hazırlar ve hep onu kullanır (<a href="#bolum-47">47. bölüm</a>. bölüm).</p>
+<aside class="not is"><p class="not-ad">.NET'te BindByName</p><p>Oracle'ın .NET sürücüsü parametreleri adına göre değil, <strong>eklediğin sıraya göre</strong> eşler. Sorguda önce <code>:sehir</code>, sonra <code>:tip</code> varken onları ters sırada eklersen hata almazsın, yanlış sonuç alırsın. <code>komut.BindByName = true</code> yazınca adlar geçerli olur. Bunu alışkanlık edin.</p></aside>
+<h2 id="b61-commit-kimin-isi">COMMIT kimin işi?</h2>
+<p>Bir kargo teslim edilince iki şey yazılır: <code>gonderi</code> güncellenir, <code>hareket</code>e satır eklenir. İkisi ya birlikte olmalı ya hiç. İkinci adımı bilerek bozalım:</p>
+<div class="calisan uygulama"><p class="kod-ad">Yarım kalan teslimat</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Kaydet.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+
+<i class="a">using</i> <i class="a">var</i> islem = baglanti.<i class="f">BeginTransaction</i>();
+<i class="a">try</i>
+{
+    <i class="f">Calistir</i>(<i class="m">&quot;UPDATE gonderi SET durum = &#x27;TESLIM&#x27;, teslim_tarihi = SYSDATE WHERE gonderi_id = 1048&quot;</i>);
+    Console.<i class="f">WriteLine</i>(<i class="m">$&quot;1. adım tamam, durum: {Durum()}&quot;</i>);
+
+    <i class="y">// 99 numaralı şube yok, bu satır hata verecek</i>
+    <i class="f">Calistir</i>(<i class="m">&quot;INSERT INTO hareket VALUES (9001, 1048, 99, &#x27;TESLIM&#x27;, SYSDATE)&quot;</i>);
+    islem.<i class="f">Commit</i>();
+}
+<i class="a">catch</i> (OracleException hata)
+{
+    islem.<i class="f">Rollback</i>();
+    Console.<i class="f">WriteLine</i>(<i class="m">$&quot;2. adım hata verdi, numarası {hata.Number}&quot;</i>);
+}
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Sonunda durum: {Durum()}&quot;</i>);
+
+<i class="a">void</i> <i class="f">Calistir</i>(<i class="a">string</i> sql)
+{
+    <i class="a">using</i> <i class="a">var</i> komut = <i class="a">new</i> <i class="f">OracleCommand</i>(sql, baglanti);
+    komut.<i class="f">ExecuteNonQuery</i>();
+}
+
+<i class="a">object</i> <i class="f">Durum</i>()
+{
+    <i class="a">using</i> <i class="a">var</i> komut = <i class="a">new</i> <i class="f">OracleCommand</i>(<i class="m">&quot;SELECT durum FROM gonderi WHERE gonderi_id = 1048&quot;</i>, baglanti);
+    <i class="a">return</i> komut.<i class="f">ExecuteScalar</i>();
+}</code></pre></div><div class="sonuc"><pre class="cikti">1. adım tamam, durum: TESLIM
+2. adım hata verdi, numarası 2291
+Sonunda durum: DAGITIMDA</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Kaydet.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+
+<i class="a">public</i> <i class="a">class</i> Kaydet {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> adres = <i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>;
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(adres, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+             <i class="a">var</i> komut = baglanti.<i class="f">createStatement</i>()) {
+
+            baglanti.<i class="f">setAutoCommit</i>(<i class="a">false</i>);   <i class="y">// yazmazsan her komut kendi kendine COMMIT olur</i>
+            <i class="a">try</i> {
+                komut.<i class="f">executeUpdate</i>(<i class="m">&quot;UPDATE gonderi SET durum = &#x27;TESLIM&#x27;, teslim_tarihi = SYSDATE WHERE gonderi_id = 1048&quot;</i>);
+                System.out.<i class="f">println</i>(<i class="m">&quot;1. adım tamam, durum: &quot;</i> + <i class="f">durum</i>(komut));
+
+                <i class="y">// 99 numaralı şube yok, bu satır hata verecek</i>
+                komut.<i class="f">executeUpdate</i>(<i class="m">&quot;INSERT INTO hareket VALUES (9001, 1048, 99, &#x27;TESLIM&#x27;, SYSDATE)&quot;</i>);
+                baglanti.<i class="f">commit</i>();
+            } <i class="a">catch</i> (SQLException hata) {
+                baglanti.<i class="f">rollback</i>();
+                System.out.<i class="f">println</i>(<i class="m">&quot;2. adım hata verdi, numarası &quot;</i> + hata.<i class="f">getErrorCode</i>());
+            }
+            System.out.<i class="f">println</i>(<i class="m">&quot;Sonunda durum: &quot;</i> + <i class="f">durum</i>(komut));
+        }
+    }
+
+    <i class="a">static</i> <i class="a">String</i> <i class="f">durum</i>(Statement komut) <i class="a">throws</i> SQLException {
+        <i class="a">try</i> (<i class="a">var</i> satir = komut.<i class="f">executeQuery</i>(<i class="m">&quot;SELECT durum FROM gonderi WHERE gonderi_id = 1048&quot;</i>)) {
+            satir.<i class="f">next</i>();
+            <i class="a">return</i> satir.<i class="f">getString</i>(<i class="s">1</i>);
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">1. adım tamam, durum: TESLIM
+2. adım hata verdi, numarası 2291
+Sonunda durum: DAGITIMDA</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/kaydet.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+
+        <i class="a">def</i> <i class="f">durum</i>():
+            komut.<i class="f">execute</i>(<i class="m">&quot;SELECT durum FROM gonderi WHERE gonderi_id = 1048&quot;</i>)
+            <i class="a">return</i> komut.<i class="f">fetchone</i>()[<i class="s">0</i>]
+
+        <i class="a">try</i>:
+            komut.<i class="f">execute</i>(<i class="m">&quot;UPDATE gonderi SET durum = &#x27;TESLIM&#x27;, teslim_tarihi = SYSDATE WHERE gonderi_id = 1048&quot;</i>)
+            <i class="a">print</i>(<i class="m">&quot;1. adım tamam, durum:&quot;</i>, <i class="f">durum</i>())
+
+            <i class="y"># 99 numaralı şube yok, bu satır hata verecek</i>
+            komut.<i class="f">execute</i>(<i class="m">&quot;INSERT INTO hareket VALUES (9001, 1048, 99, &#x27;TESLIM&#x27;, SYSDATE)&quot;</i>)
+            baglanti.<i class="f">commit</i>()
+        <i class="a">except</i> oracledb.DatabaseError <i class="a">as</i> hata:
+            baglanti.<i class="f">rollback</i>()
+            <i class="a">print</i>(<i class="m">&quot;2. adım hata verdi, numarası&quot;</i>, hata.args[<i class="s">0</i>].code)
+
+        <i class="a">print</i>(<i class="m">&quot;Sonunda durum:&quot;</i>, <i class="f">durum</i>())</code></pre></div><div class="sonuc"><pre class="cikti">1. adım tamam, durum: TESLIM
+2. adım hata verdi, numarası 2291
+Sonunda durum: DAGITIMDA</pre></div></div></div>
+<p>İkinci adım patlayınca <code>Rollback</code> birinciyi de geri aldı, kargo hâlâ dağıtımda. 2291 sayısı ORA-02291, yani "böyle bir şube yok". Programın hata numarasına bakması, metnine bakmasından sağlamdır: metin dile göre değişir.</p>
+<p>Transaction açmazsan ne olacağı ise dile göre değişir:</p>
+<div class="kaydir"><table class="duz"><thead><tr><th></th><th>Sen bir şey demezsen</th><th>Transaction için</th></tr></thead><tbody><tr><td><strong>.NET</strong></td><td>Her cümle anında kalıcı olur</td><td><code>BeginTransaction()</code> … <code>Commit()</code></td></tr><tr><td><strong>Java</strong></td><td>Her cümle anında kalıcı olur</td><td><code>setAutoCommit(false)</code> … <code>commit()</code></td></tr><tr><td><strong>Python</strong></td><td>Bağlantı kapanınca hepsi geri alınır</td><td>Zaten açık, sonunda <code>commit()</code></td></tr></tbody></table></div>
+<div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p><p>Bu Python programı hatasız bitiyor ve ekrana 1 yazıyor. Kerem Soylu'nun kaydında şehir İstanbul'du. Şimdi DBeaver'da ne görürsün?</p>
+<pre class="tek"><code><i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        komut.<i class="f">execute</i>(<i class="m">&quot;UPDATE musteri SET sehir = &#x27;Muğla&#x27; WHERE musteri_id = 18&quot;</i>)
+        <i class="a">print</i>(komut.rowcount)</code></pre><ul><li><button type="button" data-d="0">Muğla</button></li><li><button type="button" data-d="1">İstanbul</button></li><li><button type="button" data-d="0">NULL</button></li></ul><div class="neden" hidden><p><code>commit()</code> yok. Güncelleme oldu, 1 satır sayıldı, sonra bağlantı kapanırken geri alındı. Aynı kodu .NET'te ya da Java'da yazsaydın Muğla görürdün.</p></div></div>
+<h2 id="b61-prosedur-cagirmak">Prosedür çağırmak</h2>
+<p><a href="#bolum-34">34. bölüm</a>. bölümde söz vermiştik: listeyi prosedür hazırlayacak, uygulama yalnızca okuyacak. Önce prosedür:</p>
+<div class="calisan"><p class="kod-ad">Şubenin adı ve bekleyen kargoları</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">OR</i> <i class="a">REPLACE</i> <i class="a">PROCEDURE</i> bekleyen_kargolar (
+  p_sube_id <i class="a">IN</i>  <i class="t">NUMBER</i>,
+  p_sube    <i class="a">OUT</i> <i class="t">VARCHAR2</i>,
+  p_liste   <i class="a">OUT</i> <i class="t">SYS_REFCURSOR</i>
+) <i class="a">IS</i>
+<i class="a">BEGIN</i>
+  <i class="a">SELECT</i> ad <i class="a">INTO</i> p_sube <i class="a">FROM</i> sube <i class="a">WHERE</i> sube_id = p_sube_id;
+
+  <i class="a">OPEN</i> p_liste <i class="a">FOR</i>
+    <i class="a">SELECT</i> takip_no, durum
+    <i class="a">FROM</i>   gonderi
+    <i class="a">WHERE</i>  cikis_sube_id = p_sube_id
+    <i class="a">AND</i>    durum <i class="a">NOT</i> <i class="a">IN</i> (<i class="m">&#x27;TESLIM&#x27;</i>, <i class="m">&#x27;IADE&#x27;</i>)
+    <i class="a">ORDER</i> <i class="a">BY</i> takip_no;
+<i class="a">END</i>;
+/</code></pre></div></div>
+<div class="calisan uygulama"><p class="kod-ad">Prosedürü çağıran program</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Prosedur.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> System.Data;
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+
+<i class="a">using</i> <i class="a">var</i> komut = <i class="a">new</i> <i class="f">OracleCommand</i>(<i class="m">&quot;bekleyen_kargolar&quot;</i>, baglanti);
+komut.CommandType = CommandType.StoredProcedure;
+komut.BindByName = <i class="a">true</i>;
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;p_sube_id&quot;</i>, OracleDbType.Int32).Value = <i class="s">4</i>;
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;p_sube&quot;</i>, OracleDbType.Varchar2, <i class="s">40</i>).Direction = ParameterDirection.Output;
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;p_liste&quot;</i>, OracleDbType.RefCursor).Direction = ParameterDirection.Output;
+
+<i class="a">using</i> <i class="a">var</i> satir = komut.<i class="f">ExecuteReader</i>();   <i class="y">// açık gelen cursor&#x27;ı okur</i>
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Şube: {komut.Parameters[&quot;</i>p_sube<i class="m">&quot;].Value}&quot;</i>);
+<i class="a">while</i> (satir.<i class="f">Read</i>())
+    Console.<i class="f">WriteLine</i>(<i class="m">$&quot;{satir[&quot;</i>takip_no<i class="m">&quot;]}  {satir[&quot;</i>durum<i class="m">&quot;]}&quot;</i>);</code></pre></div><div class="sonuc"><pre class="cikti">Şube: Kadıköy
+LK2602268  DAGITIMDA
+LK2602305  YOLDA</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Prosedur.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+
+<i class="a">public</i> <i class="a">class</i> Prosedur {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> adres = <i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>;
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(adres, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+             <i class="a">var</i> komut = baglanti.<i class="f">prepareCall</i>(<i class="m">&quot;{call bekleyen_kargolar(?, ?, ?)}&quot;</i>)) {
+            komut.<i class="f">setInt</i>(<i class="s">1</i>, <i class="s">4</i>);
+            komut.<i class="f">registerOutParameter</i>(<i class="s">2</i>, Types.VARCHAR);
+            komut.<i class="f">registerOutParameter</i>(<i class="s">3</i>, Types.REF_CURSOR);
+            komut.<i class="f">execute</i>();
+
+            System.out.<i class="f">println</i>(<i class="m">&quot;Şube: &quot;</i> + komut.<i class="f">getString</i>(<i class="s">2</i>));
+            <i class="a">try</i> (<i class="a">var</i> satir = komut.<i class="f">getObject</i>(<i class="s">3</i>, ResultSet.<i class="a">class</i>)) {
+                <i class="a">while</i> (satir.<i class="f">next</i>())
+                    System.out.<i class="f">println</i>(satir.<i class="f">getString</i>(<i class="m">&quot;takip_no&quot;</i>) + <i class="m">&quot;  &quot;</i> + satir.<i class="f">getString</i>(<i class="m">&quot;durum&quot;</i>));
+            }
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">Şube: Kadıköy
+LK2602268  DAGITIMDA
+LK2602305  YOLDA</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/prosedur.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        sube = komut.<i class="f">var</i>(str)
+        liste = komut.<i class="f">var</i>(oracledb.DB_TYPE_CURSOR)
+        komut.<i class="f">callproc</i>(<i class="m">&quot;bekleyen_kargolar&quot;</i>, [<i class="s">4</i>, sube, liste])
+
+        <i class="a">print</i>(<i class="m">&quot;Şube:&quot;</i>, sube.<i class="f">getvalue</i>())
+        <i class="a">for</i> takip_no, durum <i class="a">in</i> liste.<i class="f">getvalue</i>():
+            <i class="a">print</i>(<i class="m">f&quot;{takip_no}  {durum}&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">Şube: Kadıköy
+LK2602268  DAGITIMDA
+LK2602305  YOLDA</pre></div></div></div>
+<p><code>OUT</code> parametreler için türü ve yönü önceden söylüyoruz. Liste bir cursor olarak geliyor ve sorgu sonucu gibi okunuyor. Prosedürün içindeki sorgu değişse, ekran aynı iki sütunu almaya devam ettiği sürece programa dokunmak gerekmez.</p>
+<h2 id="b61-sunucuya-kac-kere-gittin">Sunucuya kaç kere gittin?</h2>
+<p>Uygulama ile veritabanı çoğu zaman ayrı makinelerdedir. Her cümle bir gidiş dönüştür ve yolda geçen süre, sorgunun kendisinden uzun olabilir. Yavaş ekranların en sık nedeni de budur: listeyi al, sonra <strong>her satır için bir sorgu daha</strong> at.</p>
+<figure class="cizim"><figcaption>Sekiz kuryenin adını getirmek</figcaption><div class="kaydir"><svg viewBox="0 0 900 200" style="min-width:640px" role="img" aria-label="Sekiz kuryenin adını getirmek"><defs><marker id="z61-12" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="z-uc" d="M0 0L8 4L0 8z"/></marker></defs><text class="z-not" x="20" y="30">Döngüyle: 9 gidiş dönüş</text><rect class="z-k1" x="20" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="32" y="71">Liste</text><rect class="z-k3" x="117" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="129" y="71">1. ad</text><rect class="z-k3" x="214" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="226" y="71">2. ad</text><rect class="z-k3" x="311" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="323" y="71">3. ad</text><rect class="z-k3" x="408" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="420" y="71">4. ad</text><rect class="z-k3" x="505" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="517" y="71">5. ad</text><rect class="z-k3" x="602" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="614" y="71">6. ad</text><rect class="z-k3" x="699" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="711" y="71">7. ad</text><rect class="z-k3" x="796" y="50" width="92" height="33" rx="9"/><text class="z-ad" x="808" y="71">8. ad</text><text class="z-not" x="20" y="122">Tek sorguyla: 1 gidiş dönüş</text><rect class="z-k2" x="20" y="142" width="210" height="33" rx="9"/><text class="z-ad" x="32" y="163">Sekiz ad birden</text></svg></div></figure>
+<p>Oracle her oturumun gidiş dönüşlerini sayar. Programın içinden o sayaca bakalım:</p>
+<div class="calisan uygulama"><p class="kod-ad">İki yolu ölçmek</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Gidis.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+
+<i class="a">decimal</i> once = <i class="f">Gidis</i>();   <i class="y">// aşağıda 1 çıkarıyoruz: ölçümün kendisi de bir gidiş</i>
+<i class="a">var</i> adlar = <i class="a">new</i> List&lt;<i class="a">string</i>&gt;();
+<i class="a">foreach</i> (<i class="a">var</i> kurye <i class="a">in</i> <i class="f">Oku</i>(<i class="m">&quot;SELECT DISTINCT kurye_id FROM gonderi WHERE kurye_id IS NOT NULL&quot;</i>))
+    adlar.<i class="f">AddRange</i>(<i class="f">Oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id = :id&quot;</i>, kurye));
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Döngüyle:  {adlar.Count} kurye, {Gidis() - once - 1} gidiş dönüş&quot;</i>);
+
+once = <i class="f">Gidis</i>();
+adlar = <i class="f">Oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id IN (SELECT kurye_id FROM gonderi)&quot;</i>);
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Tek sorgu: {adlar.Count} kurye, {Gidis() - once - 1} gidiş dönüş&quot;</i>);
+
+List&lt;<i class="a">string</i>&gt; <i class="f">Oku</i>(<i class="a">string</i> sql, <i class="a">string</i>? id = <i class="a">null</i>)
+{
+    <i class="a">using</i> <i class="a">var</i> komut = <i class="a">new</i> <i class="f">OracleCommand</i>(sql, baglanti);
+    <i class="a">if</i> (id != <i class="a">null</i>) komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;id&quot;</i>, <i class="a">int</i>.<i class="f">Parse</i>(id));
+    <i class="a">using</i> <i class="a">var</i> satir = komut.<i class="f">ExecuteReader</i>();
+    <i class="a">var</i> liste = <i class="a">new</i> List&lt;<i class="a">string</i>&gt;();
+    <i class="a">while</i> (satir.<i class="f">Read</i>()) liste.<i class="f">Add</i>(satir.<i class="f">GetValue</i>(<i class="s">0</i>).<i class="f">ToString</i>()!);
+    <i class="a">return</i> liste;
+}
+
+<i class="a">decimal</i> <i class="f">Gidis</i>() =&gt; <i class="a">decimal</i>.<i class="f">Parse</i>(<i class="f">Oku</i>(<i class="m">&quot;&quot;&quot;
+    SELECT m.value FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic#
+    WHERE  n.name = &#x27;SQL*Net roundtrips to/from client&#x27;
+    &quot;&quot;&quot;</i>)[<i class="s">0</i>]);</code></pre></div><div class="sonuc"><pre class="cikti">Döngüyle:  8 kurye, 9 gidiş dönüş
+Tek sorgu: 8 kurye, 1 gidiş dönüş</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Gidis.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+<i class="a">import</i> java.util.*;
+
+<i class="a">public</i> <i class="a">class</i> Gidis {
+    <i class="a">static</i> Connection baglanti;
+
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        baglanti = DriverManager.<i class="f">getConnection</i>(<i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+
+        <i class="a">var</i> once = <i class="f">gidis</i>();   <i class="y">// aşağıda 1 çıkarıyoruz: ölçümün kendisi de bir gidiş</i>
+        <i class="a">var</i> adlar = <i class="a">new</i> ArrayList&lt;<i class="a">String</i>&gt;();
+        <i class="a">for</i> (<i class="a">var</i> kurye : <i class="f">oku</i>(<i class="m">&quot;SELECT DISTINCT kurye_id FROM gonderi WHERE kurye_id IS NOT NULL&quot;</i>))
+            adlar.<i class="f">addAll</i>(<i class="f">oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id = ?&quot;</i>, kurye));
+        System.out.<i class="f">printf</i>(<i class="m">&quot;Döngüyle:  %d kurye, %d gidiş dönüş%n&quot;</i>, adlar.<i class="f">size</i>(), <i class="f">gidis</i>() - once - <i class="s">1</i>);
+
+        once = <i class="f">gidis</i>();
+        <i class="a">var</i> hepsi = <i class="f">oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id IN (SELECT kurye_id FROM gonderi)&quot;</i>);
+        System.out.<i class="f">printf</i>(<i class="m">&quot;Tek sorgu: %d kurye, %d gidiş dönüş%n&quot;</i>, hepsi.<i class="f">size</i>(), <i class="f">gidis</i>() - once - <i class="s">1</i>);
+
+        baglanti.<i class="f">close</i>();
+    }
+
+    <i class="a">static</i> List&lt;<i class="a">String</i>&gt; <i class="f">oku</i>(<i class="a">String</i> sql, <i class="a">String</i>... deger) <i class="a">throws</i> SQLException {
+        <i class="a">try</i> (<i class="a">var</i> komut = baglanti.<i class="f">prepareStatement</i>(sql)) {
+            <i class="a">if</i> (deger.length &gt; <i class="s">0</i>) komut.<i class="f">setInt</i>(<i class="s">1</i>, Integer.<i class="f">parseInt</i>(deger[<i class="s">0</i>]));
+            <i class="a">var</i> liste = <i class="a">new</i> ArrayList&lt;<i class="a">String</i>&gt;();
+            <i class="a">try</i> (<i class="a">var</i> satir = komut.<i class="f">executeQuery</i>()) {
+                <i class="a">while</i> (satir.<i class="f">next</i>()) liste.<i class="f">add</i>(satir.<i class="f">getString</i>(<i class="s">1</i>));
+            }
+            <i class="a">return</i> liste;
+        }
+    }
+
+    <i class="a">static</i> <i class="a">long</i> <i class="f">gidis</i>() <i class="a">throws</i> SQLException {
+        <i class="a">return</i> Long.<i class="f">parseLong</i>(<i class="f">oku</i>(<i class="m">&quot;&quot;&quot;
+            SELECT m.value FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic#
+            WHERE  n.name = &#x27;SQL*Net roundtrips to/from client&#x27;
+            &quot;&quot;&quot;</i>).<i class="f">get</i>(<i class="s">0</i>));
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">Döngüyle:  8 kurye, 9 gidiş dönüş
+Tek sorgu: 8 kurye, 1 gidiş dönüş</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/gidis.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+
+    <i class="a">def</i> <i class="f">oku</i>(sql, *deger):
+        <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+            komut.<i class="f">execute</i>(sql, deger)
+            <i class="a">return</i> [satir[<i class="s">0</i>] <i class="a">for</i> satir <i class="a">in</i> komut]
+
+    <i class="a">def</i> <i class="f">gidis</i>():
+        <i class="a">return</i> <i class="f">oku</i>(<i class="m">&quot;&quot;&quot;
+            SELECT m.value FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic#
+            WHERE  n.name = &#x27;SQL*Net roundtrips to/from client&#x27;&quot;&quot;&quot;</i>)[<i class="s">0</i>]
+
+    once = <i class="f">gidis</i>()   <i class="y"># aşağıda 1 çıkarıyoruz: ölçümün kendisi de bir gidiş</i>
+    adlar = []
+    <i class="a">for</i> kurye <i class="a">in</i> <i class="f">oku</i>(<i class="m">&quot;SELECT DISTINCT kurye_id FROM gonderi WHERE kurye_id IS NOT NULL&quot;</i>):
+        adlar += <i class="f">oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id = :id&quot;</i>, kurye)
+    <i class="a">print</i>(<i class="m">f&quot;Döngüyle:  {len(adlar)} kurye, {gidis() - once - 1} gidiş dönüş&quot;</i>)
+
+    once = <i class="f">gidis</i>()
+    adlar = <i class="f">oku</i>(<i class="m">&quot;SELECT ad FROM calisan WHERE calisan_id IN (SELECT kurye_id FROM gonderi)&quot;</i>)
+    <i class="a">print</i>(<i class="m">f&quot;Tek sorgu: {len(adlar)} kurye, {gidis() - once - 1} gidiş dönüş&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">Döngüyle:  8 kurye, 10 gidiş dönüş
+Tek sorgu: 8 kurye, 2 gidiş dönüş</pre></div></div></div>
+<p>Sonuç aynı, yol dokuz kat uzun. Python'daki birer fazla gidiş, sürücünün satırları kendi paketleme alışkanlığından. Sekiz kuryede fark etmez, 500 satırlık bir ekranda saniyeler eder. Buna <strong>N+1 sorunu</strong> denir. İlacı bu kitabın yarısı: JOIN, alt sorgu, tek cümle.</p>
+<p>Çok satır okurken de paket boyu önemlidir. Sürücü satırları gruplar hâlinde getirir, binlerce satır alacaksan grubu büyüt: .NET'te <code>FetchSize</code> (bayt), Java'da <code>setFetchSize</code> (satır), Python'da <code>arraysize</code> (satır).</p>
+<h2 id="b61-cok-satir-yazmak">Çok satır yazmak</h2>
+<p>Aynı sorun yazarken de çıkar. El terminali gün sonunda 5000 okutma gönderiyor. 5000 ayrı <code>INSERT</code> 5000 gidiş demek. Sürücülerin üçü de bütün satırları tek seferde yollayabilir:</p>
+<div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">DROP</i> <i class="a">TABLE</i> <i class="a">IF</i> <i class="a">EXISTS</i> okutma <i class="a">PURGE</i>;
+
+<i class="a">CREATE</i> <i class="a">TABLE</i> okutma (
+  okutma_id <i class="t">NUMBER</i>(<i class="s">8</i>) <i class="a">PRIMARY</i> <i class="a">KEY</i>,
+  barkod    <i class="t">VARCHAR2</i>(<i class="s">20</i>) <i class="a">NOT</i> <i class="s">NULL</i>
+);</code></pre></div></div>
+<div class="calisan uygulama"><p class="kod-ad">5000 satır, tek gidiş</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Toplu.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+baglanti.<i class="f">Open</i>();
+<i class="a">new</i> <i class="f">OracleCommand</i>(<i class="m">&quot;TRUNCATE TABLE okutma&quot;</i>, baglanti).<i class="f">ExecuteNonQuery</i>();   <i class="y">// ikinci kez çalıştırabilmek için</i>
+
+<i class="a">int</i>[] noLar = Enumerable.<i class="f">Range</i>(<i class="s">1</i>, <i class="s">5000</i>).<i class="f">ToArray</i>();
+<i class="a">string</i>[] barkodlar = noLar.<i class="f">Select</i>(n =&gt; <i class="m">$&quot;BRK{n:00000}&quot;</i>).<i class="f">ToArray</i>();
+
+<i class="a">using</i> <i class="a">var</i> islem = baglanti.<i class="f">BeginTransaction</i>();
+<i class="a">using</i> <i class="a">var</i> komut = baglanti.<i class="f">CreateCommand</i>();
+komut.BindByName = <i class="a">true</i>;
+komut.CommandText = <i class="m">&quot;INSERT INTO okutma (okutma_id, barkod) VALUES (:id, :barkod)&quot;</i>;
+komut.ArrayBindCount = noLar.Length;                       <i class="y">// 5000 satır, tek gidiş</i>
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;id&quot;</i>, OracleDbType.Int32).Value = noLar;
+komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;barkod&quot;</i>, OracleDbType.Varchar2).Value = barkodlar;
+<i class="a">int</i> eklenen = komut.<i class="f">ExecuteNonQuery</i>();
+islem.<i class="f">Commit</i>();
+
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;{eklenen} satır eklendi&quot;</i>);</code></pre></div><div class="sonuc"><pre class="cikti">5000 satır eklendi</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Toplu.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+
+<i class="a">public</i> <i class="a">class</i> Toplu {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> adres = <i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>;
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(adres, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+             <i class="a">var</i> komut = baglanti.<i class="f">prepareStatement</i>(<i class="m">&quot;INSERT INTO okutma (okutma_id, barkod) VALUES (?, ?)&quot;</i>)) {
+            baglanti.<i class="f">createStatement</i>().<i class="f">execute</i>(<i class="m">&quot;TRUNCATE TABLE okutma&quot;</i>);   <i class="y">// ikinci kez çalıştırabilmek için</i>
+            baglanti.<i class="f">setAutoCommit</i>(<i class="a">false</i>);
+
+            <i class="a">for</i> (<i class="a">int</i> n = <i class="s">1</i>; n &lt;= <i class="s">5000</i>; n++) {
+                komut.<i class="f">setInt</i>(<i class="s">1</i>, n);
+                komut.<i class="f">setString</i>(<i class="s">2</i>, <i class="m">&quot;BRK%05d&quot;</i>.<i class="f">formatted</i>(n));
+                komut.<i class="f">addBatch</i>();                      <i class="y">// henüz bir şey gitmedi</i>
+            }
+            <i class="a">int</i> eklenen = komut.<i class="f">executeBatch</i>().length;  <i class="y">// 5000 satır, tek gidiş</i>
+            baglanti.<i class="f">commit</i>();
+
+            System.out.<i class="f">println</i>(eklenen + <i class="m">&quot; satır eklendi&quot;</i>);
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">5000 satır eklendi</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/toplu.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+satirlar = [(n, <i class="m">f&quot;BRK{n:05}&quot;</i>) <i class="a">for</i> n <i class="a">in</i> <i class="f">range</i>(<i class="s">1</i>, <i class="s">5001</i>)]
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        komut.<i class="f">execute</i>(<i class="m">&quot;TRUNCATE TABLE okutma&quot;</i>)   <i class="y"># ikinci kez çalıştırabilmek için</i>
+        komut.<i class="f">executemany</i>(<i class="m">&quot;INSERT INTO okutma (okutma_id, barkod) VALUES (:1, :2)&quot;</i>, satirlar)   <i class="y"># 5000 satır, tek gidiş</i>
+        <i class="a">print</i>(komut.rowcount, <i class="m">&quot;satır eklendi&quot;</i>)
+    baglanti.<i class="f">commit</i>()</code></pre></div><div class="sonuc"><pre class="cikti">5000 satır eklendi</pre></div></div></div>
+<div class="calisan"><p class="kod-ad">Yazıldı mı?</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">AS</i> satir, <i class="f">MIN</i>(barkod) <i class="a">AS</i> ilk, <i class="f">MAX</i>(barkod) <i class="a">AS</i> son
+<i class="a">FROM</i>   okutma;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">SATIR</th><th class="m">ILK</th><th class="m">SON</th></tr></thead><tbody><tr><td class="s">5000</td><td>BRK00001</td><td>BRK05000</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<p>PL/SQL'deki <code>FORALL</code>'un (<a href="#bolum-40">40. bölüm</a>. bölüm) uygulama tarafındaki karşılığı bu.</p>
+<h2 id="b61-baglanti-havuzu">Bağlantı havuzu</h2>
+<p>Bağlantı açmak pahalıdır: Oracle yeni bir süreç başlatır, parolayı denetler, bellek ayırır. Web sitesi her istekte bunu yapsa asıl işten çok bağlanmakla uğraşırdı. <strong>Havuz</strong> birkaç bağlantıyı açık tutar, isteyene ödünç verir.</p>
+<figure class="cizim"><figcaption>Çok istek, az oturum</figcaption><div class="kaydir"><svg viewBox="0 0 900 300" style="min-width:640px" role="img" aria-label="Çok istek, az oturum"><defs><marker id="z61-20" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="z-uc" d="M0 0L8 4L0 8z"/></marker></defs><rect class="z-bos z-kap" x="20" y="20" width="230" height="260" rx="14"/><text class="z-ad" x="34" y="44">İstekler</text><rect class="z-g3 z-kap" x="330" y="20" width="240" height="260" rx="14"/><text class="z-ad" x="344" y="44">Havuz</text><rect class="z-bos z-kap" x="650" y="20" width="230" height="260" rx="14"/><text class="z-ad" x="664" y="44">Oracle</text><path class="z-ok" d="M225 81.5C290.0 81.5 290.0 106.5 355 106.5" marker-end="url(#z61-20)"/><path class="z-ok" d="M225 151.5C290.0 151.5 290.0 106.5 355 106.5" marker-end="url(#z61-20)"/><path class="z-ok" d="M225 221.5C290.0 221.5 290.0 196.5 355 196.5" marker-end="url(#z61-20)"/><path class="z-ok" d="M545 106.5C610.0 106.5 610.0 106.5 675 106.5" marker-end="url(#z61-20)" marker-start="url(#z61-20)"/><path class="z-ok" d="M545 196.5C610.0 196.5 610.0 196.5 675 196.5" marker-end="url(#z61-20)" marker-start="url(#z61-20)"/><rect class="z-bos" x="45" y="65" width="180" height="33" rx="9"/><text class="z-ad" x="57" y="86">Kargom nerede?</text><rect class="z-bos" x="45" y="135" width="180" height="33" rx="9"/><text class="z-ad" x="57" y="156">Yeni kargo</text><rect class="z-bos" x="45" y="205" width="180" height="33" rx="9"/><text class="z-ad" x="57" y="226">Şube raporu</text><rect class="z-k1" x="355" y="90" width="190" height="33" rx="9"/><text class="z-ad" x="367" y="111">Bağlantı 1</text><rect class="z-k1" x="355" y="180" width="190" height="33" rx="9"/><text class="z-ad" x="367" y="201">Bağlantı 2</text><rect class="z-k2" x="675" y="90" width="180" height="33" rx="9"/><text class="z-ad" x="687" y="111">Oturum 1</text><rect class="z-k2" x="675" y="180" width="180" height="33" rx="9"/><text class="z-ad" x="687" y="201">Oturum 2</text></svg></div></figure>
+<p>.NET'te havuz sen istemeden de açıktır, Python'da <code>create_pool</code> ile kurulur. Art arda gelen 20 istekte kaç oturum açıldığını sayalım:</p>
+<div class="calisan uygulama"><p class="kod-ad">Havuzla ve havuzsuz</p><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Havuz.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">var</i> adres = <i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>;
+
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Havuzla:  {OturumSay(adres)} oturum&quot;</i>);
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;Havuzsuz: {OturumSay(adres + &quot;</i>; Pooling=<i class="a">false</i><i class="m">&quot;)} oturum&quot;</i>);
+
+<i class="y">// 20 istek art arda gelsin, her biri bağlantı açıp kapatsın</i>
+<i class="a">int</i> <i class="f">OturumSay</i>(<i class="a">string</i> adres)
+{
+    <i class="a">var</i> oturumlar = <i class="a">new</i> HashSet&lt;<i class="a">string</i>&gt;();
+    <i class="a">for</i> (<i class="a">int</i> istek = <i class="s">0</i>; istek &lt; <i class="s">20</i>; istek++)
+    {
+        <i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(adres);
+        baglanti.<i class="f">Open</i>();
+        <i class="a">using</i> <i class="a">var</i> komut = <i class="a">new</i> <i class="f">OracleCommand</i>(<i class="m">&quot;SELECT DBMS_SESSION.UNIQUE_SESSION_ID FROM dual&quot;</i>, baglanti);
+        oturumlar.<i class="f">Add</i>((<i class="a">string</i>)komut.<i class="f">ExecuteScalar</i>());
+    }
+    <i class="a">return</i> oturumlar.Count;
+}</code></pre></div><div class="sonuc"><pre class="cikti">Havuzla:  1 oturum
+Havuzsuz: 20 oturum</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/havuz.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+kimlik = <i class="f">dict</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>)
+havuz = oracledb.<i class="f">create_pool</i>(**kimlik, min=<i class="s">1</i>, max=<i class="s">5</i>)
+
+
+<i class="y"># 20 istek art arda gelsin, her biri bağlantı açıp kapatsın</i>
+<i class="a">def</i> <i class="f">oturum_say</i>(ac):
+    oturumlar = <i class="f">set</i>()
+    <i class="a">for</i> istek <i class="a">in</i> <i class="f">range</i>(<i class="s">20</i>):
+        <i class="a">with</i> <i class="f">ac</i>() <i class="a">as</i> baglanti, baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+            komut.<i class="f">execute</i>(<i class="m">&quot;SELECT DBMS_SESSION.UNIQUE_SESSION_ID FROM dual&quot;</i>)
+            oturumlar.<i class="f">add</i>(komut.<i class="f">fetchone</i>()[<i class="s">0</i>])
+    <i class="a">return</i> <i class="f">len</i>(oturumlar)
+
+
+<i class="a">print</i>(<i class="m">&quot;Havuzla: &quot;</i>, <i class="f">oturum_say</i>(havuz.acquire), <i class="m">&quot;oturum&quot;</i>)
+<i class="a">print</i>(<i class="m">&quot;Havuzsuz:&quot;</i>, <i class="f">oturum_say</i>(<i class="a">lambda</i>: oracledb.<i class="f">connect</i>(**kimlik)), <i class="m">&quot;oturum&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">Havuzla:  1 oturum
+Havuzsuz: 20 oturum</pre></div></div></div>
+<p>Java'da havuzu genellikle ayrı bir kütüphane kurar. Spring projelerinde bu HikariCP'dir, Oracle'ınki UCP. Mantık aynı.</p>
+<p>Havuz iki alışkanlık ister:</p>
+<ul><li><strong>Hemen geri ver.</strong> Bağlantıyı elinde tutup başka bir servisi beklersen havuz boşalır. "Connection request timed out" hatası çoğunlukla geri verilmeyen bağlantıdır.</li><li><strong>Havuzu büyütmek çözüm değildir.</strong> Oracle'da aynı anda çalışabilecek iş, işlemci sayısı kadardır. Yüzlerce bağlantı, işi hızlandırmaz, sırayı veritabanının içine taşır.</li></ul>
+<h2 id="b61-sql-i-senin-yerine-yazan-araclar">SQL'i senin yerine yazan araçlar</h2>
+<p>Entity Framework Core, Hibernate, SQLAlchemy gibi araçlar cümleyi senin yerine yazar. Bu iyi bir şey, ama <strong>ne yazdığına bak</strong>. EF Core'da <code>ToQueryString()</code> yeter:</p>
+<div class="calisan uygulama"><p class="kod-ad">EF Core'un yazdığı sorgu</p><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/EfCore.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.EntityFrameworkCore@10.23.26400</i>
+<i class="y">#:package System.Security.Cryptography.Pkcs@10.0.16</i>
+<i class="y">#:property PublishAot=false</i>
+<i class="a">using</i> System.ComponentModel.DataAnnotations;
+<i class="a">using</i> System.ComponentModel.DataAnnotations.Schema;
+<i class="a">using</i> Microsoft.EntityFrameworkCore;
+
+<i class="a">using</i> <i class="a">var</i> vt = <i class="a">new</i> <i class="f">Leylek</i>();
+
+<i class="a">var</i> sorgu = vt.Kargolar
+    .<i class="f">Where</i>(k =&gt; k.CikisSubeId == <i class="s">4</i> &amp;&amp; k.Durum != <i class="m">&quot;TESLIM&quot;</i> &amp;&amp; k.Durum != <i class="m">&quot;IADE&quot;</i>)
+    .<i class="f">OrderBy</i>(k =&gt; k.TakipNo)
+    .<i class="f">Select</i>(k =&gt; <i class="a">new</i> { k.TakipNo, Gonderen = k.Gonderen.Ad });
+
+Console.<i class="f">WriteLine</i>(sorgu.<i class="f">ToQueryString</i>());   <i class="y">// EF Core&#x27;un yazdığı SQL</i>
+Console.<i class="f">WriteLine</i>();
+<i class="a">foreach</i> (<i class="a">var</i> k <i class="a">in</i> sorgu)
+    Console.<i class="f">WriteLine</i>(<i class="m">$&quot;{k.TakipNo}  {k.Gonderen}&quot;</i>);
+
+<i class="a">class</i> Leylek : DbContext
+{
+    public DbSet&lt;Kargo&gt; Kargolar =&gt; Set&lt;Kargo&gt;();
+
+    protected override <i class="a">void</i> <i class="f">OnConfiguring</i>(DbContextOptionsBuilder ayar) =&gt;
+        ayar.<i class="f">UseOracle</i>(<i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>);
+}
+
+[<i class="f">Table</i>(<i class="m">&quot;GONDERI&quot;</i>)]
+<i class="a">class</i> Kargo
+{
+    [Key, <i class="f">Column</i>(<i class="m">&quot;GONDERI_ID&quot;</i>)] public <i class="a">int</i> Id { get; set; }
+    [<i class="f">Column</i>(<i class="m">&quot;TAKIP_NO&quot;</i>)] public <i class="a">string</i> TakipNo { get; set; } = <i class="m">&quot;&quot;</i>;
+    [<i class="f">Column</i>(<i class="m">&quot;DURUM&quot;</i>)] public <i class="a">string</i> Durum { get; set; } = <i class="m">&quot;&quot;</i>;
+    [<i class="f">Column</i>(<i class="m">&quot;CIKIS_SUBE_ID&quot;</i>)] public <i class="a">int</i> CikisSubeId { get; set; }
+    [<i class="f">Column</i>(<i class="m">&quot;GONDEREN_ID&quot;</i>)] public <i class="a">int</i> GonderenId { get; set; }
+    public Musteri Gonderen { get; set; } = <i class="a">null</i>!;
+}
+
+[<i class="f">Table</i>(<i class="m">&quot;MUSTERI&quot;</i>)]
+<i class="a">class</i> Musteri
+{
+    [Key, <i class="f">Column</i>(<i class="m">&quot;MUSTERI_ID&quot;</i>)] public <i class="a">int</i> Id { get; set; }
+    [<i class="f">Column</i>(<i class="m">&quot;AD&quot;</i>)] public <i class="a">string</i> Ad { get; set; } = <i class="m">&quot;&quot;</i>;
+}</code></pre></div><div class="sonuc"><pre class="cikti">SELECT &quot;g&quot;.&quot;TAKIP_NO&quot; &quot;TakipNo&quot;, &quot;m&quot;.&quot;AD&quot; &quot;Gonderen&quot;
+FROM &quot;GONDERI&quot; &quot;g&quot;
+INNER JOIN &quot;MUSTERI&quot; &quot;m&quot; ON &quot;g&quot;.&quot;GONDEREN_ID&quot; = &quot;m&quot;.&quot;MUSTERI_ID&quot;
+WHERE ((((&quot;g&quot;.&quot;CIKIS_SUBE_ID&quot; = 4) AND (&quot;g&quot;.&quot;DURUM&quot; &lt;&gt; N&#x27;TESLIM&#x27;))) AND (&quot;g&quot;.&quot;DURUM&quot; &lt;&gt; N&#x27;IADE&#x27;))
+ORDER BY &quot;g&quot;.&quot;TAKIP_NO&quot;
+
+LK2602268  Defne Kitabevi
+LK2602305  Defne Kitabevi</pre></div></div></div>
+<p><code>k.Gonderen.Ad</code> yazdık, o da <code>JOIN</code> yazdı. Tek sorgu, güzel. Şimdi <code>N&#x27;TESLIM&#x27;</code> yazan yere dikkat et. Baştaki <code>N</code>, "bu metin NVARCHAR2" demek. Bizim sütunumuz ise <code>VARCHAR2</code>. İkisini karşılaştırmak için Oracle sütunu çevirmek zorunda kalır ve <a href="#bolum-45">45. bölüm</a>. bölümden biliyorsun: sütuna fonksiyon değerse index devre dışı kalır.</p>
+<figure class="sahne plan" id="b61-sahne1" tabindex="0" aria-label="EF Core&#x27;un aradığı gibi"><figcaption>EF Core'un aradığı gibi</figcaption><div class="sahne-kod"><button type="button" class="kopya" data-metin="SELECT durum
+FROM   gonderi
+WHERE  takip_no = N&#x27;LK2602268&#x27;;">Kopyala</button><pre><i class="a">SELECT</i> durum
+<i class="a">FROM</i>   gonderi
+<i class="a">WHERE</i>  takip_no = N<i class="m">&#x27;LK2602268&#x27;</i></pre></div><div class="plan-ic"><div class="kaydir"><table class="veri"><thead><tr><th>Sıra</th><th>İşlem</th><th class="s">Tahmin</th><th class="s">Gerçek</th><th class="s">Kez</th><th class="s">Blok</th></tr></thead><tbody><tr data-n="0"><td class="plan-sira"></td><td class="plan-islem"><span style="padding-left:0em">SELECT STATEMENT</span></td><td class="s"></td><td class="s">1</td><td class="s">1</td><td class="s">6</td></tr><tr data-n="1"><td class="plan-sira">1</td><td class="plan-islem"><span style="padding-left:1.25em">TABLE ACCESS FULL <b>GONDERI</b></span></td><td class="s">1</td><td class="s">1</td><td class="s">1</td><td class="s">6</td></tr></tbody></table></div><div class="sahne-adim"></div></div><div class="sahne-alt"><ol class="noktalar"></ol></div><script type="application/json">[{"no":1,"ad":"TABLE ACCESS FULL GONDERI","m":"<p>Takip numarası benzersiz, index'i de var. Yine de bütün tablo okunuyor, çünkü Oracle koşulu <code>SYS_OP_C2C(TAKIP_NO)<\/code> yapmak zorunda kaldı.<\/p><p class=\"plan-kosul\">Elenen: <code>SYS_OP_C2C(TAKIP_NO)=U&#x27;LK2602268&#x27;<\/code><\/p><p class=\"plan-sayi\">Tahmin 1 satır, gerçek 1 satır, 1 kez, 6 blok<\/p>"}]</script></figure>
+<figure class="sahne plan" id="b61-sahne2" tabindex="0" aria-label="Sütunun kendi türüyle"><figcaption>Sütunun kendi türüyle</figcaption><div class="sahne-kod"><button type="button" class="kopya" data-metin="SELECT durum
+FROM   gonderi
+WHERE  takip_no = &#x27;LK2602268&#x27;;">Kopyala</button><pre><i class="a">SELECT</i> durum
+<i class="a">FROM</i>   gonderi
+<i class="a">WHERE</i>  takip_no = <i class="m">&#x27;LK2602268&#x27;</i></pre></div><div class="plan-ic"><div class="kaydir"><table class="veri"><thead><tr><th>Sıra</th><th>İşlem</th><th class="s">Tahmin</th><th class="s">Gerçek</th><th class="s">Kez</th><th class="s">Blok</th></tr></thead><tbody><tr data-n="0"><td class="plan-sira"></td><td class="plan-islem"><span style="padding-left:0em">SELECT STATEMENT</span></td><td class="s"></td><td class="s">1</td><td class="s">1</td><td class="s">2</td></tr><tr data-n="1"><td class="plan-sira">2</td><td class="plan-islem"><span style="padding-left:1.25em">TABLE ACCESS BY INDEX ROWID <b>GONDERI</b></span></td><td class="s">1</td><td class="s">1</td><td class="s">1</td><td class="s">2</td></tr><tr data-n="2"><td class="plan-sira">1</td><td class="plan-islem"><span style="padding-left:2.5em">INDEX UNIQUE SCAN <b>GONDERI_TAKIP_UK</b></span></td><td class="s">1</td><td class="s">1</td><td class="s">1</td><td class="s">1</td></tr></tbody></table></div><div class="sahne-adim"></div></div><div class="sahne-alt"><ol class="noktalar"></ol></div><script type="application/json">[{"no":2,"ad":"INDEX UNIQUE SCAN GONDERI_TAKIP_UK","m":"<p>Benzersiz index'te tek arama.<\/p><p class=\"plan-kosul\">Aranan: <code>TAKIP_NO=&#x27;LK2602268&#x27;<\/code><\/p><p class=\"plan-sayi\">Tahmin 1 satır, gerçek 1 satır, 1 kez, 1 blok<\/p>"},{"no":1,"ad":"TABLE ACCESS BY INDEX ROWID GONDERI","m":"<p>Bulunan adresten o tek satır okunuyor.<\/p><p class=\"plan-sayi\">Tahmin 1 satır, gerçek 1 satır, 1 kez, 2 blok<\/p>"}]</script></figure>
+<p>Çaresi modelde bir kelime: özelliğin üstüne <code>[Unicode(false)]</code> yaz, EF Core metni <code>N</code> olmadan göndersin. İş yerinde "DBeaver'da hızlı, uygulamada yavaş" denen bir sorgu görürsen önce buna bak.</p>
+<p>Bu araçlarda N+1 de kolay oluşur. İlişkili tabloyu döngünün içinde okuyorsan, kodda tek bir SQL görünmez ama her turda bir tane gider. EF Core'da <code>Include</code> ya da yukarıdaki gibi <code>Select</code> bunu tek sorguya çevirir.</p>
+<h2 id="b61-alistirmalar">Alıştırmalar</h2>
+<h2 id="b61-alistirmalar">Alıştırmalar</h2><p>Soruları DBeaver'da <code>alistirmalar/bolum-61.sql</code> dosyasını açarak ya da buradan kopyalayarak çözebilirsin. Cevabını çalıştırdıktan sonra sorunun altındaki kontrol komutunu çalıştır.</p>
+<section class="soru" id="soru-61-1" data-soru="61.1"><h3><span class="soru-no">61.1</span> Döngüyü tek sorguya çevir</h3><p>Bir ekranın kodu kurumsal müşterileri okuyor, sonra her biri için şunu çalıştırıyor:</p>
+<pre class="tek"><code><i class="a">SELECT</i> <i class="f">COUNT</i>(*), <i class="f">MAX</i>(kabul_tarihi)
+<i class="a">FROM</i>   gonderi
+<i class="a">WHERE</i>  gonderen_id = <i class="b">:musteri_id</i></code></pre>
+<p>Yedi müşteri, sekiz gidiş dönüş. Aynı listeyi tek sorguyla getir: <code>musteri</code>, <code>kargo_sayisi</code>, <code>son_kabul</code>. Hiç kargosu olmayan müşteri de 0 ve boş tarihle listede kalsın. Müşteri numarasına göre sırala.</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">OR</i> <i class="a">REPLACE</i> <i class="a">VIEW</i> cevap <i class="a">AS</i>
+<i class="a">SELECT</i> ...
+;</code></pre></div><details class="beklenen"><summary>Beklenen sonuç</summary><div class="kaydir"><table class="veri"><thead><tr><th class="m">MUSTERI</th><th class="s">KARGO_SAYISI</th><th class="m">SON_KABUL</th></tr></thead><tbody><tr><td>Defne Kitabevi</td><td class="s">9</td><td>2026-03-19 18:25</td></tr><tr><td>Mavi Fincan Seramik</td><td class="s">7</td><td>2026-03-02 12:10</td></tr><tr><td>Toros Zeytin</td><td class="s">5</td><td>2026-03-24 12:25</td></tr><tr><td>Anka Elektronik</td><td class="s">9</td><td>2026-03-24 14:25</td></tr><tr><td>Yeşil Vadi Tekstil</td><td class="s">6</td><td>2026-03-25 14:35</td></tr><tr><td>Karadeniz Fındık Evi</td><td class="s">4</td><td>2026-03-13 11:40</td></tr><tr><td>Minik Adımlar Oyuncak</td><td class="s">0</td><td class="bos">[NULL]</td></tr></tbody></table></div><p class="adet">7 satır</p></details><details><summary>İpucu</summary><p>Kargosu olmayanın kaybolmaması için LEFT JOIN. Sayarken <code>COUNT(*)</code> o müşteriye 1 der, neyi saydığına dikkat et (<a href="#bolum-11">11. bölüm</a>. bölüm).</p></details><details><summary>Çözüm</summary><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> m.ad                <i class="a">AS</i> musteri,
+       <i class="f">COUNT</i>(g.gonderi_id) <i class="a">AS</i> kargo_sayisi,
+       <i class="f">MAX</i>(g.kabul_tarihi) <i class="a">AS</i> son_kabul
+<i class="a">FROM</i>   musteri m
+<i class="a">LEFT</i> <i class="a">JOIN</i> gonderi g <i class="a">ON</i> g.gonderen_id = m.musteri_id
+<i class="a">WHERE</i>  m.tip = <i class="m">&#x27;KURUMSAL&#x27;</i>
+<i class="a">GROUP</i> <i class="a">BY</i> m.musteri_id, m.ad
+<i class="a">ORDER</i> <i class="a">BY</i> m.musteri_id;</code></pre></div></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('61.1');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('61.1');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>
+<section class="soru" id="soru-61-2" data-soru="61.2"><h3><span class="soru-no">61.2</span> Arama ekranının prosedürü</h3><p>Ekranda iki kutu var: şehir ve müşteri tipi. İkisi de boş bırakılabilir, boş kutu "fark etmez" demek ve prosedüre <code>NULL</code> gelir. <code>musteri_ara</code> prosedürünü yaz: <code>p_liste</code> uyan müşterileri (<code>ad</code>, <code>sehir</code>, <code>tip</code>) ada göre sıralı versin, <code>p_adet</code> kaç kişi olduğunu söylesin.</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">OR</i> <i class="a">REPLACE</i> <i class="a">PROCEDURE</i> musteri_ara (
+  p_sehir <i class="a">IN</i>  <i class="t">VARCHAR2</i>,
+  p_tip   <i class="a">IN</i>  <i class="t">VARCHAR2</i>,
+  p_adet  <i class="a">OUT</i> <i class="t">NUMBER</i>,
+  p_liste <i class="a">OUT</i> <i class="t">SYS_REFCURSOR</i>
+) <i class="a">IS</i>
+<i class="a">BEGIN</i>
+  ...
+<i class="a">END</i>;
+/</code></pre></div><details><summary>İpucu</summary><p>Her kutu için <code>(p_sehir IS NULL OR sehir = p_sehir)</code>. Parantezleri unutma.</p></details><details><summary>Çözüm</summary><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">OR</i> <i class="a">REPLACE</i> <i class="a">PROCEDURE</i> musteri_ara (
+  p_sehir <i class="a">IN</i>  <i class="t">VARCHAR2</i>,
+  p_tip   <i class="a">IN</i>  <i class="t">VARCHAR2</i>,
+  p_adet  <i class="a">OUT</i> <i class="t">NUMBER</i>,
+  p_liste <i class="a">OUT</i> <i class="t">SYS_REFCURSOR</i>
+) <i class="a">IS</i>
+<i class="a">BEGIN</i>
+  <i class="a">SELECT</i> <i class="f">COUNT</i>(*)
+  <i class="a">INTO</i>   p_adet
+  <i class="a">FROM</i>   musteri
+  <i class="a">WHERE</i>  (p_sehir <i class="a">IS</i> <i class="s">NULL</i> <i class="a">OR</i> sehir = p_sehir)
+  <i class="a">AND</i>    (p_tip   <i class="a">IS</i> <i class="s">NULL</i> <i class="a">OR</i> tip   = p_tip);
+
+  <i class="a">OPEN</i> p_liste <i class="a">FOR</i>
+    <i class="a">SELECT</i> ad, sehir, tip
+    <i class="a">FROM</i>   musteri
+    <i class="a">WHERE</i>  (p_sehir <i class="a">IS</i> <i class="s">NULL</i> <i class="a">OR</i> sehir = p_sehir)
+    <i class="a">AND</i>    (p_tip   <i class="a">IS</i> <i class="s">NULL</i> <i class="a">OR</i> tip   = p_tip)
+    <i class="a">ORDER</i> <i class="a">BY</i> ad;
+<i class="a">END</i>;
+/</code></pre></div><p>Tek sorguda "boşsa fark etmez" yazmanın kısa yolu bu. Tablo çok büyükse ve kutulardan biri index'li bir sütunsa plan kötüleşebilir, o zaman <a href="#bolum-41">41. bölüm</a>. bölümdeki gibi yalnızca dolu kutular için koşul ekleyen dinamik SQL kullanılır.</p></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('61.2');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('61.2');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>
+<section class="soru" id="soru-61-3" data-soru="61.3"><h3><span class="soru-no">61.3</span> Barkod okuyucu</h3><p>Bu kez cevabı DBeaver'da değil, <strong>istediğin dilde bir programla</strong> vereceksin. Okuyucudan dört barkod geldi: <code>LK2600418</code>, <code>LK2602268</code>, <code>YANLIS-01</code>, <code>LK2602305</code>.</p>
+<p>Programın her barkod için <code>odev_61_okutma</code> tablosuna bir satır yazsın: <code>takip_no</code> ve kargo bulunduysa <code>gonderi_id</code>. Bulunamayanın <code>gonderi_id</code>'si boş kalsın, program durmasın. Dört satırın hepsi <strong>tek transaction'da</strong> kaydedilsin. Bitince DBeaver'da kontrol et. Yeniden denemek için aşağıdaki hazırlığı tekrar çalıştır.</p><p>Önce bunu çalıştır:</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">DROP</i> <i class="a">TABLE</i> <i class="a">IF</i> <i class="a">EXISTS</i> odev_61_okutma <i class="a">PURGE</i>;
+
+<i class="a">CREATE</i> <i class="a">TABLE</i> odev_61_okutma (
+  okutma_id  <i class="t">NUMBER</i> <i class="a">GENERATED</i> <i class="a">ALWAYS</i> <i class="a">AS</i> <i class="a">IDENTITY</i> <i class="a">PRIMARY</i> <i class="a">KEY</i>,
+  takip_no   <i class="t">VARCHAR2</i>(<i class="s">12</i>) <i class="a">NOT</i> <i class="s">NULL</i>,
+  gonderi_id <i class="t">NUMBER</i>(<i class="s">8</i>) <i class="a">REFERENCES</i> gonderi
+) ROWDEPENDENCIES;</code></pre></div><details><summary>İpucu</summary><p>Numarayı bulmak için ayrı bir sorguya gerek yok: <code>INSERT ... SELECT :takip_no, (SELECT gonderi_id FROM gonderi WHERE takip_no = :takip_no) FROM dual</code>. Bulunamayan kendiliğinden NULL olur.</p></details><details><summary>Çözüm</summary><div class="calisan uygulama"><div class="diller" role="group" aria-label="Programlama dili"><button type="button" data-dil=".NET" aria-pressed="true">.NET</button><button type="button" data-dil="Java" aria-pressed="false">Java</button><button type="button" data-dil="Python" aria-pressed="false">Python</button></div><div data-dil=".NET"><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/dotnet/Odev61_3.cs</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="y">#:package Oracle.ManagedDataAccess.Core@23.26.401</i>
+<i class="a">using</i> Oracle.ManagedDataAccess.Client;
+
+<i class="a">string</i>[] okunan = [<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&quot;</i>, <i class="m">&quot;YANLIS-01&quot;</i>, <i class="m">&quot;LK2602305&quot;</i>];
+
+<i class="a">using</i> <i class="a">var</i> baglanti = <i class="a">new</i> <i class="f">OracleConnection</i>(<i class="m">&quot;User Id=ogren; Password=ogren; Data Source=localhost:1521/FREEPDB1&quot;</i>);
+baglanti.<i class="f">Open</i>();
+<i class="a">using</i> <i class="a">var</i> islem = baglanti.<i class="f">BeginTransaction</i>();
+
+<i class="a">using</i> <i class="a">var</i> komut = baglanti.<i class="f">CreateCommand</i>();
+komut.BindByName = <i class="a">true</i>;
+komut.CommandText = <i class="m">&quot;&quot;&quot;
+    INSERT INTO odev_61_okutma (takip_no, gonderi_id)
+    SELECT :takip_no, (SELECT gonderi_id FROM gonderi WHERE takip_no = :takip_no) FROM dual
+    &quot;&quot;&quot;</i>;
+<i class="a">var</i> takipNo = komut.Parameters.<i class="f">Add</i>(<i class="m">&quot;takip_no&quot;</i>, OracleDbType.Varchar2);
+
+<i class="a">foreach</i> (<i class="a">string</i> no <i class="a">in</i> okunan)
+{
+    takipNo.Value = no;
+    komut.<i class="f">ExecuteNonQuery</i>();
+}
+islem.<i class="f">Commit</i>();
+Console.<i class="f">WriteLine</i>(<i class="m">$&quot;{okunan.Length} okutma kaydedildi&quot;</i>);</code></pre></div><div class="sonuc"><pre class="cikti">4 okutma kaydedildi</pre></div></div><div data-dil="Java" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/java/Odev61_3.java</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> java.sql.*;
+<i class="a">import</i> java.util.List;
+
+<i class="a">public</i> <i class="a">class</i> Odev61_3 {
+    <i class="a">public</i> <i class="a">static</i> <i class="a">void</i> <i class="f">main</i>(<i class="a">String</i>[] args) <i class="a">throws</i> SQLException {
+        <i class="a">var</i> okunan = List.<i class="f">of</i>(<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&quot;</i>, <i class="m">&quot;YANLIS-01&quot;</i>, <i class="m">&quot;LK2602305&quot;</i>);
+
+        <i class="a">try</i> (<i class="a">var</i> baglanti = DriverManager.<i class="f">getConnection</i>(<i class="m">&quot;jdbc:oracle:thin:@//localhost:1521/FREEPDB1&quot;</i>, <i class="m">&quot;ogren&quot;</i>, <i class="m">&quot;ogren&quot;</i>);
+             <i class="a">var</i> komut = baglanti.<i class="f">prepareStatement</i>(<i class="m">&quot;&quot;&quot;
+                 INSERT INTO odev_61_okutma (takip_no, gonderi_id)
+                 SELECT ?, (SELECT gonderi_id FROM gonderi WHERE takip_no = ?) FROM dual
+                 &quot;&quot;&quot;</i>)) {
+            baglanti.<i class="f">setAutoCommit</i>(<i class="a">false</i>);
+            <i class="a">for</i> (<i class="a">var</i> no : okunan) {
+                komut.<i class="f">setString</i>(<i class="s">1</i>, no);
+                komut.<i class="f">setString</i>(<i class="s">2</i>, no);
+                komut.<i class="f">executeUpdate</i>();
+            }
+            baglanti.<i class="f">commit</i>();
+            System.out.<i class="f">println</i>(okunan.<i class="f">size</i>() + <i class="m">&quot; okutma kaydedildi&quot;</i>);
+        }
+    }
+}</code></pre></div><div class="sonuc"><pre class="cikti">4 okutma kaydedildi</pre></div></div><div data-dil="Python" hidden><div class="kod etiketli"><div class="kod-ust"><span class="nerede">ornekler/python/odev61_3.py</span><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">import</i> oracledb
+
+okunan = [<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&quot;</i>, <i class="m">&quot;YANLIS-01&quot;</i>, <i class="m">&quot;LK2602305&quot;</i>]
+
+<i class="a">with</i> oracledb.<i class="f">connect</i>(user=<i class="m">&quot;ogren&quot;</i>, password=<i class="m">&quot;ogren&quot;</i>, dsn=<i class="m">&quot;localhost:1521/FREEPDB1&quot;</i>) <i class="a">as</i> baglanti:
+    <i class="a">with</i> baglanti.<i class="f">cursor</i>() <i class="a">as</i> komut:
+        komut.<i class="f">executemany</i>(<i class="m">&quot;&quot;&quot;
+            INSERT INTO odev_61_okutma (takip_no, gonderi_id)
+            SELECT :takip_no, (SELECT gonderi_id FROM gonderi WHERE takip_no = :takip_no) FROM dual&quot;&quot;&quot;</i>,
+            [<i class="f">dict</i>(takip_no=no) <i class="a">for</i> no <i class="a">in</i> okunan])
+    baglanti.<i class="f">commit</i>()
+    <i class="a">print</i>(<i class="f">len</i>(okunan), <i class="m">&quot;okutma kaydedildi&quot;</i>)</code></pre></div><div class="sonuc"><pre class="cikti">4 okutma kaydedildi</pre></div></div></div><p>Kontrol, transaction sayısını nereden biliyor? Tablo <code>ROWDEPENDENCIES</code> ile oluşturuldu, yani Oracle her satırın yanında onu kaydeden <code>COMMIT</code>'in sıra numarasını tutuyor. <code>ORA_ROWSCN</code> o numara. Dört satırda aynıysa hepsi birlikte kaydedilmiştir.</p></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('61.3');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('61.3');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section><nav class="gec"><a href="#bolum-60" class="onceki"><small>Önceki</small>Metin arama ve konum verisi</a><span></span></nav></article>
 </main>
 </div>
 <script>
@@ -9491,8 +10204,17 @@ function kopyala(m,d){
   var elle=function(){var t=el('textarea');t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');bitti()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m).then(bitti,elle);else elle();
 }
+/* .NET, Java, Python sekmeleri: birinde seçilen dil hepsinde açılır */
+function dilSec(ad){$$('.uygulama').forEach(function(u){
+  var var_=$$('.diller button',u).some(function(b){return b.dataset.dil===ad});if(!var_)return;
+  $$('.diller button',u).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.dil===ad)});
+  $$('div[data-dil]',u).forEach(function(p){p.hidden=p.dataset.dil!==ad});
+})}
+if(kayit.dil)dilSec(kayit.dil);
 document.addEventListener('click',function(e){
-  var d=e.target.closest('.kopya');
+  var d=e.target.closest('.diller button');
+  if(d){var y=d.getBoundingClientRect().top;kayit.dil=d.dataset.dil;sakla();dilSec(kayit.dil);scrollBy({top:d.getBoundingClientRect().top-y,behavior:'instant'});return}
+  d=e.target.closest('.kopya');
   if(d){kopyala(d.dataset.metin||$('pre',d.closest('.kod')).textContent,d);return}
   d=e.target.closest('.tahmin li button');
   if(d){var t=d.closest('.tahmin');$$('li button',t).forEach(function(b){b.disabled=true;if(b.dataset.d==='1')b.classList.add('dogru')});if(d.dataset.d!=='1')d.classList.add('yanlis');$('.neden',t).hidden=false;return}

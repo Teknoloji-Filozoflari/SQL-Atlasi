@@ -136,8 +136,17 @@ function kopyala(m,d){
   var elle=function(){var t=el('textarea');t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');bitti()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m).then(bitti,elle);else elle();
 }
+/* .NET, Java, Python sekmeleri: birinde seçilen dil hepsinde açılır */
+function dilSec(ad){$$('.uygulama').forEach(function(u){
+  var var_=$$('.diller button',u).some(function(b){return b.dataset.dil===ad});if(!var_)return;
+  $$('.diller button',u).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.dil===ad)});
+  $$('div[data-dil]',u).forEach(function(p){p.hidden=p.dataset.dil!==ad});
+})}
+if(kayit.dil)dilSec(kayit.dil);
 document.addEventListener('click',function(e){
-  var d=e.target.closest('.kopya');
+  var d=e.target.closest('.diller button');
+  if(d){var y=d.getBoundingClientRect().top;kayit.dil=d.dataset.dil;sakla();dilSec(kayit.dil);scrollBy({top:d.getBoundingClientRect().top-y,behavior:'instant'});return}
+  d=e.target.closest('.kopya');
   if(d){kopyala(d.dataset.metin||$('pre',d.closest('.kod')).textContent,d);return}
   d=e.target.closest('.tahmin li button');
   if(d){var t=d.closest('.tahmin');$$('li button',t).forEach(function(b){b.disabled=true;if(b.dataset.d==='1')b.classList.add('dogru')});if(d.dataset.d!=='1')d.classList.add('yanlis');$('.neden',t).hidden=false;return}

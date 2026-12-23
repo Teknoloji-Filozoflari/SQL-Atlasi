@@ -32,7 +32,7 @@ Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanı
 ## Bölümler
 
 <!-- bölümler -->
-63 bölümün 61 tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.
+63 bölümün 62 tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.
 
 | Kısım | Bölümler |
 |---|---|
@@ -44,7 +44,7 @@ Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanı
 | **PL/SQL** | 31. İlk PL/SQL bloğu ✅<br>32. IF, CASE ve döngüler ✅<br>33. PL/SQL içinde SQL ✅<br>34. Cursor: satırları tek tek işlemek ✅<br>35. Hata yönetimi ✅<br>36. Prosedür ve fonksiyon ✅<br>37. Paket ✅<br>38. Trigger ✅<br>39. Record ve koleksiyonlar ✅<br>40. BULK COLLECT ve FORALL ✅<br>41. Dinamik SQL ve SQL injection ✅<br>42. Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri ✅<br>43. Hazır paketler ve zamanlanmış işler ✅<br>44. Sağlam PL/SQL: yetki, kayıt, test ve ölçüm ✅ |
 | **Performans** | 45. Index: aradığını taramadan bulmak ✅<br>46. Çalışma planını okumak ✅<br>47. İstatistik, bind değişkeni ve hint ✅<br>48. Partition: büyük tabloyu bölmek ✅<br>49. Yavaş sorguyu bulmak ✅ |
 | **Yönetim ve güvenlik** | 50. Oracle'ın içi: bellek, süreçler ve dosyalar ✅<br>51. Kullanıcı, yetki, rol ve profil ✅<br>52. Tablespace, segment ve disk alanı ✅<br>53. Yedek, geri dönüş ve flashback ✅<br>54. Veri taşımak: Data Pump, SQL*Loader, external table ✅<br>55. Güvenlik: satır gizleme, maskeleme ve denetim ✅<br>56. Büyük kurulumlar: RAC, Data Guard ve ötesi ✅ |
-| **Yeni alanlar ve uygulama** | 57. JSON duality view: tablo ve belge aynı anda ✅<br>58. Vektör arama ✅<br>59. Graf sorguları ✅<br>60. Metin arama ve konum verisi ✅<br>61. Uygulamadan bağlanmak: .NET, Java, Python<br>62. Bitirme projesi |
+| **Yeni alanlar ve uygulama** | 57. JSON duality view: tablo ve belge aynı anda ✅<br>58. Vektör arama ✅<br>59. Graf sorguları ✅<br>60. Metin arama ve konum verisi ✅<br>61. Uygulamadan bağlanmak: .NET, Java, Python ✅<br>62. Bitirme projesi |
 <!-- /bölümler -->
 
 Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin.

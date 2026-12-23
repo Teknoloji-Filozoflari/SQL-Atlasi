@@ -1,0 +1,341 @@
+{
+"1": {
+"cikti": {
+".NET": [
+"Cansu Erol, 2023-08-25, 5340000010",
+"Jale Umut, 2025-09-09, telefon yok",
+"Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002"
+],
+"Java": [
+"Cansu Erol, 2023-08-25, 5340000010",
+"Jale Umut, 2025-09-09, telefon yok",
+"Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002"
+],
+"Python": [
+"Cansu Erol, 2023-08-25, 5340000010",
+"Jale Umut, 2025-09-09, telefon yok",
+"Mavi Fincan Seramik, 2020-01-15, +90 232 000 0002"
+]
+},
+"ozut": "b2c9cdd34391"
+},
+"10": {
+"cikti": {
+".NET": [
+"Şube: Kadıköy",
+"LK2602268  DAGITIMDA",
+"LK2602305  YOLDA"
+],
+"Java": [
+"Şube: Kadıköy",
+"LK2602268  DAGITIMDA",
+"LK2602305  YOLDA"
+],
+"Python": [
+"Şube: Kadıköy",
+"LK2602268  DAGITIMDA",
+"LK2602305  YOLDA"
+]
+},
+"ozut": "c845d701a558"
+},
+"14": {
+"cikti": {
+".NET": [
+"Döngüyle:  8 kurye, 9 gidiş dönüş",
+"Tek sorgu: 8 kurye, 1 gidiş dönüş"
+],
+"Java": [
+"Döngüyle:  8 kurye, 9 gidiş dönüş",
+"Tek sorgu: 8 kurye, 1 gidiş dönüş"
+],
+"Python": [
+"Döngüyle:  8 kurye, 10 gidiş dönüş",
+"Tek sorgu: 8 kurye, 2 gidiş dönüş"
+]
+},
+"ozut": "9200eefcbc3b"
+},
+"16": {
+"ozut": "b7b2411e5237",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"cikti": {
+".NET": [
+"5000 satır eklendi"
+],
+"Java": [
+"5000 satır eklendi"
+],
+"Python": [
+"5000 satır eklendi"
+]
+},
+"ozut": "c0fe92f65a51"
+},
+"18": {
+"ozut": "1b1566800cd7",
+"sonuc": [
+{
+"kolon": [
+"SATIR",
+"ILK",
+"SON"
+],
+"satir": [
+[
+"5000",
+"BRK00001",
+"BRK05000"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"22": {
+"cikti": {
+".NET": [
+"Havuzla:  1 oturum",
+"Havuzsuz: 20 oturum"
+],
+"Python": [
+"Havuzla:  1 oturum",
+"Havuzsuz: 20 oturum"
+]
+},
+"ozut": "5f6378ad48a6"
+},
+"24": {
+"cikti": {
+".NET": [
+"SELECT \"g\".\"TAKIP_NO\" \"TakipNo\", \"m\".\"AD\" \"Gonderen\"",
+"FROM \"GONDERI\" \"g\"",
+"INNER JOIN \"MUSTERI\" \"m\" ON \"g\".\"GONDEREN_ID\" = \"m\".\"MUSTERI_ID\"",
+"WHERE ((((\"g\".\"CIKIS_SUBE_ID\" = 4) AND (\"g\".\"DURUM\" <> N'TESLIM'))) AND (\"g\".\"DURUM\" <> N'IADE'))",
+"ORDER BY \"g\".\"TAKIP_NO\"",
+"",
+"LK2602268  Defne Kitabevi",
+"LK2602305  Defne Kitabevi"
+]
+},
+"ozut": "d895a88cb275"
+},
+"26": {
+"ozut": "de68429d2756",
+"plan": [
+{
+"blok": 6,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 6,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "GONDERI",
+"no": 1,
+"suzgec": "SYS_OP_C2C(TAKIP_NO)=U'LK2602268'",
+"tah": 1,
+"ust": 0
+}
+],
+"satir": 1
+},
+"27": {
+"ozut": "a6c33111cd42",
+"plan": [
+{
+"blok": 2,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 2,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "TABLE ACCESS BY INDEX ROWID",
+"kez": 1,
+"nesne": "GONDERI",
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 1,
+"bol": null,
+"d": 2,
+"erisim": "TAKIP_NO='LK2602268'",
+"ger": 1,
+"islem": "INDEX UNIQUE SCAN",
+"kez": 1,
+"nesne": "GONDERI_TAKIP_UK",
+"no": 2,
+"suzgec": null,
+"tah": 1,
+"ust": 1
+}
+],
+"satir": 1
+},
+"29": {
+"mesaj": "7 satırın hepsi tutuyor.",
+"ozut": "05fbdeb563c7",
+"sonuc": {
+"kolon": [
+"MUSTERI",
+"KARGO_SAYISI",
+"SON_KABUL"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"9",
+"2026-03-19 18:25"
+],
+[
+"Mavi Fincan Seramik",
+"7",
+"2026-03-02 12:10"
+],
+[
+"Toros Zeytin",
+"5",
+"2026-03-24 12:25"
+],
+[
+"Anka Elektronik",
+"9",
+"2026-03-24 14:25"
+],
+[
+"Yeşil Vadi Tekstil",
+"6",
+"2026-03-25 14:35"
+],
+[
+"Karadeniz Fındık Evi",
+"4",
+"2026-03-13 11:40"
+],
+[
+"Minik Adımlar Oyuncak",
+"0",
+null
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 7
+}
+},
+"3": {
+"cikti": {
+".NET": [
+"Birleştirerek: 18 müşteri",
+"Parametreyle: 0 müşteri"
+],
+"Java": [
+"Birleştirerek: 18 müşteri",
+"Parametreyle: 0 müşteri"
+],
+"Python": [
+"Birleştirerek: 18 müşteri",
+"Parametreyle: 0 müşteri"
+]
+},
+"ozut": "9ffc3dc1706a"
+},
+"30": {
+"mesaj": "10 testin hepsi geçti.",
+"ozut": "4d2affd0d2bf"
+},
+"31": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "60879519bca0",
+"program": {
+".NET": [
+"4 okutma kaydedildi"
+],
+"Java": [
+"4 okutma kaydedildi"
+],
+"Python": [
+"4 okutma kaydedildi"
+]
+}
+},
+"5": {
+"cikti": {
+".NET": [
+"1. adım tamam, durum: TESLIM",
+"2. adım hata verdi, numarası 2291",
+"Sonunda durum: DAGITIMDA"
+],
+"Java": [
+"1. adım tamam, durum: TESLIM",
+"2. adım hata verdi, numarası 2291",
+"Sonunda durum: DAGITIMDA"
+],
+"Python": [
+"1. adım tamam, durum: TESLIM",
+"2. adım hata verdi, numarası 2291",
+"Sonunda durum: DAGITIMDA"
+]
+},
+"ozut": "863c2c97dcc1"
+},
+"7": {
+"kanit": "İstanbul",
+"ozut": "a56354249cd9"
+},
+"9": {
+"ozut": "a4854524ef75",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

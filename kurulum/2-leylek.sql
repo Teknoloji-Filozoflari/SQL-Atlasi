@@ -3437,4 +3437,65 @@ ORDER BY sube');
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 61, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('61.1', 'Döngüyü tek sorguya çevir', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT m.ad                AS musteri,
+       COUNT(g.gonderi_id) AS kargo_sayisi,
+       MAX(g.kabul_tarihi) AS son_kabul
+FROM   musteri m
+LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
+WHERE  m.tip = ''KURUMSAL''
+GROUP BY m.musteri_id, m.ad
+ORDER BY m.musteri_id', NULL);
+  yanlis('61.1', 1, 'Hiç kargosu olmayan müşteri kaybolmuş. `JOIN` yalnızca eşleşenleri tutar, burada `LEFT JOIN` gerekiyor.', 'SELECT m.ad, COUNT(g.gonderi_id), MAX(g.kabul_tarihi)
+FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id
+WHERE m.tip = ''KURUMSAL'' GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
+  yanlis('61.1', 2, 'Kargosu olmayan müşteride 0 yerine 1 çıkıyor. `COUNT(*)` satırı sayar, LEFT JOIN o müşteri için boş bir satır üretir. `COUNT(g.gonderi_id)` yaz.', 'SELECT m.ad, COUNT(*), MAX(g.kabul_tarihi)
+FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
+WHERE m.tip = ''KURUMSAL'' GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
+  yanlis('61.1', 3, 'Bireysel müşteriler de gelmiş.', 'SELECT m.ad, COUNT(g.gonderi_id), MAX(g.kabul_tarihi)
+FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
+GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
+  soru('61.2', 'Arama ekranının prosedürü', 'NESNE', 'H', 'MUSTERI_ARA', NULL, NULL, NULL, 'DECLARE
+  PROCEDURE sina(p_ne VARCHAR2, p_s VARCHAR2, p_t VARCHAR2) IS
+    c SYS_REFCURSOR; v_adet NUMBER; v_satir NUMBER := 0; v_bek NUMBER;
+    a musteri.ad%TYPE; s musteri.sehir%TYPE; t musteri.tip%TYPE;
+  BEGIN
+    SELECT COUNT(*) INTO v_bek FROM musteri WHERE sehir = NVL(p_s, sehir) AND tip = NVL(p_t, tip);
+    musteri_ara(p_s, p_t, v_adet, c);
+    LOOP
+      FETCH c INTO a, s, t;
+      EXIT WHEN c%NOTFOUND;
+      v_satir := v_satir + 1;
+    END LOOP;
+    CLOSE c;
+    kontrol_motor.esit(p_ne || '': listedeki satır'', v_satir, v_bek);
+    kontrol_motor.esit(p_ne || '': p_adet'', v_adet, v_bek);
+  END;
+BEGIN
+  sina(''İki kutu da boş'', NULL, NULL);
+  sina(''Yalnızca İzmir'', ''İzmir'', NULL);
+  sina(''Yalnızca kurumsal'', NULL, ''KURUMSAL'');
+  sina(''Ankara ve kurumsal'', ''Ankara'', ''KURUMSAL'');
+  sina(''Olmayan şehir'', ''Atlantis'', NULL);
+END;');
+  soru('61.3', 'Barkod okuyucu', 'NESNE', 'H', 'ODEV_61_OKUTMA', NULL, NULL, NULL, 'BEGIN
+  kontrol_motor.esit(''Tablodaki satır (0 ise program COMMIT etmemiş olabilir)'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma''), 4);
+  kontrol_motor.esit(''Doğru kargoya bağlanan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma o JOIN gonderi g ON g.gonderi_id = o.gonderi_id AND g.takip_no = o.takip_no''), 3);
+  kontrol_motor.esit(''gonderi_id boş kalan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma WHERE gonderi_id IS NULL''), 1);
+  kontrol_motor.esit(''Kullanılan transaction'', kontrol_motor.say(''SELECT COUNT(DISTINCT ORA_ROWSCN) FROM odev_61_okutma''), 1);
+END;');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

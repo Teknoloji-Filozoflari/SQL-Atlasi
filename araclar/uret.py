@@ -75,6 +75,25 @@ def renkli(kod):
     return "".join(f'<i class="{c}">{k(x)}</i>' if c else k(x) for c, x in belirtecler(kod))
 
 
+DIL_ANAHTAR = dict(
+    cs="using var new string int decimal object bool void foreach for in if else while return try catch null out const true false this class static await async",
+    java="import public class static void throws var new try catch for while if else return int long null true false final String",
+    py="import from with as for in def return if else try except finally not and or None True False lambda class while print")
+DIL_BELIRT = dict(
+    c=re.compile(r'(?P<y>//[^\n]*|^#:[^\n]*)|(?P<m>\$?"""(?:.|\n)*?"""|\$?"(?:[^"\\\n]|\\.)*")|(?P<s>\b\d+\b)|(?P<w>[^\W\d]\w*)|(?P<o>[^\w\s]|\s+|\w+)', re.M),
+    py=re.compile(r'(?P<y>\#[^\n]*)|(?P<m>f?"""(?:.|\n)*?"""|f?"(?:[^"\\\n]|\\.)*")|(?P<s>\b\d+\b)|(?P<w>[^\W\d]\w*)|(?P<o>[^\w\s]|\s+|\w+)', re.M))
+
+
+def renkli_dil(kod, uzanti):
+    """C#, Java ve Python örneklerini renklendirir."""
+    anahtar, p = set(DIL_ANAHTAR[uzanti].split()), []
+    for m in DIL_BELIRT["py" if uzanti == "py" else "c"].finditer(kod):
+        x, g = m.group(0), m.lastgroup
+        c = g if g in ("y", "m", "s") else "a" if g == "w" and x in anahtar else "f" if g == "w" and kod[m.end():m.end() + 1] == "(" else ""
+        p.append(f'<i class="{c}">{k(x)}</i>' if c else k(x))
+    return "".join(p)
+
+
 # --------------------------------------------------------------- koliler
 def kolileri_bul(sorgu):
     """Parantez içindeki SELECT'lerin (başlangıç, bitiş) aralıkları."""
@@ -207,9 +226,10 @@ def metin_html(metin, no=None):
         if not s.strip():
             i += 1
             continue
-        if s.strip() == "~~~":
-            son = satirlar.index("~~~", i + 1)
-            cikti.append(f'<pre class="tek"><code>{renkli(chr(10).join(satirlar[i + 1:son]))}</code></pre>')
+        if s.startswith("~~~"):    # ~~~ SQL, ~~~py başka dil
+            son, kod_dili = satirlar.index("~~~", i + 1), s.strip()[3:]
+            kod = chr(10).join(satirlar[i + 1:son])
+            cikti.append(f'<pre class="tek"><code>{renkli_dil(kod, kod_dili) if kod_dili else renkli(kod)}</code></pre>')
             i = son + 1
             continue
         m = re.match(r"(#{2,4}) (.*)", s)
@@ -249,7 +269,7 @@ def metin_html(metin, no=None):
             cikti.append(f"<{e}>" + "".join(f"<li>{satir_ici(x)}</li>" for x in maddeler) + f"</{e}>")
         else:
             p = []
-            while i < len(satirlar) and satirlar[i].strip() and not re.match(r"(#{2,4} |> |\||- |\d+\. |~~~$)", satirlar[i]):
+            while i < len(satirlar) and satirlar[i].strip() and not re.match(r"(#{2,4} |> |\||- |\d+\. |~~~)", satirlar[i]):
                 p.append(satirlar[i].strip())
                 i += 1
             cikti.append(f"<p>{satir_ici(' '.join(p))}</p>")
@@ -323,6 +343,22 @@ def komut_html(blok, r):
     cikti = (r or {}).get("cikti")
     ic = f'<div class="sonuc"><pre class="cikti komut-cikti">{k(chr(10).join(cikti))}</pre></div>' if cikti else ""
     return f'<div class="calisan">{bas}{kod_kutusu(blok["kod"], "", None, "tam kurulumun komut satırında" if blok["sec"].get("kutu") == "tam" else "komut satırında", True)}{ic}</div>'
+
+
+def uygulama_html(diller, cikti, baslik=""):
+    """Aynı programın dillerini sekmelerle gösterir."""
+    dugme, panel = [], []
+    for i, d in enumerate(diller):
+        dugme.append(f'<button type="button" data-dil="{k(d["ad"], True)}" aria-pressed="{"false" if i else "true"}">{k(d["ad"])}</button>')
+        ic = (cikti or {}).get(d["ad"])
+        ic = f'<div class="sonuc"><pre class="cikti">{k(chr(10).join(ic))}</pre></div>' if ic and ic != [""] else ""
+        kod = renkli_dil(d["kod"], d["yol"].rsplit(".", 1)[1])
+        panel.append(f'<div data-dil="{k(d["ad"], True)}"{" hidden" if i else ""}><div class="kod etiketli"><div class="kod-ust"><span class="nerede">{k(d["yol"])}</span>'
+                     f'<button type="button" class="kopya">Kopyala</button></div><pre><code>{kod}</code></pre></div>{ic}</div>')
+    bas = f'<p class="kod-ad">{satir_ici(baslik)}</p>' if baslik else ""
+    if len(diller) > 1:
+        bas += f'<div class="diller" role="group" aria-label="Programlama dili">{"".join(dugme)}</div>'
+    return f'<div class="calisan uygulama">{bas}{"".join(panel)}</div>'
 
 
 def sahne_html(blok, r, kimlik):
@@ -424,7 +460,7 @@ def alistirma_html(b, a, r):
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
     return (f'<section class="soru" id="soru-{a["no"].replace(".", "-")}" data-soru="{a["no"]}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
             f'{metin_html(a["soru"])}{haz}{kod_kutusu(basla) if basla else ""}{bek}{ip}'
-            f'<details><summary>Çözüm</summary>{kod_kutusu(cozum)}{ac}</details>'
+            f'<details><summary>Çözüm</summary>{uygulama_html(a["program"], r.get("program")) if a["program"] else kod_kutusu(cozum)}{ac}</details>'
             f'<div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol(\'{a["no"]}\');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol(\'{a["no"]}\');">Kopyala</button>'
             f'<label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>')
 
@@ -443,6 +479,8 @@ def bolum_html(b, uretim, surumler):
             p.append(sql_html(blok, r, surumler.get(f"{b['no']}.{blok['sira']}")))
         elif t == "komut":
             p.append(komut_html(blok, r))
+        elif t == "uygulama":
+            p.append(uygulama_html(blok["diller"], (r or {}).get("cikti"), blok["baslik"]))
         elif t in ("sahne", "iz", "plan"):
             sahne += 1
             p.append(dict(sahne=sahne_html, iz=iz_html, plan=plan_html)[t](blok, r, f"b{b['no']}-sahne{sahne}"))
