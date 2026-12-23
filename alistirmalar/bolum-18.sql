@@ -51,3 +51,15 @@ SELECT ...
 ;
 
 SELECT * FROM kontrol('18.4');
+
+----------------------------------------------------------------------------------------------------
+-- 18.5  Aralıksız teslim günleri
+--
+-- En az üç gün üst üste teslimat yapılan dönemleri bul: baslangic, bitis, kac_gun. Başlangıca göre
+-- sırala.
+
+CREATE OR REPLACE VIEW cevap AS
+SELECT ...
+;
+
+SELECT * FROM kontrol('18.5');

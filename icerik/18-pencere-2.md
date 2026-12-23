@@ -138,6 +138,40 @@ ORDER  BY zaman;
 
 {21c+} Aynı pencereyi birkaç fonksiyonda kullanıyorsan sorgunun sonunda ona ad verebilirsin: `... OVER p ... WINDOW p AS (PARTITION BY sube_id ORDER BY ay)`.
 
+## Aralıksız günler: adalar
+
+"Kaç gün üst üste kargo geldi?", "sistem saat kaçtan kaça kapalıydı?", "hangi haftalar boş geçti?" Hepsi aynı soru: art arda gelen satırları bir grup saymak. Grupta ortak bir sütun yok, onu biz üreteceğiz.
+
+```sahne Mart'ta kargo gelen aralıksız günler
+SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
+FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
+       FROM  (SELECT DISTINCT TRUNC(kabul_tarihi) AS gun
+              FROM   gonderi
+              WHERE  kabul_tarihi >= DATE '2026-03-01'))
+GROUP  BY ada
+ORDER  BY baslangic
+=== Günler
+isik: SELECT DISTINCT TRUNC(kabul_tarihi) AS gun
+Aynı günde iki kargo gelmiş olabilir. Önce her günü bir kez yaz.
+--- Kargo gelen günler
+SELECT DISTINCT TRUNC(kabul_tarihi) AS gun FROM gonderi WHERE kabul_tarihi >= DATE '2026-03-01' ORDER BY gun FETCH FIRST 9 ROWS ONLY
+=== Günden sıra numarasını çıkar
+isik: gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
+Günler art arda giderken sıra numarası da birer artar, fark **değişmez**. Araya boş gün girince fark atlar. İşte ortak sütun.
+--- Fark
+SELECT gun, sira, gun - sira AS ada, 'g' || DENSE_RANK() OVER (ORDER BY gun - sira) AS "_t"
+FROM (SELECT gun, ROW_NUMBER() OVER (ORDER BY gun) AS sira
+      FROM (SELECT DISTINCT TRUNC(kabul_tarihi) AS gun FROM gonderi WHERE kabul_tarihi >= DATE '2026-03-01'))
+ORDER BY gun FETCH FIRST 9 ROWS ONLY
+=== Farka göre grupla
+isik: GROUP  BY ada
+`ada` sütunundaki tarihin bir anlamı yoktur, yalnızca grupları ayırır. Başı, sonu ve uzunluğu alıp onu atıyoruz.
+--- Seriler
+sonuc
+```
+
+Aynı yöntem saat, dakika ya da numara için de çalışır. Yeter ki sıra numarasıyla aynı hızda artan bir değer çıkarabilesin. Daha karışık desenler için [[23]]. bölümdeki `MATCH_RECOGNIZE` var.
+
 > [!is] NTILE ile dilimlere ayırmak
 > `NTILE(4) OVER (ORDER BY ucret DESC)` satırları eşit büyüklükte dört gruba böler. "En çok kazandıran yüzde 25'lik müşteri dilimi" raporları böyle hazırlanır.
 
@@ -196,4 +230,23 @@ ORDER  BY saat DESC, gonderi_id
 FETCH  FIRST 5 ROWS ONLY;
 yanlis: Boş değerler başa gelmiş. `WHERE saat IS NOT NULL` ya da `NULLS LAST` ekle.
 SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY
+```
+
+```alistirma 18.5 Aralıksız teslim günleri
+En az **üç gün** üst üste teslimat yapılan dönemleri bul: `baslangic`, `bitis`, `kac_gun`. Başlangıca göre sırala.
+sirali: evet
+ipucu: Önce `SELECT DISTINCT TRUNC(teslim_tarihi)`, sonra günden `ROW_NUMBER()` çıkar, en dışta grupla. "En az üç gün" koşulu `HAVING` ile yazılır.
+cozum:
+SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
+FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
+       FROM  (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun
+              FROM   gonderi
+              WHERE  teslim_tarihi IS NOT NULL))
+GROUP  BY ada
+HAVING COUNT(*) >= 3
+ORDER  BY baslangic;
+yanlis: Aynı gün iki teslimat varsa o gün iki kez sayılıyor ve seri bölünüyor. Önce `DISTINCT` ile günleri tekille.
+SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada HAVING COUNT(*) >= 3 ORDER BY baslangic
+yanlis: Üç günden kısa seriler de gelmiş. `HAVING COUNT(*) >= 3` ekle.
+SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada ORDER BY baslangic
 ```

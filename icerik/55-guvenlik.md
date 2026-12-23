@@ -239,7 +239,7 @@ SELECT ad, telefon FROM ogren.musteri WHERE telefon LIKE '0532%';
 ```
 
 > [!bilgi] Lisans
-> Redaction ve TDE, Free sürümde açık gelir. İş yerindeki Enterprise Edition'da ise ayrıca lisanslanan Advanced Security paketinin parçasıdır. Kullanmadan önce sor. VPD, unified auditing ve data grant için lisans tablosuna yine de göz at, sürümden sürüme değişiyor.
+> Bu bölümdeki her şey Free sürümde açık gelir, iş yerinde ise lisansa bağlıdır. VPD, Enterprise Edition'ın içindedir. Redaction ve TDE ayrıca satın alınan Advanced Security paketindedir. SQL Firewall, Database Vault ya da Audit Vault ile birlikte gelir. Kullanmadan önce sor.
 
 ## Kalıcı maskeleme: test ortamı
 

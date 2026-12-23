@@ -1,0 +1,444 @@
+{
+"10": {
+"ozut": "2b7f62f5fbe9",
+"sonuc": [
+{
+"kolon": [
+"ROL",
+"INSTANCE_ADI",
+"SERVIS"
+],
+"satir": [
+[
+"PRIMARY",
+"FREE",
+"freepdb1"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"12": {
+"ozut": "00a5f427d197",
+"sonuc": [
+{
+"kolon": [
+"DATABASE_ROLE",
+"OPEN_MODE",
+"PROTECTION_MODE"
+],
+"satir": [
+[
+"PRIMARY",
+"READ WRITE",
+"MAXIMUM PERFORMANCE"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "b673c86633a3",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"MUSTERI"
+],
+"satir": [
+[
+"yerinde kalır",
+"3000"
+],
+[
+"taşınır",
+"9000"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"19": {
+"ozut": "07f03b54fb12",
+"sonuc": [
+{
+"kolon": [
+"YENI_SHARD",
+"PARCA",
+"TASINAN"
+],
+"satir": [
+[
+"1",
+"90",
+"0"
+],
+[
+"2",
+"90",
+"0"
+],
+[
+"3",
+"90",
+"0"
+],
+[
+"4",
+"90",
+"90"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"21": {
+"ozut": "8c9947458c28",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"22": {
+"ozut": "793eb51c6a1e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"cikti": [
+"Tahsil edildi",
+"Bu istek zaten işlenmiş, tekrar tahsil edilmedi"
+],
+"tamam": true
+},
+{
+"kolon": [
+"KAYIT",
+"TOPLAM"
+],
+"satir": [
+[
+"1",
+"180"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"24": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "9a50eb443c02",
+"sonuc": {
+"kolon": [
+"BASLANGIC",
+"BITIS",
+"SURE"
+],
+"satir": [
+[
+"2026-03-26 02:14",
+"2026-03-26 02:21",
+"8"
+],
+[
+"2026-03-26 10:00",
+"2026-03-26 10:00",
+"1"
+],
+[
+"2026-03-26 10:02",
+"2026-03-26 10:04",
+"3"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 3
+}
+},
+"25": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "18b2a80966b6",
+"sonuc": {
+"kolon": [
+"KAYIP_ISLEM",
+"KAYIP_SANIYE"
+],
+"satir": [
+[
+"20",
+"19"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+},
+"26": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "dabbe75e7d25"
+},
+"3": {
+"ozut": "6d1deaa035b0",
+"sonuc": [
+{
+"kolon": [
+"INST_ID",
+"INSTANCE_NAME",
+"STATUS"
+],
+"satir": [
+[
+"1",
+"FREE",
+"OPEN"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"RAC_MI"
+],
+"satir": [
+[
+"NO"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"5": {
+"ozut": "dc963990b6b9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 6
+},
+{
+"tamam": true
+}
+]
+},
+"6": {
+"adimlar": [
+[
+{
+"ad": "Saat sırasıyla",
+"kolon": [
+"FATURA_NO",
+"SUNUCU",
+"SAAT",
+"TUTAR"
+],
+"satir": [
+{
+"h": [
+"1",
+"1",
+"09:00",
+"140"
+]
+},
+{
+"h": [
+"21",
+"2",
+"09:02",
+"95"
+]
+},
+{
+"h": [
+"22",
+"2",
+"09:05",
+"310"
+]
+},
+{
+"h": [
+"2",
+"1",
+"09:07",
+"210"
+]
+},
+{
+"h": [
+"23",
+"2",
+"09:11",
+"95"
+]
+},
+{
+"h": [
+"3",
+"1",
+"09:20",
+"480"
+],
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"s"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Numara sırasıyla",
+"kolon": [
+"FATURA_NO",
+"SUNUCU",
+"SAAT",
+"TUTAR"
+],
+"satir": [
+{
+"h": [
+"23",
+"2",
+"09:11",
+"95"
+]
+},
+{
+"h": [
+"22",
+"2",
+"09:05",
+"310"
+]
+},
+{
+"h": [
+"21",
+"2",
+"09:02",
+"95"
+]
+},
+{
+"h": [
+"3",
+"1",
+"09:20",
+"480"
+],
+"t": "isik"
+},
+{
+"h": [
+"2",
+"1",
+"09:07",
+"210"
+]
+},
+{
+"h": [
+"1",
+"1",
+"09:00",
+"140"
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"s"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Gelen satır",
+"kolon": [
+"FATURA_NO",
+"SUNUCU",
+"SAAT",
+"TUTAR"
+],
+"satir": [
+{
+"h": [
+"23",
+"2",
+"09:11",
+"95"
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+],
+"ozut": "42ca1d507d72"
+}
+}

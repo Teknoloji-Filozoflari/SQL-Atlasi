@@ -1873,6 +1873,16 @@ WHERE  saat IS NOT NULL
 ORDER  BY saat DESC, gonderi_id
 FETCH  FIRST 5 ROWS ONLY', NULL);
   yanlis('18.4', 1, 'Boş değerler başa gelmiş. `WHERE saat IS NOT NULL` ya da `NULLS LAST` ekle.', 'SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY');
+  soru('18.5', 'Aralıksız teslim günleri', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
+FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
+       FROM  (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun
+              FROM   gonderi
+              WHERE  teslim_tarihi IS NOT NULL))
+GROUP  BY ada
+HAVING COUNT(*) >= 3
+ORDER  BY baslangic', NULL);
+  yanlis('18.5', 1, 'Aynı gün iki teslimat varsa o gün iki kez sayılıyor ve seri bölünüyor. Önce `DISTINCT` ile günleri tekille.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada HAVING COUNT(*) >= 3 ORDER BY baslangic');
+  yanlis('18.5', 2, 'Üç günden kısa seriler de gelmiş. `HAVING COUNT(*) >= 3` ekle.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada ORDER BY baslangic');
   COMMIT;
 END;
 /
@@ -3186,6 +3196,42 @@ kontrol_motor.esit(''Gerçek ad kalmadı'', kontrol_motor.say(q''[SELECT COUNT(*
 kontrol_motor.esit(''Zuhal iki tabloda da aynı kişi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0003'']''), 2);
 kontrol_motor.esit(''Randevular yerinde'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc''), 4);
 kontrol_motor.esit(''Eşleme tablosu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE table_name = ''ODEV_55_ESLEME'']''), 0);');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 56, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('56.1', 'Kesintiler ne kadar sürdü?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure
+FROM   (SELECT dakika,
+               ROUND((dakika - DATE ''2026-03-26'') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika) AS ada
+        FROM   odev_56_yoklama
+        WHERE  durum = ''YOK'')
+GROUP  BY ada
+ORDER  BY baslangic', NULL);
+  yanlis('56.1', 1, '10:01''de bir dakika düzelmişti', 'SELECT TO_DATE(''2026-03-26 02:14'', ''YYYY-MM-DD HH24:MI'') AS baslangic, TO_DATE(''2026-03-26 02:21'', ''YYYY-MM-DD HH24:MI'') AS bitis, 8 AS sure
+UNION ALL SELECT TO_DATE(''2026-03-26 10:00'', ''YYYY-MM-DD HH24:MI''), TO_DATE(''2026-03-26 10:04'', ''YYYY-MM-DD HH24:MI''), 5 ORDER BY 1');
+  yanlis('56.1', 2, 'Saat başına gruplamak', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure FROM odev_56_yoklama WHERE durum = ''YOK'' GROUP BY TRUNC(dakika, ''HH24'') ORDER BY 1');
+  yanlis('56.1', 3, 'Süreyi bir eksik bulmak', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, ROUND((MAX(dakika) - MIN(dakika)) * 1440) AS sure FROM (SELECT dakika, ROUND((dakika - DATE ''2026-03-26'') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika) AS ada FROM odev_56_yoklama WHERE durum = ''YOK'') GROUP BY ada ORDER BY 1');
+  soru('56.2', 'Bina yandı, ne kaybettik?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT COUNT(*) AS kayip_islem,
+       ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye
+FROM   odev_56_redo
+WHERE  commit_zamani <= TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'')
+AND    (standby_zamani IS NULL OR standby_zamani > TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS''))', NULL);
+  yanlis('56.2', 1, 'Yalnızca NULL olanlara bakmak', 'SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE standby_zamani IS NULL');
+  yanlis('56.2', 2, 'Parantezi unutmak', 'SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE commit_zamani <= TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') AND standby_zamani IS NULL OR standby_zamani > TO_DATE(''2026-03-26 14:20:00'', ''YYYY-MM-DD HH24:MI:SS'')');
+  soru('56.3', 'Dördüncü makine geldi', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Dört makine'', kontrol_motor.say(''SELECT COUNT(DISTINCT shard) FROM odev_56_parca''), 4);
+kontrol_motor.esit(''Altı parçası olan makine'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT shard FROM odev_56_parca GROUP BY shard HAVING COUNT(*) = 6)''), 4);
+kontrol_motor.esit(''Yer değiştiren parça'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_56_parca p JOIN odev_56_eski e ON e.parca_no = p.parca_no WHERE e.shard <> p.shard''), 6);');
   COMMIT;
 END;
 /
