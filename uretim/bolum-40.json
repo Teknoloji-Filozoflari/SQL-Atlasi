@@ -1,0 +1,135 @@
+{
+"10": {
+"ozut": "5a60497f4356",
+"sonuc": [
+{
+"cikti": [
+"43 satır yazıldı"
+],
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "b4351a056067",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "bf695046147d",
+"sonuc": [
+{
+"cikti": [
+"Tek tek: 0,58 saniye",
+"Toplu  : 0,01 saniye",
+"En az 5 kat fark"
+],
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "685e82b5b1f6",
+"sonuc": [
+{
+"cikti": [
+"2 satır yazılamadı",
+"  2. eleman: ORA-00001",
+"  4. eleman: ORA-00001"
+],
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "afb6ff39e61c",
+"sonuc": [
+{
+"kolon": [
+"COUNT(*)"
+],
+"satir": [
+[
+"3"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"19": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "882cbf28be34"
+},
+"20": {
+"cikti": [
+"Paket 1: 50",
+"Paket 2: 50",
+"Paket 3: 50",
+"Paket 4: 50",
+"Paket 5: 50",
+"Paket 6: 31",
+"Toplam: 281"
+],
+"mesaj": "Çıktının 7 satırı da tutuyor.",
+"ozut": "5423eb67bdf6"
+},
+"3": {
+"ozut": "f4d77cfd569d",
+"sonuc": [
+{
+"cikti": [
+"5 kargo geldi",
+"1. LK2600714",
+"2. LK2601121",
+"3. LK2601417",
+"4. LK2601824",
+"5. LK2602046"
+],
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "8a53dca06ff0",
+"sonuc": [
+{
+"cikti": [
+"Kaan ilk primini aldı",
+"Sibel ilk primini aldı"
+],
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "ed9809ebbbfc",
+"sonuc": [
+{
+"cikti": [
+"100 satır geldi, ilki 1",
+"100 satır geldi, ilki 101",
+"81 satır geldi, ilki 201"
+],
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "58772cbdfb7f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

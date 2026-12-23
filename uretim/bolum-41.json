@@ -1,0 +1,214 @@
+{
+"1": {
+"ozut": "59a0a259889d",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "093507465149",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "5ea43dae917c",
+"sonuc": [
+{
+"cikti": [
+"3",
+"0"
+],
+"tamam": true
+}
+]
+},
+"14": {
+"ozut": "9ce80188e8dd",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "2f3e505cea60",
+"sonuc": [
+{
+"kolon": [
+"SATIR_SAY('SUBE')"
+],
+"satir": [
+[
+"10"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"16": {
+"ozut": "bd50304f4b65",
+"sonuc": [
+{
+"hata": "ORA-44002: geçersiz nesne adı\nORA-06512: konum \"SYS.DBMS_ASSERT\",  satır 450\nORA-44004: geçersiz nitelenmiş SQL adı\nORA-06512: konum \"SYS.DBMS_ASSERT\",  satır 355\nORA-06512: konum \"SYS.DBMS_ASSERT\",  satır 293\nORA-06512: konum \"SYS.DBMS_ASSERT\",  satır 426\nORA-06512: konum \"OGREN.SATIR_SAY\",  satır 4"
+}
+]
+},
+"18": {
+"ozut": "995ddc74c2ed",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "1cc0f4dc5198",
+"sonuc": [
+{
+"cikti": [
+"4 Anka Elektronik"
+],
+"tamam": true
+}
+]
+},
+"2": {
+"ozut": "115c30647342",
+"sonuc": [
+{
+"cikti": [
+"SUBE      10",
+"CALISAN   26",
+"MUSTERI   18",
+"GONDERI   60"
+],
+"tamam": true
+}
+]
+},
+"22": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "5c1db2f7f8ba"
+},
+"23": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "e4053c3e56f2"
+},
+"4": {
+"calismadi": true,
+"ozut": "4c95aeb876cd"
+},
+"6": {
+"ozut": "fe1c9e595b28",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "0a7f0fe19002",
+"sonuc": [
+{
+"cikti": [
+"3",
+"18"
+],
+"tamam": true
+}
+]
+},
+"9": {
+"adimlar": [
+[
+{
+"ad": "sehir = 'x' olan müşteriler",
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"SEHIR"
+],
+"satir": [],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 0
+}
+],
+[
+{
+"ad": "Gelen satırlar",
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"SEHIR"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi",
+"İstanbul"
+]
+},
+{
+"h": [
+"2",
+"Mavi Fincan Seramik",
+"İzmir"
+]
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"Adana"
+]
+},
+{
+"h": [
+"4",
+"Anka Elektronik",
+"Ankara"
+]
+},
+{
+"h": [
+"5",
+"Yeşil Vadi Tekstil",
+"Bursa"
+]
+},
+{
+"h": [
+"6",
+"Karadeniz Fındık Evi",
+"Trabzon"
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+],
+"ozut": "25a032ecd200"
+}
+}

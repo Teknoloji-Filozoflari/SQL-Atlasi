@@ -101,7 +101,7 @@ function izKur(fig){
     var son=i===A.length,simdi=son?null:A[i],d={},yeni={};
     for(var j=0;j<=Math.min(i,A.length-1);j++)A[j].deger.forEach(function(x){yeni[x[0]]=j===i&&d[x[0]]!==x[1];d[x[0]]=x[1]});
     $$('.izkod li',fig).forEach(function(l){l.classList.toggle('su',!!simdi&&+l.dataset.s===simdi.satir)});
-    var h='<p class="iz-anlat">'+(son?(v.hata?'Blok hatayla bitti.':'Blok bitti.'):kac(simdi.n||''))+'</p>';
+    var h='<p class="iz-anlat">'+(son?(v.hata?'Blok hatayla bitti.':'Blok bitti.'):(simdi.n||''))+'</p>';
     if(gorulen.length)h+='<h4>Değişkenler</h4><table class="veri"><tbody>'+gorulen.map(function(k){return '<tr><th>'+kac(k)+'</th><td class="'+(yeni[k]?'yeni':'')+'">'+(k in d?(d[k]===''?'NULL':kac(d[k])):'')+'</td></tr>'}).join('')+'</tbody></table>';
     deg.innerHTML=h;
     var c=v.cikti.slice(0,son?v.cikti.length:simdi.cikti);

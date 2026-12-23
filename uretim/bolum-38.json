@@ -1,0 +1,274 @@
+{
+"1": {
+"ozut": "6b1544a2658e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "8938f259a514",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "85f3a050d652",
+"sonuc": [
+{
+"cikti": [
+"Tarife değişti, değiştiren: OGREN",
+"10 satır değişti"
+],
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "f2c3714451c8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "6e785a8d4889",
+"sonuc": [
+{
+"hata": "ORA-04091: tablo OGREN.CALISAN değişiyor, tetikleyici/fonksiyon onu göremez\nORA-06512: konum \"OGREN.TRG_MAAS_TAVAN\",  satır 4\nORA-04088: 'OGREN.TRG_MAAS_TAVAN' tetikleyicisinin yürütülmesi sırasında hata"
+}
+]
+},
+"19": {
+"ozut": "2a18459b721a",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"2": {
+"ozut": "b3e717c99889",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "7b571b9a83b7",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "6e749c9d931f",
+"sonuc": [
+{
+"hata": "ORA-20302: Maaş ortalamanın 5 katını geçemez\nORA-06512: konum \"OGREN.TRG_MAAS_TAVAN\",  satır 15\nORA-04088: 'OGREN.TRG_MAAS_TAVAN' tetikleyicisinin yürütülmesi sırasında hata"
+}
+]
+},
+"23": {
+"ozut": "a6e50f8dd704",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"24": {
+"ozut": "90cb3c91ee91",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"AD",
+"SUBE_ID"
+],
+"satir": [
+[
+"Murat",
+"5"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "b5059b12be00",
+"sonuc": [
+{
+"kolon": [
+"TRIGGER_NAME",
+"TRIGGER_TYPE",
+"TRIGGERING_EVENT",
+"STATUS"
+],
+"satir": [
+[
+"TRG_MAAS_IZI",
+"AFTER EACH ROW",
+"UPDATE",
+"ENABLED"
+],
+[
+"TRG_MAAS_TAVAN",
+"COMPOUND",
+"UPDATE",
+"ENABLED"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"28": {
+"ozut": "d7c4bc402158",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "d042250f3346",
+"sonuc": [
+{
+"adet": 2
+},
+{
+"kolon": [
+"CALISAN_ID",
+"ESKI",
+"YENI",
+"KIM"
+],
+"satir": [
+[
+"117",
+"53000",
+"55000",
+"OGREN"
+],
+[
+"118",
+"50000",
+"52000",
+"OGREN"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"30": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "1072f68e7636"
+},
+"31": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "adb61743c058"
+},
+"5": {
+"ozut": "446218bf911c",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "3765f96f6389",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"AD",
+"EPOSTA",
+"KAYIT"
+],
+"satir": [
+[
+"[Lale Yıldız]",
+"lale@ornek.com",
+"bugün"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "d4c47fd8f750",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "441d73912943",
+"sonuc": [
+{
+"hata": "ORA-20300: LK2600418 teslim edilmiş, silinemez\nORA-06512: konum \"OGREN.TRG_GONDERI_SILME\",  satır 2\nORA-04088: 'OGREN.TRG_GONDERI_SILME' tetikleyicisinin yürütülmesi sırasında hata"
+}
+]
+}
+}

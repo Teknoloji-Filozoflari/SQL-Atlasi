@@ -1,0 +1,422 @@
+{
+"1": {
+"adimlar": [
+{
+"cikti": 0,
+"deger": [
+[
+"r.calisan_id",
+"120"
+],
+[
+"r.ad",
+"Deniz"
+],
+[
+"r.prim",
+"5200"
+]
+],
+"n": "Sıradaki satır `r` içine kondu. Alanlara `r.ad` diye erişirsin.",
+"satir": 5
+},
+{
+"cikti": 1,
+"deger": [
+[
+"r.calisan_id",
+"120"
+],
+[
+"r.ad",
+"Deniz"
+],
+[
+"r.prim",
+"5200"
+]
+],
+"n": "Primi var.",
+"satir": 9
+},
+{
+"cikti": 1,
+"deger": [
+[
+"r.calisan_id",
+"121"
+],
+[
+"r.ad",
+"Sibel"
+],
+[
+"r.prim",
+""
+]
+],
+"n": "Sıradaki satır `r` içine kondu. Alanlara `r.ad` diye erişirsin.",
+"satir": 5
+},
+{
+"cikti": 2,
+"deger": [
+[
+"r.calisan_id",
+"121"
+],
+[
+"r.ad",
+"Sibel"
+],
+[
+"r.prim",
+""
+]
+],
+"n": "Primi boş, bu dal çalıştı.",
+"satir": 7
+}
+],
+"cikti": [
+"Deniz primi 5200",
+"Sibel yeni başlamış"
+],
+"hata": null,
+"kod": "BEGIN\n  FOR r IN (SELECT calisan_id, ad, prim\n            FROM   calisan\n            WHERE  sube_id = 7 AND gorev = 'Kurye'\n            ORDER  BY calisan_id)\n  LOOP\n    IF r.prim IS NULL THEN\n      DBMS_OUTPUT.PUT_LINE(r.ad || ' yeni başlamış');\n    ELSE\n      DBMS_OUTPUT.PUT_LINE(r.ad || ' primi ' || r.prim);\n    END IF;\n  END LOOP;\nEND;",
+"ozut": "066574721d23"
+},
+"10": {
+"ozut": "4470f0db26b6",
+"sonuc": [
+{
+"cikti": [
+"LK2600862 TESLIM",
+"LK2601195 TESLIM",
+"LK2601380 TESLIM",
+"LK2602046 IADE"
+],
+"tamam": true
+}
+]
+},
+"13": {
+"cikti": [
+"LK2600455 1 gün geç",
+"LK2600529 1 gün geç",
+"Toplam: 2 kargo"
+],
+"mesaj": "Çıktının 3 satırı da tutuyor.",
+"ozut": "b5d92e890497"
+},
+"14": {
+"cikti": [
+"Genel Merkez",
+"  (kurye yok)",
+"İkitelli Aktarma",
+"  (kurye yok)",
+"Ostim Aktarma",
+"  (kurye yok)",
+"Kadıköy",
+"  Murat Tez",
+"  Oya Demirtaş",
+"  Kaan Işık",
+"Çankaya",
+"  Rıza Çetin",
+"  Elif Sönmez"
+],
+"mesaj": "Çıktının 13 satırı da tutuyor.",
+"ozut": "7d394a8a188e"
+},
+"15": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "8e1e9935eef7"
+},
+"3": {
+"ozut": "e0a49f97b678",
+"sonuc": [
+{
+"cikti": [
+"Nilüfer",
+"  Pınar, Şube Müdürü",
+"  Volkan, Kurye",
+"  Buse, Gişe Görevlisi",
+"Ortahisar",
+"  İpek, Şube Müdürü",
+"  Tuncay, Kurye"
+],
+"tamam": true
+}
+]
+},
+"5": {
+"adimlar": [
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+""
+],
+[
+"v_ucret",
+""
+],
+[
+"v_toplam",
+"0"
+],
+[
+"c%ROWCOUNT",
+"0"
+]
+],
+"n": "Sorgu çalıştırılmaya hazır. Henüz satır çekilmedi.",
+"satir": 9
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2600862"
+],
+[
+"v_ucret",
+"189"
+],
+[
+"v_toplam",
+"0"
+],
+[
+"c%ROWCOUNT",
+"1"
+]
+],
+"n": "Sıradaki satır çekilir. Satır kalmadıysa değişkenler **eski hallerinde** kalır.",
+"satir": 11
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2600862"
+],
+[
+"v_ucret",
+"189"
+],
+[
+"v_toplam",
+"189"
+],
+[
+"c%ROWCOUNT",
+"1"
+]
+],
+"n": "Toplama ekle.",
+"satir": 13
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2601195"
+],
+[
+"v_ucret",
+"85,5"
+],
+[
+"v_toplam",
+"189"
+],
+[
+"c%ROWCOUNT",
+"2"
+]
+],
+"n": "Sıradaki satır çekilir. Satır kalmadıysa değişkenler **eski hallerinde** kalır.",
+"satir": 11
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2601195"
+],
+[
+"v_ucret",
+"85,5"
+],
+[
+"v_toplam",
+"274,5"
+],
+[
+"c%ROWCOUNT",
+"2"
+]
+],
+"n": "Toplama ekle.",
+"satir": 13
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2601380"
+],
+[
+"v_ucret",
+"85,5"
+],
+[
+"v_toplam",
+"274,5"
+],
+[
+"c%ROWCOUNT",
+"3"
+]
+],
+"n": "Sıradaki satır çekilir. Satır kalmadıysa değişkenler **eski hallerinde** kalır.",
+"satir": 11
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2601380"
+],
+[
+"v_ucret",
+"85,5"
+],
+[
+"v_toplam",
+"360"
+],
+[
+"c%ROWCOUNT",
+"3"
+]
+],
+"n": "Toplama ekle.",
+"satir": 13
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2602046"
+],
+[
+"v_ucret",
+"189"
+],
+[
+"v_toplam",
+"360"
+],
+[
+"c%ROWCOUNT",
+"4"
+]
+],
+"n": "Sıradaki satır çekilir. Satır kalmadıysa değişkenler **eski hallerinde** kalır.",
+"satir": 11
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2602046"
+],
+[
+"v_ucret",
+"189"
+],
+[
+"v_toplam",
+"549"
+],
+[
+"c%ROWCOUNT",
+"4"
+]
+],
+"n": "Toplama ekle.",
+"satir": 13
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_takip",
+"LK2602046"
+],
+[
+"v_ucret",
+"189"
+],
+[
+"v_toplam",
+"549"
+],
+[
+"c%ROWCOUNT",
+"4"
+]
+],
+"n": "Sıradaki satır çekilir. Satır kalmadıysa değişkenler **eski hallerinde** kalır.",
+"satir": 11
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_toplam",
+"549"
+]
+],
+"n": "Açtığını kapat. Kapatılmayan cursor'lar birikince `ORA-01000` çıkar.",
+"satir": 15
+}
+],
+"cikti": [
+"Toplam: 549"
+],
+"hata": null,
+"kod": "DECLARE\n  CURSOR c IS\n    SELECT takip_no, ucret FROM gonderi\n    WHERE  cikis_sube_id = 9\n    ORDER  BY gonderi_id;\n  v_takip   gonderi.takip_no%TYPE;\n  v_ucret   gonderi.ucret%TYPE;\n  v_toplam  NUMBER := 0;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v_takip, v_ucret;\n    EXIT WHEN c%NOTFOUND;\n    v_toplam := v_toplam + v_ucret;\n  END LOOP;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE('Toplam: ' || v_toplam);\nEND;",
+"ozut": "ed422f5a65b9"
+},
+"7": {
+"ozut": "0009903629b8",
+"sonuc": [
+{
+"cikti": [
+"2 kuryeye başlangıç primi verildi"
+],
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "84c486673741",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

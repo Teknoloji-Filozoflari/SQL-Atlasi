@@ -335,7 +335,8 @@ def iz_html(blok, r, kimlik):
             s += "</i>"
         duzgun.append(s)
     kod = "".join(f'<li data-s="{i}">{s or " "}</li>' for i, s in enumerate(duzgun))
-    veri = json.dumps(dict(adim=r["adimlar"], cikti=r["cikti"], hata=r.get("hata")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    adimlar = [dict(a, n=satir_ici(a["n"])) if a.get("n") else a for a in r["adimlar"]]
+    veri = json.dumps(dict(adim=adimlar, cikti=r["cikti"], hata=r.get("hata")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     baslik = blok["baslik"].replace("--hata", "").strip()
     return (f'<figure class="sahne iz" id="{kimlik}" tabindex="0" aria-label="{k(baslik, True)}"><figcaption>{satir_ici(baslik)}</figcaption>'
             f'<div class="sahne-ic"><div class="sahne-kod"><button type="button" class="kopya" data-metin="{k(r["kod"], True)}">Kopyala</button><ol class="izkod">{kod}</ol></div>'

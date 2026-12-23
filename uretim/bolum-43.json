@@ -1,0 +1,178 @@
+{
+"1": {
+"ozut": "0da1b0544cef",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "448b27f4ca72",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "5823d714b3c4",
+"sonuc": [
+{
+"cikti": [
+"2026-03-31 23:00",
+"2026-04-30 23:00",
+"2026-05-31 23:00"
+],
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "091367de7a4e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "ce3f24c93d09",
+"sonuc": [
+{
+"kolon": [
+"YOLDA",
+"DAGITIMDA"
+],
+"satir": [
+[
+"5",
+"4"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"JOB_NAME",
+"ENABLED",
+"STATE",
+"REPEAT_INTERVAL"
+],
+"satir": [
+[
+"GECE_OZETI",
+"TRUE",
+"SCHEDULED",
+"FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "e31f5b4eaf1c",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"2": {
+"ozut": "49485a432df3",
+"sonuc": [
+{
+"kolon": [
+"SATIR",
+"EN_KUCUK",
+"EN_BUYUK",
+"ILK",
+"SON"
+],
+"satir": [
+[
+"100000",
+"1",
+"100",
+"2026-01-01",
+"2026-03-31"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"20": {
+"calismadi": true,
+"ozut": "856c9d959523"
+},
+"21": {
+"calismadi": true,
+"ozut": "d52a369d864a"
+},
+"24": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "e90fe2b9b989"
+},
+"25": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "d8b961977807"
+},
+"4": {
+"ozut": "344b465f9bd8",
+"sonuc": [
+{
+"cikti": [
+"Uzunluk: 1014",
+"İlk satır: LK2600418;TESLIM\n"
+],
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "760edda240f9",
+"sonuc": [
+{
+"cikti": [
+"AY_SONU / fatura hesabı"
+],
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "e2815b725dcd",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "976f965382d6",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

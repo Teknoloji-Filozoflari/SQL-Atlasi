@@ -1,0 +1,189 @@
+{
+"1": {
+"ozut": "bfcf46aad3d1",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "fa4ea2da9d24",
+"sonuc": [
+{
+"kolon": [
+"CIKIS_SUBE_ID",
+"TOPLAM_GECIKME"
+],
+"satir": [
+[
+"7",
+"12"
+],
+[
+"4",
+"10"
+],
+[
+"6",
+"4"
+],
+[
+"5",
+"2"
+],
+[
+"8",
+"2"
+],
+[
+"9",
+"1"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"12": {
+"ozut": "bf10d51890ff",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"cikti": [
+"Desi: 8"
+],
+"tamam": true
+}
+]
+},
+"15": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "30f3cae8a446"
+},
+"16": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "5d6facd25fa6"
+},
+"3": {
+"ozut": "6b1a789a58f2",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"4": {
+"ozut": "6107337c20d0",
+"sonuc": [
+{
+"kolon": [
+"GUN",
+"KABUL",
+"TESLIM"
+],
+"satir": [
+[
+"2026-03-09",
+"1",
+"0"
+],
+[
+"2026-03-10",
+"0",
+"0"
+],
+[
+"2026-03-11",
+"1",
+"1"
+],
+[
+"2026-03-12",
+"1",
+"1"
+],
+[
+"2026-03-13",
+"1",
+"0"
+],
+[
+"2026-03-14",
+"1",
+"2"
+],
+[
+"2026-03-15",
+"0",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 7
+}
+]
+},
+"6": {
+"ozut": "08049dd0dc73",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "b26cce3e8cd9",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"ADET",
+"CIRO"
+],
+"satir": [
+[
+"HIZLI",
+"5",
+"775"
+],
+[
+"STANDART",
+"6",
+"797,5"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"9": {
+"ozut": "2e5c83bea9de",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

@@ -1,0 +1,147 @@
+{
+"1": {
+"adimlar": [
+{
+"cikti": 1,
+"deger": [
+[
+"v_ad",
+""
+]
+],
+"n": "Her şey yolunda.",
+"satir": 3
+},
+{
+"cikti": 1,
+"deger": [
+[
+"v_ad",
+""
+]
+],
+"n": "Bu komut hata verecek: 999 numaralı çalışan yok.",
+"satir": 4
+},
+{
+"cikti": 2,
+"deger": [
+[
+"v_ad",
+""
+]
+],
+"n": "\"Buldum\" satırı atlandı. Doğrudan uygun `WHEN` dalına geldik.",
+"satir": 9
+}
+],
+"cikti": [
+"Arıyorum",
+"Öyle biri yok"
+],
+"hata": null,
+"kod": "DECLARE\n  v_ad calisan.ad%TYPE;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('Arıyorum');\n  SELECT ad INTO v_ad FROM calisan\n  WHERE  calisan_id = 999;\n  DBMS_OUTPUT.PUT_LINE('Buldum: ' || v_ad);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Öyle biri yok');\nEND;",
+"ozut": "5e570bf100b2"
+},
+"11": {
+"ozut": "891c04b4b4a1",
+"sonuc": [
+{
+"cikti": [
+"Kod  : -1",
+"Mesaj: ORA-00001: benzersiz kısıt (OGREN.SUBE_PK) OGREN.SUBE tablosunda (SUBE_ID) sütunlarında ihlal edildi\nORA-03301: (ORA-00001 detayları) (SUBE_ID:4) sütun değerleri olan satır zaten mevcut",
+"Yer  : ORA-06512: konum  satır 2\n",
+"İkincisi zaten vardı"
+],
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "cf2c6f0ffd44",
+"sonuc": [
+{
+"kolon": [
+"SUBE_ID",
+"AD"
+],
+"satir": [
+[
+"50",
+"Deneme"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"14": {
+"ozut": "02ff3987db9a",
+"sonuc": [
+{
+"cikti": [
+"Dışarıda yakalandı"
+],
+"tamam": true
+}
+]
+},
+"16": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "81b3111fa7d7"
+},
+"17": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "d1c514f2b5a7"
+},
+"3": {
+"ozut": "3679a841afec",
+"sonuc": [
+{
+"cikti": [
+"121 Sibel",
+"122 Onur",
+"123 Yusuf",
+"124 Melike",
+"125 Tuncay",
+"126 yok, geçiyorum"
+],
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "9e237e4d32b2",
+"sonuc": [
+{
+"cikti": [
+"Bu şubenin çalışanları ve kargoları var, silinemez"
+],
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "e6b1a011901f",
+"sonuc": [
+{
+"hata": "ORA-20001: Ağırlık 100 kilodan fazla olamaz, gelen: 130\nORA-06512: konum  satır 5"
+}
+]
+},
+"9": {
+"ozut": "90bc3c63d01c",
+"sonuc": [
+{
+"hata": "ORA-00001: benzersiz kısıt (OGREN.SUBE_PK) OGREN.SUBE tablosunda (SUBE_ID) sütunlarında ihlal edildi\nORA-06512: konum  satır 9\nORA-03301: (ORA-00001 detayları) (SUBE_ID:4) sütun değerleri olan satır zaten mevcut\nORA-06512: konum  satır 2"
+}
+]
+}
+}

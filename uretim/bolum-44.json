@@ -1,0 +1,179 @@
+{
+"1": {
+"ozut": "6c29bc440da2",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "351f54637fb3",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "35764ed1690f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "8a22dcc89f16",
+"sonuc": [
+{
+"kolon": [
+"LINE",
+"UYARI"
+],
+"satir": [
+[
+"5",
+"PLW-06002: Ulaşılamayan kod"
+],
+[
+"9",
+"PLW-06009: \"SUPHELI\" prosedürünün OTHERS işleyicisi RAISE ile bitmiyor"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"15": {
+"ozut": "b5d7af79e138",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "d56613ea9f38",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"cikti": [
+"tamam  yüzde 20",
+"tamam  yüzde 10",
+"tamam  kuruş yuvarla",
+"tamam  boş tutar",
+"0 hata"
+],
+"tamam": true
+}
+]
+},
+"19": {
+"calismadi": true,
+"ozut": "405164afdb21"
+},
+"2": {
+"ozut": "4c2eac7b4c3f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"20": {
+"calismadi": true,
+"ozut": "2cb601d7d7f2"
+},
+"23": {
+"mesaj": "1 testin hepsi geçti.",
+"ozut": "a75ab5dfe157"
+},
+"24": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "66bc9f002c41"
+},
+"3": {
+"ozut": "0159006a6c90",
+"sonuc": [
+{
+"cikti": [
+"Hata kaydedildi"
+],
+"tamam": true
+}
+]
+},
+"4": {
+"ozut": "97f285574b49",
+"sonuc": [
+{
+"kolon": [
+"NEREDE",
+"MESAJ"
+],
+"satir": [
+[
+"maas_duzelt",
+"ORA-00001: benzersiz kısıt (OGREN.SUBE_PK) OG"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"MAAS"
+],
+"satir": [
+[
+"52000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"6": {
+"ozut": "48fd0958a64f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"cikti": [
+"OGREN yetkisiyle çalışıyorum"
+],
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "31b3fe9e7261",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "f3477c745033",
+"sonuc": [
+{
+"hata": "ORA-06550: satır 2, sütun 3:\nPLS-00904: IC_ISLER nesnesine erişim için yetersiz ayrıcalık"
+}
+]
+}
+}

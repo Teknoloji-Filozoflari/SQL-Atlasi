@@ -279,7 +279,7 @@ def alistirma_kos(c, b, a):
             bildir(b, a, f"{a['no']} çözüm hiç satır döndürmüyor")
     elif a["ctur"] == "CIKTI":
         t = kos(c, f"BEGIN {a['nesne']}; END;")
-        son["cikti"] = t.get("cikti", [])[:12]
+        son["cikti"] = t.get("cikti", [])[:60]
     son["mesaj"] = r[0][1] if r else ""
     if a["ctur"] == "VERI":
         c.rollback()

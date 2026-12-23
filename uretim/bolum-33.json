@@ -1,0 +1,125 @@
+{
+"1": {
+"ozut": "fa720be78cd4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "8ef86809ab16",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "5298dd4c470e",
+"sonuc": [
+{
+"cikti": [
+"Yeni kayıt numarası: 1"
+],
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "540483589690",
+"sonuc": [
+{
+"kolon": [
+"MAAS"
+],
+"satir": [
+[
+"55000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"MAAS"
+],
+"satir": [
+[
+"55000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "866636045f2d",
+"sonuc": [
+{
+"hata": "ORA-06550: satır 4, sütun 11:\nPLS-00204: 'DECODE' fonksiyonu veya sözde sütunu sadece bir SQL deyiminin içinde kullanılabilir\nORA-06550: satır 4, sütun 3:\nPL/SQL: Statement ignored"
+}
+]
+},
+"2": {
+"ozut": "fb247196a603",
+"sonuc": [
+{
+"cikti": [
+"4 kişiye zam yapıldı"
+],
+"tamam": true
+}
+]
+},
+"20": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "bc2b764a45ea"
+},
+"21": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "3595f81065c7"
+},
+"4": {
+"ozut": "6a7fbb24b04a",
+"sonuc": [
+{
+"cikti": [
+"Böyle bir çalışan yok"
+],
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "e68561eaf127",
+"sonuc": [
+{
+"cikti": [
+"Murat artık 53500 alıyor"
+],
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "715af38a5ef3",
+"sonuc": [
+{
+"cikti": [
+"53500 iken 55000 oldu"
+],
+"tamam": true
+}
+]
+}
+}

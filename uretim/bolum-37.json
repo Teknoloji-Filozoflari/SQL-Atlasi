@@ -1,0 +1,155 @@
+{
+"10": {
+"ozut": "a9d38ebd1a85",
+"sonuc": [
+{
+"hata": "ORA-06550: satır 2, sütun 12:\nPLS-00302: 'KURUMSAL_MI' bileşeni tanımlanmalıdır\nORA-06550: satır 2, sütun 3:\nPL/SQL: Statement ignored"
+}
+]
+},
+"12": {
+"ozut": "c051ff3f22b0",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "a2bb63bd02bf",
+"sonuc": [
+{
+"kolon": [
+"MUSTERI_BUL.ADI(8)",
+"MUSTERI_BUL.ADI('LK2600418')"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"Cansu Erol"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "2c34e68675bc",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "c1c584b6f4ab",
+"sonuc": [
+{
+"cikti": [
+"Bu oturumda 1. çağrı",
+"Bu oturumda 2. çağrı"
+],
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "6b02244c12a3",
+"sonuc": [
+{
+"cikti": [
+"Bu oturumda 3. çağrı"
+],
+"tamam": true
+}
+]
+},
+"20": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "cadbdcc5414e"
+},
+"21": {
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "6b9bd147308f"
+},
+"3": {
+"ozut": "5d4337e1bb47",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"4": {
+"ozut": "b8483794fdd7",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "c4da7c45829c",
+"sonuc": [
+{
+"cikti": [
+"205",
+"184,5",
+"LK2600418: TESLIM",
+"Aynı gün hizmeti bu boyda yok"
+],
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "dc9e9ee7c190",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"KURUMSAL_FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"85,5"
+],
+[
+"STANDART",
+"6",
+"126"
+],
+[
+"STANDART",
+"16",
+"189"
+],
+[
+"STANDART",
+"31",
+"306"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+}
+}

@@ -1,0 +1,193 @@
+{
+"1": {
+"ozut": "cc52d4898cee",
+"sonuc": [
+{
+"cikti": [
+"Merhaba Leylek"
+],
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "3664bbd10140",
+"sonuc": [
+{
+"hata": "ORA-01422: tam okuma istenilenden daha fazla sayıda () satır döndürdü\nORA-06512: konum  satır 4"
+}
+]
+},
+"12": {
+"ozut": "40bcfe78896c",
+"sonuc": [
+{
+"hata": "ORA-01403: hiç veri bulunmadı\nORA-06512: konum  satır 4"
+}
+]
+},
+"14": {
+"ozut": "44c571bce647",
+"sonuc": [
+{
+"cikti": [
+"Aynı ad: 26"
+],
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "109e1f03b063",
+"sonuc": [
+{
+"cikti": [
+"Farklı ad: 5"
+],
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "f6f14a985a90",
+"sonuc": [
+{
+"cikti": [
+"LK2600418 geç kaldı"
+],
+"tamam": true
+}
+]
+},
+"21": {
+"cikti": [
+"Çankaya, Ankara, 2016 yılından beri"
+],
+"mesaj": "Çıktının 1 satırı da tutuyor.",
+"ozut": "7fcfd719b391"
+},
+"22": {
+"cikti": [
+"Toplam: 60",
+"Teslim: 43",
+"Ücret: 10793"
+],
+"mesaj": "Çıktının 3 satırı da tutuyor.",
+"ozut": "a4333f4281ae"
+},
+"23": {
+"cikti": [
+"Kadıköy teslim oranı: %81,3"
+],
+"mesaj": "Çıktının 1 satırı da tutuyor.",
+"ozut": "7b17a1e4540d"
+},
+"5": {
+"adimlar": [
+{
+"cikti": 0,
+"deger": [
+[
+"v_ad",
+"Murat"
+],
+[
+"v_paket",
+"12"
+],
+[
+"v_prim",
+""
+]
+],
+"n": "Blok başlarken değişkenler hazır. Değer verilmeyen `v_prim` boş, yani `NULL`.",
+"satir": 5
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_ad",
+"Murat"
+],
+[
+"v_paket",
+"12"
+],
+[
+"v_prim",
+"180"
+]
+],
+"n": "`:=` atama demek: sağdakini hesapla, soldakine koy.",
+"satir": 6
+},
+{
+"cikti": 0,
+"deger": [
+[
+"v_ad",
+"Murat"
+],
+[
+"v_paket",
+"13"
+],
+[
+"v_prim",
+"180"
+]
+],
+"n": "`v_paket` değişti ama `v_prim` değişmedi. Atama o anda bir kere olur, bağ kurmaz.",
+"satir": 7
+},
+{
+"cikti": 1,
+"deger": [
+[
+"v_ad",
+"Murat"
+],
+[
+"v_paket",
+"13"
+],
+[
+"v_prim",
+"180"
+]
+],
+"n": "Metinleri `||` birleştirir. Sayı kendiliğinden metne çevrilir.",
+"satir": 8
+}
+],
+"cikti": [
+"Murat: 180"
+],
+"hata": null,
+"kod": "DECLARE\n  v_ad      VARCHAR2(40) := 'Murat';\n  v_paket   PLS_INTEGER  := 12;\n  v_prim    NUMBER;\n  c_birim   CONSTANT NUMBER := 15;\nBEGIN\n  v_prim := v_paket * c_birim;\n  v_paket := v_paket + 1;\n  DBMS_OUTPUT.PUT_LINE(v_ad || ': ' || v_prim);\nEND;",
+"ozut": "afb1dadd1b4f"
+},
+"7": {
+"ozut": "331662ec5c0a",
+"sonuc": [
+{
+"cikti": [
+"Murat 52000 alıyor"
+],
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "5cd78855cb6c",
+"sonuc": [
+{
+"cikti": [
+"LK2600418 TESLIM 140"
+],
+"tamam": true
+}
+]
+}
+}
