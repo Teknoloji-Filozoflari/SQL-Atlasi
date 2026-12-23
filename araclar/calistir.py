@@ -138,10 +138,10 @@ def temizle(c):
     with c.cursor() as k:
         k.execute("""
           SELECT object_type, object_name FROM user_objects
-          WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM')
+          WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM','PROPERTY GRAPH')
           AND NOT REGEXP_LIKE(object_name, '^(KONTROL|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD)')
           AND object_name NOT IN ('SUBE','CALISAN','MUSTERI','TARIFE','GONDERI','HAREKET','ODEME','SIKAYET')
-          ORDER BY DECODE(object_type,'JOB',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
+          ORDER BY DECODE(object_type,'JOB',0,'PROPERTY GRAPH',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
         for t, ad in k.fetchall():
             try:
                 if t == "JOB":

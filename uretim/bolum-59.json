@@ -1,0 +1,539 @@
+{
+"1": {
+"ozut": "a86264fec454",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"HAT_ID",
+"NEREDEN",
+"NEREYE",
+"SEFER",
+"SAAT"
+],
+"satir": [
+[
+"1",
+"2",
+"3",
+"12",
+"9,1"
+],
+[
+"2",
+"2",
+"4",
+"17",
+"8,6"
+],
+[
+"3",
+"2",
+"5",
+"5",
+"10,1"
+],
+[
+"4",
+"2",
+"7",
+"5",
+"10,4"
+],
+[
+"5",
+"3",
+"2",
+"8",
+"8,7"
+],
+[
+"6",
+"3",
+"6",
+"9",
+"7,2"
+],
+[
+"7",
+"3",
+"8",
+"3",
+"7,2"
+],
+[
+"8",
+"3",
+"9",
+"8",
+"8,2"
+],
+[
+"9",
+"4",
+"2",
+"14",
+"7,8"
+],
+[
+"10",
+"5",
+"2",
+"6",
+"8,8"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 14
+}
+]
+},
+"11": {
+"ozut": "e52703834b1f",
+"sonuc": [
+{
+"kolon": [
+"NEREDEN",
+"NEREYE",
+"SAAT"
+],
+"satir": [
+[
+"Kadıköy",
+"İkitelli Aktarma",
+"7,8"
+],
+[
+"İkitelli Aktarma",
+"Ostim Aktarma",
+"9,1"
+],
+[
+"Ostim Aktarma",
+"Seyhan",
+"7,2"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"12": {
+"kanit": "Birden çok, çünkü İkitelli ile Ostim arasında gidip gelen yollar da sayılır",
+"ozut": "250a19369e9c"
+},
+"14": {
+"ozut": "b6c277674202",
+"sonuc": [
+{
+"kolon": [
+"SUBE",
+"DURUM"
+],
+"satir": [
+[
+"Kadıköy",
+"açık"
+],
+[
+"Nilüfer",
+"açık"
+],
+[
+"Çankaya",
+"ulaşılamıyor"
+],
+[
+"Karşıyaka",
+"açık"
+],
+[
+"Seyhan",
+"ulaşılamıyor"
+],
+[
+"Ortahisar",
+"ulaşılamıyor"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"16": {
+"ozut": "694053fc7b1e",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"ADIM",
+"TOPLAM_SAAT",
+"YOL"
+],
+"satir": [
+[
+"2",
+"18,8",
+"İkitelli Aktarma > Çankaya"
+],
+[
+"3",
+"24,1",
+"İkitelli Aktarma > Ostim Aktarma > Çankaya"
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "34567caa6392",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "8a5ecd23c750",
+"sonuc": [
+{
+"kolon": [
+"DIGER",
+"ORTAK_ALICI"
+],
+"satir": [
+[
+"Mavi Fincan Seramik",
+"4"
+],
+[
+"Karadeniz Fındık Evi",
+"3"
+],
+[
+"Toros Zeytin",
+"3"
+],
+[
+"Yeşil Vadi Tekstil",
+"3"
+],
+[
+"Anka Elektronik",
+"2"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"22": {
+"mesaj": "8 satırın hepsi tutuyor.",
+"ozut": "c05ce50116a6",
+"sonuc": {
+"kolon": [
+"AD",
+"ADIM"
+],
+"satir": [
+[
+"İkitelli Aktarma",
+"1"
+],
+[
+"Çankaya",
+"1"
+],
+[
+"Ostim Aktarma",
+"2"
+],
+[
+"Kadıköy",
+"2"
+],
+[
+"Karşıyaka",
+"2"
+],
+[
+"Tepebaşı",
+"2"
+],
+[
+"Seyhan",
+"3"
+],
+[
+"Ortahisar",
+"3"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 8
+}
+},
+"23": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "0f4175fdd482",
+"sonuc": {
+"kolon": [
+"H1",
+"H2",
+"H3"
+],
+"satir": [
+[
+"1",
+"2",
+"3"
+],
+[
+"5",
+"7",
+"6"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 2
+}
+},
+"24": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "9f67f240cce6"
+},
+"5": {
+"ozut": "99a694fa7d70",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"adimlar": [
+[
+{
+"ad": "a",
+"kolon": [
+"SUBE_ID",
+"AD"
+],
+"satir": [
+{
+"h": [
+"7",
+"Karşıyaka"
+],
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "a, h1, b",
+"kolon": [
+"A",
+"H1",
+"B"
+],
+"satir": [
+{
+"h": [
+"Karşıyaka",
+"12",
+"İkitelli Aktarma"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "a, b, h2, c",
+"kolon": [
+"A",
+"B",
+"H2",
+"C"
+],
+"satir": [
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"2",
+"Kadıköy"
+]
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"4",
+"Karşıyaka"
+],
+"t": "isik"
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"3",
+"Nilüfer"
+]
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"1",
+"Ostim Aktarma"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ILK",
+"ARA",
+"SON"
+],
+"satir": [
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"Kadıköy"
+]
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"Karşıyaka"
+]
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"Nilüfer"
+]
+},
+{
+"h": [
+"Karşıyaka",
+"İkitelli Aktarma",
+"Ostim Aktarma"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "8f0706d611d4"
+},
+"9": {
+"ozut": "58194a0806d6",
+"sonuc": [
+{
+"kolon": [
+"ADIM",
+"TOPLAM_SAAT",
+"YOL"
+],
+"satir": [
+[
+"3",
+"24,1",
+"İkitelli Aktarma > Ostim Aktarma > Seyhan"
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+}
+}

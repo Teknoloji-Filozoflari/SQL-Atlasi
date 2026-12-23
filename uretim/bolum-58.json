@@ -1,0 +1,602 @@
+{
+"1": {
+"ozut": "885792aa882a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 9
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"1",
+"Kargom üç gün geç geldi."
+],
+[
+"7",
+"Hem geç geldi hem ıslanmıştı."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"11": {
+"ozut": "d0ca0a26189e",
+"sonuc": [
+{
+"kolon": [
+"COSINE",
+"EUCLIDEAN"
+],
+"satir": [
+[
+"0",
+"4"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "e032117f7b51",
+"sonuc": [
+{
+"kolon": [
+"YORUM_ID",
+"UZAKLIK",
+"METIN"
+],
+"satir": [
+[
+"6",
+"0,069",
+"Kurye çok nazikti, paketi yukarı kadar taşıdı."
+],
+[
+"8",
+"0,09",
+"Telefonu açmadılar, saatlerce evde oturdum."
+],
+[
+"2",
+"0,432",
+"Söz verilen günde ortada yoktu, hâlâ bekliyorum."
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"16": {
+"ozut": "29ac358f9911",
+"sonuc": [
+{
+"kolon": [
+"MUSTERI",
+"METIN",
+"UZAKLIK",
+"GERCEKTE"
+],
+"satir": [
+[
+"Cansu Erol",
+"Kargom üç gün geç geldi.",
+"0,006",
+"geç teslim"
+],
+[
+"Toros Zeytin",
+"Söz verilen günde ortada yoktu, hâlâ bekliyorum.",
+"0,03",
+"geç teslim"
+],
+[
+"Doruk Aslan",
+"Hem geç geldi hem ıslanmıştı.",
+"0,293",
+"geç teslim"
+],
+[
+"Karadeniz Fındık Evi",
+"Telefonu açmadılar, saatlerce evde oturdum.",
+"0,293",
+"IADE"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"18": {
+"ozut": "c41d1eab3ba0",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"AD",
+"STANDART",
+"HIZLI",
+"AYNI_GUN",
+"UZAKLIK"
+],
+"satir": [
+[
+"Mavi Fincan Seramik",
+"0,57",
+"0,43",
+"0",
+"0,149"
+],
+[
+"Anka Elektronik",
+"0,67",
+"0,22",
+"0,11",
+"0,156"
+],
+[
+"Cansu Erol",
+"0,67",
+"0,33",
+"0",
+"0,156"
+],
+[
+"Ayşe Tunalı",
+"0,5",
+"0,5",
+"0",
+"0,211"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"20": {
+"ozut": "f5eeea04d7c2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 50000
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"24": {
+"ozut": "32aafca5adae",
+"sonuc": [
+{
+"kolon": [
+"NO",
+"UZAKLIK"
+],
+"satir": [
+[
+"22624",
+"0,133"
+],
+[
+"36617",
+"0,142"
+],
+[
+"3224",
+"0,143"
+],
+[
+"34483",
+"0,15"
+],
+[
+"12272",
+"0,156"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"26": {
+"ozut": "9d021153a4ac",
+"sonuc": [
+{
+"kolon": [
+"hedef 20",
+"hedef 95"
+],
+"satir": [
+[
+"43",
+"95"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"28": {
+"calismadi": true,
+"ozut": "4a63b467fcd7"
+},
+"3": {
+"ozut": "6b1550636e0c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 9
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"calismadi": true,
+"ozut": "7416cb58ecc6"
+},
+"32": {
+"ozut": "b7a1896e10ef",
+"sonuc": [
+{
+"kolon": [
+"YER",
+"PARCA"
+],
+"satir": [
+[
+"1",
+"Paket ezik ya da ıslaksa kuryenin yanında tutanak tutulur ve fotoğraf"
+],
+[
+"74",
+"çekilir. Söz verilen günü geçen kargonun ücreti müşteri isterse iade"
+],
+[
+"151",
+"edilir."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"36": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "47bb0cfc5e09",
+"sonuc": {
+"kolon": [
+"YORUM_ID",
+"METIN"
+],
+"satir": [
+[
+"9",
+"Paket yırtılmış, içinden parça düşmüş."
+],
+[
+"3",
+"Kutunun köşesi ezilmişti."
+],
+[
+"7",
+"Hem geç geldi hem ıslanmıştı."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+},
+"37": {
+"mesaj": "9 satırın hepsi tutuyor.",
+"ozut": "715e11355ba0",
+"sonuc": {
+"kolon": [
+"YORUM_ID",
+"KONU"
+],
+"satir": [
+[
+"1",
+"Gecikme"
+],
+[
+"2",
+"Gecikme"
+],
+[
+"3",
+"Hasar"
+],
+[
+"4",
+"Hasar"
+],
+[
+"5",
+"Kurye"
+],
+[
+"6",
+"Kurye"
+],
+[
+"7",
+"Hasar"
+],
+[
+"8",
+"Gecikme"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 9
+}
+},
+"38": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "99b08a814d8e",
+"sonuc": {
+"kolon": [
+"AD1",
+"AD2"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"Mavi Fincan Seramik"
+],
+[
+"Mavi Fincan Seramik",
+"Ayşe Tunalı"
+],
+[
+"Mavi Fincan Seramik",
+"Cansu Erol"
+],
+[
+"Toros Zeytin",
+"Burak Keskin"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 4
+}
+},
+"5": {
+"ozut": "2aa38048d3be",
+"sonuc": [
+{
+"hata": "ORA-51803: Vektör boyut sayısı, sütun tanımında belirtilen boyut sayısı ile eşleşmelidir (beklenen 3 boyut, belirtilen 2 boyut)."
+}
+]
+},
+"9": {
+"adimlar": [
+[
+{
+"ad": "Aranan",
+"kolon": [
+"SORU",
+"GECIKME",
+"HASAR",
+"KURYE"
+],
+"satir": [
+{
+"h": [
+"Paketim nerede kaldı?",
+"1",
+"0",
+"0,1"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "Uzaklıklar",
+"kolon": [
+"YORUM_ID",
+"UZAKLIK",
+"METIN"
+],
+"satir": [
+{
+"h": [
+"1",
+"0",
+"Kargom üç gün geç geldi."
+]
+},
+{
+"h": [
+"2",
+"0,011",
+"Söz verilen günde ortada yoktu, hâlâ bekliyorum."
+]
+},
+{
+"h": [
+"3",
+"0,989",
+"Kutunun köşesi ezilmişti."
+]
+},
+{
+"h": [
+"4",
+"0,89",
+"Fincanlardan ikisi kırık çıktı."
+]
+},
+{
+"h": [
+"5",
+"0,557",
+"Kurye kapıyı çalmadan gitmiş."
+]
+},
+{
+"h": [
+"6",
+"0,901",
+"Kurye çok nazikti, paketi yukarı kadar taşıdı."
+]
+},
+{
+"h": [
+"7",
+"0,296",
+"Hem geç geldi hem ıslanmıştı."
+]
+},
+{
+"h": [
+"8",
+"0,226",
+"Telefonu açmadılar, saatlerce evde oturdum."
+]
+},
+{
+"h": [
+"9",
+"1",
+"Paket yırtılmış, içinden parça düşmüş."
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 9
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"YORUM_ID",
+"UZAKLIK",
+"METIN"
+],
+"satir": [
+{
+"h": [
+"1",
+"0",
+"Kargom üç gün geç geldi."
+]
+},
+{
+"h": [
+"2",
+"0,011",
+"Söz verilen günde ortada yoktu, hâlâ bekliyorum."
+]
+},
+{
+"h": [
+"8",
+"0,226",
+"Telefonu açmadılar, saatlerce evde oturdum."
+]
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+],
+"ozut": "134625f5c757"
+}
+}

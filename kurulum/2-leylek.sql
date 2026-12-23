@@ -3287,4 +3287,74 @@ kontrol_motor.hata_bekle(''Başka hata yutulmamalı'', q''[DECLARE r VARCHAR2(40
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 58, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('58.1', 'Kırık fincana benzeyenler', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT yorum_id, metin
+FROM   odev_58_yorum
+WHERE  yorum_id <> 4
+ORDER  BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE)
+FETCH  FIRST 3 ROWS ONLY', NULL);
+  yanlis('58.1', 1, 'Yorumun kendisini de getirmek', 'SELECT yorum_id, metin FROM odev_58_yorum ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) FETCH FIRST 3 ROWS ONLY');
+  yanlis('58.1', 2, 'En uzakları getirmek', 'SELECT yorum_id, metin FROM odev_58_yorum WHERE yorum_id <> 4 ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) DESC FETCH FIRST 3 ROWS ONLY');
+  soru('58.2', 'Yorumları etiketle', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT y.yorum_id, k.konu
+FROM   odev_58_y y
+CROSS  APPLY (SELECT konu
+              FROM   odev_58_konu
+              ORDER  BY VECTOR_DISTANCE(merkez, y.anlam, COSINE)
+              FETCH  FIRST 1 ROW ONLY) k', NULL);
+  yanlis('58.2', 1, 'Bütün yorumlara aynı konuyu yazmak', 'SELECT yorum_id, (SELECT konu FROM odev_58_konu FETCH FIRST 1 ROW ONLY) AS konu FROM odev_58_y');
+  yanlis('58.2', 2, 'Yorum başına bütün konuları getirmek', 'SELECT y.yorum_id, k.konu FROM odev_58_y y CROSS JOIN odev_58_konu k');
+  soru('58.3', 'Yalnızca gerçekten benzeyenler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT a.ad AS ad1, b.ad AS ad2
+FROM   odev_58_m a
+JOIN   odev_58_m b ON a.musteri_id < b.musteri_id
+WHERE  VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15', NULL);
+  yanlis('58.3', 1, 'Her çifti iki kez yazmak', 'SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id <> b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15');
+  yanlis('58.3', 2, 'COSINE ile ölçmek', 'SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id < b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, COSINE) < 0.15');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 59, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+BEGIN
+  soru('59.1', 'En az kaç adım?', 'SORGU', 'H', NULL, 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.', 'SELECT ad, MIN(adim) AS adim
+FROM   GRAPH_TABLE (odev_59_ag
+         MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube)
+         WHERE a.ad = ''Nilüfer'' AND b.sube_id <> a.sube_id
+         COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim))
+GROUP  BY ad', NULL);
+  yanlis('59.1', 1, 'En uzun yolu almak', 'SELECT ad, MAX(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = ''Nilüfer'' AND b.sube_id <> a.sube_id COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad');
+  yanlis('59.1', 2, 'Nilüfer''e geri dönmek', 'SELECT ad, MIN(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = ''Nilüfer'' COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad');
+  soru('59.2', 'Para halkası', 'SORGU', 'H', NULL, 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.', 'SELECT h1, h2, h3
+FROM   GRAPH_TABLE (odev_59_para
+         MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a)
+         WHERE a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id
+         COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))', NULL);
+  yanlis('59.2', 1, 'Aynı halkayı üç kez yazmak', 'SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a) COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))');
+  yanlis('59.2', 2, 'Halkayı kapatmamak', 'SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (d IS hesap) WHERE a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))');
+  soru('59.3', 'Kendi grafın', 'NESNE', 'H', 'ODEV_59_DAVET', NULL, NULL, NULL, 'kontrol_motor.esit(''Ayşe''''nin doğrudan getirdikleri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE a.ad = ''Ayşe'' COLUMNS (b.ad AS ad, d.davet_id AS no))]''), 2);
+kontrol_motor.esit(''Zincirdeki herkes'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT ad) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]->{1,5} (b IS uye) WHERE a.uye_id = 1 COLUMNS (b.ad AS ad))]''), 4);
+---
+kontrol_motor.esit(''Esra''''yı kim getirdi?'', kontrol_motor.say(q''[SELECT uye_id FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE b.ad = ''Esra'' COLUMNS (a.uye_id AS uye_id))]''), 4);');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
