@@ -297,6 +297,18 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
 
     IF q.sirali = 'E' AND ayni_kume(s_sat, b_sat) THEN
       ekle(s, 'AZ KALDI', 'Satırların hepsi doğru, sıralaması farklı. ORDER BY kısmına bak.');
+      FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = q.soru ORDER BY sira) LOOP
+        BEGIN
+          y_sut.DELETE;  y_sat.DELETE;
+          oku(y.sorgu, y_sut, y_sat);
+          IF ayni_sira(s_sat, y_sat) THEN
+            ekle(s, 'NEDEN', y.aciklama);
+            EXIT;
+          END IF;
+        EXCEPTION
+          WHEN OTHERS THEN NULL;
+        END;
+      END LOOP;
       RETURN;
     END IF;
 

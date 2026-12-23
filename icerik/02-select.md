@@ -1,0 +1,179 @@
+---
+no: 2
+ad: SELECT: hangi sütunlar?
+kisim: 1
+ozet: Sütun seçmek, ad vermek, hesap yapmak, metin birleştirmek ve tekrarları atmak.
+---
+`FROM` tabloyu getirir, `WHERE` satırları eler, `SELECT` ise **ekranda ne göreceğine** karar verir. `SELECT` satırına yazdığın her şey sonuçta bir sütun olur. Bu bir tablo sütunu olabilir, bir hesap olabilir, sabit bir yazı bile olabilir.
+
+```sahne Kuryelerin aylık toplam kazancı
+SELECT ad || ' ' || soyad AS kurye,
+       maas,
+       maas + prim        AS toplam
+FROM   calisan
+WHERE  gorev = 'Kurye'
+=== Tablo ve süzgeç
+isik: FROM   calisan || WHERE  gorev = 'Kurye'
+Önce satırlar belli olur. On kurye var, tablonun bütün sütunları elimizde.
+--- calisan (kuryeler, sütunların bir kısmı)
+SELECT calisan_id AS "_k", calisan_id, ad, soyad, sube_id, maas, prim FROM calisan WHERE gorev = 'Kurye' ORDER BY calisan_id
+=== İki sütundan bir sütun
+isik: ad || ' ' || soyad AS kurye
+`||` metinleri uç uca ekler. Ad, bir boşluk, soyad. `AS kurye` yeni sütuna ad verir.
+--- Kurulan sonuç
+SELECT calisan_id AS "_k", ad || ' ' || soyad AS kurye FROM calisan WHERE gorev = 'Kurye' ORDER BY calisan_id
+=== Olduğu gibi
+isik: maas,
+`maas` tablodaki gibi gelir.
+--- Kurulan sonuç
+SELECT calisan_id AS "_k", ad || ' ' || soyad AS kurye, maas FROM calisan WHERE gorev = 'Kurye' ORDER BY calisan_id
+=== Her satırda bir hesap
+isik: maas + prim        AS toplam
+Hesap her satır için ayrı yapılır. Primi boş olan iki kuryenin toplamı da **boş** çıktı: bilinmeyen bir şeyle toplama yapılınca sonuç bilinmez. Bunu [[4]]. bölümde çözeceğiz.
+--- Sonuç
+SELECT calisan_id AS "_k", CASE WHEN prim IS NULL THEN 'isik' END AS "_t", ad || ' ' || soyad AS kurye, maas, maas + prim AS toplam FROM calisan WHERE gorev = 'Kurye' ORDER BY calisan_id
+```
+
+## Yıldız ne zaman kullanılır?
+
+`SELECT *` bütün sütunları getirir. Tabloyu tanırken çok işe yarar. Kalıcı bir sorguda ise sütunları tek tek yaz: tabloya yarın yeni bir sütun eklenirse sorgunun sonucu da değişir, hem de gereksiz veri taşırsın.
+
+```sql satir=3
+SELECT *
+FROM   sube;
+```
+
+Yıldızın yanına başka bir sütun eklemek istersen önüne tablonun kısa adını koy:
+
+```sql satir=3
+SELECT s.*, s.ad || ' / ' || s.sehir AS tam_ad
+FROM   sube s;
+```
+
+`sube s` yazınca tabloya kısa bir ad vermiş olursun. Tabloya takma ad verirken `AS` **yazılmaz**, sütunda ise yazılabilir. En yeni Oracle `SELECT *, ad ...` yazımını da kabul eder ama iş yerindeki eski sürüm bunda `ORA-00923` hatası verir. `s.*` her sürümde çalışır.
+
+## Sütuna ad vermek
+
+`AS toplam` yazmazsan sütunun adı hesabın kendisi olur: `MAAS+PRIM`. Birkaç kural:
+
+| Yazım | Ekranda |
+|---|---|
+| `maas + prim AS toplam` | `TOPLAM` |
+| `maas + prim toplam` | `TOPLAM` (`AS` yazmasan da olur, ama yaz) |
+| `maas + prim AS "Aylık toplam"` | `Aylık toplam` (boşluk ve küçük harf için çift tırnak) |
+
+> [!dikkat] Tek tırnak ile çift tırnak
+> Tek tırnak **veri** içindir: `'Kurye'`. Çift tırnak **ad** içindir: `"Aylık toplam"`. İkisini karıştırmak en sık yapılan hatalardan biridir.
+
+Unuttuğun bir virgül de takma ada dönüşür ve hata bile vermez:
+
+```sql satir=3 ad="Virgül unutulmuş"
+SELECT ad soyad, gorev
+FROM   calisan;
+```
+
+Burada `soyad` sütunu gelmedi. Oracle `ad` sütununu gösterip adını `SOYAD` koydu.
+
+## Hesap yapmak
+
+Dört işlem bildiğin gibi: `+ - * /`. Çarpma ve bölme önce yapılır, emin değilsen parantez koy.
+
+```sql satir=5
+SELECT gonderi_id,
+       ucret,
+       ucret * 0.20             AS kdv,
+       ucret + ucret * 0.20     AS kdvli,
+       ROUND(ucret / desi, 2)   AS desi_basi
+FROM   gonderi;
+```
+
+`ROUND(x, 2)` sayıyı iki basamağa yuvarlar. Sıfıra bölmek ise hatadır:
+
+```sql hata
+SELECT 10 / 0 AS sonuc FROM dual;
+```
+
+`dual` tek satırlı, hazır bir tablodur. Tabloya ihtiyacın olmayan hesaplarda `FROM` kısmını doldurmak için kullanılır. {23ai+} Yeni sürümlerde `FROM dual` yazmadan da olur:
+
+```sql
+SELECT 10 / 4 AS sonuc, SYSDATE AS simdi;
+```
+
+## Tekrarları atmak: DISTINCT
+
+"Hangi şehirlerde müşterimiz var?" diye sorunca aynı şehri dört kere görmek istemezsin.
+
+```sql
+SELECT DISTINCT sehir
+FROM   musteri;
+```
+
+`DISTINCT` **bütün satıra** bakar, yanındaki tek sütuna değil. İki sütun yazarsan ikisi birden aynı olan satırlar teke iner:
+
+```sql
+SELECT DISTINCT sehir, tip
+FROM   musteri
+ORDER  BY sehir, tip;
+```
+
+```tahmin
+`gonderi` tablosunda 60 kargo ve 3 farklı hizmet var. Bu sorgu kaç satır getirir?
+~~~
+SELECT DISTINCT gonderi_id, hizmet
+FROM   gonderi
+~~~
+- 3
+* 60
+- 63
+kanit: SELECT COUNT(*) FROM (SELECT DISTINCT gonderi_id, hizmet FROM gonderi)
+> `gonderi_id` her satırda farklı. Satırın tamamına bakıldığı için hiçbir satır diğerinin aynısı değil, 60 satır da kalır.
+```
+
+> [!is] DISTINCT bir yara bandı olabilir
+> İş yerinde uzun bir sorgunun başında `DISTINCT` görürsen sor: "Neden tekrar vardı?" Çoğu zaman sebep, bir `JOIN`'in satırları çoğaltmasıdır ve `DISTINCT` sadece belirtiyi gizler. [[11]]. bölümde bunun nasıl olduğunu görebilirsin.
+
+```alistirma 2.1 Şube tabelaları
+Şubelerin adını ve şehrini tek sütunda, `Kadıköy (İstanbul)` biçiminde getir. Sütunun adı `tabela` olsun.
+ipucu: `ad || ' (' || sehir || ')'`
+cozum:
+SELECT ad || ' (' || sehir || ')' AS tabela
+FROM   sube;
+yanlis: Adla parantez arasında bir boşluk olmalı.
+SELECT ad || '(' || sehir || ')' AS tabela FROM sube
+```
+
+```alistirma 2.2 Zam hesabı
+Kuryelerin `ad`, `soyad`, `maas` değerlerini ve yüzde 12 zamlı maaşını getir. Yeni sütunun adı `yeni_maas` olsun.
+ipucu: Yüzde 12 zam, 1.12 ile çarpmak demektir. Sayılarda virgül değil nokta kullanılır.
+cozum:
+SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas
+FROM   calisan
+WHERE  gorev = 'Kurye';
+yanlis: Bu sadece zam tutarı. Yeni maaş için eskisini de eklemen gerekir.
+SELECT ad, soyad, maas, maas * 0.12 AS yeni_maas FROM calisan WHERE gorev = 'Kurye'
+yanlis: Bütün çalışanlar gelmiş, soru sadece kuryeleri istiyor.
+SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas FROM calisan
+```
+
+```alistirma 2.3 Hangi yollar kullanılıyor?
+Kargoların gittiği **farklı** çıkış ve varış şubesi çiftlerini getir: `cikis_sube_id`, `varis_sube_id`.
+ipucu: `DISTINCT` bir kere, `SELECT`'in hemen ardına yazılır.
+cozum:
+SELECT DISTINCT cikis_sube_id, varis_sube_id
+FROM   gonderi;
+yanlis: Aynı yol birden çok kere gelmiş.
+SELECT cikis_sube_id, varis_sube_id FROM gonderi
+```
+
+```alistirma 2.4 Kilo başına ücret
+Desisi 30'dan büyük kargoların `gonderi_id` değerini ve kilogram başına ücretini (`ucret / agirlik`), iki basamağa yuvarlayıp `kilo_basi` adıyla getir.
+ipucu: `ROUND(ucret / agirlik, 2)`
+cozum:
+SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi
+FROM   gonderi
+WHERE  desi > 30;
+yanlis: Yuvarlama yok. İki basamak için `ROUND(..., 2)` yaz.
+SELECT gonderi_id, ucret / agirlik AS kilo_basi FROM gonderi WHERE desi > 30
+yanlis: Ücreti desiye bölmüşsün, soru ağırlığı istiyor.
+SELECT gonderi_id, ROUND(ucret / desi, 2) AS kilo_basi FROM gonderi WHERE desi > 30
+```

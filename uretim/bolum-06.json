@@ -1,0 +1,803 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "musteri",
+"kolon": [
+"AD",
+"EPOSTA"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"siparis@defnekitabevi.example"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"bilgi@mavifincan.example"
+],
+"k": "2"
+},
+{
+"h": [
+"Anka Elektronik",
+"depo@ankaelektronik.example"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"sevkiyat@yesilvadi.example"
+],
+"k": "5"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"info@minikadimlar.example"
+],
+"k": "7"
+},
+{
+"h": [
+"Ayşe Tunalı",
+"ayse.tunali@posta.example"
+],
+"k": "8"
+},
+{
+"h": [
+"Burak Keskin",
+"burakk@posta.example"
+],
+"k": "9"
+},
+{
+"h": [
+"Doruk Aslan",
+"doruk.aslan@eposta.example"
+],
+"k": "11"
+},
+{
+"h": [
+"Esra Bilgin",
+"esra@eposta.example"
+],
+"k": "12"
+},
+{
+"h": [
+"Gizem Acar",
+"gizem_acar@posta.example"
+],
+"k": "14"
+},
+{
+"h": [
+"Işıl Tekin",
+"isil.tekin@eposta.example"
+],
+"k": "16"
+},
+{
+"h": [
+"Kerem Soylu",
+"kerem@posta"
+],
+"k": "18"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "INSTR(eposta, '@')",
+"kolon": [
+"AD",
+"EPOSTA",
+"YER"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"siparis@defnekitabevi.example",
+"8"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"bilgi@mavifincan.example",
+"6"
+],
+"k": "2"
+},
+{
+"h": [
+"Anka Elektronik",
+"depo@ankaelektronik.example",
+"5"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"sevkiyat@yesilvadi.example",
+"9"
+],
+"k": "5"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"info@minikadimlar.example",
+"5"
+],
+"k": "7"
+},
+{
+"h": [
+"Ayşe Tunalı",
+"ayse.tunali@posta.example",
+"12"
+],
+"k": "8"
+},
+{
+"h": [
+"Burak Keskin",
+"burakk@posta.example",
+"7"
+],
+"k": "9"
+},
+{
+"h": [
+"Doruk Aslan",
+"doruk.aslan@eposta.example",
+"12"
+],
+"k": "11"
+},
+{
+"h": [
+"Esra Bilgin",
+"esra@eposta.example",
+"5"
+],
+"k": "12"
+},
+{
+"h": [
+"Gizem Acar",
+"gizem_acar@posta.example",
+"11"
+],
+"k": "14"
+},
+{
+"h": [
+"Işıl Tekin",
+"isil.tekin@eposta.example",
+"11"
+],
+"k": "16"
+},
+{
+"h": [
+"Kerem Soylu",
+"kerem@posta",
+"6"
+],
+"k": "18"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "INSTR(eposta, '@') + 1",
+"kolon": [
+"AD",
+"EPOSTA",
+"BASLA"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"siparis@defnekitabevi.example",
+"9"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"bilgi@mavifincan.example",
+"7"
+],
+"k": "2"
+},
+{
+"h": [
+"Anka Elektronik",
+"depo@ankaelektronik.example",
+"6"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"sevkiyat@yesilvadi.example",
+"10"
+],
+"k": "5"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"info@minikadimlar.example",
+"6"
+],
+"k": "7"
+},
+{
+"h": [
+"Ayşe Tunalı",
+"ayse.tunali@posta.example",
+"13"
+],
+"k": "8"
+},
+{
+"h": [
+"Burak Keskin",
+"burakk@posta.example",
+"8"
+],
+"k": "9"
+},
+{
+"h": [
+"Doruk Aslan",
+"doruk.aslan@eposta.example",
+"13"
+],
+"k": "11"
+},
+{
+"h": [
+"Esra Bilgin",
+"esra@eposta.example",
+"6"
+],
+"k": "12"
+},
+{
+"h": [
+"Gizem Acar",
+"gizem_acar@posta.example",
+"12"
+],
+"k": "14"
+},
+{
+"h": [
+"Işıl Tekin",
+"isil.tekin@eposta.example",
+"12"
+],
+"k": "16"
+},
+{
+"h": [
+"Kerem Soylu",
+"kerem@posta",
+"7"
+],
+"k": "18"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 12
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"AD",
+"SITE"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"defnekitabevi.example"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"mavifincan.example"
+],
+"k": "2"
+},
+{
+"h": [
+"Anka Elektronik",
+"ankaelektronik.example"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"yesilvadi.example"
+],
+"k": "5"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"minikadimlar.example"
+],
+"k": "7"
+},
+{
+"h": [
+"Ayşe Tunalı",
+"posta.example"
+],
+"k": "8"
+},
+{
+"h": [
+"Burak Keskin",
+"posta.example"
+],
+"k": "9"
+},
+{
+"h": [
+"Doruk Aslan",
+"eposta.example"
+],
+"k": "11"
+},
+{
+"h": [
+"Esra Bilgin",
+"eposta.example"
+],
+"k": "12"
+},
+{
+"h": [
+"Gizem Acar",
+"posta.example"
+],
+"k": "14"
+},
+{
+"h": [
+"Işıl Tekin",
+"eposta.example"
+],
+"k": "16"
+},
+{
+"h": [
+"Kerem Soylu",
+"posta"
+],
+"k": "18"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m"
+],
+"toplam": 12
+}
+]
+],
+"ozut": "83e3eb241869"
+},
+"10": {
+"kanit": "-5",
+"ozut": "313394623a97"
+},
+"12": {
+"ozut": "c852a7e044b1",
+"sonuc": [
+{
+"kolon": [
+"TUTAR",
+"UC_HANE",
+"SAYI"
+],
+"satir": [
+[
+"1.234,50",
+"007",
+"43"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "a6632f2d17e1",
+"sonuc": [
+{
+"hata": "ORA-01722: 'k' içeren dize değeri bir sayı olarak dönüştürülemiyor: \nORA-03302: (ORA-01722 detayları) geçersiz dize değeri: 12 kg"
+}
+]
+},
+"16": {
+"ozut": "36cf5f66f602",
+"sonuc": [
+{
+"kolon": [
+"KILO",
+"CEVRILIR_MI"
+],
+"satir": [
+[
+null,
+"0"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "420435ed0ae8",
+"sonuc": {
+"kolon": [
+"KISA_AD"
+],
+"satir": [
+[
+"H. Yalın"
+],
+[
+"P. Toksöz"
+],
+[
+"E. Güven"
+],
+[
+"A. Korkmaz"
+],
+[
+"C. Duru"
+],
+[
+"İ. Sarıhan"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 6
+}
+},
+"19": {
+"mesaj": "12 satırın hepsi tutuyor.",
+"ozut": "08bf13fbb3a2",
+"sonuc": {
+"kolon": [
+"AD",
+"KULLANICI"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"siparis"
+],
+[
+"Mavi Fincan Seramik",
+"bilgi"
+],
+[
+"Anka Elektronik",
+"depo"
+],
+[
+"Yeşil Vadi Tekstil",
+"sevkiyat"
+],
+[
+"Minik Adımlar Oyuncak",
+"info"
+],
+[
+"Ayşe Tunalı",
+"ayse.tunali"
+],
+[
+"Burak Keskin",
+"burakk"
+],
+[
+"Doruk Aslan",
+"doruk.aslan"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 12
+}
+},
+"20": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "7b8d11edb8a4",
+"sonuc": {
+"kolon": [
+"AD",
+"KOD"
+],
+"satir": [
+[
+"Genel Merkez",
+"S001"
+],
+[
+"İkitelli Aktarma",
+"S002"
+],
+[
+"Ostim Aktarma",
+"S003"
+],
+[
+"Kadıköy",
+"S004"
+],
+[
+"Nilüfer",
+"S005"
+],
+[
+"Çankaya",
+"S006"
+],
+[
+"Karşıyaka",
+"S007"
+],
+[
+"Seyhan",
+"S008"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 10
+}
+},
+"21": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "9c13a23eea04",
+"sonuc": {
+"kolon": [
+"AD",
+"EPOSTA"
+],
+"satir": [
+[
+"Kerem Soylu",
+"kerem@posta"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+},
+"3": {
+"ozut": "8780e8ec9a2d",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"TELEFON",
+"SON_ON"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"0216 000 00 01",
+"2160000001"
+],
+[
+"Mavi Fincan Seramik",
+"+90 232 000 0002",
+"2320000002"
+],
+[
+"Toros Zeytin",
+"(0322) 000 00 03",
+"3220000003"
+],
+[
+"Anka Elektronik",
+"03120000004",
+"3120000004"
+],
+[
+"Yeşil Vadi Tekstil",
+"0224-000-00-05",
+"2240000005"
+],
+[
+"Karadeniz Fındık Evi",
+"0462 000 00 06",
+"4620000006"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 16
+}
+]
+},
+"5": {
+"ozut": "dc5b428e9773",
+"sonuc": [
+{
+"kolon": [
+"UPPER_",
+"TURKCE_BUYUK",
+"LOWER_",
+"TURKCE_KUCUK"
+],
+"satir": [
+[
+"ISTANBUL",
+"İSTANBUL",
+"isparta",
+"ısparta"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "6b66086de5cc",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SEHIR"
+],
+"satir": [
+[
+"Mavi Fincan Seramik",
+"İzmir"
+],
+[
+"Cansu Erol",
+"İzmir"
+],
+[
+"Jale Umut",
+"İzmir"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"9": {
+"ozut": "6fe9eda1500a",
+"sonuc": [
+{
+"kolon": [
+"CIKIS_SUBE_ID",
+"TOPLAM_DESI",
+"KOLI"
+],
+"satir": [
+[
+"4",
+"288",
+"9"
+],
+[
+"5",
+"66",
+"2"
+],
+[
+"6",
+"127",
+"4"
+],
+[
+"7",
+"96",
+"3"
+],
+[
+"8",
+"78",
+"3"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+}
+}

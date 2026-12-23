@@ -1,0 +1,1016 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "gonderi g",
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"UCRET"
+],
+"satir": [
+{
+"h": [
+"1001",
+"7",
+"140"
+],
+"k": "g1001"
+},
+{
+"h": [
+"1002",
+"8",
+"95"
+],
+"k": "g1002"
+},
+{
+"h": [
+"1003",
+"4",
+"189"
+],
+"k": "g1003"
+},
+{
+"h": [
+"1004",
+"8",
+"85,5"
+],
+"k": "g1004"
+},
+{
+"h": [
+"1005",
+"6",
+"85,5"
+],
+"k": "g1005"
+},
+{
+"h": [
+"1006",
+"6",
+"198"
+],
+"k": "g1006"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+},
+{
+"ad": "sube s",
+"kolon": [
+"SUBE_ID",
+"AD"
+],
+"satir": [
+{
+"h": [
+"1",
+"Genel Merkez"
+],
+"k": "s1"
+},
+{
+"h": [
+"2",
+"İkitelli Aktarma"
+],
+"k": "s2"
+},
+{
+"h": [
+"3",
+"Ostim Aktarma"
+],
+"k": "s3"
+},
+{
+"h": [
+"4",
+"Kadıköy"
+],
+"k": "s4"
+},
+{
+"h": [
+"5",
+"Nilüfer"
+],
+"k": "s5"
+},
+{
+"h": [
+"6",
+"Çankaya"
+],
+"k": "s6"
+},
+{
+"h": [
+"7",
+"Karşıyaka"
+],
+"k": "s7"
+},
+{
+"h": [
+"8",
+"Seyhan"
+],
+"k": "s8"
+},
+{
+"h": [
+"9",
+"Ortahisar"
+],
+"k": "s9"
+},
+{
+"h": [
+"10",
+"Tepebaşı"
+],
+"k": "s10"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "gonderi g",
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"UCRET"
+],
+"satir": [
+{
+"b": "s7",
+"h": [
+"1001",
+"7",
+"140"
+],
+"k": "g1001",
+"t": "g3"
+},
+{
+"b": "s8",
+"h": [
+"1002",
+"8",
+"95"
+],
+"k": "g1002",
+"t": "g4"
+},
+{
+"b": "s4",
+"h": [
+"1003",
+"4",
+"189"
+],
+"k": "g1003",
+"t": "g1"
+},
+{
+"b": "s8",
+"h": [
+"1004",
+"8",
+"85,5"
+],
+"k": "g1004",
+"t": "g4"
+},
+{
+"b": "s6",
+"h": [
+"1005",
+"6",
+"85,5"
+],
+"k": "g1005",
+"t": "g2"
+},
+{
+"b": "s6",
+"h": [
+"1006",
+"6",
+"198"
+],
+"k": "g1006",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+},
+{
+"ad": "sube s",
+"kolon": [
+"SUBE_ID",
+"AD"
+],
+"satir": [
+{
+"h": [
+"1",
+"Genel Merkez"
+],
+"k": "s1",
+"t": "soluk"
+},
+{
+"h": [
+"2",
+"İkitelli Aktarma"
+],
+"k": "s2",
+"t": "soluk"
+},
+{
+"h": [
+"3",
+"Ostim Aktarma"
+],
+"k": "s3",
+"t": "soluk"
+},
+{
+"h": [
+"4",
+"Kadıköy"
+],
+"k": "s4",
+"t": "g1"
+},
+{
+"h": [
+"5",
+"Nilüfer"
+],
+"k": "s5",
+"t": "soluk"
+},
+{
+"h": [
+"6",
+"Çankaya"
+],
+"k": "s6",
+"t": "g2"
+},
+{
+"h": [
+"7",
+"Karşıyaka"
+],
+"k": "s7",
+"t": "g3"
+},
+{
+"h": [
+"8",
+"Seyhan"
+],
+"k": "s8",
+"t": "g4"
+},
+{
+"h": [
+"9",
+"Ortahisar"
+],
+"k": "s9",
+"t": "soluk"
+},
+{
+"h": [
+"10",
+"Tepebaşı"
+],
+"k": "s10",
+"t": "soluk"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "gonderi ile sube yan yana",
+"kolon": [
+"GONDERI_ID",
+"CIKIS_SUBE_ID",
+"UCRET",
+"SUBE_ID",
+"AD"
+],
+"satir": [
+{
+"h": [
+"1001",
+"7",
+"140",
+"7",
+"Karşıyaka"
+],
+"k": "g1001",
+"t": "g3"
+},
+{
+"h": [
+"1002",
+"8",
+"95",
+"8",
+"Seyhan"
+],
+"k": "g1002",
+"t": "g4"
+},
+{
+"h": [
+"1003",
+"4",
+"189",
+"4",
+"Kadıköy"
+],
+"k": "g1003",
+"t": "g1"
+},
+{
+"h": [
+"1004",
+"8",
+"85,5",
+"8",
+"Seyhan"
+],
+"k": "g1004",
+"t": "g4"
+},
+{
+"h": [
+"1005",
+"6",
+"85,5",
+"6",
+"Çankaya"
+],
+"k": "g1005",
+"t": "g2"
+},
+{
+"h": [
+"1006",
+"6",
+"198",
+"6",
+"Çankaya"
+],
+"k": "g1006",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"GONDERI_ID",
+"AD",
+"UCRET"
+],
+"satir": [
+{
+"h": [
+"1001",
+"Karşıyaka",
+"140"
+],
+"k": "g1001"
+},
+{
+"h": [
+"1002",
+"Seyhan",
+"95"
+],
+"k": "g1002"
+},
+{
+"h": [
+"1003",
+"Kadıköy",
+"189"
+],
+"k": "g1003"
+},
+{
+"h": [
+"1004",
+"Seyhan",
+"85,5"
+],
+"k": "g1004"
+},
+{
+"h": [
+"1005",
+"Çankaya",
+"85,5"
+],
+"k": "g1005"
+},
+{
+"h": [
+"1006",
+"Çankaya",
+"198"
+],
+"k": "g1006"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+],
+"ozut": "ef9a1c67d2f6"
+},
+"10": {
+"ozut": "c61e32a74ad7",
+"sonuc": [
+{
+"kolon": [
+"CALISAN",
+"GOREV",
+"YONETICI"
+],
+"satir": [
+[
+"Tarık",
+"Bölge Müdürü",
+"Nermin"
+],
+[
+"Selin",
+"Bölge Müdürü",
+"Nermin"
+],
+[
+"Levent",
+"Operasyon Uzmanı",
+"Tarık"
+],
+[
+"Derya",
+"Operasyon Uzmanı",
+"Selin"
+],
+[
+"Hakan",
+"Şube Müdürü",
+"Tarık"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 25
+}
+]
+},
+"12": {
+"ozut": "b8208540ebe0",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"HIZMET",
+"DESI",
+"DESI_ALT",
+"DESI_UST",
+"FIYAT",
+"UCRET"
+],
+"satir": [
+[
+"1001",
+"STANDART",
+"12",
+"6",
+"15",
+"140",
+"140"
+],
+[
+"1002",
+"STANDART",
+"3",
+"0",
+"5",
+"95",
+"95"
+],
+[
+"1003",
+"STANDART",
+"22",
+"16",
+"30",
+"210",
+"189"
+],
+[
+"1004",
+"STANDART",
+"3",
+"0",
+"5",
+"95",
+"85,5"
+],
+[
+"1005",
+"STANDART",
+"1",
+"0",
+"5",
+"95",
+"85,5"
+]
+],
+"tip": [
+"s",
+"m",
+"s",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 60
+}
+]
+},
+"14": {
+"ozut": "080bc6b42f91",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"AD"
+],
+"satir": [
+[
+"1018",
+"Kadıköy"
+],
+[
+"1044",
+"Kadıköy"
+],
+[
+"1024",
+"Kadıköy"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"16": {
+"ozut": "0b3802ac684c",
+"sonuc": [
+{
+"kolon": [
+"SATIR"
+],
+"satir": [
+[
+"600"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "ee028e5ee81c",
+"sonuc": {
+"kolon": [
+"AD",
+"SOYAD",
+"SUBE"
+],
+"satir": [
+[
+"Murat",
+"Tez",
+"Kadıköy"
+],
+[
+"Oya",
+"Demirtaş",
+"Kadıköy"
+],
+[
+"Kaan",
+"Işık",
+"Kadıköy"
+],
+[
+"Volkan",
+"Er",
+"Nilüfer"
+],
+[
+"Rıza",
+"Çetin",
+"Çankaya"
+],
+[
+"Elif",
+"Sönmez",
+"Çankaya"
+],
+[
+"Deniz",
+"Arı",
+"Karşıyaka"
+],
+[
+"Sibel",
+"Ongun",
+"Karşıyaka"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 10
+}
+},
+"19": {
+"mesaj": "9 satırın hepsi tutuyor.",
+"ozut": "eb938243f58a",
+"sonuc": {
+"kolon": [
+"KONU",
+"MUSTERI"
+],
+"satir": [
+[
+"Kurye davranışı",
+"Defne Kitabevi"
+],
+[
+"Gecikme",
+"Toros Zeytin"
+],
+[
+"Ücret itirazı",
+"Anka Elektronik"
+],
+[
+"Yanlış adres",
+"Yeşil Vadi Tekstil"
+],
+[
+"Gecikme",
+"Karadeniz Fındık Evi"
+],
+[
+"Gecikme",
+"Cansu Erol"
+],
+[
+"Gecikme",
+"Doruk Aslan"
+],
+[
+"Hasar",
+"Halil Sezer"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 9
+}
+},
+"20": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "9c98afc50c06",
+"sonuc": {
+"kolon": [
+"BOLGE",
+"KARGO",
+"CIRO"
+],
+"satir": [
+[
+"Marmara",
+"24",
+"5032,5"
+],
+[
+"İç Anadolu",
+"13",
+"2031"
+],
+[
+"Ege",
+"11",
+"1572,5"
+],
+[
+"Akdeniz",
+"8",
+"1608"
+],
+[
+"Karadeniz",
+"4",
+"549"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+},
+"21": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "9e5fba9a1998",
+"sonuc": {
+"kolon": [
+"FARKLI"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+},
+"22": {
+"mesaj": "23 satırın hepsi tutuyor.",
+"ozut": "d789ccc931dd",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"NEREDEN",
+"NEREYE",
+"SEHIR"
+],
+"satir": [
+[
+"1046",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1035",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1031",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1025",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1052",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1016",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1044",
+"Kadıköy",
+"Kadıköy",
+"İstanbul"
+],
+[
+"1054",
+"Nilüfer",
+"Nilüfer",
+"Bursa"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 23
+}
+},
+"3": {
+"ozut": "14433bf90f03",
+"sonuc": [
+{
+"kolon": [
+"SATIR"
+],
+"satir": [
+[
+"52"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"4": {
+"ozut": "fb5f00bbac8b",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"UCRET",
+"YONTEM",
+"TUTAR"
+],
+"satir": [
+[
+"1005",
+"85,5",
+"HAVALE",
+"85,5"
+],
+[
+"1006",
+"198",
+"HAVALE",
+"99"
+],
+[
+"1006",
+"198",
+"HAVALE",
+"99"
+],
+[
+"1007",
+"220",
+"NAKIT",
+"220"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"6": {
+"kanit": "60",
+"ozut": "63cff7f37f5e"
+},
+"8": {
+"ozut": "55a5af180ea1",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"NEREDEN",
+"NEREYE",
+"KURYE"
+],
+"satir": [
+[
+"1001",
+"Karşıyaka",
+"Çankaya",
+"Elif"
+],
+[
+"1002",
+"Seyhan",
+"Ortahisar",
+"Tuncay"
+],
+[
+"1003",
+"Kadıköy",
+"Nilüfer",
+"Volkan"
+],
+[
+"1004",
+"Seyhan",
+"Kadıköy",
+"Oya"
+],
+[
+"1005",
+"Çankaya",
+"Ortahisar",
+"Tuncay"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 52
+}
+]
+}
+}
