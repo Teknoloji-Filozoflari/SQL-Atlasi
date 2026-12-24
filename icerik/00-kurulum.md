@@ -142,7 +142,7 @@ SELECT banner_full FROM v$version;
 
 Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün senin `ogren` bağlantında çalışan sorguları 21c ve 18c'de de denendi, 19c için Oracle'ın belgesine bakıldı. En sık şunlara takılırsın, daha seyrek olanların kendi bölümünde yanında sürümü yazar:
 
-| Burada gördüğün | Hangi sürümde geldi | Eskisinde ne yazarsın |
+| Burada gördüğün | Sürüm | Eskisinde ne yazarsın |
 |---|---|---|
 | `FROM` yazmadan `SELECT` | {23ai+} | Sonuna `FROM dual` |
 | `DROP TABLE IF EXISTS`, `CREATE TABLE IF NOT EXISTS` | {23ai+} | `IF EXISTS` olmadan. Tablo yoksa çıkan hatayı geç |

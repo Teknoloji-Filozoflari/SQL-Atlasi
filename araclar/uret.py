@@ -199,6 +199,14 @@ def sorgu_ciz(sorgu, adimlar):
 
 
 # --------------------------------------------------------------- metin
+# [[12]] "12. bölüm" olur, [[12]]. bölümde "12. bölümde" olur, [[12|başka söz]] yazılan sözü gösterir
+BAG = re.compile(r"\[\[(\d+)(?:\|([^\]]+))?\]\](\. bölüm\w*)?")
+
+
+def bag_adi(e):
+    return e.group(2) + (e.group(3) or "") if e.group(2) else e.group(1) + (e.group(3) or ". bölüm")
+
+
 def satir_ici(m):
     sakla = []
 
@@ -208,7 +216,7 @@ def satir_ici(m):
 
     m = re.sub(r"`([^`]+)`", lambda e: koy(f"<code>{k(e.group(1))}</code>"), m)
     m = k(m, quote=False)
-    m = re.sub(r"\[\[(\d+)(?:\|([^\]]+))?\]\]", lambda e: koy(f'<a href="#bolum-{e.group(1)}">{e.group(2) or e.group(1) + ". bölüm"}</a>'), m)
+    m = BAG.sub(lambda e: koy(f'<a href="#bolum-{e.group(1)}">{bag_adi(e)}</a>'), m)
     m = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda e: koy(f'<a href="{e.group(2)}" target="_blank" rel="noopener">{e.group(1)}</a>'), m)
     m = re.sub(r"\{(\d+[a-z]*)\+\}", lambda e: koy(f'<span class="surum" title="Oracle {e.group(1)} ve sonrasında var">{e.group(1)}+</span>'), m)
     m = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", m)
@@ -217,6 +225,11 @@ def satir_ici(m):
 
 
 UYARI = {"is": "İş yerinde karşına çıkar", "dikkat": "Dikkat", "bilgi": "Bilmen iyi olur"}
+
+
+def bolme(h):
+    """Tablo hücresinde boşluksuz kısa kod (ORA-01536 gibi) tireden bölünmesin."""
+    return re.sub(r"<code>([^\s<]{1,24})</code>", r'<code class="butun">\1</code>', h)
 
 
 def metin_html(metin, no=None):
@@ -254,7 +267,7 @@ def metin_html(metin, no=None):
                 i += 1
             bas, govde = t[0], [r for r in t[1:] if not all(re.fullmatch(r":?-+:?", x) for x in r)]
             cikti.append('<div class="kaydir"><table class="duz"><thead><tr>' + "".join(f"<th>{satir_ici(x)}</th>" for x in bas) + "</tr></thead><tbody>"
-                         + "".join("<tr>" + "".join(f"<td>{satir_ici(x)}</td>" for x in r) + "</tr>" for r in govde) + "</tbody></table></div>")
+                         + "".join("<tr>" + "".join(f"<td>{bolme(satir_ici(x))}</td>" for x in r) + "</tr>" for r in govde) + "</tbody></table></div>")
         elif re.match(r"(- |\d+\. )", s):
             sirali = s[0].isdigit()
             maddeler = []
@@ -277,7 +290,7 @@ def metin_html(metin, no=None):
 
 
 def kisalt(m):
-    m = re.sub(r"[`*{}\[\]]", "", m).lower().translate(str.maketrans("çğıöşüâî", "cgiosuai"))
+    m = re.sub(r"[`*{}\[\]]", "", m).replace("İ", "i").replace("I", "ı").lower().translate(str.maketrans("çğıöşüâî", "cgiosuai"))
     return re.sub(r"[^a-z0-9]+", "-", m).strip("-")[:50]
 
 
@@ -566,7 +579,7 @@ def kurulum_yaz(bolumler):
 
 
 def duz_metin(m):
-    m = re.sub(r"\[\[(\d+)(?:\|([^\]]+))?\]\]", lambda e: e.group(2) or e.group(1) + ". bölüm", m)
+    m = BAG.sub(bag_adi, m)
     m = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m)
     return re.sub(r"[`*]", "", m)
 
