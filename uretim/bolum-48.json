@@ -81,19 +81,19 @@
 "'Marmara'"
 ],
 [
-"SYS_P3272",
+"SYS_P712",
 "'İç Anadolu'"
 ],
 [
-"SYS_P3273",
+"SYS_P713",
 "'Ege'"
 ],
 [
-"SYS_P3274",
+"SYS_P714",
 "'Akdeniz'"
 ],
 [
-"SYS_P3275",
+"SYS_P715",
 "'Karadeniz'"
 ]
 ],
@@ -110,7 +110,7 @@
 "sonuc": [
 {
 "cikti": [
-"DELETE:         380 KB kayıt",
+"DELETE:         381 KB kayıt",
 "DROP PARTITION: 8 KB kayıt"
 ],
 "tamam": true
@@ -329,22 +329,22 @@
 "TO_DATE(' 2021-02-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P3213",
+"SYS_P653",
 "2",
 "TO_DATE(' 2021-03-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P3214",
+"SYS_P654",
 "3",
 "TO_DATE(' 2021-04-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P3215",
+"SYS_P655",
 "4",
 "TO_DATE(' 2021-05-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P3216",
+"SYS_P656",
 "5",
 "TO_DATE(' 2021-06-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ]

@@ -184,7 +184,7 @@
 "Total Movable Size(GB): 0",
 "Original Datafile Size(GB): ,08",
 "Suggested Target Size(GB): ,01",
-"Process Time: +00 00:00:00.535545"
+"Process Time: +00 00:00:00.273067"
 ],
 "tamam": true
 }
@@ -368,16 +368,16 @@
 ],
 "satir": [
 [
-"LOBSEGMENT",
-"BELGE",
-"ICERIK",
-"16640"
-],
-[
 "TABLE",
 null,
 null,
 "64"
+],
+[
+"LOBSEGMENT",
+"BELGE",
+"ICERIK",
+"16640"
 ]
 ],
 "tip": [

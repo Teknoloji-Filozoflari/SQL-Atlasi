@@ -1,6 +1,6 @@
 ---
 no: 69
-ad: "APEX: veritabanından web uygulaması"
+ad: APEX: veritabanından web uygulaması
 kisim: 10
 ozet: SQL bilen birinin tarayıcıda çalışan ekran yapması. APEX'in ne olduğu, bir sayfanın hangi SQL parçalarından kurulduğu ve onları iyi yazmak.
 ---
@@ -9,7 +9,7 @@ ozet: SQL bilen birinin tarayıcıda çalışan ekran yapması. APEX'in ne oldu�
 **Oracle APEX**, bu tür ekranları tarayıcıdan, sürükleyip ayarlayarak yaptığın bir araç. Web tarafını o üretir. Senden istediği şeyler ise bu atlasta öğrendiklerin: bir `SELECT`, bir kontrol, bir prosedür. İş yerinde Oracle varsa APEX'e de rastlaman olası, çünkü veritabanının bütün sürümlerinde ek ücret olmadan geliyor.
 
 ```cizim APEX nerede durur?
-boyut: 900 230
+boyut: 900 200
 kutu: t 20 70 170 k1 | Tarayıcı | senin ekranın
 kutu: o 260 70 170 k2 | ORDS | web sunucusu
 kutu: a 500 20 370 k3 | APEX | sayfaları üretir, kendisi de PL/SQL

@@ -482,7 +482,7 @@ WHERE  gorev = &#x27;Kurye&#x27;;">Kopyala</button><pre><span class="duz"><i cla
 <p><code>ROUND(x, 2)</code> sayıyı iki basamağa yuvarlar. Sıfıra bölmek ise hatadır:</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="s">10</i> / <i class="s">0</i> <i class="a">AS</i> sonuc <i class="a">FROM</i> dual;</code></pre></div><div class=sonuc><pre class="hata">ORA-01476: bölen sıfıra eşittir</pre></div></div>
 <p><code>dual</code> tek satırlı, hazır bir tablodur. Tabloya ihtiyacın olmayan hesaplarda <code>FROM</code> kısmını doldurmak için kullanılır. <span class="surum" title="Oracle 23ai ve sonrasında var">23ai+</span> Yeni sürümlerde <code>FROM dual</code> yazmadan da olur:</p>
-<div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="s">10</i> / <i class="s">4</i> <i class="a">AS</i> sonuc, <i class="s">SYSDATE</i> <i class="a">AS</i> simdi;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">SONUC</th><th class="m">SIMDI</th></tr></thead><tbody><tr><td class="s">2,5</td><td>2026-12-24 10:00:59</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="s">10</i> / <i class="s">4</i> <i class="a">AS</i> sonuc, <i class="s">SYSDATE</i> <i class="a">AS</i> simdi;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">SONUC</th><th class="m">SIMDI</th></tr></thead><tbody><tr><td class="s">2,5</td><td>2026-12-24 14:50:40</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <h2 id="b2-tekrarlari-atmak-distinct">Tekrarları atmak: DISTINCT</h2>
 <p>"Hangi şehirlerde müşterimiz var?" diye sorunca aynı şehri dört kere görmek istemezsin.</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="a">DISTINCT</i> sehir
@@ -3017,7 +3017,7 @@ WHEN NOT MATCHED THEN
        <i class="a">UNION</i> <i class="a">ALL</i>
        <i class="a">SELECT</i> <i class="m">&#x27;HIZLI&#x27;</i>, <i class="s">0</i>, <i class="s">160</i> <i class="a">FROM</i> dual) y
 <i class="a">ON</i>    (t.hizmet = y.hizmet <i class="a">AND</i> t.desi_alt = y.desi_alt)
-<i class="a">WHEN</i> <i class="a">MATCHED</i> <i class="a">THEN</i> <i class="a">UPDATE</i> <i class="a">SET</i> t.fiyat = y.fiyat;</code></pre></div><div class=sonuc><pre class="hata">ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: &#x27;AAAUNLAAYAAAAC7AAE&#x27;).</pre></div></div>
+<i class="a">WHEN</i> <i class="a">MATCHED</i> <i class="a">THEN</i> <i class="a">UPDATE</i> <i class="a">SET</i> t.fiyat = y.fiyat;</code></pre></div><div class=sonuc><pre class="hata">ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: &#x27;AAASOLAAYAAAAE7AAE&#x27;).</pre></div></div>
 <p>Aynı hedef satıra iki kaynak satır denk geldi. Hangisinin kazanacağı belli olmadığı için Oracle durdu. Kaynağı önce tekilleştir: <a href="#bolum-17">17. bölümdeki</a> <code>ROW_NUMBER</code> kalıbıyla her anahtardan bir tane bırak.</p>
 <aside class="not is"><p class="not-ad">Aynı komutu iki kere çalıştırmak</p><p>Gece işi yarıda kaldı, yeniden başlattın. <code>INSERT</code> olsa aynı satırları ikinci kez eklerdi. <code>MERGE</code> ise ikinci çalıştırmada hiçbir şeyi bozmaz: satırlar artık var, günceller geçer. Gece işleri bu yüzden <code>MERGE</code> ile yazılır.</p></aside>
 <h2 id="b25-tek-deger-icin-merge">Tek değer için MERGE</h2>
@@ -3082,8 +3082,8 @@ WHEN NOT MATCHED THEN
 <div class="calisan"><p class="kod-ad">İş arkadaşın aynı satırı istiyor</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> fiyat
 <i class="a">FROM</i>   tarife
 <i class="a">WHERE</i>  hizmet = <i class="m">&#x27;STANDART&#x27;</i> <i class="a">AND</i> desi_alt = <i class="s">0</i>
-<i class="a">FOR</i> <i class="a">UPDATE</i> <i class="a">NOWAIT</i>;</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TX&quot;, Adı: &quot;Transaction&quot;, Açıklama: &quot;Lock held by a transaction to allow other transactions to wait for it&quot;) elde edilemedi. Kilitlenen kaynak 327683 (&quot;usn&lt;&lt;16 | slot&quot;) ve 1563 (&quot;sequence&quot;) ile belirlenebilir.
-ORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 5.3.1563 tarafından tutuluyor</pre></div></div>
+<i class="a">FOR</i> <i class="a">UPDATE</i> <i class="a">NOWAIT</i>;</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TX&quot;, Adı: &quot;Transaction&quot;, Açıklama: &quot;Lock held by a transaction to allow other transactions to wait for it&quot;) elde edilemedi. Kilitlenen kaynak 393216 (&quot;usn&lt;&lt;16 | slot&quot;) ve 667 (&quot;sequence&quot;) ile belirlenebilir.
+ORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 6.0.667 tarafından tutuluyor</pre></div></div>
 <p><code>FOR UPDATE</code> "bu satırı değiştireceğim, bana kilitle" demek. <code>NOWAIT</code> "kilitliyse bekletme, hata ver". <code>NOWAIT</code> yazmasaydı iş arkadaşının ekranı sen bitirene kadar donardı. İki seçenek daha var: <code>WAIT 5</code> en çok beş saniye bekler, <code>SKIP LOCKED</code> kilitli satırları atlayıp kalanları verir. Birden çok programın aynı işi paylaşması bununla olur (<a href="#bolum-66">66. bölüm</a>).</p>
 <p>Kilit yalnızca o satırdadır. Aynı tablonun başka satırına dokunmak serbest:</p>
 <div class="calisan"><p class="kod-ad">Başka satır</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> hizmet, desi_alt, fiyat
@@ -3429,7 +3429,7 @@ ORA-02291: bütünlük kısıtlaması (OGREN.DEPO_SORUMLU_FK) bozuldu - üst ana
 );
 
 <i class="a">INSERT</i> <i class="a">INTO</i> bulten (eposta) <i class="a">VALUES</i> (<i class="m">&#x27;oya@leylek.example&#x27;</i>);</code></pre></div><div class=sonuc><p class="adet">1 satır etkilendi</p></div></div>
-<div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">INSERT</i> <i class="a">INTO</i> bulten (eposta) <i class="a">VALUES</i> (<i class="m">&#x27;kerem@posta&#x27;</i>);</code></pre></div><div class=sonuc><pre class="hata">ORA-11534: OGREN.SYS_C0043893 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi</pre></div></div>
+<div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">INSERT</i> <i class="a">INTO</i> bulten (eposta) <i class="a">VALUES</i> (<i class="m">&#x27;kerem@posta&#x27;</i>);</code></pre></div><div class=sonuc><pre class="hata">ORA-11534: OGREN.SYS_C0011574 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi</pre></div></div>
 <div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p><p>Sequence'ten 5010 numarasını alıp satırı ekledin, sonra <code>ROLLBACK</code> yaptın. Yeniden <code>NEXTVAL</code> dersen kaç gelir?</p><ul><li><button type="button" data-d="0">5010</button></li><li><button type="button" data-d="1">5011</button></li><li><button type="button" data-d="0">Hata verir</button></li></ul><div class="neden" hidden><p><code>ROLLBACK</code> satırı geri alır, numarayı geri almaz. 5010 boşta kaldı. Sequence transaction'dan bağımsız çalışır.</p></div></div>
 <h2 id="b28-alistirmalar">Alıştırmalar</h2><p>Soruları DBeaver'da <code>alistirmalar/bolum-28.sql</code> dosyasını açarak ya da buradan kopyalayarak çözebilirsin. Cevabını çalıştırdıktan sonra sorunun altındaki kontrol komutunu çalıştır.</p>
 <section class="soru" id="soru-28-1" data-soru="28.1"><h3><span class="soru-no">28.1</span> Tabloyu büyüt</h3><p><code>deneme_arac</code> tablosunda şu değişiklikleri yap:</p>
@@ -5305,7 +5305,7 @@ Sibel ilk primini aldı</pre></div></div>
   DBMS_OUTPUT.<i class="f">PUT_LINE</i>(<i class="m">&#x27;Toplu  : &#x27;</i> || <i class="f">TO_CHAR</i>(v_toplu / <i class="s">100</i>, <i class="m">&#x27;FM990D00&#x27;</i>) || <i class="m">&#x27; saniye&#x27;</i>);
   DBMS_OUTPUT.<i class="f">PUT_LINE</i>(<i class="a">CASE</i> <i class="a">WHEN</i> v_tek &gt; v_toplu * <i class="s">5</i> <i class="a">THEN</i> <i class="m">&#x27;En az 5 kat fark&#x27;</i> <i class="a">ELSE</i> <i class="m">&#x27;Fark az&#x27;</i> <i class="a">END</i>);
   <i class="a">ROLLBACK</i>;
-<i class="a">END</i>;</code></pre></div><div class=sonuc><pre class="cikti">Tek tek: 0,41 saniye
+<i class="a">END</i>;</code></pre></div><div class=sonuc><pre class="cikti">Tek tek: 0,49 saniye
 Toplu  : 0,01 saniye
 En az 5 kat fark</pre></div></div>
 <p>Senin bilgisayarında saniyeler değişir ama oran benzer kalır.</p>
@@ -6138,7 +6138,7 @@ AND    kabul_tarihi &lt;  DATE &#x27;2024-03-06&#x27;;">Kopyala</button><pre><i 
 /
 <i class="a">DROP</i> <i class="a">TABLE</i> yuk_0 <i class="a">PURGE</i>;
 <i class="a">DROP</i> <i class="a">TABLE</i> yuk_4 <i class="a">PURGE</i>;</code></pre></div><div class=sonuc><pre class="cikti">yuk_0: 1347 KB
-yuk_4: 9045 KB</pre></div></div>
+yuk_4: 9052 KB</pre></div></div>
 <p>O yüzden "ne olur ne olmaz" diye index kurulmaz. Kurarken de, silerken de ölç.</p>
 <ul><li><code>PRIMARY KEY</code> ve <code>UNIQUE</code> kısıtları kendi index'ini kendisi kurar. Ayrıca kurma.</li><li><code>FOREIGN KEY</code> index <strong>kurmaz</strong>. Üst tablodan satır siliyor ya da anahtarını değiştiriyorsan o sütuna index koy, yoksa hem yavaşlar hem de alt tablo gereksiz yere kilitlenir.</li><li>Çok az farklı değeri olan sütunlarda (<code>durum</code> gibi) veri ambarlarında <strong>bitmap index</strong> kullanılır. Satır satır güncellenen canlı tablolarda kullanma: bir satırı değiştiren, binlercesini kilitler.</li></ul>
 <aside class="not bilgi"><p class="not-ad">Lisansına bak</p><p>Bitmap index yalnızca Enterprise Edition'da vardır, Standard Edition'da yoktur. Bu bölümde kurduğun index'lerin hepsi ikisinde de açıktır.</p></aside>
@@ -6788,7 +6788,7 @@ Total hints for statement: 1 (E - Syntax error (1))
 <i class="a">ORDER</i>  <i class="a">BY</i> partition_position;
 
 <i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">AS</i> mart_2024
-<i class="a">FROM</i>   arsiv_aylik <i class="a">PARTITION</i> <i class="a">FOR</i> (<i class="a">DATE</i> <i class="m">&#x27;2024-03-15&#x27;</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PARTITION_NAME</th><th class="s">PARTITION_POSITION</th><th class="m">HIGH_VALUE</th></tr></thead><tbody><tr><td>P_2021_01</td><td class="s">1</td><td>TO_DATE(&#x27; 2021-02-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P3213</td><td class="s">2</td><td>TO_DATE(&#x27; 2021-03-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P3214</td><td class="s">3</td><td>TO_DATE(&#x27; 2021-04-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P3215</td><td class="s">4</td><td>TO_DATE(&#x27; 2021-05-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P3216</td><td class="s">5</td><td>TO_DATE(&#x27; 2021-06-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr></tbody></table></div><p class="adet">60 satırın ilk 5 tanesi</p><div class="kaydir"><table class="veri"><thead><tr><th class="s">MART_2024</th></tr></thead><tbody><tr><td class="s">3410</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<i class="a">FROM</i>   arsiv_aylik <i class="a">PARTITION</i> <i class="a">FOR</i> (<i class="a">DATE</i> <i class="m">&#x27;2024-03-15&#x27;</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PARTITION_NAME</th><th class="s">PARTITION_POSITION</th><th class="m">HIGH_VALUE</th></tr></thead><tbody><tr><td>P_2021_01</td><td class="s">1</td><td>TO_DATE(&#x27; 2021-02-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P653</td><td class="s">2</td><td>TO_DATE(&#x27; 2021-03-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P654</td><td class="s">3</td><td>TO_DATE(&#x27; 2021-04-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P655</td><td class="s">4</td><td>TO_DATE(&#x27; 2021-05-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr><tr><td>SYS_P656</td><td class="s">5</td><td>TO_DATE(&#x27; 2021-06-01 00:00:00&#x27;, &#x27;SYYYY-MM-DD HH24:MI:SS&#x27;, &#x27;NLS_CALENDAR=GREGORIAN&#x27;)</td></tr></tbody></table></div><p class="adet">60 satırın ilk 5 tanesi</p><div class="kaydir"><table class="veri"><thead><tr><th class="s">MART_2024</th></tr></thead><tbody><tr><td class="s">3410</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p>Kendiliğinden açılan parçaların adı <code>SYS_P…</code> diye gider ve sende farklı çıkar. Adla uğraşma, <code>PARTITION FOR (tarih)</code> "bu tarihin düştüğü parça" demektir.</p>
 <h2 id="b48-yalnizca-gereken-parcayi-okumak">Yalnızca gereken parçayı okumak</h2>
 <p>Asıl kazanç burada. Optimizer <code>WHERE</code>'e bakıp ilgisiz parçaları baştan eler. Adı <strong>partition pruning</strong> (budama).</p>
@@ -6830,7 +6830,7 @@ WHERE  TO_CHAR(kabul_tarihi, &#x27;YYYY-MM&#x27;) = &#x27;2024-03&#x27;;">Kopyal
 
 <i class="a">SELECT</i> partition_name, high_value
 <i class="a">FROM</i>   user_tab_partitions
-<i class="a">WHERE</i>  table_name = <i class="m">&#x27;SUBE_BOLGELI&#x27;</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PARTITION_NAME</th><th class="m">HIGH_VALUE</th></tr></thead><tbody><tr><td>P_MARMARA</td><td>&#x27;Marmara&#x27;</td></tr><tr><td>SYS_P3272</td><td>&#x27;İç Anadolu&#x27;</td></tr><tr><td>SYS_P3273</td><td>&#x27;Ege&#x27;</td></tr><tr><td>SYS_P3274</td><td>&#x27;Akdeniz&#x27;</td></tr><tr><td>SYS_P3275</td><td>&#x27;Karadeniz&#x27;</td></tr></tbody></table></div><p class="adet">5 satır</p></div></div>
+<i class="a">WHERE</i>  table_name = <i class="m">&#x27;SUBE_BOLGELI&#x27;</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PARTITION_NAME</th><th class="m">HIGH_VALUE</th></tr></thead><tbody><tr><td>P_MARMARA</td><td>&#x27;Marmara&#x27;</td></tr><tr><td>SYS_P712</td><td>&#x27;İç Anadolu&#x27;</td></tr><tr><td>SYS_P713</td><td>&#x27;Ege&#x27;</td></tr><tr><td>SYS_P714</td><td>&#x27;Akdeniz&#x27;</td></tr><tr><td>SYS_P715</td><td>&#x27;Karadeniz&#x27;</td></tr></tbody></table></div><p class="adet">5 satır</p></div></div>
 <p><code>AUTOMATIC</code>, listelerin <code>INTERVAL</code>'ıdır: yeni bir bölge gelince parçası kendiliğinden açılır.</p>
 <h2 id="b48-eski-veriyi-atmak">Eski veriyi atmak</h2>
 <p>Beş yıllık tablodan bir ayı silmek istiyorsun. <code>DELETE</code> her satırı tek tek siler, geri alınabilsin diye hepsini ayrıca not eder. Parçayı atmak ise çekmeceyi boşaltmak yerine çekmecenin kendisini çıkarıp atmaktır:</p>
@@ -6857,7 +6857,7 @@ WHERE  TO_CHAR(kabul_tarihi, &#x27;YYYY-MM&#x27;) = &#x27;2024-03&#x27;;">Kopyal
     <i class="m">&#x27;ALTER TABLE arsiv_aylik DROP PARTITION FOR (DATE &#x27;&#x27;2021-03-15&#x27;&#x27;)&#x27;</i>;
   DBMS_OUTPUT.<i class="f">PUT_LINE</i>(<i class="m">&#x27;DROP PARTITION: &#x27;</i> || <i class="f">ROUND</i>((kayit - v_once) / <i class="s">1024</i>) || <i class="m">&#x27; KB kayıt&#x27;</i>);
 <i class="a">END</i>;
-/</code></pre></div><div class=sonuc><pre class="cikti">DELETE:         380 KB kayıt
+/</code></pre></div><div class=sonuc><pre class="cikti">DELETE:         381 KB kayıt
 DROP PARTITION: 8 KB kayıt</pre></div></div>
 <p>Ölçtüğümüz şey <strong>redo</strong>, yani Oracle'ın yaptığı işi diske not ederken yazdığı miktar. İkisi de 3 bin küsur satır attı. Satır sayısı arttıkça <code>DELETE</code>'in kaydı da artar, <code>DROP PARTITION</code>'ınki aşağı yukarı aynı kalır.</p>
 <aside class="not dikkat"><p class="not-ad">DROP PARTITION geri alınmaz</p><p>DDL'dir, <code>COMMIT</code> beklemez, <code>ROLLBACK</code> geri getirmez. Çalıştırmadan önce <code>SELECT COUNT(*), MIN(…), MAX(…) FROM tablo PARTITION FOR (…)</code> ile neyi attığına bak.</p></aside>
@@ -7031,7 +7031,7 @@ DROP PARTITION: 8 KB kayıt</pre></div></div>
 <i class="a">AND</i>    parsing_schema_name = <i class="s">USER</i>
 <i class="a">AND</i>    sql_text <i class="a">LIKE</i> <i class="m">&#x27;SELECT%&#x27;</i>
 <i class="a">AND</i>    sql_text <i class="a">NOT</i> <i class="a">LIKE</i> <i class="m">&#x27;%DS_SVC%&#x27;</i>
-<i class="a">ORDER</i>  <i class="a">BY</i> elapsed_time <i class="a">DESC</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">CALISMA</th><th class="s">TOPLAM_MS</th><th class="s">TEK_MS</th><th class="s">TEK_BLOK</th><th class="m">CUMLE</th></tr></thead><tbody><tr><td class="s">300</td><td class="s">1583</td><td class="s">5,28</td><td class="s">3282</td><td>SELECT COUNT(*) FROM ARSIV WHERE MUSTERI_ID =</td></tr><tr><td class="s">1</td><td class="s">206</td><td class="s">206,33</td><td class="s">3371</td><td>SELECT COUNT(*) FROM (SELECT SUM(UCRET) OVER </td></tr><tr><td class="s">5000</td><td class="s">17</td><td class="s">0</td><td class="s">2</td><td>SELECT FIYAT FROM TARIFE WHERE HIZMET = &#x27;HIZL</td></tr></tbody></table></div><p class="adet">3 satır</p></div></div>
+<i class="a">ORDER</i>  <i class="a">BY</i> elapsed_time <i class="a">DESC</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">CALISMA</th><th class="s">TOPLAM_MS</th><th class="s">TEK_MS</th><th class="s">TEK_BLOK</th><th class="m">CUMLE</th></tr></thead><tbody><tr><td class="s">300</td><td class="s">1272</td><td class="s">4,24</td><td class="s">3282</td><td>SELECT COUNT(*) FROM ARSIV WHERE MUSTERI_ID =</td></tr><tr><td class="s">1</td><td class="s">203</td><td class="s">202,72</td><td class="s">3365</td><td>SELECT COUNT(*) FROM (SELECT SUM(UCRET) OVER </td></tr><tr><td class="s">5000</td><td class="s">16</td><td class="s">0</td><td class="s">2</td><td>SELECT FIYAT FROM TARIFE WHERE HIZMET = &#x27;HIZL</td></tr></tbody></table></div><p class="adet">3 satır</p></div></div>
 <div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p><p>Tek tek bakınca en yavaş cümle rapor. İlk hangisiyle ilgilenmelisin?</p><ul><li><button type="button" data-d="0">Raporla, çünkü bir çalışması en uzun süren o.</button></li><li><button type="button" data-d="1">Müşteri ekranıyla, çünkü toplamda en çok zamanı o yiyor.</button></li><li><button type="button" data-d="0">Fiyat sormayla, çünkü en çok o çalışıyor.</button></li></ul><div class="neden" hidden><p><strong>Toplam = tek çalışma x çalışma sayısı.</strong> Müşteri ekranı tek başına hızlı görünür ama gün boyu yüzlerce kez açılır ve her seferinde tablonun tamamını okur (<code>tek_blok</code> 3 binin üstünde). Kullanıcının hissettiği ve sunucuyu yoran odur. Rapor gece çalışıyorsa kimseyi bekletmiyor olabilir.</p></div></div>
 <aside class="not is"><p class="not-ad">Programın adını yaz</p><p><code>module</code> sütunu boşsa bu listede kimin ne çalıştırdığını ayırmak zorlaşır. .NET tarafında bağlantının <code>ModuleName</code> ve <code>ActionName</code> özellikleri aynı işi yapar. Bir satır kod, sonradan saatlerce aramayı önler.</p></aside>
 <aside class="not dikkat"><p class="not-ad">V$SQL bir defter değil, bellektir</p><p>Az kullanılan cümleler zamanla bellekten atılır, veritabanı yeniden başlayınca hepsi silinir. Program her değeri cümlenin içine yazıyorsa aynı sorgu yüzlerce ayrı satır olur, hiçbiri listenin başına çıkmaz. O durumda <code>sql_id</code> yerine <code>force_matching_signature</code> ile grupla.</p></aside>
@@ -7122,9 +7122,9 @@ call     count       cpu    elapsed       disk      query    current        rows
 ------- ------  -------- ---------- ---------- ---------- ----------  ----------
 Parse        1      0.00       0.00          0          0          0           0
 Execute    100      0.00       0.00          0          0          0           0
-Fetch      100      0.58       0.57          0     328200          0         100
+Fetch      100      0.38       0.39          0     328200          0         100
 ------- ------  -------- ---------- ---------- ---------- ----------  ----------
-total      201      0.58       0.58          0     328200          0         100
+total      201      0.39       0.40          0     328200          0         100
 Misses in library cache during parse: 1
 Misses in library cache during execute: 1
 Optimizer mode: ALL_ROWS
@@ -7132,8 +7132,8 @@ Parsing user id: 136     (recursive depth: 1)
 Number of plan statistics captured: 1
 Rows (1st) Rows (avg) Rows (max)  Row Source Operation
 ---------- ---------- ----------  ---------------------------------------------------
-         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=10360 us starts=1 direct read=0 direct write=0)
-        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=5952 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)</pre></div></div>
+         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=13040 us starts=1 direct read=0 direct write=0)
+        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=4686 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)</pre></div></div>
 <p>Tabloyu şöyle oku: <code>count</code> kaç kez, <code>elapsed</code> kaç saniye, <code>query</code> kaç blok. <code>Parse</code> satırı bir, <code>Execute</code> satırı yüz. Yani cümle bir kez hazırlanmış, yüz kez çalışmış. Zamanın hepsi <code>Fetch</code> satırında ve karşısında yüz binlerce blok var. Suçlu bulundu: her seferinde bütün tablo okunuyor.</p>
 <h2 id="b49-3-ve-4-duzelt-ayni-olcuyle-bak">3 ve 4. Düzelt, aynı ölçüyle bak</h2>
 <p>Planı okumayı <a href="#bolum-46">46. bölümden</a> biliyorsun: <code>musteri_id</code> için index yok, bu yüzden tam tarama var. Index'i ekleyelim ama asıl önemli olan şu: aynı işi, aynı ölçüyle, bir kez önce bir kez sonra çalıştırıyoruz.</p>
@@ -7164,7 +7164,7 @@ Rows (1st) Rows (avg) Rows (max)  Row Source Operation
   <i class="a">EXECUTE</i> <i class="a">IMMEDIATE</i> <i class="m">&#x27;CREATE INDEX arsiv_musteri_ix ON arsiv (musteri_id)&#x27;</i>;
   <i class="f">olc</i>(<i class="m">&#x27;Sonra&#x27;</i>);
 <i class="a">END</i>;
-/</code></pre></div><div class=sonuc><pre class="cikti">Önce: 984600 blok, 1840 ms
+/</code></pre></div><div class=sonuc><pre class="cikti">Önce: 984600 blok, 1230 ms
 Sonra: 625 blok, 0 ms</pre></div></div>
 <aside class="not is"><p class="not-ad">Süreye değil bloğa güven</p><p>Süre, sunucunun o anki yoğunluğuna göre oynar. Okunan blok sayısı ise aynı veri ve aynı planla hep aynıdır. "10 kat hızlandı" yerine "984 bin bloktan 625 bloğa indi" diyebiliyorsan düzelttiğinden emin olabilirsin.</p></aside>
 <h2 id="b49-cumleyi-degistiremiyorsan">Cümleyi değiştiremiyorsan</h2>
@@ -7276,7 +7276,7 @@ Sonra: 625 blok, 0 ms</pre></div></div>
 <p>Belleğin ortak kısmına <strong>SGA</strong>, her bağlantının kendi köşesine <strong>PGA</strong> denir. Kendi sunucunda ne kadar yer tuttuklarına bak:</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> name, <i class="f">ROUND</i>(bytes / <i class="s">1048576</i>) <i class="a">AS</i> mb
 <i class="a">FROM</i>   v$sgainfo
-<i class="a">WHERE</i>  name <i class="a">IN</i> (<i class="m">&#x27;Buffer Cache Size&#x27;</i>, <i class="m">&#x27;Shared Pool Size&#x27;</i>, <i class="m">&#x27;Redo Buffers&#x27;</i>, <i class="m">&#x27;Maximum SGA Size&#x27;</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">NAME</th><th class="s">MB</th></tr></thead><tbody><tr><td>Redo Buffers</td><td class="s">4</td></tr><tr><td>Buffer Cache Size</td><td class="s">816</td></tr><tr><td>Shared Pool Size</td><td class="s">480</td></tr><tr><td>Maximum SGA Size</td><td class="s">1529</td></tr></tbody></table></div><p class="adet">4 satır</p></div></div>
+<i class="a">WHERE</i>  name <i class="a">IN</i> (<i class="m">&#x27;Buffer Cache Size&#x27;</i>, <i class="m">&#x27;Shared Pool Size&#x27;</i>, <i class="m">&#x27;Redo Buffers&#x27;</i>, <i class="m">&#x27;Maximum SGA Size&#x27;</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">NAME</th><th class="s">MB</th></tr></thead><tbody><tr><td>Redo Buffers</td><td class="s">4</td></tr><tr><td>Buffer Cache Size</td><td class="s">928</td></tr><tr><td>Shared Pool Size</td><td class="s">432</td></tr><tr><td>Maximum SGA Size</td><td class="s">1529</td></tr></tbody></table></div><p class="adet">4 satır</p></div></div>
 <p>Arka planda onlarca süreç var. Adını en çok duyacakların bunlar:</p>
 <div class="kaydir"><table class="duz"><thead><tr><th>Süreç</th><th>Görevi</th><th>Adını ne zaman duyarsın?</th></tr></thead><tbody><tr><td><strong>LGWR</strong></td><td>Redo kayıtlarını <code class="butun">COMMIT</code> anında diske yazar</td><td><code>log file sync</code> beklemesi</td></tr><tr><td><strong>DBWn</strong></td><td>Bellekte değişen blokları datafile'a yazar</td><td><code>free buffer waits</code>, disk yavaşlığı</td></tr><tr><td><strong>CKPT</strong></td><td>"Şu ana kadarki her şey dosyada" işaretini koyar</td><td>Açılışta kurtarma süresi</td></tr><tr><td><strong>SMON</strong></td><td>Çökme sonrası kurtarmayı yapar</td><td>Beklenmedik kapanmadan sonra</td></tr><tr><td><strong>PMON</strong></td><td>Kopan bağlantıların kilidini ve belleğini temizler</td><td>Program çöktüğünde</td></tr><tr><td><strong>CJQ0</strong></td><td>Zamanı gelen <code class="butun">DBMS_SCHEDULER</code> işlerini başlatır</td><td>İş çalışmadığında</td></tr></tbody></table></div>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> name, description
@@ -7373,8 +7373,8 @@ ORACLE instance started.
 
 Total System Global Area 1603452272 bytes
 Fixed Size                  5086576 bytes
-Variable Size             738197504 bytes
-Database Buffers          855638016 bytes
+Variable Size             620756992 bytes
+Database Buffers          973078528 bytes
 Redo Buffers                4530176 bytes
 Database mounted.
 Database opened.
@@ -7421,7 +7421,7 @@ Service &quot;freepdb1&quot; has 1 instance(s).
 <h2 id="b50-gunluk-alert-log">Günlük: alert log</h2>
 <p>Oracle önemli her olayı <strong>alert log</strong> dosyasına yazar. Az önceki fiş çekmenin izi de orada:</p>
 <div class="calisan"><p class="kod-ad">Kendi yaptığımızın izi</p><div class="kod  etiketli"><div class="kod-ust"><span class="nerede">komut satırında</span><button type="button" class="kopya">Kopyala</button></div><pre><code>cd $ORACLE_BASE/diag/rdbms/free/FREE/trace
-tail -400 alert_FREE.log | grep -E &quot;abort|Beginning crash recovery|Completed crash recovery|Completed: ALTER DATABASE OPEN&quot; | tail -4</code></pre></div><div class="sonuc"><pre class="cikti komut-cikti">Instance shutdown (abort)  complete (OS id: 400)
+tail -400 alert_FREE.log | grep -E &quot;abort|Beginning crash recovery|Completed crash recovery|Completed: ALTER DATABASE OPEN&quot; | tail -4</code></pre></div><div class="sonuc"><pre class="cikti komut-cikti">Instance shutdown (abort)  complete (OS id: 522)
 [kcv.c:24922] kcvcrv: Beginning crash recovery of 1 threads
 Completed crash recovery at
 Completed: ALTER DATABASE OPEN</pre></div></div>
@@ -7437,7 +7437,7 @@ Completed: ALTER DATABASE OPEN</pre></div></div>
 <i class="a">ORDER</i>  <i class="a">BY</i> name;</code></pre></div></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('50.1');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('50.1');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>
 <section class="soru" id="soru-50-2" data-soru="50.2"><h3><span class="soru-no">50.2</span> Bellek kime gitmiş?</h3><p>SGA'nın büyüyüp küçülebilen parçaları (<code>V$SGAINFO</code>, <code>resizeable = &#x27;Yes&#x27;</code>) belleği nasıl paylaşmış? Boyutu sıfır olanları alma. Sütunlar: <code>name</code>, <code>mb</code> (tam sayı), listedeki toplam içindeki yüzdesi <code>pay</code> (tam sayı). Büyükten küçüğe, eşitlikte ada göre sırala.</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">OR</i> <i class="a">REPLACE</i> <i class="a">VIEW</i> cevap <i class="a">AS</i>
 <i class="a">SELECT</i> ...
-;</code></pre></div><details class="beklenen"><summary>Beklenen sonuç</summary><div class="kaydir"><table class="veri"><thead><tr><th class="m">NAME</th><th class="s">MB</th><th class="s">PAY</th></tr></thead><tbody><tr><td>Buffer Cache Size</td><td class="s">816</td><td class="s">52</td></tr><tr><td>Shared Pool Size</td><td class="s">480</td><td class="s">30</td></tr><tr><td>Java Pool Size</td><td class="s">128</td><td class="s">8</td></tr><tr><td>Shared IO Pool Size</td><td class="s">80</td><td class="s">5</td></tr><tr><td>Large Pool Size</td><td class="s">48</td><td class="s">3</td></tr><tr><td>Streams Pool Size</td><td class="s">32</td><td class="s">2</td></tr></tbody></table></div><p class="adet">6 satır</p></details><details><summary>İpucu</summary><p>Önce satırları süz, sonra payı yalnızca kalan satırların toplamına göre hesapla.</p></details><details><summary>Bir ipucu daha</summary><p><code>ROUND(100 * RATIO_TO_REPORT(bytes) OVER ())</code>, bir MB <code>1048576</code> bayttır.</p></details><details><summary>Çözüm</summary><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> name,
+;</code></pre></div><details class="beklenen"><summary>Beklenen sonuç</summary><div class="kaydir"><table class="veri"><thead><tr><th class="m">NAME</th><th class="s">MB</th><th class="s">PAY</th></tr></thead><tbody><tr><td>Buffer Cache Size</td><td class="s">928</td><td class="s">59</td></tr><tr><td>Shared Pool Size</td><td class="s">432</td><td class="s">27</td></tr><tr><td>Java Pool Size</td><td class="s">128</td><td class="s">8</td></tr><tr><td>Shared IO Pool Size</td><td class="s">80</td><td class="s">5</td></tr><tr><td>Large Pool Size</td><td class="s">16</td><td class="s">1</td></tr></tbody></table></div><p class="adet">5 satır</p></details><details><summary>İpucu</summary><p>Önce satırları süz, sonra payı yalnızca kalan satırların toplamına göre hesapla.</p></details><details><summary>Bir ipucu daha</summary><p><code>ROUND(100 * RATIO_TO_REPORT(bytes) OVER ())</code>, bir MB <code>1048576</code> bayttır.</p></details><details><summary>Çözüm</summary><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> name,
        <i class="f">ROUND</i>(bytes / <i class="s">1048576</i>) <i class="a">AS</i> mb,
        <i class="f">ROUND</i>(<i class="s">100</i> * <i class="f">RATIO_TO_REPORT</i>(bytes) <i class="a">OVER</i> ()) <i class="a">AS</i> pay
 <i class="a">FROM</i>   v$sgainfo
@@ -7550,7 +7550,7 @@ ORA-28000: The account is locked; login denied.</pre></div></div>
 <aside class="not is"><p class="not-ad">Gece üçte duran program</p><p><code>ORA-28001</code> (parolanın süresi doldu) ve <code>ORA-28000</code> (hesap kilitli) canlı programları durduran klasik iki hatadır. Uygulama hesabının parolası değişirken eski parola hemen ölmesin diye <code>PASSWORD_ROLLOVER_TIME</code> <span class="surum" title="Oracle 19c ve sonrasında var">19c+</span> kullanılır: verdiğin süre boyunca eski parola da yeni parola da geçer, sunucular sırayla güncellenir.</p></aside>
 <p>Bir de geçici fren var: <code>ALTER USER cagri READ ONLY</code> <span class="surum" title="Oracle 23ai ve sonrasında var">23ai+</span> yazınca kullanıcı bağlanır, okur ama hiçbir yetkisiyle hiçbir şeyi değiştiremez.</p>
 <h2 id="b51-kim-neyi-yapabiliyor">Kim neyi yapabiliyor?</h2>
-<div class="calisan"><p class="kod-ad">Benim şu anki sistem yetkilerim</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> privilege <i class="a">FROM</i> session_privs <i class="a">ORDER</i> <i class="a">BY</i> privilege;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PRIVILEGE</th></tr></thead><tbody><tr><td>ADMINISTER REDACTION POLICY</td></tr><tr><td>ADMINISTER ROW LEVEL SECURITY POLICY</td></tr><tr><td>ALTER SESSION</td></tr><tr><td>CREATE ANALYTIC VIEW</td></tr><tr><td>CREATE ASSERTION</td></tr></tbody></table></div><p class="adet">36 satırın ilk 5 tanesi</p></div></div>
+<div class="calisan"><p class="kod-ad">Benim şu anki sistem yetkilerim</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> privilege <i class="a">FROM</i> session_privs <i class="a">ORDER</i> <i class="a">BY</i> privilege;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">PRIVILEGE</th></tr></thead><tbody><tr><td>ALTER SESSION</td></tr><tr><td>CREATE ANALYTIC VIEW</td></tr><tr><td>CREATE ASSERTION</td></tr><tr><td>CREATE ATTRIBUTE DIMENSION</td></tr><tr><td>CREATE CLUSTER</td></tr></tbody></table></div><p class="adet">32 satırın ilk 5 tanesi</p></div></div>
 <div class="calisan"><p class="kod-ad">Benim nesnelerimde kime ne verilmiş?</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> grantee, table_name, privilege, grantable
 <i class="a">FROM</i>   user_tab_privs_made
 <i class="a">WHERE</i>  table_name = <i class="m">&#x27;TAKIP_EKRANI&#x27;</i>
@@ -7712,7 +7712,7 @@ Total Movable Objects: 0
 Total Movable Size(GB): 0
 Original Datafile Size(GB): ,08
 Suggested Target Size(GB): ,01
-Process Time: +00 00:00:00.535545</pre></div></div>
+Process Time: +00 00:00:00.273067</pre></div></div>
 <h2 id="b52-sikistirarak-saklamak">Sıkıştırarak saklamak</h2>
 <p>Arada bir okunan, hiç değişmeyen tablolar sıkıştırılabilir. Aynı blokta tekrar eden değerler bir kez yazılır, satırlar onu gösterir:</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">TABLE</i> eski_sikisik <i class="a">TABLESPACE</i> leylek_depo <i class="a">ROW</i> <i class="a">STORE</i> <i class="a">COMPRESS</i> BASIC <i class="a">AS</i>
@@ -7757,7 +7757,7 @@ ANALYZE <i class="a">TABLE</i> notlu COMPUTE STATISTICS;
 <i class="a">SELECT</i> s.segment_type, l.table_name, l.column_name, s.bytes / <i class="s">1024</i> <i class="a">AS</i> kb
 <i class="a">FROM</i>   user_segments s
 <i class="a">LEFT</i>   <i class="a">JOIN</i> user_lobs l <i class="a">ON</i> l.segment_name = s.segment_name
-<i class="a">WHERE</i>  s.segment_name = <i class="m">&#x27;BELGE&#x27;</i> <i class="a">OR</i> l.table_name = <i class="m">&#x27;BELGE&#x27;</i>;</code></pre></div><div class=sonuc><p class="adet">500 satır etkilendi</p><div class="kaydir"><table class="veri"><thead><tr><th class="m">SEGMENT_TYPE</th><th class="m">TABLE_NAME</th><th class="m">COLUMN_NAME</th><th class="s">KB</th></tr></thead><tbody><tr><td>LOBSEGMENT</td><td>BELGE</td><td>ICERIK</td><td class="s">16640</td></tr><tr><td>TABLE</td><td class="bos">[NULL]</td><td class="bos">[NULL]</td><td class="s">64</td></tr></tbody></table></div><p class="adet">2 satır</p></div></div>
+<i class="a">WHERE</i>  s.segment_name = <i class="m">&#x27;BELGE&#x27;</i> <i class="a">OR</i> l.table_name = <i class="m">&#x27;BELGE&#x27;</i>;</code></pre></div><div class=sonuc><p class="adet">500 satır etkilendi</p><div class="kaydir"><table class="veri"><thead><tr><th class="m">SEGMENT_TYPE</th><th class="m">TABLE_NAME</th><th class="m">COLUMN_NAME</th><th class="s">KB</th></tr></thead><tbody><tr><td>TABLE</td><td class="bos">[NULL]</td><td class="bos">[NULL]</td><td class="s">64</td></tr><tr><td>LOBSEGMENT</td><td>BELGE</td><td>ICERIK</td><td class="s">16640</td></tr></tbody></table></div><p class="adet">2 satır</p></div></div>
 <h2 id="b52-iki-ozel-depo">İki özel depo</h2>
 <ul><li><strong><code>TEMP</code>:</strong> belleğe sığmayan sıralama ve hash join burada yapılır. İş bitince boşalır, dosya büyük kalabilir, sorun değildir. O an kim kullanıyor: <code>V$TEMPSEG_USAGE</code>.</li><li><strong><code>UNDO</code>:</strong> değişen satırların eski hali. <code>ROLLBACK</code>, başkalarının tutarlı okuması ve bir sonraki bölümdeki flashback bununla çalışır. Saatler süren bir sorgu, ihtiyacı olan eski hali burada bulamazsa <code>ORA-01555: snapshot too old</code> alırsın. Çare çoğunlukla sorguyu hızlandırmak ya da işi parçalamaktır.</li></ul>
 <h2 id="b52-cop-kutusu-da-yer-kaplar">Çöp kutusu da yer kaplar</h2>
@@ -7859,7 +7859,7 @@ ANALYZE <i class="a">TABLE</i> notlu COMPUTE STATISTICS;
 
 <i class="a">SELECT</i> constraint_name, constraint_type, index_name
 <i class="a">FROM</i>   user_constraints
-<i class="a">WHERE</i>  table_name = <i class="m">&#x27;FIYAT_LISTESI&#x27;</i> <i class="a">AND</i> constraint_type = <i class="m">&#x27;P&#x27;</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">CONSTRAINT_NAME</th><th class="m">CONSTRAINT_TYPE</th><th class="m">INDEX_NAME</th></tr></thead><tbody><tr><td>BIN$Y2A9dPNDAsPgYwIAE6xX6Q==$0</td><td>P</td><td>BIN$Y2A9dPNEAsPgYwIAE6xX6Q==$0</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<i class="a">WHERE</i>  table_name = <i class="m">&#x27;FIYAT_LISTESI&#x27;</i> <i class="a">AND</i> constraint_type = <i class="m">&#x27;P&#x27;</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">CONSTRAINT_NAME</th><th class="m">CONSTRAINT_TYPE</th><th class="m">INDEX_NAME</th></tr></thead><tbody><tr><td>BIN$Y2DiF01SA0HgYwIAFKwQvA==$0</td><td>P</td><td>BIN$Y2DiF01TA0HgYwIAFKwQvA==$0</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p>Tablo döndü ama primary key çöp kutusundaki garip adıyla kaldı. Foreign key'ler hiç dönmez, onları yeniden yazman gerekir. Adı düzeltelim ve ortalığı toplayalım:</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">DECLARE</i>
   v_ad user_constraints.constraint_name%<i class="a">TYPE</i>;
@@ -7900,12 +7900,7 @@ ORACLE instance shut down.
 ORACLE instance started.
 Database mounted.
 Database altered.
-ALTER DATABASE FLASHBACK ON
-*
-ERROR at line 1:
-ORA-38706: Cannot turn on FLASHBACK DATABASE logging.
-ORA-38713: Flashback Database logging is already turned on.
-Help: https://docs.oracle.com/error-help/db/ora-38706/
+Database altered.
 Database altered.
 LOG_MODE     FLASHBACK_ON
 ------------ ------------------
@@ -8003,22 +7998,16 @@ SON</code></pre></div><div class="sonuc"><pre class="cikti komut-cikti">connecte
 RMAN&gt; RESTORE PLUGGABLE DATABASE freepdb1 VALIDATE;
 Starting restore at 24-DEC-26
 channel ORA_DISK_1: starting validation of datafile backup set
-channel ORA_DISK_1: validation complete, elapsed time: 00:00:25
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:15
 Finished restore at 24-DEC-26
 RMAN&gt; LIST BACKUP SUMMARY;
 List of Backups
 ===============
 Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
 ------- -- -- - ----------- --------------- ------- ------- ---------- ---
-1       B  F  A DISK        23-DEC-26       1       1       YES        TAG20261223T211909
-2       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211924
-3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211936
-4       B  F  A DISK        24-DEC-26       1       1       YES        TAG20261224T103018
-5       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T103033
-6       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T103047
-7       B  F  A DISK        24-DEC-26       1       1       YES        TAG20261224T140938
-8       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T140953
-9       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T141008</pre></div></div>
+1       B  F  A DISK        24-DEC-26       1       1       YES        TAG20261224T145537
+2       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T145552
+3       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T145606</pre></div></div>
 <p>Yedek konuşulurken duyacağın üç kavram:</p>
 <ul><li><strong>RPO:</strong> en fazla ne kadar veri kaybını göze alıyoruz? Archivelog 15 dakikada bir başka yere kopyalanıyorsa cevap 15 dakikadır.</li><li><strong>RTO:</strong> ne kadar sürede ayağa kalkmalıyız? 10 TB'lık yedek 6 saatte geri yükleniyorsa "yarım saatte açılırız" denemez.</li><li><strong>Artımlı yedek:</strong> pazar gecesi tam (<code>INCREMENTAL LEVEL 0</code>), diğer geceler yalnızca değişen bloklar (<code>LEVEL 1</code>).</li></ul>
 <aside class="not is"><p class="not-ad">Data Pump yedeğin yerini tutmaz</p><p><a href="#bolum-54">54. bölümdeki</a> <code>expdp</code> bir <strong>kopya</strong> çıkarır. O kopyaya redo uygulanamaz, yani yalnızca alındığı ana dönebilirsin. Tek tabloyu kurtarmak ya da veri taşımak için güzeldir, disk kazasının cevabı değildir. Yedeği aynı diskte, aynı binada tutmak da öyle.</p></aside>
@@ -8319,7 +8308,7 @@ Processing object type TABLE_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
 Master table &quot;OGREN&quot;.&quot;SYS_EXPORT_TABLE_01&quot; successfully loaded/unloaded
 Dump file set for OGREN.SYS_EXPORT_TABLE_01 is:
   /opt/oracle/oradata/takas/teslim.dmp
-Job &quot;OGREN&quot;.&quot;SYS_EXPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:11:40 2026 elapsed 0 00:00:24</pre></div></div>
+Job &quot;OGREN&quot;.&quot;SYS_EXPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:57:18 2026 elapsed 0 00:00:17</pre></div></div>
 <p>Seçenekleri <code>teslim.par</code> gibi bir dosyaya yazmak seni tırnak işaretleriyle boğuşmaktan kurtarır. <code>flashback_time=systimestamp</code> satırına dikkat: bütün tablolar <strong>aynı ana</strong> göre okunur. Yazmazsan <code>gonderi</code> saat 10:00'daki, <code>hareket</code> 10:05'teki haliyle çıkabilir ve içeri alırken foreign key hatasıyla uğraşırsın.</p>
 <p>Dosyanın içinde ne olduğunu, hiçbir şey yüklemeden görebilirsin:</p>
 <div class="calisan"><div class="kod  etiketli"><div class="kod-ust"><span class="nerede">komut satırında</span><button type="button" class="kopya">Kopyala</button></div><pre><code>cd /opt/oracle/oradata/takas
@@ -8342,7 +8331,7 @@ Processing object type TABLE_EXPORT/TABLE/TABLE
 Processing object type TABLE_EXPORT/TABLE/TABLE_DATA
 . . imported &quot;OGREN&quot;.&quot;GONDERI_TESLIM&quot;                     15.6 KB      43 rows
 Processing object type TABLE_EXPORT/TABLE/COMMENT
-Job &quot;OGREN&quot;.&quot;SYS_IMPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:12:04 2026 elapsed 0 00:00:09</pre></div></div>
+Job &quot;OGREN&quot;.&quot;SYS_IMPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:57:38 2026 elapsed 0 00:00:06</pre></div></div>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> durum, <i class="f">COUNT</i>(*) <i class="a">AS</i> adet <i class="a">FROM</i> gonderi_teslim <i class="a">GROUP</i> <i class="a">BY</i> durum;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">DURUM</th><th class="s">ADET</th></tr></thead><tbody><tr><td>TESLIM</td><td class="s">43</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <aside class="not dikkat"><p class="not-ad">Bu bir yedek değildir</p><p>Dump dosyası, alındığı anın fotoğrafıdır. Üstüne redo uygulanamaz, yani sonraki saatleri geri getiremez. Disk kazasına karşı <a href="#bolum-53">53. bölümdeki</a> RMAN gerekir. Dump dosyası şifresizdir de: içinde bütün müşterilerin varsa ona veritabanı kadar dikkat et.</p></aside>
 <aside class="not bilgi"><p class="not-ad">exp ve imp</p><p>Eski script'lerde <code>exp</code> ve <code>imp</code> görebilirsin. Data Pump'tan önceki araçlardır. 26ai'de <code>exp</code> artık desteklenmiyor. <code>imp</code> ise yalnızca o eski dosyaları okumak için duruyor. Yeni işte hep <code>expdp</code> ve <code>impdp</code>.</p></aside>
@@ -8364,13 +8353,13 @@ impdp system/atlas@//localhost/FREEPDB1 directory=takas dumpfile=sema.dmp logfil
 . . exported &quot;OGREN&quot;.&quot;CALISAN&quot;                            10.7 KB      26 rows
 . . exported &quot;OGREN&quot;.&quot;MUSTERI&quot;                             9.1 KB      18 rows
 . . exported &quot;OGREN&quot;.&quot;SUBE&quot;                                7.9 KB      10 rows
-Job &quot;SYSTEM&quot;.&quot;SYS_EXPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:12:32 2026 elapsed 0 00:00:22
+Job &quot;SYSTEM&quot;.&quot;SYS_EXPORT_TABLE_01&quot; successfully completed at Thu Dec 24 14:58:00 2026 elapsed 0 00:00:17
 Starting &quot;SYSTEM&quot;.&quot;SYS_IMPORT_FULL_01&quot;:  system/********@//localhost/FREEPDB1 directory=takas dumpfile=sema.dmp logfile=sema_al.log remap_schema=ogren:leylek_test
 . . imported &quot;LEYLEK_TEST&quot;.&quot;GONDERI&quot;                        17 KB      60 rows
 . . imported &quot;LEYLEK_TEST&quot;.&quot;CALISAN&quot;                      10.7 KB      26 rows
 . . imported &quot;LEYLEK_TEST&quot;.&quot;MUSTERI&quot;                       9.1 KB      18 rows
 . . imported &quot;LEYLEK_TEST&quot;.&quot;SUBE&quot;                          7.9 KB      10 rows
-Job &quot;SYSTEM&quot;.&quot;SYS_IMPORT_FULL_01&quot; successfully completed at Thu Dec 24 14:12:44 2026 elapsed 0 00:00:07</pre></div></div>
+Job &quot;SYSTEM&quot;.&quot;SYS_IMPORT_FULL_01&quot; successfully completed at Thu Dec 24 14:58:11 2026 elapsed 0 00:00:06</pre></div></div>
 <p>Bütün şema için <code>tables=…</code> yerine <code>schemas=ogren</code> yazılır, prosedürler ve view'lar da gelir. Gerçek müşterilerin adını ve telefonunu test ortamına taşımak çoğu zaman yasaktır, onları maskelemeyi <a href="#bolum-55">55. bölümde</a> göreceğiz.</p>
 <h2 id="b54-iki-veritabani-tek-sorgu-database-link">İki veritabanı, tek sorgu: database link</h2>
 <p>Database link, başka bir veritabanına kayıtlı bir kapıdır. Bizim kutuda tek veritabanı var, o yüzden kapıyı yine kendimize, ama test kullanıcısına açıyoruz. Gerçek hayatta tek fark adrestir.</p>
@@ -8964,7 +8953,7 @@ Bu istek zaten işlenmiş, tekrar tahsil edilmedi</pre><div class="kaydir"><tabl
   &quot;_metadata&quot; :
   {
     &quot;etag&quot; : &quot;3BEFE55F42C6887705C4FAD16FAFD5FC&quot;,
-    &quot;asof&quot; : &quot;0000000000699232&quot;
+    &quot;asof&quot; : &quot;00000000003435AD&quot;
   },
   &quot;ad&quot; : &quot;Halil Sezer&quot;,
   &quot;sehir&quot; : &quot;Ankara&quot;,
@@ -9272,7 +9261,7 @@ FETCH FIRST 3 ROWS ONLY;">Kopyala</button><pre><span class="duz"><i class="a">SE
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> no, <i class="f">ROUND</i>(v &lt;=&gt; <i class="a">VECTOR</i>(<i class="m">&#x27;[1,0,0,0,0,0,0,0]&#x27;</i>), <i class="s">3</i>) <i class="a">AS</i> uzaklik
 <i class="a">FROM</i>   yigin
 <i class="a">ORDER</i>  <i class="a">BY</i> v &lt;=&gt; <i class="a">VECTOR</i>(<i class="m">&#x27;[1,0,0,0,0,0,0,0]&#x27;</i>)
-<i class="a">FETCH</i>  <i class="a">APPROX</i> <i class="a">FIRST</i> <i class="s">5</i> <i class="a">ROWS</i> <i class="a">ONLY</i> <i class="a">WITH</i> <i class="a">TARGET</i> <i class="a">ACCURACY</i> <i class="s">90</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">NO</th><th class="s">UZAKLIK</th></tr></thead><tbody><tr><td class="s">22624</td><td class="s">0,133</td></tr><tr><td class="s">3224</td><td class="s">0,143</td></tr><tr><td class="s">12272</td><td class="s">0,156</td></tr><tr><td class="s">21957</td><td class="s">0,167</td></tr><tr><td class="s">19277</td><td class="s">0,167</td></tr></tbody></table></div><p class="adet">5 satır</p></div></div>
+<i class="a">FETCH</i>  <i class="a">APPROX</i> <i class="a">FIRST</i> <i class="s">5</i> <i class="a">ROWS</i> <i class="a">ONLY</i> <i class="a">WITH</i> <i class="a">TARGET</i> <i class="a">ACCURACY</i> <i class="s">90</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">NO</th><th class="s">UZAKLIK</th></tr></thead><tbody><tr><td class="s">22624</td><td class="s">0,133</td></tr><tr><td class="s">36617</td><td class="s">0,142</td></tr><tr><td class="s">12272</td><td class="s">0,156</td></tr><tr><td class="s">21957</td><td class="s">0,167</td></tr><tr><td class="s">42729</td><td class="s">0,168</td></tr></tbody></table></div><p class="adet">5 satır</p></div></div>
 <p>Yaklaşık arama ne kadar kaçırıyor? En yakın 100 satırı iki yolla bulup ortak olanları sayalım:</p>
 <div class="calisan"><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">WITH</i> kesin <i class="a">AS</i> (
   <i class="a">SELECT</i> no <i class="a">FROM</i> yigin
@@ -9287,7 +9276,7 @@ yuksek <i class="a">AS</i> (
   <i class="a">ORDER</i>  <i class="a">BY</i> v &lt;=&gt; <i class="a">VECTOR</i>(<i class="m">&#x27;[1,0,0,0,0,0,0,0]&#x27;</i>)
   <i class="a">FETCH</i>  <i class="a">APPROX</i> <i class="a">FIRST</i> <i class="s">100</i> <i class="a">ROWS</i> <i class="a">ONLY</i> <i class="a">WITH</i> <i class="a">TARGET</i> <i class="a">ACCURACY</i> <i class="s">95</i>)
 <i class="a">SELECT</i> (<i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">FROM</i> kesin <i class="a">JOIN</i> dusuk  <i class="a">USING</i> (no)) <i class="a">AS</i> &quot;hedef 20&quot;,
-       (<i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">FROM</i> kesin <i class="a">JOIN</i> yuksek <i class="a">USING</i> (no)) <i class="a">AS</i> &quot;hedef 95&quot;;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">hedef 20</th><th class="s">hedef 95</th></tr></thead><tbody><tr><td class="s">36</td><td class="s">89</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+       (<i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">FROM</i> kesin <i class="a">JOIN</i> yuksek <i class="a">USING</i> (no)) <i class="a">AS</i> &quot;hedef 95&quot;;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">hedef 20</th><th class="s">hedef 95</th></tr></thead><tbody><tr><td class="s">40</td><td class="s">96</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p>Sendeki sayılar biraz farklı çıkabilir, çünkü kümeler index her kurulduğunda yeniden seçilir. Hedef de bir söz değil, Oracle'ın kaç küme açacağını belirleyen bir tahmindir.</p>
 <p>Hedefi düşürünce daha az küme açılır, daha hızlı biter ve daha çok komşu kaçar. Hangi noktada duracağın bir iş kararı: "benzer ürünler" kutusunda 80 yeter, sahtekârlık aramasında yetmez.</p>
 <aside class="not bilgi"><p class="not-ad">Bellekte çalışan ikinci index türü: HNSW</p><p><code>ORGANIZATION INMEMORY NEIGHBOR GRAPH</code> vektörleri bir komşuluk ağı olarak <strong>bellekte</strong> tutar. Çoğu zaman daha hızlıdır ama yer ayrılmasını ister ve bunun için veritabanı yeniden başlar. Aşağıdaki komutları ayrı bir kurulumda denedik, kendi kurulumunda çalıştırmak zorunda değilsin.</p></aside>
@@ -10809,7 +10798,7 @@ okunan = [<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&q
 <div class="calisan"><p class="kod-ad">Satırların yaklaşık yüzde 1'i</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="f">COUNT</i>(*)            <i class="a">AS</i> okunan,
        <i class="f">ROUND</i>(<i class="f">AVG</i>(ucret), <i class="s">1</i>) <i class="a">AS</i> ortalama_ucret,
        <i class="f">ROUND</i>(<i class="s">100</i> * <i class="f">AVG</i>(<i class="a">CASE</i> <i class="a">WHEN</i> durum = <i class="m">&#x27;IADE&#x27;</i> <i class="a">THEN</i> <i class="s">1</i> <i class="a">ELSE</i> <i class="s">0</i> <i class="a">END</i>), <i class="s">2</i>) <i class="a">AS</i> iade_yuzdesi
-<i class="a">FROM</i>   arsiv SAMPLE (<i class="s">1</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">OKUNAN</th><th class="s">ORTALAMA_UCRET</th><th class="s">IADE_YUZDESI</th></tr></thead><tbody><tr><td class="s">2018</td><td class="s">195,6</td><td class="s">1,93</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<i class="a">FROM</i>   arsiv SAMPLE (<i class="s">1</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">OKUNAN</th><th class="s">ORTALAMA_UCRET</th><th class="s">IADE_YUZDESI</th></tr></thead><tbody><tr><td class="s">1999</td><td class="s">194,5</td><td class="s">2,5</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p>Aynı sorgu bütün tabloda:</p>
 <div class="calisan"><p class="kod-ad">Gerçek değerler</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="f">COUNT</i>(*)            <i class="a">AS</i> okunan,
        <i class="f">ROUND</i>(<i class="f">AVG</i>(ucret), <i class="s">1</i>) <i class="a">AS</i> ortalama_ucret,
@@ -10817,7 +10806,7 @@ okunan = [<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&q
 <i class="a">FROM</i>   arsiv;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">OKUNAN</th><th class="s">ORTALAMA_UCRET</th><th class="s">IADE_YUZDESI</th></tr></thead><tbody><tr><td class="s">200000</td><td class="s">194,9</td><td class="s">2</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p>Ortalama yakın çıktı. Sen çalıştırdığında ilk sorgunun sayıları biraz farklı olur, çünkü her seferinde <strong>başka satırlar</strong> seçilir. Aynı avucu yeniden istiyorsan <code>SEED</code> ver:</p>
 <div class="calisan"><p class="kod-ad">Hep aynı örnek</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">SELECT</i> <i class="f">COUNT</i>(*) <i class="a">AS</i> okunan
-<i class="a">FROM</i>   arsiv SAMPLE (<i class="s">1</i>) SEED (<i class="s">7</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">OKUNAN</th></tr></thead><tbody><tr><td class="s">2014</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
+<i class="a">FROM</i>   arsiv SAMPLE (<i class="s">1</i>) SEED (<i class="s">7</i>);</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="s">OKUNAN</th></tr></thead><tbody><tr><td class="s">2049</td></tr></tbody></table></div><p class="adet">1 satır</p></div></div>
 <p><code>SAMPLE (1)</code> her satır için ayrı zar atar, yine de tablonun bloklarını dolaşır. <code>SAMPLE BLOCK (1)</code> zarı <strong>blok</strong> için atar ve seçilmeyen bloğa hiç gitmez. Daha hızlıdır ama yan yana duran satırlar birbirine benziyorsa örnek yamuk olur: bizim tabloda aynı günün kargoları aynı blokta duruyor.</p>
 <aside class="not dikkat"><p class="not-ad">Az görüleni kaçırır</p><p>200 bin kargonun yalnızca 200'ü kayıp. Yüzde 1'lik örnekte bunlardan iki tane beklersin, sıfır da gelebilir. <code>SAMPLE</code> ile "kayıp yok" denmez.</p></aside>
 <div class="tahmin"><p class="tahmin-ad">Çalıştırmadan önce tahmin et</p><p><code>SELECT COUNT(*) * 100 FROM arsiv SAMPLE (1)</code> ne verir?</p><ul><li><button type="button" data-d="0">Tam 200.000</button></li><li><button type="button" data-d="1">200.000'e yakın, her çalıştırmada biraz farklı bir sayı</button></li><li><button type="button" data-d="0">Her zaman 200.000'den küçük bir sayı</button></li></ul><div class="neden" hidden><p>Her satırın seçilme şansı yüzde 1. Zar bu, tam 2.000 satır gelmesi gerekmez. Yaklaşık satır sayısı için zaten daha ucuz bir yol var: <code>USER_TABLES.NUM_ROWS</code>, yani son istatistik toplandığında sayılan değer (<a href="#bolum-47">47. bölüm</a>).</p></div></div>
@@ -10839,7 +10828,7 @@ okunan = [<i class="m">&quot;LK2600418&quot;</i>, <i class="m">&quot;LK2602268&q
 <i class="a">LEFT</i>   <i class="a">JOIN</i> v$sql_workarea w <i class="a">ON</i> w.sql_id = s.sql_id <i class="a">AND</i> w.child_number = s.child_number
 <i class="a">WHERE</i>  s.sql_text <i class="a">LIKE</i> <i class="m">&#x27;SELECT /*+ GATHER_PLAN_STATISTICS */ %arsiv_id) AS t%&#x27;</i>
 <i class="a">GROUP</i>  <i class="a">BY</i> <i class="a">CASE</i> <i class="a">WHEN</i> s.sql_text <i class="a">LIKE</i> <i class="m">&#x27;%APPROX%&#x27;</i> <i class="a">THEN</i> <i class="m">&#x27;tahmin&#x27;</i> <i class="a">ELSE</i> <i class="m">&#x27;tam&#x27;</i> <i class="a">END</i>
-<i class="a">ORDER</i>  <i class="a">BY</i> bellek_kb <i class="a">DESC</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">SORGU</th><th class="s">BELLEK_KB</th></tr></thead><tbody><tr><td>tam</td><td class="s">11821</td></tr><tr><td>tahmin</td><td class="s">0</td></tr></tbody></table></div><p class="adet">2 satır</p></div></div>
+<i class="a">ORDER</i>  <i class="a">BY</i> bellek_kb <i class="a">DESC</i>;</code></pre></div><div class=sonuc><div class="kaydir"><table class="veri"><thead><tr><th class="m">SORGU</th><th class="s">BELLEK_KB</th></tr></thead><tbody><tr><td>tam</td><td class="s">11810</td></tr><tr><td>tahmin</td><td class="s">0</td></tr></tbody></table></div><p class="adet">2 satır</p></div></div>
 <p>Tam sayım 200 bin numara için megabaytlarca yer tuttu. Tahmin eden sorgu ayrı bir çalışma alanı bile açmadı, izi küçücük bir yere sığdı.</p>
 <aside class="not bilgi"><p class="not-ad">Kardeşleri</p><p><code>APPROX_MEDIAN</code> ve <code>APPROX_PERCENTILE</code> {12.2+} ortanca ve yüzdelikler için, <code>APPROX_COUNT</code> ve <code>APPROX_SUM</code> <span class="surum" title="Oracle 18c ve sonrasında var">18c+</span> "en çok kargo gönderen ilk 10" listeleri için. Sonuncusu yalnızca <code>HAVING APPROX_RANK(...) &lt;= 10</code> ile birlikte çalışır.</p></aside>
 <h3>Tahminler toplanabilir</h3>
@@ -10881,7 +10870,7 @@ Plan hash value: 2566535984
 | Id  | Operation            | Name                       | Starts | E-Rows | A-Rows |   A-Time   |  OMem |  1Mem | Used-Mem |
 ------------------------------------------------------------------------------------------------------------------------------
 |   0 | SELECT STATEMENT     |                            |      1 |        |      3 |00:00:00.01 |       |       |          |
-|   1 |  RESULT CACHE        | 5d0xs05uzz0qx5rc06tdrsb84b |      1 |      3 |      3 |00:00:00.01 | 65536 |  1024 |          |
+|   1 |  RESULT CACHE        | 4kd0b8qha6tny8jbcwxydrhkwr |      1 |      3 |      3 |00:00:00.01 | 65536 |  1024 |          |
 |   2 |   SORT ORDER BY      |                            |      0 |      3 |      0 |00:00:00.01 |  2048 |  2048 | 2048  (0)|
 |   3 |    HASH GROUP BY     |                            |      0 |      3 |      0 |00:00:00.01 |  1452K|  1452K|          |
 |   4 |     TABLE ACCESS FULL| ARSIV                      |      0 |    200K|      0 |00:00:00.01 |       |       |          |
@@ -11690,8 +11679,8 @@ Bekledi: 3 saniye</pre></div></div>
 <p>Bir arkadaşın tek satırı değiştirdi, daha <code>COMMIT</code> etmedi. Belki çaya kalktı:</p>
 <div class="calisan"><p class="kod-ad">İş arkadaşın</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">UPDATE</i> kisi <i class="a">SET</i> ad_soyad = <i class="m">&#x27;Nermin Aksoy Demir&#x27;</i> <i class="a">WHERE</i> kisi_id = <i class="s">1</i>;</code></pre></div><div class=sonuc><p class="adet">1 satır etkilendi</p></div></div>
 <p>Sen de tabloda bir şey değiştirmek istiyorsun:</p>
-<div class="calisan"><p class="kod-ad">Sen: sütunu genişlet</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">ALTER</i> <i class="a">TABLE</i> kisi <i class="a">MODIFY</i> (ad_soyad <i class="t">VARCHAR2</i>(<i class="s">200</i>));</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TM&quot;, Adı: &quot;DML&quot;, Açıklama: &quot;Synchronizes accesses to an object&quot;) elde edilemedi. Kilitlenen kaynak 96481 (&quot;Table&quot;) ve 0 (&quot;operation&quot;) ile belirlenebilir.</pre></div></div>
-<div class="calisan"><p class="kod-ad">Sen: index kur</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">INDEX</i> kisi_ad_ix <i class="a">ON</i> kisi (ad_soyad);</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TM&quot;, Adı: &quot;DML&quot;, Açıklama: &quot;Synchronizes accesses to an object&quot;) elde edilemedi. Kilitlenen kaynak 96481 (&quot;Table&quot;) ve 0 (&quot;operation&quot;) ile belirlenebilir.</pre></div></div>
+<div class="calisan"><p class="kod-ad">Sen: sütunu genişlet</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">ALTER</i> <i class="a">TABLE</i> kisi <i class="a">MODIFY</i> (ad_soyad <i class="t">VARCHAR2</i>(<i class="s">200</i>));</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TM&quot;, Adı: &quot;DML&quot;, Açıklama: &quot;Synchronizes accesses to an object&quot;) elde edilemedi. Kilitlenen kaynak 78862 (&quot;Table&quot;) ve 0 (&quot;operation&quot;) ile belirlenebilir.</pre></div></div>
+<div class="calisan"><p class="kod-ad">Sen: index kur</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">CREATE</i> <i class="a">INDEX</i> kisi_ad_ix <i class="a">ON</i> kisi (ad_soyad);</code></pre></div><div class=sonuc><pre class="hata">ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: &quot;TM&quot;, Adı: &quot;DML&quot;, Açıklama: &quot;Synchronizes accesses to an object&quot;) elde edilemedi. Kilitlenen kaynak 78862 (&quot;Table&quot;) ve 0 (&quot;operation&quot;) ile belirlenebilir.</pre></div></div>
 <p>100 bin satırdan <strong>biri</strong> açık diye olmadı. Bu komutlar tabloyu tümüyle kilitlemek ister ve kilidi hemen alamazlarsa vazgeçer. Kalabalık bir tabloda hiç kimsenin yazmadığı bir an bulamazsın. İlk çare, vazgeçmeden önce biraz beklemek:</p>
 <div class="calisan"><p class="kod-ad">30 saniyeye kadar bekle</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">ALTER</i> <i class="a">SESSION</i> <i class="a">SET</i> ddl_lock_timeout = <i class="s">30</i>;</code></pre></div></div>
 <div class="calisan"><p class="kod-ad">İş arkadaşın bitirdi</p><div class="kod "><div class="kod-ust"><button type="button" class="kopya">Kopyala</button></div><pre><code><i class="a">ROLLBACK</i>;</code></pre></div></div>
@@ -11715,9 +11704,9 @@ Bekledi: 3 saniye</pre></div></div>
   <i class="f">olc</i>(<i class="m">&#x27;UPDATE&#x27;</i>,          <i class="m">q&#x27;[UPDATE kisi SET dil = &#x27;tr&#x27;]&#x27;</i>);
   <i class="a">COMMIT</i>;
 <i class="a">END</i>;
-/</code></pre></div><div class=sonuc><pre class="cikti">ADD ... DEFAULT         20 ms
+/</code></pre></div><div class=sonuc><pre class="cikti">ADD ... DEFAULT         40 ms
 ADD                     10 ms
-UPDATE                  700 ms</pre></div></div>
+UPDATE                  650 ms</pre></div></div>
 <p><code>DEFAULT</code> ile eklenen sütun için Oracle satırlara hiç dokunmadı. "Bu sütunu boş gördüğün eski satırda <code>TR</code> say" diye tablonun tarifine yazdı. <code>UPDATE</code> ise 100 bin satırı tek tek yazdı ve bitene kadar hepsini kilitli tuttu.</p>
 <h2 id="b67-genislet-tasi-daralt">Genişlet, taşı, daralt</h2>
 <p>Asıl zor değişiklik, uygulamanın <strong>kullandığı</strong> sütunu değiştirmek. <code>ad_soyad</code> sütunu ikiye bölünecek: <code>ad</code> ve <code>soyad</code>. Tek komutla yaparsan eski uygulama o anda çöker, çünkü sütunu bulamaz. Uygulamanın yeni sürümü ile veritabanı değişikliğini aynı saniyeye denk getiremezsin.</p>
@@ -12113,10 +12102,10 @@ lb history                              bu veritabanında ne çalıştı?</pre>
 <i class="a">END</i>;
 /</code></pre></div></details><div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol('68.2');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol('68.2');">Kopyala</button><label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>
 <h2 id="b68-ozet">Özet</h2>
-<ul><li>Tablo değişiklikleri de dosyada ve Git'te durur. Her veritabanı hangilerini aldığını kendi tablosunda tutar.</li><li>Uygulanmış dosya değiştirilmez. Düzeltme yeni bir dosyadır.</li><li>Oracle'da <code>CREATE</code> ve <code>ALTER</code> geri alınmaz. Dosya başına tek yapı değişikliği yaz.</li><li>Paket, view, trigger tekrarlanan dosyada durur. Değişince baştan kurulur.</li><li>Liquibase, SQLcl'in içinde gelir. Flyway'de sırayı dosya adı belirler.</li></ul><nav class="gec"><a href="#bolum-67" class="onceki"><small>Önceki</small>Çalışan sistemi durdurmadan değiştirmek</a><a href="#bolum-69" class="sonraki"><small>Sıradaki</small>"APEX: veritabanından web uygulaması"</a></nav></article>
-<article class="bolum" id="bolum-69" data-no="69" data-ad="&quot;APEX: veritabanından web uygulaması&quot;" hidden><header><p class="yer"><a href="#ana">Konular</a> / İleri konular</p><h1>"APEX: veritabanından web uygulaması"</h1><p class="ozet">SQL bilen birinin tarayıcıda çalışan ekran yapması. APEX'in ne olduğu, bir sayfanın hangi SQL parçalarından kurulduğu ve onları iyi yazmak.</p></header><p>Çağrı merkezi bir ekran istiyor: takip numarasını yazsın, konuyu seçsin, şikâyeti açsın. Altında da açık şikâyetlerin listesi dursun. Bunun için normalde web programlama bilen birini beklersin.</p>
+<ul><li>Tablo değişiklikleri de dosyada ve Git'te durur. Her veritabanı hangilerini aldığını kendi tablosunda tutar.</li><li>Uygulanmış dosya değiştirilmez. Düzeltme yeni bir dosyadır.</li><li>Oracle'da <code>CREATE</code> ve <code>ALTER</code> geri alınmaz. Dosya başına tek yapı değişikliği yaz.</li><li>Paket, view, trigger tekrarlanan dosyada durur. Değişince baştan kurulur.</li><li>Liquibase, SQLcl'in içinde gelir. Flyway'de sırayı dosya adı belirler.</li></ul><nav class="gec"><a href="#bolum-67" class="onceki"><small>Önceki</small>Çalışan sistemi durdurmadan değiştirmek</a><a href="#bolum-69" class="sonraki"><small>Sıradaki</small>APEX: veritabanından web uygulaması</a></nav></article>
+<article class="bolum" id="bolum-69" data-no="69" data-ad="APEX: veritabanından web uygulaması" hidden><header><p class="yer"><a href="#ana">Konular</a> / İleri konular</p><h1>APEX: veritabanından web uygulaması</h1><p class="ozet">SQL bilen birinin tarayıcıda çalışan ekran yapması. APEX'in ne olduğu, bir sayfanın hangi SQL parçalarından kurulduğu ve onları iyi yazmak.</p></header><p>Çağrı merkezi bir ekran istiyor: takip numarasını yazsın, konuyu seçsin, şikâyeti açsın. Altında da açık şikâyetlerin listesi dursun. Bunun için normalde web programlama bilen birini beklersin.</p>
 <p><strong>Oracle APEX</strong>, bu tür ekranları tarayıcıdan, sürükleyip ayarlayarak yaptığın bir araç. Web tarafını o üretir. Senden istediği şeyler ise bu atlasta öğrendiklerin: bir <code>SELECT</code>, bir kontrol, bir prosedür. İş yerinde Oracle varsa APEX'e de rastlaman olası, çünkü veritabanının bütün sürümlerinde ek ücret olmadan geliyor.</p>
-<figure class="cizim"><figcaption>APEX nerede durur?</figcaption><div class="kaydir"><svg viewBox="0 0 900 230" style="min-width:640px" role="img" aria-label="APEX nerede durur?"><defs><marker id="z69-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="z-uc" d="M0 0L8 4L0 8z"/></marker></defs><path class="z-ok" d="M190 98.0C225.0 98.0 225.0 98.0 260 98.0" marker-end="url(#z69-1)"/><path class="z-ok" d="M430 98.0C465.0 98.0 465.0 48.0 500 48.0" marker-end="url(#z69-1)"/><path class="z-ok" d="M685.0 76L685.0 130" marker-end="url(#z69-1)"/><rect class="z-k1" x="20" y="70" width="170" height="56" rx="9"/><text class="z-ad" x="32" y="91">Tarayıcı</text><text x="32" y="112">senin ekranın</text><rect class="z-k2" x="260" y="70" width="170" height="56" rx="9"/><text class="z-ad" x="272" y="91">ORDS</text><text x="272" y="112">web sunucusu</text><rect class="z-k3" x="500" y="20" width="370" height="56" rx="9"/><text class="z-ad" x="512" y="41">APEX</text><text x="512" y="62">sayfaları üretir, kendisi de PL/SQL</text><rect class="z-k3" x="500" y="130" width="370" height="56" rx="9"/><text class="z-ad" x="512" y="151">Leylek Kargo</text><text x="512" y="172">tabloların, view&#x27;ların, paketlerin</text></svg></div></figure>
+<figure class="cizim"><figcaption>APEX nerede durur?</figcaption><div class="kaydir"><svg viewBox="0 0 900 200" style="min-width:640px" role="img" aria-label="APEX nerede durur?"><defs><marker id="z69-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="z-uc" d="M0 0L8 4L0 8z"/></marker></defs><path class="z-ok" d="M190 98.0C225.0 98.0 225.0 98.0 260 98.0" marker-end="url(#z69-1)"/><path class="z-ok" d="M430 98.0C465.0 98.0 465.0 48.0 500 48.0" marker-end="url(#z69-1)"/><path class="z-ok" d="M685.0 76L685.0 130" marker-end="url(#z69-1)"/><rect class="z-k1" x="20" y="70" width="170" height="56" rx="9"/><text class="z-ad" x="32" y="91">Tarayıcı</text><text x="32" y="112">senin ekranın</text><rect class="z-k2" x="260" y="70" width="170" height="56" rx="9"/><text class="z-ad" x="272" y="91">ORDS</text><text x="272" y="112">web sunucusu</text><rect class="z-k3" x="500" y="20" width="370" height="56" rx="9"/><text class="z-ad" x="512" y="41">APEX</text><text x="512" y="62">sayfaları üretir, kendisi de PL/SQL</text><rect class="z-k3" x="500" y="130" width="370" height="56" rx="9"/><text class="z-ad" x="512" y="151">Leylek Kargo</text><text x="512" y="172">tabloların, view&#x27;ların, paketlerin</text></svg></div></figure>
 <p>Ayrı bir uygulama sunucusu yok. APEX'in kendisi veritabanının içinde yaşar, sayfa isteği gelince PL/SQL çalışır ve HTML üretir. Aradaki ORDS yalnızca tarayıcı ile veritabanını konuşturur.</p>
 <aside class="not bilgi"><p class="not-ad">Bu bölümde neyi denedim, neyi denemedim</p><p>APEX'in kendisini kurup sayfa yapmadım. Aşağıdaki <strong>bütün SQL ve PL/SQL</strong> çalıştırıldı, APEX ekranlarını anlatan yerler ise belgelerinden. Bu atlasın kurduğu küçük Oracle'da APEX yok.</p></aside>
 <h2 id="b69-bir-sayfa-hangi-parcalardan-olusur">Bir sayfa hangi parçalardan oluşur?</h2>

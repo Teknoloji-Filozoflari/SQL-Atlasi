@@ -428,7 +428,7 @@ null,
 "Master table \"OGREN\".\"SYS_EXPORT_TABLE_01\" successfully loaded/unloaded",
 "Dump file set for OGREN.SYS_EXPORT_TABLE_01 is:",
 "  /opt/oracle/oradata/takas/teslim.dmp",
-"Job \"OGREN\".\"SYS_EXPORT_TABLE_01\" successfully completed at Thu Dec 24 14:11:40 2026 elapsed 0 00:00:24"
+"Job \"OGREN\".\"SYS_EXPORT_TABLE_01\" successfully completed at Thu Dec 24 14:57:18 2026 elapsed 0 00:00:17"
 ],
 "ozut": "9d842fb37530"
 },
@@ -454,7 +454,7 @@ null,
 "Processing object type TABLE_EXPORT/TABLE/TABLE_DATA",
 ". . imported \"OGREN\".\"GONDERI_TESLIM\"                     15.6 KB      43 rows",
 "Processing object type TABLE_EXPORT/TABLE/COMMENT",
-"Job \"OGREN\".\"SYS_IMPORT_TABLE_01\" successfully completed at Thu Dec 24 14:12:04 2026 elapsed 0 00:00:09"
+"Job \"OGREN\".\"SYS_IMPORT_TABLE_01\" successfully completed at Thu Dec 24 14:57:38 2026 elapsed 0 00:00:06"
 ],
 "ozut": "f36778497810"
 },
@@ -504,13 +504,13 @@ null,
 ". . exported \"OGREN\".\"CALISAN\"                            10.7 KB      26 rows",
 ". . exported \"OGREN\".\"MUSTERI\"                             9.1 KB      18 rows",
 ". . exported \"OGREN\".\"SUBE\"                                7.9 KB      10 rows",
-"Job \"SYSTEM\".\"SYS_EXPORT_TABLE_01\" successfully completed at Thu Dec 24 14:12:32 2026 elapsed 0 00:00:22",
+"Job \"SYSTEM\".\"SYS_EXPORT_TABLE_01\" successfully completed at Thu Dec 24 14:58:00 2026 elapsed 0 00:00:17",
 "Starting \"SYSTEM\".\"SYS_IMPORT_FULL_01\":  system/********@//localhost/FREEPDB1 directory=takas dumpfile=sema.dmp logfile=sema_al.log remap_schema=ogren:leylek_test",
 ". . imported \"LEYLEK_TEST\".\"GONDERI\"                        17 KB      60 rows",
 ". . imported \"LEYLEK_TEST\".\"CALISAN\"                      10.7 KB      26 rows",
 ". . imported \"LEYLEK_TEST\".\"MUSTERI\"                       9.1 KB      18 rows",
 ". . imported \"LEYLEK_TEST\".\"SUBE\"                          7.9 KB      10 rows",
-"Job \"SYSTEM\".\"SYS_IMPORT_FULL_01\" successfully completed at Thu Dec 24 14:12:44 2026 elapsed 0 00:00:07"
+"Job \"SYSTEM\".\"SYS_IMPORT_FULL_01\" successfully completed at Thu Dec 24 14:58:11 2026 elapsed 0 00:00:06"
 ],
 "ozut": "5a837f2d0d76"
 },

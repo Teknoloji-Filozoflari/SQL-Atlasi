@@ -1,4 +1,4 @@
--- 69. bölüm: "APEX: veritabanından web uygulaması"
+-- 69. bölüm: APEX: veritabanından web uygulaması
 -- Komutun içine tıkla, Ctrl+Enter ile çalıştır. Takılırsan sayfadaki ipucuna bak.
 
 ----------------------------------------------------------------------------------------------------

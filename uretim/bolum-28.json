@@ -239,7 +239,7 @@ null
 "ozut": "f7e4abe6fb04",
 "sonuc": [
 {
-"hata": "ORA-11534: OGREN.SYS_C0043893 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
+"hata": "ORA-11534: OGREN.SYS_C0011574 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
 }
 ]
 },

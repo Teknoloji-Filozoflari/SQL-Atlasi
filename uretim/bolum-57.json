@@ -238,7 +238,7 @@ null
 ],
 "satir": [
 [
-"{\n  \"_id\" : 15,\n  \"_metadata\" :\n  {\n    \"etag\" : \"3BEFE55F42C6887705C4FAD16FAFD5FC\",\n    \"asof\" : \"0000000000699232\"\n  },\n  \"ad\" : \"Halil Sezer\",\n  \"sehir\" : \"Ankara\",\n  \"telefon\" : \"0538 000 00 15\",\n  \"kargolar\" :\n  [\n    {\n      \"no\" : 1012,\n      \"takip\" : \"LK2600825\",\n      \"alici\" : \"Perihan Kaya\",\n      \"durum\" : \"TESLIM\",\n      \"ucret\" : 140\n    }\n  ]\n}"
+"{\n  \"_id\" : 15,\n  \"_metadata\" :\n  {\n    \"etag\" : \"3BEFE55F42C6887705C4FAD16FAFD5FC\",\n    \"asof\" : \"00000000003435AD\"\n  },\n  \"ad\" : \"Halil Sezer\",\n  \"sehir\" : \"Ankara\",\n  \"telefon\" : \"0538 000 00 15\",\n  \"kargolar\" :\n  [\n    {\n      \"no\" : 1012,\n      \"takip\" : \"LK2600825\",\n      \"alici\" : \"Perihan Kaya\",\n      \"durum\" : \"TESLIM\",\n      \"ucret\" : 140\n    }\n  ]\n}"
 ]
 ],
 "tip": [

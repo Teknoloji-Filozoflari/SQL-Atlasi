@@ -501,7 +501,7 @@ null,
 "ozut": "9878715e4f13",
 "sonuc": [
 {
-"hata": "ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: 'AAAUNLAAYAAAAC7AAE')."
+"hata": "ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: 'AAASOLAAYAAAAE7AAE')."
 }
 ]
 },

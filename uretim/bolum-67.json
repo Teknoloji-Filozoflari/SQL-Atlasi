@@ -26,9 +26,9 @@
 "sonuc": [
 {
 "cikti": [
-"ADD ... DEFAULT         20 ms",
+"ADD ... DEFAULT         40 ms",
 "ADD                     10 ms",
-"UPDATE                  700 ms"
+"UPDATE                  650 ms"
 ],
 "tamam": true
 }
@@ -313,7 +313,7 @@
 "ozut": "105bca4add0d",
 "sonuc": [
 {
-"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 96481 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 78862 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
 }
 ]
 },
@@ -456,7 +456,7 @@
 "ozut": "2aa81708cb3b",
 "sonuc": [
 {
-"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 96481 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 78862 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
 }
 ]
 },

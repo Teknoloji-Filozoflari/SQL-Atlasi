@@ -240,12 +240,6 @@
 ],
 "satir": [
 [
-"ADMINISTER REDACTION POLICY"
-],
-[
-"ADMINISTER ROW LEVEL SECURITY POLICY"
-],
-[
 "ALTER SESSION"
 ],
 [
@@ -253,12 +247,18 @@
 ],
 [
 "CREATE ASSERTION"
+],
+[
+"CREATE ATTRIBUTE DIMENSION"
+],
+[
+"CREATE CLUSTER"
 ]
 ],
 "tip": [
 "m"
 ],
-"toplam": 36
+"toplam": 32
 }
 ]
 },
