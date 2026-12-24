@@ -1,0 +1,374 @@
+{
+"1": {
+"ozut": "58deb937edf6",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "9a912cb63365",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "880e7781a8d7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"SEFER_ID",
+"ARAC_ID",
+"KALKIS",
+"VARIS"
+],
+"satir": [
+[
+"3",
+"2",
+"09:00",
+"12:00"
+],
+[
+"4",
+"2",
+"10:00",
+"14:00"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"13": {
+"ozut": "7cc21dcee043",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "4dde095df66f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "f925df50b49b",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "4b7187e52542",
+"sonuc": [
+{
+"hata": "ORA-08601: Onay (OGREN.YUK_KAPASITEYI_ASAMAZ) ihlal edildi."
+}
+]
+},
+"20": {
+"ozut": "677c1604da07",
+"sonuc": [
+{
+"hata": "ORA-08601: Onay (OGREN.YUK_KAPASITEYI_ASAMAZ) ihlal edildi."
+}
+]
+},
+"24": {
+"ozut": "61d518970f74",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "0320bafbe1d2",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"27": {
+"ozut": "e11af39b3960",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"hata": "ORA-02091: işlem geri alındı\nORA-08601: Onay (OGREN.HER_SEFERIN_DURAGI_OLSUN) ihlal edildi."
+}
+]
+},
+"29": {
+"ozut": "7537375c48fd",
+"sonuc": [
+{
+"hata": "ORA-08689: CREATE ASSERTION başarısız oldu\nORA-08659: Alt sorgu desteklemiyor."
+}
+]
+},
+"3": {
+"ozut": "615086f38ff8",
+"sonuc": [
+{
+"hata": "ORA-02251: burada alt sorguya izin verilmez"
+}
+]
+},
+"31": {
+"ozut": "f380b6456660",
+"sonuc": [
+{
+"kolon": [
+"ASSERTION_NAME",
+"STATUS",
+"VALIDATED",
+"DEFERRED"
+],
+"satir": [
+[
+"ARAC_IKI_YERDE_OLAMAZ",
+"ENABLED",
+"VALIDATED",
+"IMMEDIATE"
+],
+[
+"HER_SEFERIN_DURAGI_OLSUN",
+"ENABLED",
+"VALIDATED",
+"DEFERRED"
+],
+[
+"YUK_KAPASITEYI_ASAMAZ",
+"ENABLED",
+"VALIDATED",
+"IMMEDIATE"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"33": {
+"ozut": "86a320f44178",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"34": {
+"ozut": "8de070310c54",
+"sonuc": [
+{
+"hata": "ORA-02291: bütünlük kısıtlaması (OGREN.DAGITIM_KURYE_FK) bozuldu - üst anahtar bulunamadı"
+}
+]
+},
+"35": {
+"ozut": "d33ba23a7402",
+"sonuc": [
+{
+"hata": "ORA-02292: bütünlük kısıtlaması (OGREN.DAGITIM_KURYE_FK) bozuldu - oğul kayıdı bulundu"
+}
+]
+},
+"37": {
+"ozut": "767ecb990b72",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"38": {
+"ozut": "5f374e1e0908",
+"sonuc": [
+{
+"hata": "ORA-00001: benzersiz kısıt (OGREN.KADRO_TEK_MUDUR_UX) OGREN.KADRO tablosunda (SYS_NC00004$) sütunlarında ihlal edildi\nORA-03301: (ORA-00001 detayları) (SYS_NC00004$:4) sütun değerleri olan satır zaten mevcut"
+}
+]
+},
+"40": {
+"ozut": "c0ac3696a1b3",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"44": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "8bf9822cb88f"
+},
+"45": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "054145d9a58e"
+},
+"47": {
+"ozut": "ce6d165fa0d8",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "ad65bb4a94a5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "83dba252850c",
+"sonuc": [
+{
+"hata": "ORA-20065: Araç aynı saatte iki seferde\nORA-06512: konum \"OGREN.TRG_SEFER_CAKISMA\",  satır 11\nORA-04088: 'OGREN.TRG_SEFER_CAKISMA' tetikleyicisinin yürütülmesi sırasında hata"
+}
+]
+},
+"9": {
+"ozut": "07931639d216",
+"sonuc": [
+{
+"adet": 1
+}
+]
+}
+}

@@ -309,6 +309,40 @@
      "ad": "Bitirme projesi"
     }
    ]
+  },
+  {
+   "ad": "İleri konular",
+   "ozet": "Her gün gerekmeyen, ama karşına çıkınca ne olduğunu bilmek isteyeceğin araçlar.",
+   "konular": [
+    {
+     "no": 63,
+     "ad": "Yaklaşık ve hazır cevaplar"
+    },
+    {
+     "no": 64,
+     "ad": "MODEL: satırlar arasında formül"
+    },
+    {
+     "no": 65,
+     "ad": "Tablolar arası kural: assertion"
+    },
+    {
+     "no": 66,
+     "ad": "Kuyruklar"
+    },
+    {
+     "no": 67,
+     "ad": "Çalışan sistemi durdurmadan değiştirmek"
+    },
+    {
+     "no": 68,
+     "ad": "Şemayı sürümlemek: Liquibase ve Flyway"
+    },
+    {
+     "no": 69,
+     "ad": "APEX: veritabanından web uygulaması"
+    }
+   ]
   }
  ]
 }

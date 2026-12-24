@@ -1,0 +1,523 @@
+{
+"1": {
+"ozut": "842313eb83a9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "1a988837c7d3",
+"sonuc": [
+{
+"kolon": [
+"TAM",
+"TAHMIN",
+"MUSTERI_TAM",
+"MUSTERI_TAHMIN"
+],
+"satir": [
+[
+"200000",
+"198713",
+"5000",
+"4835"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"13": {
+"ozut": "3f9bd558afdf",
+"sonuc": [
+{
+"kolon": [
+"TAM"
+],
+"satir": [
+[
+"200000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "da60cf8e96a9",
+"sonuc": [
+{
+"kolon": [
+"TAHMIN"
+],
+"satir": [
+[
+"198713"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "c15adb58be9b",
+"sonuc": [
+{
+"kolon": [
+"SORGU",
+"BELLEK_KB"
+],
+"satir": [
+[
+"tam",
+"11821"
+],
+[
+"tahmin",
+"0"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"17": {
+"ozut": "7a2a109c43f1",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "ed8a2a03718e",
+"sonuc": [
+{
+"kolon": [
+"YIL",
+"AYLARI_TOPLAYINCA",
+"FARKLI_MUSTERI"
+],
+"satir": [
+[
+"2021",
+"28731",
+"4835"
+],
+[
+"2022",
+"28727",
+"4835"
+],
+[
+"2023",
+"28787",
+"4835"
+],
+[
+"2024",
+"28603",
+"4828"
+],
+[
+"2025",
+"28378",
+"4828"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"20": {
+"ozut": "4a03aa2f8421",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"TESLIM",
+"195800"
+],
+[
+"IADE",
+"4000"
+],
+[
+"KAYIP",
+"200"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"21": {
+"ozut": "b80450fde93b",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"TESLIM",
+"195800"
+],
+[
+"IADE",
+"4000"
+],
+[
+"KAYIP",
+"200"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"22": {
+"ozut": "0f9d03a38d01",
+"sonuc": [
+{
+"kolon": [
+"PLAN_TABLE_OUTPUT"
+],
+"satir": [
+[
+"SQL_ID  16141c83fdmnm, child number 0"
+],
+[
+"-------------------------------------"
+],
+[
+"SELECT /*+ RESULT_CACHE GATHER_PLAN_STATISTICS */ durum, COUNT(*) AS "
+],
+[
+"adet FROM   arsiv GROUP  BY durum ORDER  BY adet DESC"
+],
+[
+" "
+],
+[
+"Plan hash value: 2566535984"
+],
+[
+" "
+],
+[
+"------------------------------------------------------------------------------------------------------------------------------"
+],
+[
+"| Id  | Operation            | Name                       | Starts | E-Rows | A-Rows |   A-Time   |  OMem |  1Mem | Used-Mem |"
+],
+[
+"------------------------------------------------------------------------------------------------------------------------------"
+],
+[
+"|   0 | SELECT STATEMENT     |                            |      1 |        |      3 |00:00:00.01 |       |       |          |"
+],
+[
+"|   1 |  RESULT CACHE        | 5d0xs05uzz0qx5rc06tdrsb84b |      1 |      3 |      3 |00:00:00.01 | 65536 |  1024 |          |"
+],
+[
+"|   2 |   SORT ORDER BY      |                            |      0 |      3 |      0 |00:00:00.01 |  2048 |  2048 | 2048  (0)|"
+],
+[
+"|   3 |    HASH GROUP BY     |                            |      0 |      3 |      0 |00:00:00.01 |  1452K|  1452K|          |"
+],
+[
+"|   4 |     TABLE ACCESS FULL| ARSIV                      |      0 |    200K|      0 |00:00:00.01 |       |       |          |"
+],
+[
+"------------------------------------------------------------------------------------------------------------------------------"
+],
+[
+" "
+],
+[
+"Result Cache Information (identified by operation id):"
+],
+[
+"------------------------------------------------------"
+],
+[
+" "
+],
+[
+"   1 - "
+],
+[
+" "
+]
+],
+"tip": [
+"m"
+],
+"toplam": 22
+}
+]
+},
+"24": {
+"ozut": "a093df706ecc",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"ozut": "17ad91e93e35",
+"sonuc": [
+{
+"kolon": [
+"DURUM",
+"ADET"
+],
+"satir": [
+[
+"TESLIM",
+"195799"
+],
+[
+"IADE",
+"4000"
+],
+[
+"KAYIP",
+"201"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"27": {
+"ozut": "91fdabb473f3",
+"sonuc": [
+{
+"kolon": [
+"STATUS",
+"KAC_KEZ_KULLANILDI",
+"ROW_COUNT"
+],
+"satir": [
+[
+"Published",
+"0",
+"3"
+],
+[
+"Invalid",
+"1",
+"3"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"3": {
+"ozut": "5a268c2371a3",
+"sonuc": [
+{
+"kolon": [
+"OKUNAN",
+"ORTALAMA_UCRET",
+"IADE_YUZDESI"
+],
+"satir": [
+[
+"2018",
+"195,6",
+"1,93"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"31": {
+"ozut": "fec43aea5ce6",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"32": {
+"ozut": "65cec35c81f4",
+"sonuc": [
+{
+"cikti": [
+"10 aynı çağrı : ,2 saniye",
+"1 farklı çağrı: ,2 saniye"
+],
+"tamam": true
+}
+]
+},
+"34": {
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "2ec390c7316a",
+"sonuc": {
+"kolon": [
+"SUBE_ID",
+"MUSTERI"
+],
+"satir": [
+[
+"4",
+"4835"
+],
+[
+"5",
+"4835"
+],
+[
+"6",
+"4822"
+],
+[
+"7",
+"4832"
+],
+[
+"8",
+"4832"
+],
+[
+"9",
+"4825"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+},
+"35": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "eb17e84fdcdb"
+},
+"36": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "a41c15cab25c",
+"sonuc": {
+"kolon": [
+"MUSTERI"
+],
+"satir": [
+[
+"4835"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+},
+"5": {
+"ozut": "65687d64eb53",
+"sonuc": [
+{
+"kolon": [
+"OKUNAN",
+"ORTALAMA_UCRET",
+"IADE_YUZDESI"
+],
+"satir": [
+[
+"200000",
+"194,9",
+"2"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "edb2106b6077",
+"sonuc": [
+{
+"kolon": [
+"OKUNAN"
+],
+"satir": [
+[
+"2014"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+}
+}

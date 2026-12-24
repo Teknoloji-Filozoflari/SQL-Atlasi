@@ -974,11 +974,13 @@ gecikme-tazminati/
   geri_al.sql          hepsini kaldıran betik
 ```
 
-View, paket ve trigger `CREATE OR REPLACE` ile yazıldığı için dosyayı değiştirip yeniden çalıştırabilirsin. Tablolar öyle değil: içinde veri var. Tablodaki her değişiklik kendi dosyasını ister (`08_tazminat_aciklama_sutunu.sql`), eskisine dokunulmaz.
+View, paket ve trigger `CREATE OR REPLACE` ile yazıldığı için dosyayı değiştirip yeniden çalıştırabilirsin. Tablolar öyle değil: içinde veri var. Tablodaki her değişiklik kendi dosyasını ister (`08_tazminat_aciklama_sutunu.sql`), eskisine dokunulmaz. Hangi dosyanın hangi veritabanında çalıştığını senin yerine takip eden araçlar da var, [[68]]. bölümde.
 
 ## Buradan sonra
 
-Kendin büyütmek istersen, zorluk sırasıyla:
+Atlasın son kısmı, **İleri konular** ([[63]] ve sonrası), her gün gerekmeyen ama karşına çıkınca tanımak isteyeceğin konulardan oluşuyor. Sırayla okuman gerekmez.
+
+Bu projeyi kendin büyütmek istersen, zorluk sırasıyla:
 
 1. **Ekran:** [[61]]. bölümdeki programlardan birini al, takip numarası sorsun, tazminatı ve durumunu göstersin.
 2. **Belge:** Bir müşterinin bütün tazminatlarını tek JSON olarak veren fonksiyon yaz ([[22]]. bölüm).

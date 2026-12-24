@@ -1,0 +1,213 @@
+{
+"1": {
+"ozut": "6cb2ef18be8c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "d370b70c2561",
+"sonuc": [
+{
+"kolon": [
+"SURUM",
+"AD",
+"OZET"
+],
+"satir": [
+[
+"1",
+"kampanya tablosu",
+"EAF606D3"
+],
+[
+"2",
+"indirim yüzdesi",
+"2D9172DC"
+],
+[
+"3",
+"bitiş tarihi",
+"CDA0F411"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"13": {
+"ozut": "f418f3e8fdf1",
+"sonuc": [
+{
+"hata": "ORA-01430: eklenen sütun zaten tabloda mevcut\nORA-06512: konum  satır 3"
+}
+]
+},
+"14": {
+"ozut": "73b26e1b67cf",
+"sonuc": [
+{
+"kolon": [
+"COLUMN_NAME"
+],
+"satir": [
+[
+"KAMPANYA_ID"
+],
+[
+"AD"
+],
+[
+"YUZDE"
+],
+[
+"BITIS"
+],
+[
+"SEHIR"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 5
+}
+]
+},
+"26": {
+"ozut": "c74304172ba8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"27": {
+"ozut": "b9d8c719676b",
+"sonuc": [
+{
+"kolon": [
+"KOMUT"
+],
+"satir": [
+[
+"\n  CREATE TABLE \"KAMPANYA\" \n   (\t\"KAMPANYA_ID\" NUMBER, \n\t\"AD\" VARCHAR2(60) NOT NULL ENABLE, \n\t\"YUZDE\" NUMBER(2,0) DEFAULT 0 NOT NULL ENABLE, \n\t\"BITIS\" DATE, \n\t\"SEHIR\" VARCHAR2(30), \n\t PRIMARY KEY (\"KAMPANYA_ID\")\n  USING INDEX  ENABLE\n   ) ;"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"28": {
+"ozut": "96278a46675a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "c34448b0e3c4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"30": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "0d9193d66507",
+"sonuc": {
+"kolon": [
+"SURUM",
+"DURUM"
+],
+"satir": [
+[
+"1",
+"TAMAM"
+],
+[
+"2",
+"DEGISMIS"
+],
+[
+"3",
+"BEKLIYOR"
+],
+[
+"4",
+"DOSYASI YOK"
+],
+[
+"5",
+"BEKLIYOR"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+}
+},
+"31": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "9a0603617cca"
+},
+"5": {
+"ozut": "e965b1cb7eae",
+"sonuc": [
+{
+"cikti": [
+"1 uygulandı: kampanya tablosu",
+"2 uygulandı: indirim yüzdesi"
+],
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "7f71948d8834",
+"sonuc": [
+{
+"cikti": [
+"1 zaten var, geçildi",
+"2 zaten var, geçildi",
+"3 uygulandı: bitiş tarihi"
+],
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "22f42fc6c0cb",
+"sonuc": [
+{
+"hata": "ORA-20080: 2 uygulandıktan sonra dosyası değişmiş\nORA-06512: konum \"OGREN.UYGULA\",  satır 12\nORA-06512: konum  satır 2"
+}
+]
+}
+}

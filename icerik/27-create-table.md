@@ -135,6 +135,8 @@ COMMIT;
 > [!dikkat] CHECK ve NULL
 > `CHECK (kapasite > 0)`, `kapasite` `NULL` ise satırı **kabul eder**. Koşul "yanlış" değil "bilinmiyor" çıkar ve kısıt yalnızca yanlışa itiraz eder. Boş olmasın istiyorsan ayrıca `NOT NULL` yaz.
 
+`CHECK` yalnızca yazılan satırı görür. "Bir kuryenin aynı anda tek açık vardiyası olsun" gibi birden çok satıra ya da tabloya bakan kurallar [[65]]. bölümde.
+
 ## Sorgudan tablo: CTAS
 
 ```sql

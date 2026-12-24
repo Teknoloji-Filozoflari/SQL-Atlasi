@@ -76,7 +76,7 @@ ALTER TABLE koli_tipi DROP COLUMN fiyat;
 ```
 
 > [!dikkat] Büyük tabloda DROP COLUMN
-> Oracle her satırı tek tek yeniden yazar, milyonlarca satırda dakikalar sürer ve tablo kilitli kalır. Orada `SET UNUSED COLUMN` kullanılır: sütun anında görünmez olur, asıl temizlik sakin bir saatte `DROP UNUSED COLUMNS` ile yapılır.
+> Oracle her satırı tek tek yeniden yazar, milyonlarca satırda dakikalar sürer ve tablo kilitli kalır. Orada `SET UNUSED COLUMN` kullanılır: sütun anında görünmez olur, asıl temizlik sakin bir saatte `DROP UNUSED COLUMNS` ile yapılır. Herkes çalışırken tablo değiştirmenin bütün yolları [[67]]. bölümde.
 
 ## Hesaplanan sütun
 

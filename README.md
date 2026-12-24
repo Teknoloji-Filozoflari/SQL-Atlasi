@@ -43,6 +43,7 @@ Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanı
 | **Performans** | 45. Index: aradığını taramadan bulmak<br>46. Çalışma planını okumak<br>47. İstatistik, bind değişkeni ve hint<br>48. Partition: büyük tabloyu bölmek<br>49. Yavaş sorguyu bulmak |
 | **Yönetim ve güvenlik** | 50. Oracle'ın içi: bellek, süreçler ve dosyalar<br>51. Kullanıcı, yetki, rol ve profil<br>52. Tablespace, segment ve disk alanı<br>53. Yedek, geri dönüş ve flashback<br>54. Veri taşımak: Data Pump, SQL*Loader, external table<br>55. Güvenlik: satır gizleme, maskeleme ve denetim<br>56. Büyük kurulumlar: RAC, Data Guard ve ötesi |
 | **Yeni alanlar ve uygulama** | 57. JSON duality view: tablo ve belge aynı anda<br>58. Vektör arama<br>59. Graf sorguları<br>60. Metin arama ve konum verisi<br>61. Uygulamadan bağlanmak: .NET, Java, Python<br>62. Bitirme projesi |
+| **İleri konular** | 63. Yaklaşık ve hazır cevaplar<br>64. MODEL: satırlar arasında formül<br>65. Tablolar arası kural: assertion<br>66. Kuyruklar<br>67. Çalışan sistemi durdurmadan değiştirmek<br>68. Şemayı sürümlemek: Liquibase ve Flyway<br>69. APEX: veritabanından web uygulaması |
 <!-- /bölümler -->
 
 Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin. En sık takılacağın farklar ve eskisinde ne yazacağın 0. bölümün sonundaki tabloda.
@@ -51,7 +52,7 @@ Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen ö
 
 - Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
 - Docker kurulumu baştan sona denendi. Yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
-- Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58). Çoğu birden fazla sunucu ya da ayrı bir dosya ister.
+- Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
 - Windows'a doğrudan Oracle kurma ve DBeaver adımları belgelerden yazıldı, bizde denenmedi. Bir adım sende farklıysa konu açıp haber ver.
 
 ## Katkı

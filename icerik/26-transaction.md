@@ -53,7 +53,7 @@ WHERE  hizmet = 'STANDART' AND desi_alt = 0
 FOR UPDATE NOWAIT;
 ```
 
-`FOR UPDATE` "bu satırı değiştireceğim, bana kilitle" demek. `NOWAIT` "kilitliyse bekletme, hata ver". `NOWAIT` yazmasaydı iş arkadaşının ekranı sen bitirene kadar donardı. İki seçenek daha var: `WAIT 5` en çok beş saniye bekler, `SKIP LOCKED` kilitli satırları atlayıp kalanları verir.
+`FOR UPDATE` "bu satırı değiştireceğim, bana kilitle" demek. `NOWAIT` "kilitliyse bekletme, hata ver". `NOWAIT` yazmasaydı iş arkadaşının ekranı sen bitirene kadar donardı. İki seçenek daha var: `WAIT 5` en çok beş saniye bekler, `SKIP LOCKED` kilitli satırları atlayıp kalanları verir. Birden çok programın aynı işi paylaşması bununla olur ([[66]]. bölüm).
 
 Kilit yalnızca o satırdadır. Aynı tablonun başka satırına dokunmak serbest:
 

@@ -350,7 +350,7 @@
 "ozut": "7a9ff51f77f6",
 "sonuc": [
 {
-"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TX\", Adı: \"Transaction\", Açıklama: \"Lock held by a transaction to allow other transactions to wait for it\") elde edilemedi. Kilitlenen kaynak 131082 (\"usn<<16 | slot\") ve 1623 (\"sequence\") ile belirlenebilir.\nORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 2.10.1623 tarafından tutuluyor"
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TX\", Adı: \"Transaction\", Açıklama: \"Lock held by a transaction to allow other transactions to wait for it\") elde edilemedi. Kilitlenen kaynak 327683 (\"usn<<16 | slot\") ve 1563 (\"sequence\") ile belirlenebilir.\nORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 5.3.1563 tarafından tutuluyor"
 }
 ]
 },

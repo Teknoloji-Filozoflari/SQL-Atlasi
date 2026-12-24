@@ -229,7 +229,7 @@ ROLLBACK;
 > [!dikkat] Görünmeyen kod
 > Biri `UPDATE` yazar, arkada altı trigger çalışır, üçü başka tabloları günceller, onların da trigger'ı vardır. "Bu değer nereden değişti?" sorusunun cevabı saatler sürer. Trigger güçlüdür ama **görünmezdir**.
 
-- Kural sütun kuralıyla ([[27]]. bölüm) yazılabiliyorsa trigger yazma. `CHECK`, `NOT NULL`, foreign key daha hızlı ve açıktır.
+- Kural sütun kuralıyla ([[27]]. bölüm) yazılabiliyorsa trigger yazma. `CHECK`, `NOT NULL`, foreign key daha hızlı ve açıktır. İki tabloya birden bakan kuralda ise trigger, aynı anda yazan iki kişiyi kaçırabilir. Doğru yolları [[65]]. bölümde.
 - Numara vermek için `IDENTITY` var, trigger gerekmez.
 - İş kuralını prosedüre koy. Trigger'ı iz tutmaya ve asla atlanmaması gereken kontrollere sakla.
 - Trigger satır başına çalışır. Milyon satırlık toplu yükleme, trigger yüzünden dakikalar yerine saatler sürebilir.

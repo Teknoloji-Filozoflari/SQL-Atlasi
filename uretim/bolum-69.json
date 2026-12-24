@@ -1,0 +1,110 @@
+{
+"11": {
+"ozut": "ac4c490cd93a",
+"sonuc": [
+{
+"cikti": [
+"Ekranda hata: Bu takip numarasıyla kargo yok.",
+"Şikâyet açıldı.",
+"Ekranda hata: Bu kargonun zaten açık bir şikâyeti var."
+],
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "b3e286be2de1",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "b59e2658d66f"
+},
+"18": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "6bb49f1d8a50"
+},
+"3": {
+"ozut": "54554554fd74",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"SIKAYET_ID",
+"TAKIP_NO",
+"MUSTERI",
+"SEHIR",
+"KONU",
+"ACILIS"
+],
+"satir": [
+[
+"3",
+"LK2600825",
+"Halil Sezer",
+"Bursa",
+"Hasar",
+"2026-01-25"
+],
+[
+"8",
+"LK2601528",
+"Defne Kitabevi",
+"İstanbul",
+"Kurye davranışı",
+"2026-02-24"
+],
+[
+"9",
+"LK2602046",
+"Karadeniz Fındık Evi",
+"İstanbul",
+"Gecikme",
+"2026-03-18"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"5": {
+"calismadi": true,
+"ozut": "a6abdd6d1033"
+},
+"7": {
+"ozut": "e74c2940cd47",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "a7f37b16c247",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

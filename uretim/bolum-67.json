@@ -1,0 +1,483 @@
+{
+"1": {
+"ozut": "e701ab59ae13",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "00140de50fba",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "7b42bface42d",
+"sonuc": [
+{
+"cikti": [
+"ADD ... DEFAULT         20 ms",
+"ADD                     10 ms",
+"UPDATE                  700 ms"
+],
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "69f2b4fe1564",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "7d9da804bab5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "e512519ccb31",
+"sonuc": [
+{
+"cikti": [
+"11 turda bitti"
+],
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "9c6297a13f93",
+"sonuc": [
+{
+"kolon": [
+"TOPLAM",
+"BOS_KALAN",
+"TUTMAYAN"
+],
+"satir": [
+[
+"104000",
+"0",
+"0"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"22": {
+"ozut": "e15bbee0742c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"24": {
+"ozut": "2151a366d672",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "e4a46cea98cd",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 5000
+},
+{
+"tamam": true
+}
+]
+},
+"29": {
+"ozut": "552c15e0eead",
+"sonuc": [
+{
+"hata": "ORA-01439: veri tipini değiştirmek için değişecek sütunun boş olması gerekir"
+}
+]
+},
+"3": {
+"ozut": "2fb28b0431eb",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"31": {
+"ozut": "2b053249f275",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "fd1ddf289468",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"35": {
+"ozut": "379bb7edfbff",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"36": {
+"ozut": "cb10c407bb5d",
+"sonuc": [
+{
+"cikti": [
+"Taşınamayan: 0"
+],
+"tamam": true
+}
+]
+},
+"37": {
+"ozut": "48fc8aac708e",
+"sonuc": [
+{
+"kolon": [
+"COLUMN_NAME",
+"DATA_TYPE"
+],
+"satir": [
+[
+"IRSALIYE_ID",
+"NUMBER"
+],
+[
+"TUTAR",
+"NUMBER"
+],
+[
+"TARIH",
+"DATE"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 3
+},
+{
+"kolon": [
+"SATIR",
+"TOPLAM",
+"SON"
+],
+"satir": [
+[
+"5001",
+"125027577,25",
+"9001"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"39": {
+"ozut": "0d4f1b07c260",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"41": {
+"ozut": "9a27f4f77f1a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"43": {
+"ozut": "4cf4d64adc96",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"44": {
+"ozut": "aabdc4f8e9af",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"46": {
+"ozut": "2e03ab881970",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"47": {
+"ozut": "1d7cc3711278",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"48": {
+"ozut": "96aaeaabcda6",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "105bca4add0d",
+"sonuc": [
+{
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 96481 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
+}
+]
+},
+"50": {
+"ozut": "e42a3788efa2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"MUSTERI_ID",
+"AD_SOYAD",
+"SELAM"
+],
+"satir": [
+[
+"1",
+"Ayşe Kaya",
+"Merhaba Ayşe Kaya"
+],
+[
+"2",
+"Can Demir",
+"Merhaba Can Demir"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"51": {
+"ozut": "697f9ec1e2c4",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"MUSTERI_ID",
+"AD",
+"SOYAD",
+"SELAM"
+],
+"satir": [
+[
+"1",
+"Ayşe",
+"Kaya",
+"Merhaba Ayşe"
+],
+[
+"2",
+"Can",
+"Demir",
+"Merhaba Can"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"53": {
+"ozut": "2fe38a6ede1d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"55": {
+"ozut": "755a3c8950b4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"56": {
+"ozut": "b4815b6c79c2",
+"sonuc": [
+{
+"kolon": [
+"SONUC"
+],
+"satir": [
+[
+"yeni yol: 10"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"57": {
+"ozut": "7c6f2231f697",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"59": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "a9705cb5f610"
+},
+"6": {
+"ozut": "2aa81708cb3b",
+"sonuc": [
+{
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TM\", Adı: \"DML\", Açıklama: \"Synchronizes accesses to an object\") elde edilemedi. Kilitlenen kaynak 96481 (\"Table\") ve 0 (\"operation\") ile belirlenebilir."
+}
+]
+},
+"60": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "dc1298cae21e"
+},
+"8": {
+"ozut": "672b30eb7023",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "5ecd99737021",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

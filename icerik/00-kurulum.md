@@ -176,7 +176,7 @@ Bu bölümü şimdi okuman gerekmez, bir sorgu iş yerinde hata verince dön bak
 SELECT banner_full FROM v$version;
 ```
 
-Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün senin `ogren` bağlantında çalışan sorguları 21c ve 18c'de de denendi, 19c için Oracle'ın belgesine bakıldı. En sık şunlara takılırsın, daha seyrek olanların kendi bölümünde yanında sürümü yazar:
+Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün ve son yedi bölümün senin `ogren` bağlantında çalışan sorguları 21c ve 18c'de de denendi, 19c için Oracle'ın belgesine bakıldı. En sık şunlara takılırsın, daha seyrek olanların kendi bölümünde yanında sürümü yazar:
 
 | Burada gördüğün | Sürüm | Eskisinde ne yazarsın |
 |---|---|---|
@@ -193,5 +193,8 @@ Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün
 | `EXCEPT`, `EXCEPT ALL` | {21c+} | `MINUS` |
 | `JSON` veri tipi | {21c+} | `CLOB` ve `CHECK (belge IS JSON)` |
 | PL/SQL'de `FOR i IN 0 .. 20 BY 5` | {21c+} | Döngünün içinde çarp ya da `WHILE` |
+| `FETCH FIRST` ile `FOR UPDATE SKIP LOCKED` yan yana | {26ai+} | Cursor'dan istediğin kadar satır al, [[66]]. bölüm |
+| `CREATE ASSERTION` | {26ai+} | Üst satırı kilitleyen prosedür, [[65]]. bölüm |
+| Mesajı `JSON` olan TxEventQ kuyruğu | {21c+} | Kendi kuyruk tablon, [[66]]. bölüm |
 
 57, 58 ve 59. bölümlerin konusu (duality view, vektör arama, graf sorgusu) baştan sona {23ai+} ister.

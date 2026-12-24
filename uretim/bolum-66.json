@@ -1,0 +1,402 @@
+{
+"10": {
+"ozut": "29aea583eed4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "458bfc18c9bc",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID"
+],
+"satir": [
+[
+"1"
+],
+[
+"2"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 2
+}
+]
+},
+"13": {
+"ozut": "28e68961b7a8",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID"
+],
+"satir": [],
+"tip": [
+"s"
+],
+"toplam": 0
+}
+]
+},
+"15": {
+"ozut": "42561760ce7e",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID"
+],
+"satir": [
+[
+"3"
+],
+[
+"4"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 2
+}
+]
+},
+"17": {
+"ozut": "7ff48c257871",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "29aea583eed4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "cf3f9030548c",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "d580417f4523",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"22": {
+"ozut": "90ef9b461210",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID",
+"DURUM",
+"DENEME"
+],
+"satir": [
+[
+"1",
+"GITTI",
+"0"
+],
+[
+"2",
+"GITTI",
+"0"
+],
+[
+"3",
+"GITTI",
+"0"
+],
+[
+"4",
+"GITTI",
+"0"
+],
+[
+"5",
+"HATALI",
+"3"
+],
+[
+"6",
+"GITTI",
+"0"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"26": {
+"ozut": "5a373e4e30b3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "6a1b1264bf00",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "da0314ff812e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 6
+},
+{
+"tamam": true
+}
+]
+},
+"30": {
+"ozut": "cf90dca9ab85",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"32": {
+"ozut": "ae4591370b67",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "da6aed79f98b",
+"sonuc": [
+{
+"cikti": [
+"Kuyruk boş"
+],
+"tamam": true
+}
+]
+},
+"35": {
+"ozut": "121a4951cfc1",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"36": {
+"ozut": "9e12abddcca7",
+"sonuc": [
+{
+"cikti": [
+"{\"telefon\":\"0532 000 10 01\",\"metin\":\"Kargon yola çıktı\"}, önceki deneme: 0"
+],
+"tamam": true
+}
+]
+},
+"38": {
+"ozut": "ad688d4d625f",
+"sonuc": [
+{
+"cikti": [
+"{\"telefon\":\"0532 000 10 01\",\"metin\":\"Kargon yola çıktı\"}, önceki deneme: 1",
+"Kuyruk boş"
+],
+"tamam": true
+}
+]
+},
+"40": {
+"ozut": "62378991703d",
+"sonuc": [
+{
+"kolon": [
+"MSG_STATE",
+"RETRY_COUNT",
+"TELEFON"
+],
+"satir": [
+[
+"RETRYEXPIRED",
+"2",
+"0532 000 10 01"
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"42": {
+"ozut": "0afe6260ee86",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"43": {
+"ozut": "06906b1f1f51",
+"sonuc": [
+{
+"cikti": [
+"{\"telefon\":\"0532 000 10 02\",\"metin\":\"Bizi puanla\"}, önceki deneme: 0",
+"Bekledi: 3 saniye"
+],
+"tamam": true
+}
+]
+},
+"45": {
+"ozut": "4fd3734751af",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"46": {
+"ozut": "07526f7054b9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"47": {
+"ozut": "5f2e6387e3ec",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"49": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "f801ead1569f"
+},
+"5": {
+"ozut": "ad50db40f8e4",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID",
+"TELEFON"
+],
+"satir": [
+[
+"1",
+"5340000010"
+],
+[
+"2",
+"0216 000 00 01"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"50": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "a9454be317d9"
+},
+"7": {
+"ozut": "6c280ec6c109",
+"sonuc": [
+{
+"kolon": [
+"SMS_ID",
+"TELEFON"
+],
+"satir": [
+[
+"3",
+"(0322) 000 00 03"
+],
+[
+"4",
+"03120000004"
+],
+[
+"5",
+"03120000004"
+],
+[
+"6",
+"+90 533 000 0009"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"9": {
+"ozut": "7ff48c257871",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}
