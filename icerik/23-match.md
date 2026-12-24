@@ -128,7 +128,8 @@ ORDER  BY kargo DESC, gonderen_id;
 
 ```alistirma 23.1 Artışlar, bütün müşteriler
 Bütün müşterilerde ücreti en az iki kere **üst üste** artan kargo dizilerini bul. Sütunlar: `gonderen_id`, `ilk_ucret`, `son_ucret`.
-ipucu: Yukarıdaki sorguya `PARTITION BY gonderen_id` ekle, `WHERE`'i kaldır.
+ipucu: Bölümde tek müşteri için yazdığımız sorguyu al. Her müşteriyi kendi içinde ayrı bir sıra yap.
+ipucu: `PARTITION BY gonderen_id` ekle, `WHERE`'i kaldır, `PATTERN (basla artis{2,})` kalsın.
 cozum:
 SELECT gonderen_id, ilk_ucret, son_ucret
 FROM  (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi)
@@ -146,6 +147,7 @@ SELECT gonderen_id, ilk_ucret, son_ucret FROM (SELECT gonderen_id, kabul_tarihi,
 
 ```alistirma 23.2 Varış şubesinde takılanlar
 `hareket` tablosunda, `VARIS`'tan hemen sonraki hareketi `DAGITIM` olan ve arası **96 saatten uzun** süren kargoları bul. Sütunlar: `gonderi_id`, `geldi` (varış zamanı), `cikti` (dağıtım zamanı).
+ipucu: İki satırlık bir desen ara: önce varış, hemen ardından dağıtım. Süre koşulu ikinci satırın tanımına yazılır.
 ipucu: `PATTERN (v d)`. İki tarihin farkı gün verir, 96 saat 4 gündür: `d.zaman - v.zaman > 4`.
 cozum:
 SELECT gonderi_id, geldi, cikti
@@ -157,8 +159,16 @@ MATCH_RECOGNIZE (
   PATTERN (v d)
   DEFINE v AS islem = 'VARIS',
          d AS islem = 'DAGITIM' AND d.zaman - v.zaman > 4);
+ek:
+hareket gonderi_id=9001 islem='VARIS' zaman=TIMESTAMP '2026-02-01 10:00:00'
+hareket gonderi_id=9001 islem='DAGITIM' zaman=TIMESTAMP '2026-02-05 10:00:00'
+hareket gonderi_id=9003 islem='VARIS' zaman=TIMESTAMP '2026-02-02 10:00:00'
+hareket gonderi_id=9003 islem='AKTARMA' zaman=TIMESTAMP '2026-02-05 10:00:00'
+hareket gonderi_id=9003 islem='DAGITIM' zaman=TIMESTAMP '2026-02-12 10:00:00'
 yanlis: Süre koşulu yok, bütün kargolar gelmiş.
 SELECT gonderi_id, geldi, cikti FROM hareket MATCH_RECOGNIZE (PARTITION BY gonderi_id ORDER BY zaman MEASURES v.zaman AS geldi, d.zaman AS cikti PATTERN (v d) DEFINE v AS islem = 'VARIS', d AS islem = 'DAGITIM')
 yanlis: 96 gün beklemişsin: tarih farkı **gün** verir, 96'yı 24'e böl.
 SELECT gonderi_id, geldi, cikti FROM hareket MATCH_RECOGNIZE (PARTITION BY gonderi_id ORDER BY zaman MEASURES v.zaman AS geldi, d.zaman AS cikti PATTERN (v d) DEFINE v AS islem = 'VARIS', d AS islem = 'DAGITIM' AND d.zaman - v.zaman > 96)
+dogru: LAG ile de çözülür.
+SELECT gonderi_id, geldi, cikti FROM (SELECT gonderi_id, islem, zaman AS cikti, LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman) AS geldi, LAG(islem) OVER (PARTITION BY gonderi_id ORDER BY zaman) AS once FROM hareket) WHERE islem = 'DAGITIM' AND once = 'VARIS' AND cikti - geldi > 4
 ```

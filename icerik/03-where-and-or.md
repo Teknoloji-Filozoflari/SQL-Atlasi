@@ -43,7 +43,7 @@ SELECT gonderi_id AS "_k", gonderi_id, desi, durum FROM gonderi WHERE gonderi_id
 | `LIKE 'A%'` | A ile başlayan. `%` ne olursa olsun, `_` tek karakter |
 | `IS NULL` | Boş olan ([[4]]. bölümün konusu) |
 
-Metinler tek tırnak içine yazılır ve büyük küçük harf farkeder: `'Teslim'` ile `'TESLIM'` aynı değildir. Tarih için `DATE '2026-03-01'` yaz.
+Metinler tek tırnak içine yazılır ve büyük küçük harf fark eder: `'Teslim'` ile `'TESLIM'` aynı değildir. Tarih için `DATE '2026-03-01'` yaz.
 
 ```sql satir=5
 SELECT ad, sehir
@@ -134,29 +134,52 @@ AND    ucret > 200;
 
 ```alistirma 3.1 Hafif ve pahalı
 Desisi en çok 5 olduğu halde ücreti 200'den fazla olan kargoların `takip_no`, `hizmet`, `desi`, `ucret` değerlerini getir.
-ipucu: "En çok 5" demek `<= 5` demek. İki koşul `AND` ile bağlanır.
+ipucu: "En çok 5" 5'i de içerir. "200'den fazla" ise 200'ü içermez. İkisi birden isteniyor.
+ipucu: `desi <= 5`, ardından `AND`
 cozum:
 SELECT takip_no, hizmet, desi, ucret
 FROM   gonderi
 WHERE  desi <= 5
 AND    ucret > 200;
+ek:
+gonderi desi=5 ucret=250
+gonderi desi=4 ucret=200.5
 yanlis: OR kullanmışsın: hafif olanların hepsi ile pahalı olanların hepsi gelmiş. İkisi birden isteniyor, AND yaz.
 SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi <= 5 OR ucret > 200
+yanlis: Desisi tam 5 olanlar eksik. "En çok 5" 5'i de içerir, `<=` yaz.
+SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi < 5 AND ucret > 200
+yanlis: Ücreti tam 200 olanlar da gelmiş. "200'den fazla" 200'ü içermez, `>` yaz.
+SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi <= 5 AND ucret >= 200
+dogru: Koşulların sırası fark etmez.
+SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE ucret > 200 AND NOT desi > 5
 ```
 
 ```alistirma 3.2 Ocak ayının kargoları
 Kabul tarihi 2026 Ocak ayında olan kargoların `gonderi_id` ve `kabul_tarihi` değerlerini getir. `kabul_tarihi` içinde saat de var.
-ipucu: Ayın sonunu `BETWEEN` ile yakalamaya çalışma. `>= DATE '2026-01-01' AND < DATE '2026-02-01'` hiçbir saati kaçırmaz.
+ipucu: Ayın sonunu `BETWEEN` ile yakalamaya çalışma. Ayın ilk günü dahil, sonraki ayın ilk günü hariç diye düşün.
+ipucu: `kabul_tarihi >= DATE '2026-01-01'` ve `kabul_tarihi <  DATE '2026-02-01'`
 cozum:
 SELECT gonderi_id, kabul_tarihi
 FROM   gonderi
 WHERE  kabul_tarihi >= DATE '2026-01-01'
 AND    kabul_tarihi <  DATE '2026-02-01';
+ek:
+gonderi kabul_tarihi=DATE '2026-01-01' soz_tarihi=DATE '2026-01-04'
+gonderi kabul_tarihi=TIMESTAMP '2025-01-15 10:00:00' soz_tarihi=DATE '2025-01-18'
+yanlis: 31 Ocak gününün kargoları eksik. `DATE '2026-01-31'` o günün gece yarısıdır, gündüz kabul edilenler ondan sonradır.
+SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE kabul_tarihi BETWEEN DATE '2026-01-01' AND DATE '2026-01-31'
+yanlis: 1 Şubat'ın gece yarısında kabul edilen kargo da gelmiş. Üst sınır dışarıda kalmalı, `<` yaz.
+SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE kabul_tarihi BETWEEN DATE '2026-01-01' AND DATE '2026-02-01'
+yanlis: 2026 dışındaki Ocak ayları da gelir. Yılı da süzmelisin.
+SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE EXTRACT(MONTH FROM kabul_tarihi) = 1
+dogru: Ayı başına yuvarlayıp karşılaştırmak.
+SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE TRUNC(kabul_tarihi, 'MM') = DATE '2026-01-01'
 ```
 
 ```alistirma 3.3 Parantez şart
 Çıkış ya da varış şubesi 9 olan ve **teslim edilmemiş** kargoların `gonderi_id`, `cikis_sube_id`, `varis_sube_id`, `durum` değerlerini getir. İade de "teslim edilmemiş" sayılır.
-ipucu: `(cikis_sube_id = 9 OR varis_sube_id = 9) AND durum <> 'TESLIM'`
+ipucu: `AND`, `OR`'dan önce çalışır. Şubeyle ilgili iki koşulu paranteze al.
+ipucu: `(cikis_sube_id = 9 OR varis_sube_id = 9)`
 cozum:
 SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum
 FROM   gonderi
@@ -166,28 +189,42 @@ yanlis: Teslim edilmiş kargolar da gelmiş. AND, OR'dan önce çalışır; OR'l
 SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum FROM gonderi WHERE cikis_sube_id = 9 OR varis_sube_id = 9 AND durum <> 'TESLIM'
 yanlis: Sadece çıkışı 9 olanlara bakmışsın, varışı 9 olanlar eksik.
 SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum FROM gonderi WHERE cikis_sube_id = 9 AND durum <> 'TESLIM'
+dogru: `IN` tersten de yazılır.
+SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum FROM gonderi WHERE 9 IN (cikis_sube_id, varis_sube_id) AND durum NOT IN ('TESLIM')
 ```
 
 ```alistirma 3.4 İki ayrı grup
-Şu iki gruptan birine giren kargoların `gonderi_id`, `hizmet`, `desi`, `durum` değerlerini getir: hizmeti `AYNI_GUN` olup ücreti 300'ün üstünde olanlar **ya da** hizmeti `STANDART` olup desisi 30'un üstünde olanlar.
+Şu iki gruptan birine giren kargoların `gonderi_id`, `hizmet`, `desi`, `durum` değerlerini getir: hizmeti `AYNI_GUN` olup ücreti 300'den fazla olanlar **ya da** hizmeti `STANDART` olup desisi 30'dan büyük olanlar.
 ipucu: Her grubu ayrı paranteze al, ortalarına `OR` koy.
 cozum:
 SELECT gonderi_id, hizmet, desi, durum
 FROM   gonderi
 WHERE  (hizmet = 'AYNI_GUN' AND ucret > 300)
 OR     (hizmet = 'STANDART' AND desi > 30);
+ek:
+gonderi hizmet='AYNI_GUN' ucret=300
+gonderi hizmet='AYNI_GUN' ucret=301
+gonderi hizmet='STANDART' desi=31
 yanlis: Hiç satır gelmez, çünkü bir kargo aynı anda iki hizmette olamaz. Grupların arasında OR olmalı.
 SELECT gonderi_id, hizmet, desi, durum FROM gonderi WHERE (hizmet = 'AYNI_GUN' AND ucret > 300) AND (hizmet = 'STANDART' AND desi > 30)
+yanlis: Ücreti tam 300 ya da desisi tam 30 olanlar da gelmiş. İkisi de sınırı içermiyor, `>` yaz.
+SELECT gonderi_id, hizmet, desi, durum FROM gonderi WHERE (hizmet = 'AYNI_GUN' AND ucret >= 300) OR (hizmet = 'STANDART' AND desi >= 30)
 ```
 
 ```alistirma 3.5 Adında ara
 Adının içinde `an` geçen **bireysel** müşterilerin `ad` ve `sehir` değerlerini getir (büyük küçük harfe bakmadan, yani `An` da olur).
-ipucu: `LOWER(ad) LIKE '%an%'` adı küçük harfe çevirip arar.
+ipucu: Adı önce küçük harfe çevir, sonra içinde ara. `%` her şeyin yerine geçer.
+ipucu: `LOWER(ad) LIKE '%an%'`
 cozum:
 SELECT ad, sehir
 FROM   musteri
 WHERE  tip = 'BIREYSEL'
 AND    LOWER(ad) LIKE '%an%';
+ek:
+musteri ad='Anıl Tezcan' sehir='Van'
+musteri ad='Anıl Kurt' sehir='Van'
 yanlis: Kurumsal müşteriler de gelmiş.
 SELECT ad, sehir FROM musteri WHERE LOWER(ad) LIKE '%an%'
+yanlis: Büyük harfle `An` diye başlayanlar eksik. Önce `LOWER` ile küçük harfe çevir.
+SELECT ad, sehir FROM musteri WHERE tip = 'BIREYSEL' AND ad LIKE '%an%'
 ```

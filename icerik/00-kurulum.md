@@ -66,8 +66,17 @@ DBeaver'ın menüleri İngilizce, Türkçe dil seçeneği yok. O yüzden düğme
 
 **Test Connection** düğmesine bas. DBeaver ilk seferde sürücü indirmek ister, **Download** de. **Connected** yazısını görünce **Finish** ile bitir.
 
-> [!dikkat] En sık hata: ORA-12514 ya da ORA-01017
-> `ORA-12514`: Database alanına `FREE` ya da `XE` yazılmış veya SID seçili kalmış. `FREEPDB1` ve **Service Name** olmalı. `ORA-01017`: kullanıcı adı ya da parola yanlış.
+Bağlanamıyorsan hatanın numarasına bak:
+
+| Hata | Nedeni |
+|---|---|
+| `ORA-12505` | **SID** seçili kalmış. **Service Name** seç |
+| `ORA-12514` | Database alanındaki ad yanlış, örneğin `XE` ya da `ORCL`. `FREEPDB1` yaz |
+| `ORA-01017` | Kullanıcı adı ya da parola yanlış. Parolandan eminsen Database alanına bak: orada `FREE` yazarken `ogren` ile bağlanınca da bu hata çıkar |
+| `ORA-12541` | O adreste Oracle yok. Kapalıdır ya da port yanlıştır |
+
+> [!dikkat] `FREE` değil `FREEPDB1`
+> `FREE` yazarsan `SYSTEM` yine bağlanır, hata da görmezsin. Ama başka bir yere, Oracle'ın kendi yönetim bölümüne girmiş olursun ve `ogren` kullanıcısı orada yoktur. İkisinin farkı [[50]]. bölümde.
 
 ## 4. Kullanıcıyı ve veriyi yükle
 
@@ -112,6 +121,8 @@ FROM   gonderi
 cozum:
 SELECT COUNT(*) AS adet
 FROM   gonderi;
+yanlis: Bu, kargoların kendisi. Kaç tane oldukları isteniyor, `COUNT(*)` yaz.
+SELECT * FROM gonderi
 ```
 
 Doğruysa `DOĞRU` yazar. Yanlışsa neyin farklı olduğunu söyler: fazla ya da eksik satır, yanlış sıra, eksik sütun. Tanıdığı bir hataysa nedenini de yazar. Örneğin şöyle:
@@ -126,11 +137,36 @@ FROM   odeme;
 SELECT * FROM kontrol('0.1');
 ```
 
+> [!dikkat] Cevabı kaydederken ORA-00998 çıkarsa
+> Bir hesaba ad vermemişsindir. `cevap` görünümünün her sütununun adı olmalı: `COUNT(*)` değil, `COUNT(*) AS adet`. Sorgu tek başına çalışır, hata yalnızca `CREATE OR REPLACE VIEW` ile kaydederken görünür. İki sütuna aynı adı verirsen de `ORA-00957` çıkar, birinin adını `AS` ile değiştir.
+
 Hangi bölümde kaç soru çözdüğünü görmek için:
 
 ```sql satir=3
 SELECT * FROM ilerleme;
 ```
+
+## Docker kullanmıyorsan
+
+Bunu da şimdi okuman gerekmez. 49. bölümden sonra birkaç yerde DBeaver'dan çıkıp Oracle'ın çalıştığı bilgisayarın komut satırına geçiyoruz. O örnekler Docker'daki Linux'a göre yazıldı. Oracle'ı Windows'a doğrudan kurduysan karşılıkları şöyle:
+
+| Bölümde yazan | Windows'ta |
+|---|---|
+| `docker exec -it sql-atlasi bash` | Başlat menüsünden **Komut İstemi**. `sqlplus`, `tkprof`, `sqlldr`, `expdp`, `impdp`, `rman`, `lsnrctl` orada adıyla çalışır |
+| `docker exec -it sql-atlasi sqlplus ...` | Baştaki üç kelimeyi at, `sqlplus` ile başla |
+| `sqlplus -s / as sysdba <<'SON'` | Önce `sqlplus / as sysdba`, sonra `SON` satırına kadar olanları elle yaz |
+| `/opt/oracle/oradata/takas` ve `/opt/oracle/oradata/yedek` | `C:\takas` ve `C:\yedek`. Klasörü `mkdir C:\takas` ile aç |
+| `/opt/oracle/oradata/FREE/FREEPDB1/...` | Veri dosyalarının klasörü. `SYSTEM` ile sor: `SELECT file_name FROM dba_data_files` |
+| `$ORACLE_BASE/diag/rdbms/free/FREE/trace` | Günlük klasörü. Sor: `SELECT value FROM v$diag_info WHERE name = 'Diag Trace'` |
+| `/tmp/ekran.txt` | `C:\takas\ekran.txt` |
+| `ls`, `cat`, `head`, `rm` | `dir`, `type`, `more`, `del`. Uzun dosyayı Not Defteri'nde aç |
+
+Program adı tanınmazsa Oracle'ın programlarının durduğu klasöre geç: `cd C:\app\KULLANICI\product\26ai\dbhomeFree\bin`. `KULLANICI`, kurulumu yapan Windows kullanıcısıdır.
+
+Linux'a RPM ile kurduysan klasörler Docker'dakiyle aynıdır, komut satırına `sudo su - oracle` ile geçersin.
+
+> [!bilgi] Bu tablo Windows'ta denenmedi
+> Klasör adları Oracle'ın kurulum belgesinden. Komutların hepsi Docker kurulumunda çalıştırıldı.
 
 ## İş yerindeki Oracle daha eskiyse
 
@@ -145,7 +181,7 @@ Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün
 | Burada gördüğün | Sürüm | Eskisinde ne yazarsın |
 |---|---|---|
 | `FROM` yazmadan `SELECT` | {23ai+} | Sonuna `FROM dual` |
-| `DROP TABLE IF EXISTS`, `CREATE TABLE IF NOT EXISTS` | {23ai+} | `IF EXISTS` olmadan. Tablo yoksa çıkan hatayı geç |
+| `DROP TABLE IF EXISTS`, `CREATE TABLE IF NOT EXISTS` | {23ai+}, 19c'de 19.28 ile | `IF EXISTS` olmadan. Tablo yoksa çıkan hatayı geç |
 | Tek `INSERT` ile çok satır | {23ai+} | Her satıra ayrı `INSERT` |
 | `GROUP BY ALL` ya da takma adla `GROUP BY` | {23ai+} | Sütunları, hesapları tek tek yaz |
 | `UPDATE ... FROM` | {23ai+} | `MERGE`, [[25]]. bölüm |

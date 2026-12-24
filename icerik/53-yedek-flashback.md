@@ -90,6 +90,9 @@ SELECT COUNT(*) AS satir, SUM(fiyat) AS toplam FROM fiyat_listesi;
 
 Bunun için tabloda `ENABLE ROW MOVEMENT` açık olmalı. Yer imi yerine `TO TIMESTAMP ...` da yazılır.
 
+> [!bilgi] Lisansına bak
+> `FLASHBACK TABLE` ile tabloyu geri sarmak ve birazdan göreceğin `FLASHBACK DATABASE` yalnızca Enterprise Edition'da vardır. Standard Edition'da elinde yukarıdaki `AS OF` sorgusu ve RMAN kalır.
+
 > [!dikkat] Undo sonsuz değildir
 > Eski haller bir süre sonra üzerine yazılır. `UNDO_RETENTION` varsayılanı 15 dakikadır, boş yer varsa daha uzun tutar. Kaza fark edildiği an **önce eski hali kenara al**: `CREATE TABLE kurtar AS SELECT * FROM t AS OF ...`. Nedenini sonra araştırırsın.
 
@@ -142,7 +145,7 @@ docker compose --profile tam up -d tam
 docker exec -it sql-atlasi-tam bash
 ```
 
-Diskte 12 GB yer ister ve ilk kurulumundan ayrı durur, yani burada her şeyi rahatça bozabilirsin. İşin bitince `docker compose --profile tam rm -sfv tam` siler. Oracle'ı Windows'a doğrudan kurduysan `rman` sende zaten var, ama aşağıdakileri işe yarar verinin olduğu bir veritabanında deneme.
+Diskte 12 GB yer ister ve ilk kurulumundan ayrı durur, yani burada her şeyi rahatça bozabilirsin. İşin bitince `docker compose --profile tam rm -sfv tam` siler. Oracle'ı Windows'a doğrudan kurduysan `rman` sende zaten var, komutların karşılığı [[0]]. bölümde. Ama aşağıdakileri işe yarar verinin olduğu bir veritabanında deneme.
 
 > [!is] Yedek almasan da bu bölümü oku
 > Yedeği muhtemelen DBA ekibi alıyor. Ama "dün 14.30'a dönebilir miyiz?" sorusunun cevabını bilen geliştirici, sürüm planını da kaza anını da başka türlü yönetir.
@@ -289,8 +292,8 @@ Yedek konuşulurken duyacağın üç kavram:
 ```alistirma 53.1 Kim zam almış?
 soru:
 `odev_53_tarife` tablosundaki fiyatlar az önce değişti. `ODEV_53_ONCE` yer imindeki hali ile şimdiki hali karşılaştır. Yalnızca fiyatı değişen satırlar için `hizmet`, `desi_alt`, `eski`, `yeni` getir, `hizmet` ve `desi_alt` sırasında. Yer iminin SCN'ini `odev_53_scn` function'ı verir.
-ipucu:
-Aynı tabloyu iki kez yaz, birine `AS OF SCN odev_53_scn` ekle.
+ipucu: Aynı tabloyu iki kez yaz: biri şimdiki, öteki eski hali. İkisini anahtarla bağla, fiyatı farklı olanları bırak.
+ipucu: Eski hali: `odev_53_tarife AS OF SCN odev_53_scn e`. Anahtar `hizmet` ve `desi_alt` birlikte.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_53_tarife PURGE;
@@ -322,6 +325,9 @@ WHERE  y.fiyat <> e.fiyat
 ORDER  BY e.hizmet, e.desi_alt;
 aciklama:
 `ORA-01555` ya da `ORA-08180` görürsen aradan çok zaman geçmiş, undo silinmiştir. Hazırlık kodunu yeniden çalıştır.
+ek:
+UPDATE odev_53_tarife SET fiyat = fiyat + 5 WHERE hizmet = 'STANDART' AND desi_alt = 0;
+UPDATE odev_53_tarife SET fiyat = fiyat - 20 WHERE hizmet = 'HIZLI' AND desi_alt = 0;
 yanlis: Değişmeyenler de gelmiş
 SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
 FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
@@ -330,13 +336,17 @@ yanlis: Eski ile yeni yer değiştirmiş
 SELECT e.hizmet, e.desi_alt, y.fiyat AS eski, e.fiyat AS yeni
 FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
 WHERE y.fiyat <> e.fiyat ORDER BY e.hizmet, e.desi_alt;
+yanlis: Yalnızca artanlara bakmak
+SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
+FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
+WHERE y.fiyat > e.fiyat ORDER BY e.hizmet, e.desi_alt;
 ```
 
 ```alistirma 53.2 Kazayı düzelt, sonrasını koru
 soru:
 `odev_53_sube` tablosunda sırayla şunlar oldu: `ODEV_53_KAZA_ONCESI` yer imi kondu, biri yanlışlıkla bütün şubelerin `bolge` bilgisini `Ege` yaptı, sonra 11 numaralı **yeni şube** doğru bilgilerle eklendi. Eski şubelerin bölgesini geri getir, yeni şubeye dokunma. SCN'i `odev_53_kaza` function'ı verir. İşin bitince `COMMIT` et.
-ipucu:
-`FLASHBACK TABLE` yeni şubeyi de siler. `MERGE` ya da alt sorgulu `UPDATE` ile yalnızca bozulan satırları düzelt.
+ipucu: `FLASHBACK TABLE` yeni şubeyi de siler. Eski hali bir sorgu gibi okuyup yalnızca bozulan satırları düzelt.
+ipucu: `MERGE INTO odev_53_sube … USING (SELECT … FROM odev_53_sube AS OF SCN odev_53_kaza) …`, yalnızca `WHEN MATCHED`
 tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS odev_53_sube PURGE;
@@ -377,13 +387,18 @@ test:
 esit('Şube sayısı', say('SELECT COUNT(*) FROM odev_53_sube'), 11);
 esit('Bölgesi doğru eski şube', say('SELECT COUNT(*) FROM odev_53_sube o JOIN sube s ON s.sube_id = o.sube_id AND s.bolge = o.bolge'), 10);
 esit('Yeni şubenin bölgesi', say(q'[SELECT COUNT(*) FROM odev_53_sube WHERE sube_id = 11 AND bolge = 'Marmara']'), 1);
+dogru: WHERE EXISTS'li UPDATE
+UPDATE odev_53_sube s
+SET    bolge = (SELECT e.bolge FROM odev_53_sube AS OF SCN odev_53_kaza e WHERE e.sube_id = s.sube_id)
+WHERE  EXISTS (SELECT 1 FROM odev_53_sube AS OF SCN odev_53_kaza e WHERE e.sube_id = s.sube_id);
+COMMIT;
 ```
 
 ```alistirma 53.3 Hangi yedekler lazım?
 soru:
 `odev_53_yedek (yedek_no, tur, bitis)` tablosunda `TAM` ve `ARTIMLI` yedekler var. 26 Mart 2026 saat 14.30'a dönmek için gereken yedekleri sırayla getir: o andan önce biten **son** tam yedek ve ondan sonra, yine 14.30'dan önce biten bütün artımlılar. Sütunlar: `yedek_no`, `tur`, `bitis`.
-ipucu:
-Önce hedeften önceki son tam yedeğin bitişini bul (`MAX`), sonra o an ile hedef arasında kalanları al.
+ipucu: Önce hedeften önce biten son tam yedeği bul. Sonra o yedekle hedef arasında kalanları al.
+ipucu: Alt sorgu: `SELECT MAX(bitis) … WHERE tur = 'TAM' AND bitis <= …`. Dışarıda `bitis` hem bundan büyük ya da eşit, hem hedeften küçük ya da eşit.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_53_yedek PURGE;
@@ -408,6 +423,10 @@ AND    bitis >= (SELECT MAX(bitis) FROM odev_53_yedek
 ORDER  BY bitis;
 aciklama:
 Son artımlıdan (03.11) 14.30'a kadarki kısım ise archivelog'lardan gelir. RMAN bu seçimi kendisi yapar, sen yalnızca hedefi söylersin: `SET UNTIL TIME`.
+ek:
+INSERT INTO odev_53_yedek VALUES (11, 'ARTIMLI', TO_DATE('2026-03-26 14:29', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO odev_53_yedek VALUES (12, 'ARTIMLI', TO_DATE('2026-03-22 03:44', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO odev_53_yedek VALUES (13, 'ARTIMLI', TO_DATE('2026-03-26 14:31', 'YYYY-MM-DD HH24:MI'));
 yanlis: Tam yedeği hedeften sonra aramak
 SELECT yedek_no, tur, bitis FROM odev_53_yedek
 WHERE bitis >= (SELECT MAX(bitis) FROM odev_53_yedek WHERE tur = 'TAM') ORDER BY bitis;

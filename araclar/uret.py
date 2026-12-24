@@ -464,7 +464,7 @@ def alistirma_html(b, a, r):
         bek = f'<details class="beklenen"><summary>Beklenen sonuç</summary>{sonuc_tablo(r["sonuc"])}</details>'
     elif r.get("cikti"):
         bek = f'<details class="beklenen"><summary>Beklenen çıktı</summary><pre class="cikti">{k(chr(10).join(r["cikti"]))}</pre></details>'
-    ip = f'<details><summary>İpucu</summary>{metin_html(a["ipucu"])}</details>' if a["ipucu"] else ""
+    ip = "".join(f'<details><summary>{"Bir ipucu daha" if i else "İpucu"}</summary>{metin_html(x)}</details>' for i, x in enumerate(a["ipucu"]))
     haz = f'<p>Önce bunu çalıştır:</p>{kod_kutusu(a["hazirlik"])}' if a["hazirlik"] else ""
     if a["hazirlik"].count("\n") > 9:
         haz = f'<details><summary>Önce bunu çalıştır</summary>{kod_kutusu(a["hazirlik"])}</details>'
@@ -530,31 +530,78 @@ def testler(a):
     return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", a["test"]) if a["test"] else None
 
 
+# "ek:" altında "gonderi desi=5 ucret=250" gibi kısa yazılan satırlar: yazılmayan sütunlar buradan gelir, {n} satırın sırasıdır.
+KISA = dict(
+    sube="sube_id=95{n} ad='Deneme {n}' sehir='Konya' bolge='İç Anadolu' acilis=DATE '2021-06-07'",
+    calisan="calisan_id=95{n} ad='Deneme' soyad='Kişi {n}' gorev='Kurye' sube_id=4 yonetici_id=105 maas=51000 ise_giris=DATE '2023-05-08'",
+    musteri="musteri_id=95{n} ad='Deneme {n}' tip='BIREYSEL' sehir='Konya' telefon='0533 000 95 0{n}' kayit_tarihi=DATE '2023-05-08'",
+    tarife="hizmet='EKONOMIK' desi_alt=0 desi_ust=5 fiyat=60",
+    gonderi="gonderi_id=950{n} takip_no='LK2695{n}' gonderen_id=4 alici_ad='Deneme {n}' cikis_sube_id=4 varis_sube_id=6 hizmet='STANDART' "
+            "agirlik=10 desi=10 durum='YOLDA' kabul_tarihi=TIMESTAMP '2026-03-20 10:00:00' soz_tarihi=DATE '2026-03-27' ucret=140",
+    hareket="hareket_id=950{n} gonderi_id=1001 sube_id=4 islem='AKTARMA' zaman=TIMESTAMP '2026-03-20 10:00:00'",
+    odeme="odeme_id=950{n} gonderi_id=1002 yontem='KART' tutar=50 odeme_tarihi=TIMESTAMP '2026-03-20 10:00:00'",
+    sikayet="sikayet_id=950{n} gonderi_id=1002 konu='Gecikme' acilis=DATE '2026-03-20'")
+KISA_ALAN = re.compile(r"(\w+)=((?:(?:DATE|TIMESTAMP) )?'(?:[^']|'')*'|\S+)")
+
+
+def deneme_komutlari(metin):
+    komut, kalan, sayac = [], [], {}
+    for satir in metin.splitlines():
+        tablo, _, alan = satir.partition(" ")
+        if tablo in KISA and "=" in alan:
+            n = sayac[tablo] = sayac.get(tablo, 0) + 1
+            assert not KISA_ALAN.sub("", alan).strip(), satir
+            deger = dict(KISA_ALAN.findall(KISA[tablo].replace("{n}", str(n)))) | dict(KISA_ALAN.findall(alan))
+            komut.append(f"INSERT INTO {tablo} ({', '.join(deger)}) VALUES ({', '.join(deger.values())})")
+        else:
+            kalan.append(satir)
+    return komut + [x if icerik.plsql_mi(x) else x.rstrip().rstrip(";") for x in icerik.komutlara_bol("\n".join(kalan))]
+
+
+def deneme_ekle(soru, metin):
+    """kontrol_ek tablosunu dolduran çağrılar: ikinci denemede tablolara geçici eklenecek satırlar."""
+    return [f"  ek({tirnak(soru)}, {i}, {tirnak(x)});" for i, x in enumerate(deneme_komutlari(metin), 1)]
+
+
 def katalog_sql(bolumler):
-    """Soru kataloğunu dolduran PL/SQL blokları (bölüm başına bir tane)."""
-    cikti = []
+    """Soru kataloğunu dolduran PL/SQL blokları (deneme satırları, sonra bölüm başına bir tane)."""
+    ek_yordam = ["  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS",
+                 "  BEGIN",
+                 "    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);",
+                 "  END;"]
+    cikti = ["-- Kontrolün ikinci denemede ekleyip geri aldığı satırlar\n" + "\n".join(
+        ["DECLARE"] + ek_yordam + ["BEGIN"] + deneme_ekle("*", kaynak("4-deneme.sql")) + ["  COMMIT;", "END;", "/", ""])]
     for b in bolumler:
         sorular = [x for x in b["bloklar"] if x["tur"] == "alistirma"]
         if not sorular:
             continue
         s = ["DECLARE",
              "  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,",
-             "                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS",
+             "                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS",
              "  BEGIN",
-             f"    INSERT INTO kontrol_soru VALUES (p_no, {b['no']}, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);",
+             f"    INSERT INTO kontrol_soru VALUES (p_no, {b['no']}, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);",
              "  END;",
              "  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS",
              "  BEGIN",
              "    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);",
              "  END;",
+             "  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS",
+             "  BEGIN",
+             "    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);",
+             "  END;",
+             *ek_yordam,
              "BEGIN"]
         for a in sorular:
-            sart, msj = a["sart"] or (None, None)
+            ek_yok = a["ek"].strip() == "yok"
             s.append(f"  soru('{a['no']}', {tirnak(a['baslik'])}, '{a['ctur']}', '{'E' if a['sirali'] else 'H'}', {tirnak(a['nesne'])}, "
-                     f"{tirnak(sart)}, {tirnak(msj)}, {tirnak(cozum_deposu(a))}, {tirnak(testler(a))});")
+                     f"'{'H' if ek_yok else 'E'}', {tirnak(cozum_deposu(a))}, {tirnak(testler(a))});")
+            for i, (gerekli, desen, mesaj) in enumerate(a["kosul"], 1):
+                s.append(f"  kosul('{a['no']}', {i}, '{'E' if gerekli else 'H'}', {tirnak(desen)}, {tirnak(duz_metin(mesaj))});")
+            if not ek_yok:
+                s += deneme_ekle(a["no"], a["ek"])
             if a["ctur"] == "SORGU":
                 for i, y in enumerate(a["yanlis"], 1):
-                    s.append(f"  yanlis('{a['no']}', {i}, {tirnak(y['aciklama'])}, {tirnak(y['sql'].rstrip().rstrip(';'))});")
+                    s.append(f"  yanlis('{a['no']}', {i}, {tirnak(duz_metin(y['aciklama']))}, {tirnak(y['sql'].rstrip().rstrip(';'))});")
         s += ["  COMMIT;", "END;", "/", ""]
         metin = "\n".join(s)
         assert "\n/\n" not in metin[:-3].rstrip("/\n") and "&" not in metin, f"bölüm {b['no']}: katalogda / satırı ya da & var"
@@ -579,9 +626,12 @@ def kurulum_yaz(bolumler):
 
 
 def duz_metin(m):
-    m = BAG.sub(bag_adi, m)
-    m = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m)
-    return re.sub(r"[`*]", "", m)
+    """İşaretleri atar: `kod`, **kalın**, *eğik*, [ad](adres) ve [[12]] düz yazı olur. Kod içindeki * kalır."""
+    def duz(x):
+        x = re.sub(r"\[([^\]]+)\]\(https?://[^)]*\)", r"\1", BAG.sub(bag_adi, x))
+        x = re.sub(r"\*\*(.+?)\*\*", r"\1", x)
+        return re.sub(r"(?<![\w*(])\*(?!\s)(.+?)(?<!\s)\*(?![\w*)])", r"\1", x)
+    return "".join(p[1:-1] if p[:1] == "`" and p[-1:] == "`" and len(p) > 1 else duz(p) for p in re.split(r"(`[^`]*`)", m))
 
 
 def yorum(m, en=100):

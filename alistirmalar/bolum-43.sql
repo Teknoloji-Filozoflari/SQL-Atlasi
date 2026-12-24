@@ -15,8 +15,8 @@ SELECT * FROM kontrol('43.1');
 ----------------------------------------------------------------------------------------------------
 -- 43.2  Haftalık iş kur
 --
--- HAFTALIK_TEMIZLIK adında bir scheduler işi kur. Her pazar 04:00'te temizlik_yap prosedürünü
--- çalıştırsın ve açık (enabled) olsun.
+-- HAFTALIK_TEMIZLIK adında bir scheduler işi kur. Türkiye saatiyle her pazar 04:00'te temizlik_yap
+-- prosedürünü çalıştırsın ve açık (enabled) olsun.
 
 -- Önce bunu çalıştır:
 BEGIN

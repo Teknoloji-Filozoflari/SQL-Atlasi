@@ -647,7 +647,7 @@
 },
 "18": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "5c26602adb87",
+"ozut": "d3275854ec39",
 "sonuc": {
 "kolon": [
 "AD",
@@ -706,7 +706,7 @@
 },
 "19": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "3b52081f0201",
+"ozut": "ab609de55f73",
 "sonuc": {
 "kolon": [
 "KONU",
@@ -755,7 +755,7 @@
 },
 "20": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "25d2da8fe425",
+"ozut": "f80c453c0e1a",
 "sonuc": {
 "kolon": [
 "BOLGE",
@@ -799,7 +799,7 @@
 },
 "21": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "84b879dc6e8f",
+"ozut": "2a9a764f9bdc",
 "sonuc": {
 "kolon": [
 "FARKLI"
@@ -817,7 +817,7 @@
 },
 "22": {
 "mesaj": "23 satırın hepsi tutuyor.",
-"ozut": "5e9dd6476dd9",
+"ozut": "81034042c95f",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",

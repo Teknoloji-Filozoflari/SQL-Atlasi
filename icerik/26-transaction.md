@@ -101,6 +101,63 @@ Silme geri alındı, zam duruyor. Transaction hâlâ açık, sonunda yine `COMMI
 ROLLBACK;
 ```
 
+## Rapor boyunca aynı veriyi görmek: yalıtım düzeyi
+
+Tek bir `SELECT` her zaman tutarlıdır: başladığı andaki hali okur, sürerken başkasının `COMMIT`'i onu etkilemez. Ama **iki** sorgu arasında veri değişebilir:
+
+```sql ad="Sen: raporun ilk sorgusu"
+SELECT SUM(fiyat) AS toplam FROM tarife;
+```
+
+```sql oturum=2 ad="O arada iş arkadaşın"
+UPDATE tarife SET fiyat = fiyat + 10 WHERE hizmet = 'AYNI_GUN' AND desi_alt = 0;
+
+COMMIT;
+```
+
+```sql ad="Sen: raporun ikinci sorgusu"
+SELECT SUM(fiyat) AS toplam FROM tarife;
+```
+
+Aynı rapor, iki ayrı toplam. Bunu istemiyorsan raporun başında "bütün transaction boyunca şu anki hali göster" dersin:
+
+```sql ad="Sen"
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+SELECT SUM(fiyat) AS toplam FROM tarife;
+```
+
+```sql oturum=2 ad="O arada iş arkadaşın"
+UPDATE tarife SET fiyat = fiyat - 10 WHERE hizmet = 'AYNI_GUN' AND desi_alt = 0;
+
+COMMIT;
+```
+
+```sql ad="Sen: toplam değişmedi"
+SELECT SUM(fiyat) AS toplam FROM tarife;
+```
+
+Artık eski bir hale bakıyorsun. O halin üstüne yazmaya kalkarsan Oracle izin vermez, yoksa iş arkadaşının değişikliğini farkında olmadan ezerdin:
+
+```sql hata ad="Sen"
+UPDATE tarife SET fiyat = fiyat * 2 WHERE hizmet = 'AYNI_GUN' AND desi_alt = 0;
+```
+
+```sql ad="Sen"
+ROLLBACK;
+```
+
+| Düzey | Sorgu hangi hali görür? | Ne zaman? |
+|---|---|---|
+| `READ COMMITTED`, varsayılan | Her komut, **kendi başladığı** andaki hali | Gündelik iş |
+| `READ ONLY` | Bütün sorgular, transaction'ın başladığı anı. Değişiklik yapamazsın | Birkaç sorgudan oluşan rapor |
+| `SERIALIZABLE` | Aynısı, ama değişiklik de yapabilirsin | Okuyup hesaplayıp yazan iş. `ORA-08177` gelirse `ROLLBACK` yapıp baştan denersin |
+
+`SET TRANSACTION`, transaction'ın **ilk** komutu olmalı ve yalnızca `COMMIT` ya da `ROLLBACK`'e kadar geçerli.
+
+> [!bilgi] SQL Server'dan geliyorsan
+> Orada okuyan yazanı bekleyebilir, o yüzden sorgulara `WITH (NOLOCK)` yazılır. Oracle'da okuyan zaten beklemez. `NOLOCK` diye bir şey yok, `COMMIT` edilmemiş veriyi görmenin de yolu yok.
+
 ## Geçmişe bakmak: flashback query
 
 Undo'da eski haller durduğu için Oracle'a "tablo on dakika önce nasıldı?" diye sorabilirsin. Önce bir kaza yapalım. Tabloyu kuruyoruz, araya biraz zaman girsin diye yirmi saniye bekliyoruz, sonra yanlış satırları siliyoruz:
@@ -171,6 +228,8 @@ SELECT COUNT(*) AS satir FROM tarife_kopya;
 ```alistirma 26.1 Yalnızca silmeyi geri al
 `deneme_tarife` üzerinde sırayla: bütün `HIZLI` fiyatları 20 artır, `on_silme` adında bir savepoint koy, bütün `AYNI_GUN` satırlarını sil, savepoint'e dön, `COMMIT` et. DBeaver'da hepsini seçip birlikte çalıştır (Alt+X).
 tur: VERI
+ipucu: Savepoint zamdan **sonra**, silmeden **önce** konmalı. Oraya dönünce yalnızca sonrası geri alınır.
+ipucu: `SAVEPOINT on_silme;` ve dönmek için `ROLLBACK TO on_silme;`
 hazirlik:
 DROP TABLE IF EXISTS deneme_tarife PURGE;
 CREATE TABLE deneme_tarife AS SELECT * FROM tarife;
@@ -213,8 +272,8 @@ END;
 DELETE FROM silinen_deneme WHERE sube_id > 5;
 COMMIT;
 SELECT TO_CHAR(SYSTIMESTAMP - INTERVAL '8' SECOND, 'YYYY-MM-DD HH24:MI:SS') AS silmeden_once FROM dual;
-ipucu: Önce yalnızca bak: `SELECT * FROM silinen_deneme AS OF TIMESTAMP TIMESTAMP '2026-01-31 14:05:00'`. Tırnak içine hazırlığın verdiği anı yaz.
-ipucu: Eksik olanlar 5'ten büyük numaralar: `WHERE sube_id > 5`.
+ipucu: Tablonun eski hali hâlâ okunabilir. Önce yalnızca bak, satırların orada olduğunu gör, sonra eksikleri ekle.
+ipucu: `SELECT * FROM silinen_deneme AS OF TIMESTAMP TIMESTAMP '2026-01-31 14:05:00'`. Tırnak içine hazırlığın verdiği anı yaz. Eksik olanlar `WHERE sube_id > 5`.
 baslangic:
 INSERT INTO silinen_deneme
 SELECT *
@@ -231,4 +290,8 @@ aciklama: Çözümdeki "10 saniye önce" ancak hazırlığın hemen ardından ç
 test:
 esit('Satır sayısı', say('SELECT COUNT(*) FROM silinen_deneme'), 10);
 esit('Farklı şube sayısı', say('SELECT COUNT(DISTINCT sube_id) FROM silinen_deneme'), 10);
+yanlis: Eski halin **tamamı** eklenmiş. Silinmeyen beş şube şimdi ikişer kere duruyor.
+INSERT INTO silinen_deneme SELECT * FROM silinen_deneme AS OF TIMESTAMP SYSTIMESTAMP - INTERVAL '10' SECOND;
+yanlis: Şimdiki halden kopyalanmış, silinenler orada yok. `AS OF` ile eski hali oku.
+INSERT INTO silinen_deneme SELECT * FROM silinen_deneme WHERE sube_id > 5;
 ```

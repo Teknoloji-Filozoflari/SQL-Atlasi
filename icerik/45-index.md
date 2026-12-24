@@ -36,7 +36,7 @@ SELECT * FROM arsiv WHERE arsiv_id <= 3;
 
 Oracle satırları tek tek değil, **blok** blok okur. Blok, diskteki 8 KB'lik bir sayfadır, içine onlarca satır sığar. Bir sorgunun ne kadar iş yaptığının en dürüst ölçüsü de okuduğu blok sayısıdır. Süre bilgisayardan bilgisayara değişir, blok sayısı pek değişmez.
 
-Tek bir kargoyu arayalım. Aşağıdaki tablo Oracle'ın bu sorgu için izlediği yoldur, adına **çalışma planı** denir. Okumayı [[46]]. bölümde ayrıntısıyla öğreneceksin, şimdilik son sütuna bak:
+Tek bir kargoyu arayalım. Aşağıdaki tablo Oracle'ın bu sorgu için izlediği yoldur, adına **çalışma planı** denir. Okumayı [[46]]. bölümde ayrıntısıyla öğreneceksin, şimdilik yalnızca son sütuna, **Blok**'a bak. Telefondaysan tabloyu parmağınla yana kaydır. İleri düğmesine basınca aynı sayılar tablonun altında da yazar:
 
 ```plan Index yokken: bütün tabloyu oku
 SELECT * FROM arsiv
@@ -181,7 +181,7 @@ WHERE  fis_no = 623456
 
 ## Fonksiyonun kendisini index'lemek
 
-Bazen sütunu çıplak bırakamazsın. Şubede herkes takip numarasının **son dört hanesiyle** arıyorsa, index'i de o ifadeye kurarsın. Adı **function-based index**:
+Bazen sütunu çıplak bırakamazsın. Aylık rapor hep `TO_CHAR(kabul_tarihi, 'YYYY-MM')` ile arıyorsa ve raporu değiştiremiyorsan, index'i de o ifadeye kurarsın. Adı **function-based index**:
 
 ```sql
 CREATE INDEX arsiv_ay_ix ON arsiv (TO_CHAR(kabul_tarihi, 'YYYY-MM'), durum);
@@ -265,6 +265,9 @@ O yüzden "ne olur ne olmaz" diye index kurulmaz. Kurarken de, silerken de ölç
 - `FOREIGN KEY` index **kurmaz**. Üst tablodan satır siliyor ya da anahtarını değiştiriyorsan o sütuna index koy, yoksa hem yavaşlar hem de alt tablo gereksiz yere kilitlenir.
 - Çok az farklı değeri olan sütunlarda (`durum` gibi) veri ambarlarında **bitmap index** kullanılır. Satır satır güncellenen canlı tablolarda kullanma: bir satırı değiştiren, binlercesini kilitler.
 
+> [!bilgi] Lisansına bak
+> Bitmap index yalnızca Enterprise Edition'da vardır, Standard Edition'da yoktur. Bu bölümde kurduğun index'lerin hepsi ikisinde de açıktır.
+
 ## Silmeden önce görünmez yap
 
 Kullanılmadığını sandığın bir index'i hemen silme. Görünmez yap, bir süre bekle, kimse şikâyet etmezse sil. Oracle görünmez index'i güncellemeye devam eder ama planlarda kullanmaz. Geri açmak bir saniye sürer, yeniden kurmak saatler sürebilir.
@@ -293,8 +296,8 @@ AND    kabul_tarihi >= DATE '2023-01-01';
 ~~~
 
 İki sütun eşitlikle, bir sütun aralıkla aranıyor. Yanlış kurarsan `DROP INDEX odev_45_ix;` deyip yeniden dene.
-ipucu:
-Eşitlikle aranan sütunlar önce gelir. İkisi arasındaki sıra bu sorgu için fark etmez. Aralıkla aranan sütun en sona.
+ipucu: Eşitlikle aranan sütunlar önce, aralıkla aranan sütun en sona gelir.
+ipucu: `CREATE INDEX odev_45_ix ON arsiv (…, …, kabul_tarihi)`. İlk ikisinin kendi arasındaki sırası bu sorgu için fark etmez.
 tur: NESNE
 nesne: odev_45_ix
 hazirlik:
@@ -327,6 +330,8 @@ esit('Index üç sütunlu olmalı', say(q'[SELECT COUNT(*) FROM user_ind_columns
 esit('KABUL_TARIHI en sonda olmalı', say(q'[SELECT MAX(column_position) FROM user_ind_columns WHERE index_name = 'ODEV_45_IX' AND column_name = 'KABUL_TARIHI']'), 3);
 esit('MUSTERI_ID ve DURUM başta olmalı', say(q'[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = 'ODEV_45_IX' AND column_name IN ('MUSTERI_ID','DURUM') AND column_position <= 2]'), 2);
 dogru('Sorgu bu index''i kullanmalı', plan_metni(q'[SELECT takip_no, ucret FROM arsiv WHERE durum = 'IADE' AND musteri_id = 42 AND kabul_tarihi >= DATE '2023-01-01']') LIKE '%INDEX RANGE SCAN ODEV_45_IX%');
+dogru: Eşitlikler öbür sırayla
+CREATE INDEX odev_45_ix ON arsiv (durum, musteri_id, kabul_tarihi);
 ```
 
 ```alistirma 45.2 Fonksiyonu sütundan kurtar
@@ -340,8 +345,8 @@ WHERE  TRUNC(kabul_tarihi, 'IW') = DATE '2024-03-04';
 ~~~
 
 `TRUNC(tarih, 'IW')` o haftanın pazartesisini verir. Yani 4 Mart 2024 Pazartesi günü başlayan hafta isteniyor.
-ipucu:
-Hafta 4 Mart'ın ilk anında başlar, 11 Mart'ın ilk anından hemen önce biter.
+ipucu: Sütunu fonksiyonun içinden çıkar. Haftanın ilk anını ve bittiği anı iki ayrı şart olarak yaz.
+ipucu: Hafta 4 Mart'ın ilk anında başlar, 11 Mart'ın ilk anından hemen önce biter: `kabul_tarihi >= … AND kabul_tarihi < …`
 tur: NESNE
 nesne: hafta_arsivi
 baslangic:
@@ -351,6 +356,21 @@ FROM   arsiv
 WHERE  ...
 ;
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_tarih_ix;
 DROP INDEX IF EXISTS arsiv_tarih_ix;
 CREATE INDEX odev_45_tarih_ix ON arsiv (kabul_tarihi);
@@ -372,10 +392,25 @@ yanlis: Fonksiyon hâlâ sütunda
 CREATE OR REPLACE VIEW hafta_arsivi AS
 SELECT arsiv_id, takip_no, ucret FROM arsiv
 WHERE  TO_CHAR(kabul_tarihi, 'IYYY-IW') = '2024-10';
+yanlis: 11 Mart'ın ilk anı da giriyor
+CREATE OR REPLACE VIEW hafta_arsivi AS
+SELECT arsiv_id, takip_no, ucret FROM arsiv
+WHERE  kabul_tarihi BETWEEN DATE '2024-03-04' AND DATE '2024-03-11';
 test:
 esit('Satır sayısı', say('SELECT COUNT(*) FROM hafta_arsivi'), say(q'[SELECT COUNT(*) FROM arsiv WHERE TRUNC(kabul_tarihi, 'IW') = DATE '2024-03-04']'));
 esit('Ücret toplamı', say('SELECT SUM(ucret) FROM hafta_arsivi'), say(q'[SELECT SUM(ucret) FROM arsiv WHERE TRUNC(kabul_tarihi, 'IW') = DATE '2024-03-04']'));
 dogru('Tarih index''i aralık olarak taranmalı', plan_metni('SELECT * FROM hafta_arsivi') LIKE '%INDEX RANGE SCAN ODEV_45_TARIH_IX%');
+---
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-1, 'X1', 1, TO_DATE('2024-03-04 00:00:00', 'YYYY-MM-DD HH24:MI:SS'));
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-2, 'X2', 1, TO_DATE('2024-03-10 23:59:59', 'YYYY-MM-DD HH24:MI:SS'));
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-3, 'X3', 1, TO_DATE('2024-03-11 00:00:00', 'YYYY-MM-DD HH24:MI:SS'));
+esit('4 Mart 00:00''da gelen kargo haftaya girmeli', say('SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -1'), 1);
+esit('10 Mart 23:59:59''da gelen kargo haftaya girmeli', say('SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -2'), 1);
+esit('11 Mart 00:00''da gelen kargo haftaya girmemeli', say('SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -3'), 0);
+dogru: Son saniyeye kadar BETWEEN
+CREATE OR REPLACE VIEW hafta_arsivi AS
+SELECT arsiv_id, takip_no, ucret FROM arsiv
+WHERE  kabul_tarihi BETWEEN DATE '2024-03-04' AND TO_DATE('2024-03-10 23:59:59', 'YYYY-MM-DD HH24:MI:SS');
 ```
 
 ```alistirma 45.3 Son dört hane
@@ -387,11 +422,26 @@ SELECT * FROM arsiv WHERE SUBSTR(takip_no, -4) = '3456';
 ~~~
 
 Sorguyu değiştiremiyorsun, uygulamanın içinde gömülü. Bu aramayı hızlandıran `odev_45_son4_ix` index'ini kur.
-ipucu:
-Index'i sütuna değil, sorgudaki ifadeye kur. İfade harfi harfine aynı olmalı.
+ipucu: Index'i sütuna değil, sorgudaki ifadeye kur. İfade harfi harfine aynı olmalı.
+ipucu: Sütun adı yerine ifadeyi yaz: `… ON arsiv (SUBSTR(takip_no, -4))`
 tur: NESNE
 nesne: odev_45_son4_ix
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_son4_ix;
 cozum:
 CREATE INDEX odev_45_son4_ix ON arsiv (SUBSTR(takip_no, -4));
@@ -399,6 +449,8 @@ aciklama:
 Function-based index'in bedeli, ifadenin her INSERT ve UPDATE'te hesaplanmasıdır. Kullandığın fonksiyon aynı girdiye hep aynı sonucu vermek zorundadır, `SYSDATE` içeren bir ifadeye index kurulamaz.
 yanlis: Düz sütuna index
 CREATE INDEX odev_45_son4_ix ON arsiv (takip_no, 1);
+yanlis: Sonuç bu tabloda aynı ama ifade sorgudakiyle aynı değil
+CREATE INDEX odev_45_son4_ix ON arsiv (SUBSTR(takip_no, 7, 4));
 test:
 dogru('Sorgu bu index''i kullanmalı', plan_metni(q'[SELECT * FROM arsiv WHERE SUBSTR(takip_no, -4) = '3456']') LIKE '%INDEX RANGE SCAN ODEV_45_SON4_IX%');
 ```
@@ -412,11 +464,26 @@ SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42;
 ~~~
 
 Bu sorgunun **tabloya hiç uğramadan**, yalnızca index'ten cevaplanmasını sağla. Index'in adı `odev_45_kapsayan_ix` olsun.
-ipucu:
-Sorguda iki sütun geçiyor. İkisi de index'te olursa tabloya gerek kalmaz. Aranan sütun başta.
+ipucu: Sorguda iki sütun geçiyor. İkisi de index'te olursa tabloya gerek kalmaz.
+ipucu: Aranan sütun başta, toplanan sütun arkasında: `(musteri_id, ucret)`
 tur: NESNE
 nesne: odev_45_kapsayan_ix
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_kapsayan_ix;
 cozum:
 CREATE INDEX odev_45_kapsayan_ix ON arsiv (musteri_id, ucret);
@@ -429,4 +496,6 @@ CREATE INDEX odev_45_kapsayan_ix ON arsiv (ucret, musteri_id);
 test:
 dogru('Index aralık olarak taranmalı', plan_metni('SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42') LIKE '%INDEX RANGE SCAN ODEV_45_KAPSAYAN_IX%');
 dogru('Planda tabloya erişim olmamalı', plan_metni('SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42') NOT LIKE '%TABLE ACCESS%');
+dogru: Arkasında bir sütun daha var
+CREATE INDEX odev_45_kapsayan_ix ON arsiv (musteri_id, ucret, sube_id);
 ```

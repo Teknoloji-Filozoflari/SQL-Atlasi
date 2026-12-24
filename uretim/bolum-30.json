@@ -132,7 +132,7 @@
 },
 "20": {
 "mesaj": "11 satırın hepsi tutuyor.",
-"ozut": "c27e0c21e9eb",
+"ozut": "8df197e19d44",
 "sonuc": {
 "kolon": [
 "TABLE_NAME",
@@ -191,7 +191,7 @@
 },
 "21": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "3f95d442bbe0",
+"ozut": "54514b0f8f28",
 "sonuc": {
 "kolon": [
 "TABLO",
@@ -250,7 +250,7 @@
 },
 "22": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "8d4b5ce23104",
+"ozut": "e3f191978454",
 "sonuc": {
 "kolon": [
 "COLUMN_NAME"

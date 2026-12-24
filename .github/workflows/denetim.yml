@@ -1,0 +1,31 @@
+# icerik/ ile üretilen dosyalar aynı mı? Biri icerik/ altını değiştirip uret.py çalıştırmayı unutursa burada kırmızı yanar.
+name: Üretilen dosyalar güncel mi?
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Dosyaları yeniden üret
+        run: python3 araclar/uret.py
+      - name: Fark var mı?
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git --no-pager diff --stat
+            echo "::error::Üretilen dosyalar kaynakla aynı değil. python3 araclar/uret.py çalıştır ve çıkan değişiklikleri de gönder."
+            exit 1
+          fi

@@ -49,3 +49,20 @@ SELECT ...
 ;
 
 SELECT * FROM kontrol('27.3');
+
+----------------------------------------------------------------------------------------------------
+-- 27.4  Durakların yerini değiştir
+--
+-- Kuryenin rotasını tutan rota tablosunu kur: durak_id (birincil anahtar), sira (boş olamaz). Aynı
+-- sıra numarası iki durakta olamaz, bu kısıtın adı rota_sira_uk olsun. Ama iki durağın yerini
+-- değiştirirken numaralar bir an için aynı olabilsin: kısıt COMMIT'e kadar beklesin.
+
+-- Önce bunu çalıştır:
+DROP TABLE IF EXISTS rota PURGE;
+
+CREATE TABLE rota (
+  durak_id NUMBER PRIMARY KEY,
+  sira     NUMBER
+);
+
+SELECT * FROM kontrol('27.4');

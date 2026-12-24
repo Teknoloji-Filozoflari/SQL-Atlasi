@@ -200,6 +200,8 @@ DROP TABLE IF EXISTS deneme_gonderi PURGE;
 CREATE TABLE deneme_gonderi AS SELECT gonderi_id, hizmet, ucret FROM gonderi;
 sart: FORALL => `FORALL` kullanmalısın.
 sart: BULK\s+COLLECT => `BULK COLLECT` kullanmalısın.
+ipucu: İki adım: numaraların hepsini tek seferde bir listeye çek, sonra listenin tamamını tek seferde güncellet.
+ipucu: `SELECT gonderi_id BULK COLLECT INTO v_no ...`, ardından `FORALL i IN 1 .. v_no.COUNT UPDATE ... WHERE gonderi_id = v_no(i);`
 cozum:
 CREATE OR REPLACE PROCEDURE toplu_indirim IS
   TYPE t_no IS TABLE OF deneme_gonderi.gonderi_id%TYPE;
@@ -227,6 +229,26 @@ BEGIN
   esit('İndirimli HIZLI kargo', say(q'[SELECT COUNT(*) FROM deneme_gonderi d JOIN gonderi g ON g.gonderi_id = d.gonderi_id WHERE d.hizmet = 'HIZLI' AND d.ucret = ROUND(g.ucret * 0.95, 2)]'), 18);
   esit('Diğerleri değişmemeli', say(q'[SELECT COUNT(*) FROM deneme_gonderi d JOIN gonderi g ON g.gonderi_id = d.gonderi_id WHERE d.hizmet <> 'HIZLI' AND d.ucret = g.ucret]'), 42);
 END;
+yanlis: Bütün kargolara indirim yapılmış, `HIZLI` koşulu eksik.
+CREATE OR REPLACE PROCEDURE toplu_indirim IS
+  TYPE t_no IS TABLE OF NUMBER;
+  v_no t_no;
+BEGIN
+  SELECT gonderi_id BULK COLLECT INTO v_no FROM deneme_gonderi;
+  FORALL i IN 1 .. v_no.COUNT UPDATE deneme_gonderi SET ucret = ucret * 0.95 WHERE gonderi_id = v_no(i);
+  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' kargoya indirim');
+END;
+/
+yanlis: İş doğru yapılıyor ama satır satır. Bu soru `FORALL` istiyor.
+CREATE OR REPLACE PROCEDURE toplu_indirim IS
+  TYPE t_no IS TABLE OF NUMBER;
+  v_no t_no;
+BEGIN
+  SELECT gonderi_id BULK COLLECT INTO v_no FROM deneme_gonderi WHERE hizmet = 'HIZLI';
+  FOR i IN 1 .. v_no.COUNT LOOP UPDATE deneme_gonderi SET ucret = ucret * 0.95 WHERE gonderi_id = v_no(i); END LOOP;
+  DBMS_OUTPUT.PUT_LINE(v_no.COUNT || ' kargoya indirim');
+END;
+/
 ```
 
 ```alistirma 40.2 Paket paket gez
@@ -234,6 +256,8 @@ END;
 tur: CIKTI
 nesne: odev_40_2
 sart: LIMIT => `LIMIT` ile paket paket çekmelisin.
+ipucu: Her turda en çok 50 satır gelir, son pakette daha az olabilir. O son paketi de yazmadan çıkma.
+ipucu: `FETCH c BULK COLLECT INTO v_no LIMIT 50;` ve hemen ardından `EXIT WHEN v_no.COUNT = 0;`. `c%NOTFOUND` son paketi atlar.
 cozum:
 CREATE OR REPLACE PROCEDURE odev_40_2 IS
   CURSOR c IS SELECT hareket_id FROM hareket ORDER BY hareket_id;

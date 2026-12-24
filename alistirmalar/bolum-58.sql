@@ -5,7 +5,8 @@
 -- 58.1  Kırık fincana benzeyenler
 --
 -- Hazır odev_58_yorum(yorum_id, metin, anlam) tablosunda, 4 numaralı yoruma anlamca en yakın 3 yorumu
--- getir. 4'ün kendisi listede olmasın. Sütunlar: yorum_id, metin. En yakın en üstte.
+-- getir. Uzaklık ölçüsü COSINE. 4'ün kendisi listede olmasın. Sütunlar: yorum_id, metin. En yakın en
+-- üstte.
 
 -- Önce bunu çalıştır:
 DROP TABLE IF EXISTS odev_58_yorum PURGE;

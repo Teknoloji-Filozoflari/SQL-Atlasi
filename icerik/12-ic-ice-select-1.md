@@ -201,6 +201,43 @@ WHERE  maas = (SELECT MAX(maas)
                WHERE  maas < (SELECT MAX(maas) FROM calisan));
 ```
 
+## ANY ve ALL: listeyle büyüklük karşılaştırmak
+
+`IN`, "listedekilerden birine **eşit** mi?" diye sorar. Büyük mü, küçük mü diye sormak için `ANY` ve `ALL` var:
+
+- `> ALL (liste)`: listedekilerin **hepsinden** büyük.
+- `> ANY (liste)`: listedekilerin **en az birinden** büyük.
+
+Bütün kuryelerden çok kazananlar:
+
+```sql
+SELECT ad, soyad, gorev, maas
+FROM   calisan
+WHERE  maas > ALL (SELECT maas
+                   FROM   calisan
+                   WHERE  gorev = 'Kurye')
+ORDER  BY maas DESC;
+```
+
+"Hepsinden büyük" demek "en büyüğünden büyük" demektir, yani `maas > (SELECT MAX(maas) ...)` da aynı kişileri verir ve okuması daha kolaydır. Kendi sorgunda onu yaz, `ALL` ile `ANY`'yi başkasının sorgusunu okuyabilmek için bil. Eşitlikle yazılmış halleri de görürsün: `= ANY`, `IN` ile; `<> ALL`, `NOT IN` ile aynı şeydir.
+
+```tahmin
+İkisi bir yerde ayrılır: liste boşsa. Mersin'de şube yok, yani Mersin'de çalışan kimse de yok. Bu sorgu 26 çalışandan kaçını sayar?
+~~~
+SELECT COUNT(*)
+FROM   calisan
+WHERE  maas > ALL (SELECT c.maas
+                   FROM   calisan c
+                   JOIN   sube    s ON s.sube_id = c.sube_id
+                   WHERE  s.sehir = 'Mersin')
+~~~
+- 0
+* 26
+- Hata verir
+kanit: SELECT COUNT(*) FROM calisan WHERE maas > ALL (SELECT c.maas FROM calisan c JOIN sube s ON s.sube_id = c.sube_id WHERE s.sehir = 'Mersin')
+> Boş listede itiraz edecek kimse yok, "hepsinden büyük" herkes için doğru sayılır. `MAX` ile yazsaydın boş listeden `NULL` gelir, sonuç 0 olurdu.
+```
+
 ## Kendin okurken
 
 1. En içteki parantezi bul. `SELECT` ile başlayan parantezler birer kutudur.
@@ -208,48 +245,77 @@ WHERE  maas = (SELECT MAX(maas)
 3. Kafanda kutunun yerine o sonucu koy.
 4. Bir dıştakine geç ve aynısını yap.
 
-İçteki sorgu dıştakinin bir sütununu kullanıyorsa (örneğin içeride `c.sube_id` görüyorsan ve `c` dışarıdaki tabloysa) bu yöntem işlemez, çünkü tek başına çalışmaz. O durum [[13|bir sonraki bölümün]] konusu.
+İçteki sorgu dıştakinin bir sütununu kullanıyorsa (örneğin içeride `c.sube_id` görüyorsan ve `c` dışarıdaki tabloysa) bu yöntem işlemez, çünkü tek başına çalışmaz. O durum [[13|bir sonraki bölümün]] konusu. Tek başına çalıştırmanın bir faydası daha var: içerideki sütun adını yanlış yazdıysan hatayı yalnızca böyle görürsün. Onu da orada anlatıyoruz.
 
 ```alistirma 12.1 En yeni şube
 Açılış tarihi en yeni olan şubenin `ad`, `sehir` ve `acilis` değerlerini getir. Tarihi elle yazma, sorgu bulsun.
-ipucu: İçteki sorgu `SELECT MAX(acilis) FROM sube` olsun.
+yasak: '[^']*[0-9][^']*' => Tarihi elle yazmışsın. Yeni bir şube açıldığında sorgu eski şubeyi göstermeye devam eder. Tarihi iç sorguya buldur.
+ipucu: Önce "en yeni tarih hangisi" diye soran küçük bir sorgu yaz, tek başına çalıştır. Sonra onu parantezle koşulun sağına koy.
+ipucu: `WHERE acilis = (SELECT MAX(...) FROM sube)`
 cozum:
 SELECT ad, sehir, acilis
 FROM   sube
 WHERE  acilis = (SELECT MAX(acilis) FROM sube);
+ek:
+sube ad='Yepyeni' acilis=DATE '2026-03-26'
+yanlis: En **eski** şube gelmiş. `MIN` değil `MAX`.
+SELECT ad, sehir, acilis FROM sube WHERE acilis = (SELECT MIN(acilis) FROM sube)
+yanlis: Tarihi elle yazmışsın. Yeni bir şube açıldığında sorgu eski şubeyi göstermeye devam eder. Tarihi iç sorguya buldur.
+SELECT ad, sehir, acilis FROM sube WHERE acilis = DATE '2026-03-23'
+dogru: Sıralayıp ilkini almak da olur.
+SELECT ad, sehir, acilis FROM sube ORDER BY acilis DESC FETCH FIRST 1 ROWS WITH TIES
 ```
 
 ```alistirma 12.2 Ortalamadan pahalı kargolar
 Ücreti, bütün kargoların ücret ortalamasından yüksek olan kargoların `takip_no`, `hizmet`, `ucret` değerlerini getir. Sadece `HIZLI` hizmetler gelsin ama ortalama **bütün** kargolar üzerinden hesaplansın.
-ipucu: İki ayrı koşul: biri dıştaki sorgunun `hizmet` süzmesi, diğeri iç sorguyla karşılaştırma. İç sorguda `WHERE` olmamalı.
+ipucu: İki ayrı koşul var. Biri dıştaki sorguda hizmeti süzer, öbürü iç sorguyla karşılaştırır. İç sorgu hizmete karışmasın.
+ipucu: `WHERE hizmet = 'HIZLI' AND ucret > (SELECT AVG(ucret) FROM ...)`
 cozum:
 SELECT takip_no, hizmet, ucret
 FROM   gonderi
 WHERE  hizmet = 'HIZLI'
 AND    ucret > (SELECT AVG(ucret) FROM gonderi);
+ek:
+gonderi hizmet='HIZLI' ucret=5000
+gonderi hizmet='HIZLI' ucret=150
 yanlis: İç sorguda ortalamayı sadece HIZLI kargolardan almışsın. Soru bütün kargoların ortalamasını istiyor.
 SELECT takip_no, hizmet, ucret FROM gonderi WHERE hizmet = 'HIZLI' AND ucret > (SELECT AVG(ucret) FROM gonderi WHERE hizmet = 'HIZLI')
 yanlis: Hizmete göre süzmemişsin, diğer hizmetler de gelmiş.
 SELECT takip_no, hizmet, ucret FROM gonderi WHERE ucret > (SELECT AVG(ucret) FROM gonderi)
+yanlis: Ortalamayı elle yazmışsın. Yeni kargo gelince ortalama değişir, sorgu eski sayıyla karşılaştırır.
+SELECT takip_no, hizmet, ucret FROM gonderi WHERE hizmet = 'HIZLI' AND ucret > 180
 ```
 
 ```alistirma 12.3 İç Anadolu'ya gidenler
 Varış şubesi İç Anadolu bölgesinde olan kargoların `takip_no` ve `alici_ad` değerlerini getir. `JOIN` kullanma, iç içe `SELECT` ile çöz.
-ipucu: İçteki sorgu bölgesi `İç Anadolu` olan şubelerin numaralarını versin. Birden çok şube olduğu için `=` değil `IN`.
+sart: \(\s*SELECT\s => Sonuç doğru ama bu soruda `JOIN` kullanmadan, iç içe `SELECT` ile çözmen isteniyor.
+yasak: (^|\W)JOIN(\W|$) => Sonuç doğru ama bu soruda `JOIN` kullanmadan, iç içe `SELECT` ile çözmen isteniyor.
+ipucu: Kargonun satırında varış şubesinin numarası var, bölgesi yok. Önce İç Anadolu'daki şubelerin numaralarını bulan küçük sorguyu yaz.
+ipucu: Birden çok şube olduğu için `=` değil `IN`: `WHERE varis_sube_id IN (SELECT ...)`
 cozum:
 SELECT takip_no, alici_ad
 FROM   gonderi
 WHERE  varis_sube_id IN (SELECT sube_id
                          FROM   sube
                          WHERE  bolge = 'İç Anadolu');
+ek:
+gonderi varis_sube_id=91
+gonderi varis_sube_id=6
 yanlis: Varış yerine çıkış şubesine bakmışsın.
 SELECT takip_no, alici_ad FROM gonderi WHERE cikis_sube_id IN (SELECT sube_id FROM sube WHERE bolge = 'İç Anadolu')
+yanlis: Sonuç doğru ama bu soruda `JOIN` kullanmadan, iç içe `SELECT` ile çözmen isteniyor.
+SELECT g.takip_no, g.alici_ad FROM gonderi g JOIN sube s ON s.sube_id = g.varis_sube_id WHERE s.bolge = 'İç Anadolu'
+yanlis: Şube numaralarını elle yazmışsın. İç Anadolu'da yeni bir şube açılınca onun kargoları listeye girmez.
+SELECT takip_no, alici_ad FROM gonderi WHERE varis_sube_id IN (SELECT sube_id FROM sube WHERE sube_id IN (3, 6, 10))
+dogru: EXISTS da bir iç içe SELECT'tir.
+SELECT takip_no, alici_ad FROM gonderi g WHERE EXISTS (SELECT 1 FROM sube s WHERE s.sube_id = g.varis_sube_id AND s.bolge = 'İç Anadolu')
 ```
 
 ```alistirma 12.4 Havaleyle ödeyen müşteriler
 Kargosu için en az bir kere havaleyle (`HAVALE`) ödeme yapılmış müşterilerin adını getir. Her müşteri bir kere görünsün.
 Yol: `odeme` tablosu ödeme yöntemini ve kargo numarasını, `gonderi` tablosu göndereni (`gonderen_id`), `musteri` tablosu adı bilir.
-ipucu: Bölümün ilk örneğiyle aynı yapı, üç kat. En içte `SELECT gonderi_id FROM odeme WHERE yontem = 'HAVALE'` var.
+ipucu: Bölümün ilk örneğiyle aynı yapı, üç kat. En içte havaleyle ödenen kargoların numaraları olsun, ortada onları gönderenler, dışta adları.
+ipucu: `WHERE musteri_id IN (SELECT gonderen_id FROM gonderi WHERE gonderi_id IN (SELECT ... FROM odeme WHERE ...))`
 cozum:
 SELECT ad
 FROM   musteri
@@ -258,13 +324,23 @@ WHERE  musteri_id IN (SELECT gonderen_id
                       WHERE  gonderi_id IN (SELECT gonderi_id
                                             FROM   odeme
                                             WHERE  yontem = 'HAVALE'));
+ek:
+gonderi gonderen_id=9
+odeme gonderi_id=9501 yontem='HAVALE'
+odeme gonderi_id=9501 yontem='HAVALE'
 yanlis: Bazı müşteriler birden çok kez gelmiş. JOIN satırları çoğaltır; IN kullanırsan her müşteri bir kere sorulur.
 SELECT m.ad FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.yontem = 'HAVALE'
+yanlis: `DISTINCT ad` aynı adı taşıyan iki ayrı müşteriyi tek satıra indirir. Tekrarı en sonda silmek yerine hiç doğurma: `IN` ile her müşteriyi bir kere sor.
+SELECT DISTINCT m.ad FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.yontem = 'HAVALE'
+dogru: Müşteri numarasıyla gruplarsan JOIN ile de doğru olur.
+SELECT m.ad FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.yontem = 'HAVALE' GROUP BY m.musteri_id, m.ad
 ```
 
 ```alistirma 12.5 En yoğun şube
 En çok kargo çıkaran şubenin adını ve kargo sayısını (`adet`) getir. `FETCH FIRST` kullanmadan çöz.
-ipucu: Önce şube başına sayıları veren bir iç tablo yap. Sonra `adet` değeri, aynı hesabın en büyüğüne eşit olanı al: `WHERE t.adet = (SELECT MAX(COUNT(*)) FROM gonderi GROUP BY cikis_sube_id)`.
+yasak: FETCH\s+(FIRST|NEXT) => Sonuç doğru ama bu soruda `FETCH FIRST` kullanmadan çözmen isteniyor.
+ipucu: Önce şube başına sayıları veren bir iç tablo yap. Sonra sayısı, o sayıların en büyüğüne eşit olan satırı tut.
+ipucu: Sayıların en büyüğü tek başına bir iç sorgudur: `SELECT MAX(COUNT(*)) FROM gonderi GROUP BY cikis_sube_id`. Bunu `t.adet = (...)` diye kullan.
 cozum:
 SELECT s.ad, t.adet
 FROM   sube s
@@ -277,4 +353,8 @@ WHERE  t.adet = (SELECT MAX(COUNT(*))
 aciklama: `MAX(COUNT(*))` Oracle'a özgü kısa bir yazım: önce şube başına sayar, sonra o sayıların en büyüğünü alır.
 yanlis: Bütün şubeler gelmiş. Dıştaki sorguda en büyük sayıya eşit olanı seçen koşul eksik.
 SELECT s.ad, t.adet FROM sube s JOIN (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) t ON t.cikis_sube_id = s.sube_id
+yanlis: Sonuç doğru ama bu soruda `FETCH FIRST` kullanmadan çözmen isteniyor.
+SELECT s.ad, COUNT(*) AS adet FROM sube s JOIN gonderi g ON g.cikis_sube_id = s.sube_id GROUP BY s.sube_id, s.ad ORDER BY adet DESC FETCH FIRST 1 ROWS WITH TIES
+dogru: HAVING ile de çözülür.
+SELECT s.ad, COUNT(*) AS adet FROM sube s JOIN gonderi g ON g.cikis_sube_id = s.sube_id GROUP BY s.sube_id, s.ad HAVING COUNT(*) = (SELECT MAX(COUNT(*)) FROM gonderi GROUP BY cikis_sube_id)
 ```

@@ -41,8 +41,8 @@ SELECT * FROM kontrol('11.3');
 ----------------------------------------------------------------------------------------------------
 -- 11.4  Müşteri özeti
 --
--- Her müşteri için ad, toplam kargo sayısı (toplam) ve teslim edilmiş kargo sayısı (teslim) getir.
--- Kargosu olmayan müşteriler de 0, 0 ile gelsin.
+-- Her müşteri için musteri_id, ad, toplam kargo sayısı (toplam) ve teslim edilmiş kargo sayısı
+-- (teslim) getir. Kargosu olmayan müşteriler de 0, 0 ile gelsin.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...

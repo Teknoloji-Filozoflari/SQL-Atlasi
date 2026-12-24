@@ -143,6 +143,7 @@ FROM   dual;
 
 ```alistirma 6.1 Baş harfler
 Şube müdürlerinin adının ilk harfini, bir nokta, bir boşluk ve soyadını birleştirip `kisa_ad` adıyla getir: `H. ...` gibi.
+ipucu: Bir metnin başından harf almak için `SUBSTR(metin, nereden, kaç harf)`. Parçaları `||` ile birleştir.
 ipucu: `SUBSTR(ad, 1, 1) || '. ' || soyad`
 cozum:
 SELECT SUBSTR(ad, 1, 1) || '. ' || soyad AS kisa_ad
@@ -156,7 +157,8 @@ SELECT SUBSTR(ad, 1, 1) || '.' || soyad AS kisa_ad FROM calisan WHERE gorev = '�
 
 ```alistirma 6.2 E-posta kullanıcı adı
 E-postası dolu olan müşterilerin `ad` değerini ve e-postasında `@` işaretinden **önceki** kısmı `kullanici` adıyla getir.
-ipucu: Baştan başla, `@`'in yerinden bir eksik kadar harf al: `SUBSTR(eposta, 1, INSTR(eposta, '@') - 1)`
+ipucu: `INSTR` `@` işaretinin kaçıncı harf olduğunu söyler. Baştan başlayıp ondan bir eksik kadar harf al.
+ipucu: `SUBSTR(eposta, 1, INSTR(eposta, '@') - 1)`
 cozum:
 SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, '@') - 1) AS kullanici
 FROM   musteri
@@ -167,26 +169,39 @@ yanlis: Bu, `@`'ten sonrası. Öncesi isteniyor.
 SELECT ad, SUBSTR(eposta, INSTR(eposta, '@') + 1) AS kullanici FROM musteri WHERE eposta IS NOT NULL
 yanlis: E-postası olmayanlar da gelmiş.
 SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, '@') - 1) AS kullanici FROM musteri
+dogru: Düzenli ifadeyle.
+SELECT ad, REGEXP_SUBSTR(eposta, '^[^@]+') AS kullanici FROM musteri WHERE eposta IS NOT NULL
 ```
 
 ```alistirma 6.3 Dört haneli şube kodu
 Her şube için `ad` ve `kod` getir. Kod, `S` harfi ile başlayıp şube numarasını üç haneye tamamlasın: 4 numaralı şube `S004` olsun.
-ipucu: `'S' || LPAD(sube_id, 3, '0')`
+ipucu: Sayıyı soldan sıfırla doldurup üç haneye tamamlayan fonksiyon `LPAD`.
+ipucu: `LPAD(sube_id, 3, '0')`
 cozum:
 SELECT ad, 'S' || LPAD(sube_id, 3, '0') AS kod
 FROM   sube;
+ek:
+sube sube_id=104
+sube sube_id=100
 yanlis: Sayılar üç haneye tamamlanmamış.
 SELECT ad, 'S' || sube_id AS kod FROM sube
 ```
 
 ```alistirma 6.4 Bozuk e-postalar
 E-postası dolu olduğu halde `@` işaretinden sonra hiç nokta geçmeyen müşterilerin `ad` ve `eposta` değerlerini getir.
-ipucu: `INSTR(metin, '.', başla)` aramaya verdiğin yerden başlar. Bulamazsa 0 verir.
+ipucu: `INSTR(metin, '.', başla)` aramaya verdiğin yerden başlar. Bulamazsa 0 verir. Başlangıç yeri `@`'in yeri olmalı.
+ipucu: `INSTR(eposta, '.', INSTR(eposta, '@')) = 0`
 cozum:
 SELECT ad, eposta
 FROM   musteri
 WHERE  eposta IS NOT NULL
 AND    INSTR(eposta, '.', INSTR(eposta, '@')) = 0;
+ek:
+musteri eposta='ad.soyad@posta'
 yanlis: E-postası boş olanlar gelmiş, soru dolu olanları istiyor.
 SELECT ad, eposta FROM musteri WHERE eposta IS NULL
+yanlis: `@`'ten önce nokta geçen bozuk adres kaçmış. Aramaya `@`'in yerinden başla.
+SELECT ad, eposta FROM musteri WHERE eposta IS NOT NULL AND INSTR(eposta, '.') = 0
+dogru: `LIKE` ile.
+SELECT ad, eposta FROM musteri WHERE eposta NOT LIKE '%@%.%'
 ```

@@ -143,25 +143,35 @@ def _uygulama(baslik, govde):
     return dict(tur="uygulama", baslik=baslik, diller=diller)
 
 
-ALAN = re.compile(r"^(soru|ipucu|sirali|sart|baslangic|cozum|aciklama|yanlis|tur|nesne|test|hazirlik|temizlik|program):[ \t]*(.*)$")
+ALAN = re.compile(r"^(soru|ipucu|sirali|sart|yasak|ek|baslangic|cozum|aciklama|yanlis|dogru|tur|nesne|test|hazirlik|temizlik|program):[ \t]*(.*)$")
 
 
 def _alistirma(baslik, govde):
+    """Alıştırma bloğu. Birden çok kez yazılabilenler: ipucu (ilki yön gösterir, ikincisi kod verir), sart, yasak, yanlis, dogru.
+
+    sart / yasak   desen => mesaj: cevabın metninde bulunmalı / bulunmamalı
+    ek             ikinci denemede tablolara geçici eklenecek satırlar (kaynak/4-deneme.sql her soruda eklenir); "yok" ikinci denemeyi kapatır
+    yanlis         ilk satır açıklama, altı kod: kontrolün yakalaması gereken cevap
+    dogru          ilk satır açıklama, altı kod: başka türlü yazılmış, kontrolün kabul etmesi gereken cevap (sayfada görünmez)
+    """
     no, _, ad = baslik.partition(" ")
-    a = dict(tur="alistirma", no=no, baslik=ad.strip(), soru="", ipucu="", sirali=False, sart=None, baslangic="",
-             cozum="", aciklama="", yanlis=[], ctur="SORGU", nesne=None, test="", hazirlik="", temizlik="", program=None)
+    a = dict(tur="alistirma", no=no, baslik=ad.strip(), soru="", ipucu=[], sirali=False, kosul=[], ek="", baslangic="",
+             cozum="", aciklama="", yanlis=[], dogru=[], ctur="SORGU", nesne=None, test="", hazirlik="", temizlik="", program=None)
     alan, tampon = "soru", []
 
     def bosalt():
         metin = "\n".join(tampon).strip("\n")
-        if alan == "yanlis":
+        if alan in ("yanlis", "dogru"):
             ilk, _, kod = metin.partition("\n")
-            a["yanlis"].append(dict(aciklama=ilk.strip(), sql=kod.strip()))
+            a[alan].append(dict(aciklama=ilk.strip(), sql=kod.strip()))
+        elif alan == "ipucu":
+            a["ipucu"].append(metin)
         elif alan == "sirali":
             a["sirali"] = metin.strip().lower().startswith("e")
-        elif alan == "sart":
+        elif alan in ("sart", "yasak"):
             d, _, m = metin.partition(" => ")
-            a["sart"] = (d.strip(), m.strip())
+            assert m, f"{no}: '{alan}' için 'desen => mesaj' yaz"
+            a["kosul"].append([alan == "sart", d.strip(), m.strip()])
         elif alan == "tur":
             a["ctur"] = metin.strip().upper()
         elif alan == "nesne":
@@ -176,7 +186,7 @@ def _alistirma(baslik, govde):
         m = ALAN.match(s)
         if m:
             bosalt()
-            alan, tampon = m.group(1), [m.group(2)] if m.group(2) else ([""] if m.group(1) == "yanlis" else [])
+            alan, tampon = m.group(1), [m.group(2)] if m.group(2) else ([""] if m.group(1) in ("yanlis", "dogru") else [])
         else:
             tampon.append(s)
     bosalt()

@@ -215,6 +215,9 @@ Yer geri almanın yolları:
 | `ALTER INDEX i REBUILD ONLINE` | Aynısı, index için | Çoğu index'in buna ihtiyacı yoktur |
 | Partition'ı `DROP` etmek | Eski ayı bir anda atar | Büyük tabloda en iyisi, [[48]]. bölüm |
 
+> [!bilgi] Lisansına bak
+> `MOVE ONLINE`, `REBUILD ONLINE` ve birazdan göreceğin `BASIC` sıkıştırma yalnızca Enterprise Edition'da vardır. Standard Edition'da `ONLINE` yazmadan taşırsın, ama o sırada tabloya kimse yazamaz. İşi gece yap.
+
 > [!dikkat] Her silmeden sonra küçültme
 > Tablo yarın yine dolacaksa boş bloklar zaten kullanılacak. Küçültmek, bir daha büyümeyecek tablolar içindir.
 
@@ -322,8 +325,8 @@ DROP TABLESPACE leylek_depo INCLUDING CONTENTS AND DATAFILES;
 ```alistirma 52.1 Tablo mu büyük, index'leri mi?
 soru:
 `GONDERI`, `HAREKET`, `ODEME`, `MUSTERI`, `CALISAN` tabloları için `table_name`, `tablo_kb` ve bütün index'lerinin toplamı olan `index_kb` sütunlarını getir. `table_name` sırasında.
-ipucu:
-Tablonun boyu `user_segments`'te adıyla durur. Index'in hangi tabloya ait olduğunu `user_indexes` söyler. Toplamadan önce iki ayrı join yaparsan tablo boyu index sayısı kadar katlanır.
+ipucu: Tablonun boyunu ve index'lerin toplamını iki ayrı alt sorguda bul. Tek join'de toplarsan tablo boyu index sayısı kadar katlanır.
+ipucu: Tablonun boyu `user_segments`'te kendi adıyla durur. Index'in hangi tabloya ait olduğunu `user_indexes` söyler. KB için `bytes / 1024`.
 sirali: evet
 cozum:
 SELECT t.table_name,
@@ -349,13 +352,21 @@ SELECT t.table_name,
        (SELECT SUM(s.blocks) FROM user_indexes i JOIN user_segments s ON s.segment_name = i.index_name
         WHERE  i.table_name = t.table_name) AS index_kb
 FROM   user_tables t WHERE  t.table_name IN ('GONDERI', 'HAREKET', 'ODEME', 'MUSTERI', 'CALISAN') ORDER  BY t.table_name;
+dogru: Önce toplayıp sonra bağlamak
+SELECT t.segment_name AS table_name, t.bytes / 1024 AS tablo_kb, i.kb AS index_kb
+FROM   user_segments t
+JOIN   (SELECT x.table_name, SUM(s.bytes) / 1024 AS kb
+        FROM   user_indexes x JOIN user_segments s ON s.segment_name = x.index_name
+        GROUP  BY x.table_name) i ON i.table_name = t.segment_name
+WHERE  t.segment_name IN ('GONDERI', 'HAREKET', 'ODEME', 'MUSTERI', 'CALISAN')
+ORDER  BY table_name;
 ```
 
 ```alistirma 52.2 Tabloyu küçült
 soru:
 `odev_52_log` tablosundan binlerce satır silinmiş ama tablo hâlâ 100 bloktan fazla tutuyor. Kalan 100 satırı kaybetmeden 16 bloğun altına indir.
-ipucu:
-Satırların yer değiştirmesine izin ver, sonra küçült. `MOVE` da olur.
+ipucu: Silinen satırların yeri boş duruyor. Kalan satırlar öne toplanırsa sondaki bloklar geri verilebilir.
+ipucu: `ENABLE ROW MOVEMENT`, ardından `SHRINK SPACE`. `MOVE` da olur.
 tur: NESNE
 nesne: odev_52_log
 hazirlik:
@@ -374,13 +385,15 @@ TRUNCATE TABLE odev_52_log;
 test:
 esit('Kalan satır', say('SELECT COUNT(*) FROM odev_52_log'), 100);
 dogru('Tablo 16 bloğun altında', say(q'[SELECT blocks FROM user_segments WHERE segment_name = 'ODEV_52_LOG']') < 16);
+dogru: Tabloyu taşımak
+ALTER TABLE odev_52_log MOVE;
 ```
 
 ```alistirma 52.3 Hangi depo gerçekten dolu?
 soru:
-`odev_52_depo` tablosunda depoların bugünkü durumu var: `dosya_mb` şimdiki boy, `kullanilan_mb` dolu kısım, `buyur` ('E' ya da 'H') dosyanın kendi büyüyüp büyüyemediği, `ust_sinir_mb` büyüyebileceği en fazla boy (büyümüyorsa boş). `depo` ve gerçek doluluğu tek ondalıkla `yuzde` olarak getir. Yalnızca yüzde 85 ve üstünü, en doludan başlayarak.
-ipucu:
-Bölünecek sayı `CASE` ile seçilir: büyüyebiliyorsa üst sınır, büyüyemiyorsa şimdiki boy. Bir de tuzak var: dosya bazen üst sınırını elle aşmış olabilir, o zaman büyüyemez, şimdiki boyuna bakılır.
+`odev_52_depo` tablosunda depoların bugünkü durumu var: `dosya_mb` şimdiki boy, `kullanilan_mb` dolu kısım, `buyur` ('E' ya da 'H') dosyanın kendi büyüyüp büyüyemediği, `ust_sinir_mb` büyüyebileceği en fazla boy (büyümüyorsa boş). `depo` ve gerçek doluluğu tek ondalıkla `yuzde` olarak getir. Yalnızca yüzde 85 ve üstünü (yuvarlamadan önceki değere göre), en doludan başlayarak.
+ipucu: Önce her depo için gerçek sınırı bul: büyüyebiliyorsa üst sınır, büyüyemiyorsa şimdiki boy. Dosya bazen üst sınırını elle aşmış olabilir, o zaman yine şimdiki boya bakılır.
+ipucu: `CASE WHEN buyur = 'E' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END`. Süzerken yuvarlanmamış oranı kullan.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_52_depo PURGE;
@@ -398,9 +411,22 @@ WHERE  kullanilan_mb >= 0.85 * CASE WHEN buyur = 'E' THEN GREATEST(ust_sinir_mb,
 ORDER  BY yuzde DESC;
 aciklama:
 `KARGO` dosyası yüzde 98 dolu görünür ama 32 GB'a kadar yolu var, alarm verilecek bir şey yok. Yanlış orana bakan bir alarm her gece çalar, bir süre sonra kimse bakmaz.
+ek:
+INSERT INTO odev_52_depo VALUES ('ARALIK', 3000, 2550, 'H', NULL);
+INSERT INTO odev_52_depo VALUES ('SINIRDA', 100000, 84980, 'H', NULL);
+INSERT INTO odev_52_depo VALUES ('BUYUR', 4000, 3900, 'E', 4500);
 yanlis: Şimdiki boya bakmak
 SELECT depo, ROUND(100 * kullanilan_mb / dosya_mb, 1) AS yuzde FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * dosya_mb ORDER BY yuzde DESC;
 yanlis: Üst sınırını aşan dosyayı unutmak
 SELECT depo, ROUND(100 * kullanilan_mb / COALESCE(ust_sinir_mb, dosya_mb), 1) AS yuzde
 FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * COALESCE(ust_sinir_mb, dosya_mb) ORDER BY yuzde DESC;
+yanlis: Önce yuvarlayıp sonra süzmek, yüzde 84,98'i 85 sayar
+SELECT depo, yuzde FROM (
+  SELECT depo, ROUND(100 * kullanilan_mb / CASE WHEN buyur = 'E' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END, 1) AS yuzde
+  FROM   odev_52_depo)
+WHERE yuzde >= 85 ORDER BY yuzde DESC;
+dogru: Sınırı içeride bulmak
+SELECT depo, ROUND(oran, 1) AS yuzde FROM (
+  SELECT depo, 100 * kullanilan_mb / GREATEST(dosya_mb, NVL(ust_sinir_mb, 0)) AS oran FROM odev_52_depo)
+WHERE oran >= 85 ORDER BY oran DESC;
 ```

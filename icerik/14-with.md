@@ -57,7 +57,7 @@ FROM   ikinci
 
 - `WITH` bir kere yazılır, parçalar **virgülle** ayrılır.
 - Son parçadan sonra virgül yok, hemen asıl `SELECT` gelir.
-- Adlar yalnızca bu sorgu boyunca yaşar. Veri tabanında bir şey oluşmaz.
+- Adlar yalnızca bu sorgu boyunca yaşar. Veritabanında bir şey oluşmaz.
 
 ## Neye yarar?
 
@@ -100,7 +100,7 @@ SELECT COUNT(*) FROM a
 - 10 döndürür
 - 0 döndürür
 * Hata verir
-> `a` parçası `b`'yi görmez, çünkü `b` ondan sonra yazılmış. Oracle `b` adında gerçek bir tablo arar, bulamaz: `ORA-00942`.
+> `a` parçası `b`'yi kullanıyor ama `b` ondan sonra yazılmış. Bir parça yalnızca kendinden **önce** yazılanları görür. Oracle bunu fark eder ve durur: `ORA-32031`. İkisinin yerini değiştirince çalışır.
 ```
 
 ## Kendini çağıran WITH: satır üretmek
@@ -149,7 +149,8 @@ FROM  (SELECT cikis_sube_id, COUNT(*) AS adet
        GROUP  BY cikis_sube_id) x
 JOIN   sube s ON s.sube_id = x.cikis_sube_id
 WHERE  x.adet >= 8;
-ipucu: Parantezin içindekini `WITH x AS (...)` olarak yukarı taşı, yerine sadece `x` yaz.
+ipucu: Hiçbir şeyi yeniden hesaplama. Parantezin içindekini yukarı taşı, yerine yalnızca adını yaz.
+ipucu: `WITH x AS ( ... )` ile başla, ardından gelen `SELECT`'te `FROM x` yaz.
 cozum:
 WITH x AS (
   SELECT cikis_sube_id, COUNT(*) AS adet
@@ -160,11 +161,24 @@ SELECT s.ad, x.adet
 FROM   x
 JOIN   sube s ON s.sube_id = x.cikis_sube_id
 WHERE  x.adet >= 8;
+ek:
+gonderi cikis_sube_id=92 varis_sube_id=4
+gonderi cikis_sube_id=92 varis_sube_id=4
+gonderi cikis_sube_id=92 varis_sube_id=4
+gonderi cikis_sube_id=92 varis_sube_id=4
+gonderi cikis_sube_id=10
+yanlis: Sonuç tutuyor ama soru WITH ile yazmanı istiyor.
+SELECT s.ad, x.adet FROM (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) x JOIN sube s ON s.sube_id = x.cikis_sube_id WHERE x.adet >= 8
+yanlis: Tam 8 kargosu olan şubeler kaybolmuş. "En az 8" dediği için `>=`.
+WITH x AS (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) SELECT s.ad, x.adet FROM x JOIN sube s ON s.sube_id = x.cikis_sube_id WHERE x.adet > 8
+dogru: Elemeyi yukarıda HAVING ile yapmak da olur.
+WITH x AS (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id HAVING COUNT(*) >= 8) SELECT s.ad, x.adet FROM x JOIN sube s ON s.sube_id = x.cikis_sube_id
 ```
 
 ```alistirma 14.2 Müşteri özeti
 İki parça kur: müşteri başına kargo sayısı ve toplam ücret (`kargo`), müşteri başına şikâyet sayısı (`dert`). Sonra **en az bir şikâyeti olan** müşterilerin `ad`, `kargo_sayisi`, `toplam`, `sikayet_sayisi` değerlerini getir.
-ipucu: Şikâyette müşteri numarası yok. `dert` parçasında `sikayet`'i `gonderi` ile birleştirip `gonderen_id`'ye göre grupla.
+ipucu: Şikâyette müşteri numarası yok, kargo üzerinden bulunur. İki parçayı ayrı ayrı topla, en sonda birleştir.
+ipucu: `dert` parçası: `sikayet` ile `gonderi`'yi birleştir, `gonderen_id`'ye göre grupla. `kargo` parçasında şikâyet hiç geçmesin.
 cozum:
 WITH kargo AS (
   SELECT gonderen_id, COUNT(*) AS kargo_sayisi, SUM(ucret) AS toplam
@@ -186,7 +200,8 @@ SELECT m.ad, COUNT(DISTINCT g.gonderi_id) AS kargo_sayisi, SUM(g.ucret) AS topla
 
 ```alistirma 14.3 Boş günler de görünsün
 1 ile 7 Mart 2026 arasındaki **her gün** için teslim edilen kargo sayısını getir. Hiç teslim olmayan gün 0 yazsın. Sütunlar: `gun`, `teslim`.
-ipucu: Günleri kendini çağıran `WITH` ile üret, `LEFT JOIN` ile bağla, `COUNT(g.gonderi_id)` ile say.
+ipucu: Olmayan gün hiçbir tabloda yazmaz, yedi günü kendin üretmelisin. Sonra kargoları o günlere `LEFT JOIN` ile bağla.
+ipucu: Günler: `WITH gunler (gun) AS (SELECT DATE '2026-03-01' FROM dual UNION ALL SELECT gun + 1 FROM gunler WHERE ...)`. Sayı: `COUNT(g.gonderi_id)`.
 cozum:
 WITH gunler (gun) AS (
   SELECT DATE '2026-03-01' FROM dual
@@ -198,6 +213,12 @@ SELECT d.gun, COUNT(g.gonderi_id) AS teslim
 FROM   gunler d
 LEFT   JOIN gonderi g ON g.teslim_tarihi >= d.gun AND g.teslim_tarihi < d.gun + 1
 GROUP  BY d.gun;
+ek:
+gonderi durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-01 00:00:00'
+gonderi durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-04 00:00:00'
+gonderi durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-07 23:59:59'
+gonderi durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-08 00:00:00'
+gonderi durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-02-28 23:59:59'
 yanlis: Boş günlerde de 1 yazıyor. `COUNT(*)` satırı sayar, eşi olmayan gün de bir satırdır. Kargo numarasını say.
 WITH gunler (gun) AS (SELECT DATE '2026-03-01' FROM dual UNION ALL SELECT gun + 1 FROM gunler WHERE gun < DATE '2026-03-07') SELECT d.gun, COUNT(*) AS teslim FROM gunler d LEFT JOIN gonderi g ON g.teslim_tarihi >= d.gun AND g.teslim_tarihi < d.gun + 1 GROUP BY d.gun
 yanlis: Teslim olmayan günler listeden düşmüş. `JOIN` yerine `LEFT JOIN` gerekiyor.

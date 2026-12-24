@@ -37,7 +37,7 @@ SELECT * FROM kontrol('52.2');
 -- odev_52_depo tablosunda depoların bugünkü durumu var: dosya_mb şimdiki boy, kullanilan_mb dolu
 -- kısım, buyur ('E' ya da 'H') dosyanın kendi büyüyüp büyüyemediği, ust_sinir_mb büyüyebileceği en
 -- fazla boy (büyümüyorsa boş). depo ve gerçek doluluğu tek ondalıkla yuzde olarak getir. Yalnızca
--- yüzde 85 ve üstünü, en doludan başlayarak.
+-- yüzde 85 ve üstünü (yuvarlamadan önceki değere göre), en doludan başlayarak.
 
 -- Önce bunu çalıştır:
 DROP TABLE IF EXISTS odev_52_depo PURGE;

@@ -30,7 +30,7 @@ SELECT m.ad, SUM(g.ucret) AS ucret, NVL(SUM(o.tutar), 0) AS odenen
 FROM   musteri m
 JOIN   gonderi g ON g.gonderen_id = m.musteri_id
 LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
-GROUP  BY m.ad
+GROUP  BY m.musteri_id, m.ad
 ;
 
 SELECT * FROM kontrol('16.2');

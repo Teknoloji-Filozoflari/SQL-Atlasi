@@ -142,7 +142,7 @@
 },
 "21": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "90be7cdf9ac3",
+"ozut": "5d177bf8b3f4",
 "sonuc": {
 "kolon": [
 "SIPARIS_ID",
@@ -163,7 +163,7 @@
 },
 "22": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "dd9ded95e1d3",
+"ozut": "b21d35996a99",
 "sonuc": {
 "kolon": [
 "SIPARIS_ID",
@@ -197,7 +197,7 @@
 },
 "23": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "42a7655abf9b",
+"ozut": "b80e6f6ed912",
 "sonuc": {
 "kolon": [
 "BELGE"

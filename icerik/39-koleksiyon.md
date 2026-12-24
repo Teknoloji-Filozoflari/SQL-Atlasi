@@ -192,10 +192,12 @@ END;
 
 ```alistirma 39.1 Şehir şehir müşteri
 Müşterileri gezip her şehirde kaç müşteri olduğunu bir associative array'de say, sonra şehir adına göre sırayla `Ankara: 3` biçiminde yaz. `GROUP BY` kullanma, amaç koleksiyonla yapmak.
-ipucu: Anahtar `musteri.sehir%TYPE`, yani `VARCHAR2`. Gezmek için `FIRST` ve `NEXT`.
+ipucu: Anahtarı şehir adı, değeri sayı olan bir dizi. Şehir dizide varsa bir artır, yoksa 1 ile başlat. Sonra baştan sona gez.
+ipucu: `TYPE t_say IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(60);`. Gezmek için `v_say.FIRST` ve `v_say.NEXT(v_sehir)`.
 tur: CIKTI
 nesne: odev_39_1
 sart: INDEX\s+BY => Bir associative array (`INDEX BY`) kullanmalısın.
+yasak: GROUP\s+BY => Bu soruda `GROUP BY` kullanma, sayımı dizide kendin yap.
 cozum:
 CREATE OR REPLACE PROCEDURE odev_39_1 IS
   TYPE t_say IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(60);
@@ -218,12 +220,40 @@ BEGIN
 END;
 /
 aciklama: Anahtarlar harf koduna göre dizilir, o yüzden `İ` ile başlayanlar en sona düşer. Türkçe sıra istiyorsan listeyi SQL'de `NLSSORT` ile sıralaman gerekir.
+yanlis: Şehirler listeleniyor ama hepsi 1 çıkıyor: var olan sayıyı artırmak yerine her seferinde 1 yazılmış.
+CREATE OR REPLACE PROCEDURE odev_39_1 IS
+  TYPE t_say IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(60);
+  v_say t_say; v_sehir VARCHAR2(60);
+BEGIN
+  FOR m IN (SELECT sehir FROM musteri) LOOP v_say(m.sehir) := 1; END LOOP;
+  v_sehir := v_say.FIRST;
+  WHILE v_sehir IS NOT NULL LOOP
+    DBMS_OUTPUT.PUT_LINE(v_sehir || ': ' || v_say(v_sehir));
+    v_sehir := v_say.NEXT(v_sehir);
+  END LOOP;
+END;
+/
+yanlis: Sonuç doğru ama sayımı `GROUP BY` yapmış. Bu soru koleksiyonla çözülmek için var.
+CREATE OR REPLACE PROCEDURE odev_39_1 IS
+  TYPE t_say IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(60);
+  v_say t_say; v_sehir VARCHAR2(60);
+BEGIN
+  FOR m IN (SELECT sehir, COUNT(*) AS adet FROM musteri GROUP BY sehir) LOOP v_say(m.sehir) := m.adet; END LOOP;
+  v_sehir := v_say.FIRST;
+  WHILE v_sehir IS NOT NULL LOOP
+    DBMS_OUTPUT.PUT_LINE(v_sehir || ': ' || v_say(v_sehir));
+    v_sehir := v_say.NEXT(v_sehir);
+  END LOOP;
+END;
+/
 ```
 
 ```alistirma 39.2 Listeyle ara
 Önce `t_sube_listesi` adında, `NUMBER` tutan bir nested table tipi kur (`CREATE TYPE`). Sonra `liste_cirosu` adında bir fonksiyon yaz: `p_subeler t_sube_listesi` alsın, o şubelerden çıkan kargoların toplam ücretini döndürsün. Liste boşsa 0.
 tur: NESNE
 nesne: liste_cirosu
+ipucu: Listeyi SQL içinde tablo gibi okuyabilirsin. O zaman iş `IN (alt sorgu)` kadar kolaylaşır.
+ipucu: `WHERE cikis_sube_id IN (SELECT column_value FROM TABLE(p_subeler))`, toplam için `NVL(SUM(ucret), 0)`.
 baslangic:
 CREATE OR REPLACE TYPE t_sube_listesi IS TABLE OF NUMBER;
 /
@@ -248,6 +278,23 @@ END;
 /
 test:
 esit('Seyhan ve Ortahisar', say('SELECT liste_cirosu(t_sube_listesi(8, 9)) FROM dual'), 2157);
+esit('Aynı şube listede iki kere yazılırsa ciro iki kere sayılmamalı', say('SELECT liste_cirosu(t_sube_listesi(5, 5)) FROM dual'), 1279);
 esit('Tek şube', say('SELECT liste_cirosu(t_sube_listesi(5)) FROM dual'), 1279);
 esit('Boş liste', say('SELECT liste_cirosu(t_sube_listesi()) FROM dual'), 0);
+yanlis: Boş listede 0 yerine boş dönüyor.
+CREATE OR REPLACE FUNCTION liste_cirosu(p_subeler IN t_sube_listesi) RETURN NUMBER IS
+  v_toplam NUMBER;
+BEGIN
+  SELECT SUM(ucret) INTO v_toplam FROM gonderi WHERE cikis_sube_id IN (SELECT column_value FROM TABLE(p_subeler));
+  RETURN v_toplam;
+END;
+/
+yanlis: Listeyle birleştirince aynı şube iki kere yazıldığında ciro da iki kere sayılıyor. `IN` kullan.
+CREATE OR REPLACE FUNCTION liste_cirosu(p_subeler IN t_sube_listesi) RETURN NUMBER IS
+  v_toplam NUMBER;
+BEGIN
+  SELECT NVL(SUM(g.ucret), 0) INTO v_toplam FROM gonderi g JOIN TABLE(p_subeler) l ON l.column_value = g.cikis_sube_id;
+  RETURN v_toplam;
+END;
+/
 ```

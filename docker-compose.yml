@@ -12,6 +12,7 @@ services:
     environment:
       ORACLE_PASSWORD: atlas    # SYS ve SYSTEM parolası
       ATLAS_PORT: ${ATLAS_PORT:-1521}
+      TZ: ${ATLAS_TZ:-Europe/Istanbul}   # SYSDATE bu saati gösterir; verilmezse Docker'da saat 3 saat geri kalır
     volumes:
       - veri:/opt/oracle/oradata
       - ./kurulum:/atlas:ro
@@ -29,6 +30,7 @@ services:
     environment:
       ORACLE_PASSWORD: atlas
       ATLAS_PORT: ${ATLAS_TAM_PORT:-1522}
+      TZ: ${ATLAS_TZ:-Europe/Istanbul}
     volumes:
       - veri_tam:/opt/oracle/oradata
       - ./kurulum:/atlas:ro

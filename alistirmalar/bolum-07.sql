@@ -47,3 +47,16 @@ SELECT ...
 ;
 
 SELECT * FROM kontrol('7.4');
+
+----------------------------------------------------------------------------------------------------
+-- 7.5  Berlin'deki ortağa
+--
+-- Almanya'daki ortağın, 1001 ile 1010 arasındaki kargoların kabul saatini kendi saatiyle görmek
+-- istiyor. gonderi_id ve Berlin saatiyle kabul zamanını (berlin, 26.03.2026 14:30 biçiminde) getir.
+-- Tablodaki saatler Türkiye saatidir.
+
+CREATE OR REPLACE VIEW cevap AS
+SELECT ...
+;
+
+SELECT * FROM kontrol('7.5');

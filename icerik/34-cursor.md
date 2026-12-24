@@ -157,6 +157,8 @@ Sorgu hiç satır getirmiyor. `FOR r IN (SELECT ...) LOOP ... END LOOP;` ne yapa
 Seyhan'dan (8) çıkan ve söz verilen günden sonra teslim edilen kargoları `gonderi_id` sırasıyla yaz: `LK... 2 gün geç`. Gün farkı `TRUNC(teslim_tarihi) - soz_tarihi`. En sonda `Toplam: 2 kargo` gibi bir satır olsun.
 tur: CIKTI
 nesne: odev_34_1
+ipucu: Geciken kargoları veren sorguyu önce tek başına yaz. Sonra `FOR` döngüsüyle gez, her turda bir satır yaz, bir sayaç artır.
+ipucu: Koşullar `cikis_sube_id = 8` ve `TRUNC(teslim_tarihi) > soz_tarihi`. Toplam satırı `END LOOP`'tan sonra.
 cozum:
 CREATE OR REPLACE PROCEDURE odev_34_1 IS
   v_adet PLS_INTEGER := 0;
@@ -173,11 +175,26 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Toplam: ' || v_adet || ' kargo');
 END;
 /
+ek:
+gonderi cikis_sube_id=8 soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-10 19:00:00' durum='TESLIM'
+gonderi cikis_sube_id=8 soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-11 00:00:00' durum='TESLIM'
+yanlis: Söz verilen gün içinde teslim edilenler de geç sayılıyor. `teslim_tarihi` saat taşır, `TRUNC` ile güne indir.
+CREATE OR REPLACE PROCEDURE odev_34_1 IS
+  v_adet PLS_INTEGER := 0;
+BEGIN
+  FOR r IN (SELECT takip_no, TRUNC(teslim_tarihi) - soz_tarihi AS gun FROM gonderi WHERE cikis_sube_id = 8 AND teslim_tarihi > soz_tarihi ORDER BY gonderi_id) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.takip_no || ' ' || r.gun || ' gün geç');
+    v_adet := v_adet + 1;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Toplam: ' || v_adet || ' kargo');
+END;
+/
 ```
 
 ```alistirma 34.2 Şube başlıklı liste
 Açılışı 2017'den önce olan şubeleri `sube_id` sırasıyla gez. Her şube için önce adını, altına iki boşluk girintiyle hâlâ çalışan **kuryelerinin** ad ve soyadını (`calisan_id` sırasıyla) yaz. Kuryesi yoksa `  (kurye yok)` yaz.
-ipucu: İç döngüde bir sayaç tut, döngü bitince 0 mı diye bak.
+ipucu: İç içe iki döngü: dışta şubeler, içte o şubenin kuryeleri. İçteki hiç dönmediyse bunu bir sayaçtan anlarsın.
+ipucu: İç sorgu dış döngünün satırını kullanır: `WHERE sube_id = s.sube_id AND gorev = 'Kurye' AND ayrilis IS NULL`. Sayacı her şubede 0'a çek.
 tur: CIKTI
 nesne: odev_34_2
 cozum:
@@ -202,12 +219,34 @@ BEGIN
   END LOOP;
 END;
 /
+ek:
+sube acilis=DATE '2017-01-01'
+sube acilis=DATE '2016-12-31'
+calisan ad='Eski' sube_id=952 ayrilis=DATE '2025-06-30'
+calisan ad='Yeni' sube_id=951
+yanlis: Ayrılmış kuryeler de listede. `ayrilis IS NULL` koşulu eksik.
+CREATE OR REPLACE PROCEDURE odev_34_2 IS
+  v_adet PLS_INTEGER;
+BEGIN
+  FOR s IN (SELECT sube_id, ad FROM sube WHERE acilis < DATE '2017-01-01' ORDER BY sube_id) LOOP
+    DBMS_OUTPUT.PUT_LINE(s.ad);
+    v_adet := 0;
+    FOR k IN (SELECT ad, soyad FROM calisan WHERE sube_id = s.sube_id AND gorev = 'Kurye' ORDER BY calisan_id) LOOP
+      DBMS_OUTPUT.PUT_LINE('  ' || k.ad || ' ' || k.soyad);
+      v_adet := v_adet + 1;
+    END LOOP;
+    IF v_adet = 0 THEN DBMS_OUTPUT.PUT_LINE('  (kurye yok)'); END IF;
+  END LOOP;
+END;
+/
 ```
 
 ```alistirma 34.3 Listeyi geri ver
 `musteri_kargolari` adında bir prosedür yaz: `p_musteri` numarasını alsın, o müşterinin kargolarını (`takip_no`, `durum`, `ucret`) `p_liste` adlı `SYS_REFCURSOR` çıkış parametresiyle geri versin. En yeni kargo (`gonderi_id` büyük olan) başta olsun.
 tur: NESNE
 nesne: musteri_kargolari
+ipucu: Sonucu ekrana yazma, cursor'ı aç ve çağırana bırak. `CLOSE` da yazma, onu alan kapatır.
+ipucu: `OPEN p_liste FOR SELECT ... WHERE gonderen_id = p_musteri ORDER BY gonderi_id DESC;`
 baslangic:
 CREATE OR REPLACE PROCEDURE musteri_kargolari(
   p_musteri IN  NUMBER,

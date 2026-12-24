@@ -224,7 +224,7 @@ END;
 /
 ```
 
-Ham dosya okunacak gibi değildir. `tkprof` onu rapora çevirir. Bu bir SQL komutu değil, sunucunun komut satırında çalışan bir program. Docker kurulumunda oraya şöyle girersin:
+Ham dosya okunacak gibi değildir. `tkprof` onu rapora çevirir. Bu bir SQL komutu değil, sunucunun komut satırında çalışan bir program. Docker kurulumunda oraya şöyle girersin, Docker kullanmıyorsan karşılığı [[0]]. bölümde:
 
 ```metin
 docker exec -it sql-atlasi bash
@@ -349,8 +349,8 @@ DROP TABLE arsiv PURGE;
 ```alistirma 49.1 Listenin başı
 soru:
 `odev_49_sql` tablosu `V$SQL`'in sade bir kopyası: `sql_id`, `is_adi`, `calisma`, `toplam_ms`. En çok toplam zamanı yiyen **3** cümleyi getir. Sütunlar: `sql_id`, tek çalışmanın süresi `tek_ms` (1 ondalık), bütün cümlelerin toplamı içindeki yüzdesi `pay` (1 ondalık). En çok zaman yiyen üstte olsun.
-ipucu:
-`RATIO_TO_REPORT(toplam_ms) OVER ()` payı bir seferde verir. Üç satıra indirme işi, pay hesaplandıktan sonra yapılır; `FETCH FIRST` zaten en sonda çalışır.
+ipucu: Payı bütün cümlelerin toplamına göre hesapla, üç satıra ondan sonra in. Sıralama toplam zamana göre, tek çalışmaya göre değil.
+ipucu: `ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1)` payı bir seferde verir. `FETCH FIRST` zaten en sonda çalışır.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_49_sql PURGE;
@@ -372,6 +372,8 @@ ORDER  BY toplam_ms DESC
 FETCH  FIRST 3 ROWS ONLY;
 aciklama:
 Ay sonu raporunun tek çalışması bir buçuk dakika sürüyor ama listede üçüncü. Takip ekranı 7,5 milisaniyelik haliyle sunucunun zamanının beşte ikisini tek başına yiyor.
+ek:
+INSERT INTO odev_49_sql VALUES ('aaaaaaaaaaaaa', 'yeni iş', 700, 990000);
 yanlis: Tek çalışmaya göre sıralamak
 SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
 FROM   odev_49_sql
@@ -381,13 +383,19 @@ yanlis: Payı ilk üçün toplamına bölmek
 SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
 FROM  (SELECT * FROM odev_49_sql ORDER BY toplam_ms DESC FETCH FIRST 3 ROWS ONLY)
 ORDER  BY toplam_ms DESC;
+dogru: Toplamı alt sorguyla bulmak
+SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms,
+       ROUND(100 * toplam_ms / (SELECT SUM(toplam_ms) FROM odev_49_sql), 1) AS pay
+FROM  (SELECT s.*, ROW_NUMBER() OVER (ORDER BY toplam_ms DESC) AS sira FROM odev_49_sql s)
+WHERE  sira <= 3
+ORDER  BY toplam_ms DESC;
 ```
 
 ```alistirma 49.2 Zincirin başı
 soru:
 `odev_49_oturum` tablosu o anki oturumları gösteriyor: `sid`, `kim`, `engelleyen` (kimi bekliyorsa onun `sid`'i). Kilitler zincir olmuş: 31, 12'yi bekliyor, 12 de 47'yi. Kimseyi beklemeyen ama başkasını bekleten oturumları bul. Sütunlar: `sid`, `kim`, doğrudan ya da dolaylı bekleyen oturum sayısı `bekleyen`. En çok bekleten üstte olsun.
-ipucu:
-`CONNECT BY PRIOR sid = engelleyen` zinciri aşağı doğru izler. `CONNECT_BY_ROOT` her satıra zincirin başını yazar. `LEVEL > 1` olanlar bekleyenlerdir.
+ipucu: Zinciri başından aşağı doğru izle. Her bekleyen oturumun yanına zincirin en başındaki oturumu yaz, sonra başa göre say.
+ipucu: `START WITH engelleyen IS NULL CONNECT BY PRIOR sid = engelleyen` zinciri izler, `CONNECT_BY_ROOT sid` başı verir. `LEVEL > 1` olanlar bekleyenlerdir.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_49_oturum PURGE;
@@ -407,6 +415,10 @@ GROUP  BY kok, kok_kim
 ORDER  BY bekleyen DESC;
 aciklama:
 Listede 12 yok, çünkü o da kurban. 12'yi kapatsaydın yalnızca gece işini yarıda bırakırdın, 47 kilidi tutmaya devam ederdi. Gerçek görünümde `V$SESSION.FINAL_BLOCKING_SESSION` sütunu bu kökü hazır verir.
+ek:
+INSERT INTO odev_49_oturum VALUES (81, 'Depo ekranı', 64);
+INSERT INTO odev_49_oturum VALUES (82, 'El terminali', 81);
+INSERT INTO odev_49_oturum VALUES (83, 'İade masası', 82);
 yanlis: Yalnızca bir üst basamağa bakmak
 SELECT o.sid, o.kim, COUNT(*) AS bekleyen
 FROM   odev_49_oturum o JOIN odev_49_oturum b ON b.engelleyen = o.sid
@@ -419,13 +431,24 @@ FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim
 GROUP  BY kok, kok_kim
 HAVING COUNT(*) > 1
 ORDER  BY bekleyen DESC;
+dogru: WITH ile
+WITH zincir (kok, sid) AS (
+  SELECT sid, sid FROM odev_49_oturum WHERE engelleyen IS NULL
+  UNION ALL
+  SELECT z.kok, o.sid FROM zincir z JOIN odev_49_oturum o ON o.engelleyen = z.sid
+)
+SELECT z.kok AS sid, o.kim, COUNT(*) - 1 AS bekleyen
+FROM   zincir z JOIN odev_49_oturum o ON o.sid = z.kok
+GROUP  BY z.kok, o.kim
+HAVING COUNT(*) > 1
+ORDER  BY bekleyen DESC;
 ```
 
 ```alistirma 49.3 Her cümle en çok neyi beklemiş?
 soru:
 `odev_49_ornek` tablosu ASH gibi: her satır bir cümlenin çalışırken geçirdiği bir saniye. `olay` boşsa cümle o saniyede işlemcideydi. Her `sql_id` için en çok zaman harcanan yeri bul. Sütunlar: `sql_id`, `nerede` (boş olay için `işlemci`), `saniye`, cümlenin kendi süresi içindeki yüzdesi `pay` (tam sayı). `sql_id` sırasında olsun.
-ipucu:
-Önce `sql_id` ve olaya göre say. Sonra o sonucun üstünde `ROW_NUMBER` ile en büyüğü seç, `SUM(...) OVER` ile cümlenin toplamını bul.
+ipucu: Önce `sql_id` ve olaya göre say. Sonra o sonucun üstünde her cümlenin en büyüğünü seç. Boş olay da bir gruptur, onu da say.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(*) DESC)` en büyüğü, `SUM(COUNT(*)) OVER (PARTITION BY sql_id)` cümlenin toplamını verir.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_49_ornek PURGE;
@@ -452,6 +475,8 @@ WHERE  sira = 1
 ORDER  BY sql_id;
 aciklama:
 Üç cümle, üç ayrı çare: birincisi işlemcide, planına bak. İkincisi sıralamayı diske taşırmış, satır sayısını azalt. Üçüncüsü kilit bekliyor, ona index eklemek hiçbir işe yaramaz.
+ek:
+INSERT INTO odev_49_ornek SELECT 'c5yy71kfe3d2m', CASE WHEN level <= 2 THEN 'log file sync' END FROM dual CONNECT BY level <= 7;
 yanlis: COUNT(olay) boşları saymaz
 SELECT sql_id, nerede, saniye, pay
 FROM  (SELECT sql_id, NVL(olay, 'işlemci') AS nerede, COUNT(olay) AS saniye,
@@ -466,13 +491,22 @@ FROM  (SELECT sql_id, NVL(olay, 'işlemci') AS nerede, COUNT(*) AS saniye,
               ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(*) DESC) AS sira
        FROM odev_49_ornek GROUP BY sql_id, olay)
 WHERE sira = 1 ORDER BY sql_id;
+dogru: MAX … KEEP ile
+SELECT sql_id,
+       MAX(nerede) KEEP (DENSE_RANK LAST ORDER BY saniye) AS nerede,
+       MAX(saniye) AS saniye,
+       ROUND(100 * MAX(saniye) / SUM(saniye)) AS pay
+FROM  (SELECT sql_id, NVL(olay, 'işlemci') AS nerede, COUNT(*) AS saniye
+       FROM odev_49_ornek GROUP BY sql_id, NVL(olay, 'işlemci'))
+GROUP  BY sql_id
+ORDER  BY sql_id;
 ```
 
 ```alistirma 49.4 İşine ad ver
 soru:
 Bundan sonra yazdığın işler `V$SESSION`'da adıyla görünsün. `odev_49_is(p_is, p_adim)` procedure'ünü yaz: modül adını `LEYLEK:` ve ardından büyük harfle iş adı, action'ı da adım yapsın. `p_is` boş gelirse ikisini de temizlesin. Yani `odev_49_is('fatura', 'kdv')` çağrısından sonra modül `LEYLEK:FATURA`, action `kdv` olmalı.
-ipucu:
-`DBMS_APPLICATION_INFO.SET_MODULE(module_name, action_name)`. Boşken `'LEYLEK:'` yazıp bırakmamaya dikkat et.
+ipucu: `DBMS_APPLICATION_INFO` paketi modülü ve action'ı birlikte ayarlar. `p_is` boşken ayrı bir yol izle, yoksa `LEYLEK:` yarım kalır.
+ipucu: `DBMS_APPLICATION_INFO.SET_MODULE(module_name, action_name)`. Temizlemek için ikisine de `NULL` ver.
 tur: NESNE
 nesne: odev_49_is
 cozum:

@@ -29,6 +29,27 @@ SELECT * FROM kontrol('48.1');
 -- Aynı satırları tek parça okuyarak getiren sorguyu agustos_2024 görünümüne koy.
 
 -- Önce bunu çalıştır:
+CREATE TABLE IF NOT EXISTS arsiv_aylik
+PARTITION BY RANGE (kabul_tarihi)
+INTERVAL (NUMTOYMINTERVAL(1, 'MONTH'))
+(
+  PARTITION p_2021_01 VALUES LESS THAN (DATE '2021-02-01')
+)
+AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP VIEW IF EXISTS agustos_2024;
 
 CREATE OR REPLACE VIEW agustos_2024 AS

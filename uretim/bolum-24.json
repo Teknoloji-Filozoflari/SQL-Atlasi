@@ -244,21 +244,128 @@ null
 }
 ]
 },
-"25": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "84492829edf4"
+"24": {
+"ozut": "cc62f02e3700",
+"sonuc": [
+{
+"tamam": true
+}
+]
 },
-"26": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "cdab47ce44e3"
+"25": {
+"ozut": "a325c731144a",
+"sonuc": [
+{
+"hata": "ORA-02290: kısıtlamalar kontrolü (OGREN.INDIRIMLI_UCRET_CK) bozuldu"
+}
+]
 },
 "27": {
-"mesaj": "2 testin hepsi geçti.",
-"ozut": "d95937daf855"
+"ozut": "b940d4551db8",
+"sonuc": [
+{
+"tamam": true
+}
+]
 },
 "28": {
-"mesaj": "2 testin hepsi geçti.",
-"ozut": "0f9b67b5ae41"
+"ozut": "a61b062b3c78",
+"sonuc": [
+{
+"adet": 50
+},
+{
+"kolon": [
+"GIREN"
+],
+"satir": [
+[
+"50"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"HATA",
+"GONDERI_ID",
+"UCRET",
+"ETIKET"
+],
+"satir": [
+[
+"2290",
+"1004",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1005",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1011",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1021",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1022",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1027",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1037",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1038",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1041",
+"-4,5",
+"90 TL indirim"
+],
+[
+"2290",
+"1048",
+"-4,5",
+"90 TL indirim"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 10
+}
+]
 },
 "3": {
 "ozut": "779210de307c",
@@ -267,6 +374,26 @@ null
 "adet": 2
 }
 ]
+},
+"31": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "05f0c02a4961"
+},
+"32": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "d6fe2f78bb02"
+},
+"33": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "75c1bdd28b97"
+},
+"34": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "59dabe71a4d0"
+},
+"35": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "d24a5208bf82"
 },
 "5": {
 "ozut": "f0ddfd122a06",

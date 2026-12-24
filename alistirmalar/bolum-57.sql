@@ -5,8 +5,8 @@
 -- 57.1  Şube belgesi
 --
 -- odev_57_sube adında bir duality view oluştur. Kökü odev_57_s tablosu: _id (sube_id), ad, sehir.
--- İçinde calisanlar dizisi, odev_57_c tablosundan: no (calisan_id), ad, maas. Bu belgeyle yalnızca
--- maas değiştirilebilsin. Silme ve ekleme olmasın.
+-- İçinde calisanlar dizisi, odev_57_c tablosundan: no (calisan_id), ad, maas. Bu belgeyle **yalnızca
+-- maas** değiştirilebilsin. Silme ve ekleme olmasın.
 
 -- Önce bunu çalıştır:
 DROP VIEW IF EXISTS odev_57_sube;

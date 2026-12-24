@@ -78,7 +78,7 @@ Ezberlemene gerek yok. "Öteki ne olursa olsun sonuç değişir mi?" diye sorman
 
 ## Boşun yerine değer koymak
 
-`NVL(a, b)`: `a` boşsa `b`, değilse `a`. `COALESCE(a, b, c, ...)`: soldan ilk dolu olan. `COALESCE` bütün veri tabanlarında vardır ve istediğin kadar değer alır.
+`NVL(a, b)`: `a` boşsa `b`, değilse `a`. `COALESCE(a, b, c, ...)`: soldan ilk dolu olan. `COALESCE` bütün veritabanlarında vardır ve istediğin kadar değer alır.
 
 ```sql
 SELECT ad,
@@ -117,7 +117,7 @@ ORDER  BY gonderi_id;
 
 ## Oracle'a özel: boş metin NULL'dır
 
-Birçok veri tabanında `''` (hiç karakteri olmayan metin) ile `NULL` farklıdır. Oracle ikisini **aynı** sayar.
+Birçok veritabanında `''` (hiç karakteri olmayan metin) ile `NULL` farklıdır. Oracle ikisini **aynı** sayar.
 
 ```sql
 SELECT CASE WHEN '' IS NULL THEN 'boş metin NULL sayılır' ELSE 'farklı' END AS cevap FROM dual;
@@ -146,6 +146,7 @@ FROM   sikayet;
 
 ```alistirma 4.1 Kuryesi atanmamış kargolar
 Kuryesi henüz atanmamış kargoların `gonderi_id`, `durum` ve `kabul_tarihi` değerlerini getir.
+ipucu: Boş olup olmadığı `=` ile sorulmaz.
 ipucu: `= NULL` değil, `IS NULL`.
 cozum:
 SELECT gonderi_id, durum, kabul_tarihi
@@ -157,7 +158,8 @@ SELECT gonderi_id, durum, kabul_tarihi FROM gonderi WHERE kurye_id IS NOT NULL
 
 ```alistirma 4.2 Kimin primi eksik?
 **Bütün** kuryelerin `ad`, `maas`, `prim` ve toplam kazancını (`toplam`) getir. Primi boş olanın toplamı maaşı kadar olsun.
-ipucu: `maas + NVL(prim, 0)`
+ipucu: Boş primle toplamak sonucu da boş yapar. Boşun yerine 0 koyan bir fonksiyon var.
+ipucu: `NVL(prim, 0)`
 cozum:
 SELECT ad, maas, prim, maas + NVL(prim, 0) AS toplam
 FROM   calisan
@@ -166,11 +168,14 @@ yanlis: Primi boş olanların toplamı da boş kalmış.
 SELECT ad, maas, prim, maas + prim AS toplam FROM calisan WHERE gorev = 'Kurye'
 yanlis: Primi boş olan iki kurye listeden düşmüş, soru bütün kuryeleri istiyor.
 SELECT ad, maas, prim, maas + prim AS toplam FROM calisan WHERE gorev = 'Kurye' AND prim IS NOT NULL
+dogru: `COALESCE` de olur.
+SELECT ad, maas, prim, COALESCE(maas + prim, maas) AS toplam FROM calisan WHERE gorev = 'Kurye'
 ```
 
 ```alistirma 4.3 5 puan almayanlar
 Puanı 5 olmayan şikâyetlerin `sikayet_id`, `konu`, `puan` değerlerini getir. Henüz puan verilmemiş olanlar da listede olsun.
-ipucu: `puan <> 5` boşları eler. Onları `OR puan IS NULL` ile geri çağır.
+ipucu: `puan <> 5` boşları eler. Onları ayrı bir koşulla geri çağır.
+ipucu: `OR puan IS NULL`
 cozum:
 SELECT sikayet_id, konu, puan
 FROM   sikayet
@@ -178,6 +183,8 @@ WHERE  puan <> 5
 OR     puan IS NULL;
 yanlis: Puanı boş olan şikâyetler eksik. `puan <> 5` onlar için "bilinmiyor" sonucunu verir.
 SELECT sikayet_id, konu, puan FROM sikayet WHERE puan <> 5
+dogru: Boşun yerine başka bir sayı koymak.
+SELECT sikayet_id, konu, puan FROM sikayet WHERE NVL(puan, 0) <> 5
 ```
 
 ```alistirma 4.4 Kargo nerede?

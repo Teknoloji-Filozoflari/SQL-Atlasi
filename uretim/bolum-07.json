@@ -75,6 +75,113 @@
 ]
 },
 "14": {
+"ozut": "4eea32151c26",
+"sonuc": [
+{
+"kolon": [
+"BAGLANTI",
+"SUNUCUDAN_FARKI"
+],
+"satir": [
+[
+"Europe/Istanbul",
+"0"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"BAGLANTI",
+"SUNUCUDAN_FARKI"
+],
+"satir": [
+[
+"Asia/Tokyo",
+"6"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "eca72ebf1896",
+"sonuc": [
+{
+"kolon": [
+"GONDERI_ID",
+"ISTANBUL",
+"UTC"
+],
+"satir": [
+[
+"1001",
+"06.01 11:15",
+"06.01 08:15"
+],
+[
+"1002",
+"07.01 09:05",
+"07.01 06:05"
+],
+[
+"1003",
+"08.01 11:10",
+"08.01 08:10"
+],
+[
+"1004",
+"09.01 13:40",
+"09.01 10:40"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 60
+}
+]
+},
+"18": {
+"ozut": "4cb805cc5591",
+"sonuc": [
+{
+"kolon": [
+"MART_28",
+"MART_30"
+],
+"satir": [
+[
+"10:00",
+"11:00"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"20": {
 "ozut": "d02e8e84e6ab",
 "sonuc": [
 {
@@ -96,9 +203,9 @@
 }
 ]
 },
-"15": {
+"21": {
 "mesaj": "11 satırın hepsi tutuyor.",
-"ozut": "3b65d0fa91d5",
+"ozut": "f2ed0320ce65",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -145,9 +252,9 @@
 "toplam": 11
 }
 },
-"16": {
+"22": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "2bb2e3b3a847",
+"ozut": "6216daa2af98",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -214,9 +321,9 @@
 "toplam": 9
 }
 },
-"17": {
+"23": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "0930ce265e4e",
+"ozut": "3b3ea9be2e5c",
 "sonuc": {
 "kolon": [
 "AD",
@@ -273,9 +380,9 @@
 "toplam": 10
 }
 },
-"18": {
+"24": {
 "mesaj": "12 satırın hepsi tutuyor.",
-"ozut": "1bf6b2685091",
+"ozut": "0c72d3ea1df0",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -320,6 +427,55 @@
 "m"
 ],
 "toplam": 12
+}
+},
+"25": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "9f6986bfa826",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"BERLIN"
+],
+"satir": [
+[
+"1001",
+"06.01.2026 09:15"
+],
+[
+"1002",
+"07.01.2026 07:05"
+],
+[
+"1003",
+"08.01.2026 09:10"
+],
+[
+"1004",
+"09.01.2026 11:40"
+],
+[
+"1005",
+"10.01.2026 07:05"
+],
+[
+"1006",
+"12.01.2026 09:10"
+],
+[
+"1007",
+"13.01.2026 15:25"
+],
+[
+"1008",
+"14.01.2026 11:35"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
 }
 },
 "3": {

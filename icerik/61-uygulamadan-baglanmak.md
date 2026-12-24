@@ -267,7 +267,8 @@ WHERE  gonderen_id = :musteri_id
 ~~~
 
 Yedi müşteri, sekiz gidiş dönüş. Aynı listeyi tek sorguyla getir: `musteri`, `kargo_sayisi`, `son_kabul`. Hiç kargosu olmayan müşteri de 0 ve boş tarihle listede kalsın. Müşteri numarasına göre sırala.
-ipucu: Kargosu olmayanın kaybolmaması için LEFT JOIN. Sayarken `COUNT(*)` o müşteriye 1 der, neyi saydığına dikkat et ([[11]]. bölüm).
+ipucu: Kargosu olmayan müşterinin kaybolmaması için birleştirmenin türüne, 0 görünmesi için neyi saydığına dikkat et.
+ipucu: `LEFT JOIN gonderi g` ve `COUNT(g.gonderi_id)`. `COUNT(*)` kargosu olmayana 1 der ([[11]]. bölüm).
 sirali: evet
 cozum:
 SELECT m.ad                AS musteri,
@@ -294,7 +295,8 @@ GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id
 
 ```alistirma 61.2 Arama ekranının prosedürü
 Ekranda iki kutu var: şehir ve müşteri tipi. İkisi de boş bırakılabilir, boş kutu "fark etmez" demek ve prosedüre `NULL` gelir. `musteri_ara` prosedürünü yaz: `p_liste` uyan müşterileri (`ad`, `sehir`, `tip`) ada göre sıralı versin, `p_adet` kaç kişi olduğunu söylesin.
-ipucu: Her kutu için `(p_sehir IS NULL OR sehir = p_sehir)`. Parantezleri unutma.
+ipucu: Her kutu için iki ihtimal var: kutu boş ya da satır ona uyuyor. İki kutunun koşulunu ayrı ayrı paranteze al.
+ipucu: `(p_sehir IS NULL OR sehir = p_sehir) AND (p_tip IS NULL OR tip = p_tip)`, hem sayarken hem listeyi açarken
 tur: NESNE
 nesne: musteri_ara
 baslangic:
@@ -335,6 +337,7 @@ DECLARE
   PROCEDURE sina(p_ne VARCHAR2, p_s VARCHAR2, p_t VARCHAR2) IS
     c SYS_REFCURSOR; v_adet NUMBER; v_satir NUMBER := 0; v_bek NUMBER;
     a musteri.ad%TYPE; s musteri.sehir%TYPE; t musteri.tip%TYPE;
+    v_onceki musteri.ad%TYPE; v_uymayan NUMBER := 0; v_sirasiz NUMBER := 0;
   BEGIN
     SELECT COUNT(*) INTO v_bek FROM musteri WHERE sehir = NVL(p_s, sehir) AND tip = NVL(p_t, tip);
     musteri_ara(p_s, p_t, v_adet, c);
@@ -342,9 +345,14 @@ DECLARE
       FETCH c INTO a, s, t;
       EXIT WHEN c%NOTFOUND;
       v_satir := v_satir + 1;
+      IF s <> NVL(p_s, s) OR t <> NVL(p_t, t) THEN v_uymayan := v_uymayan + 1; END IF;
+      IF NLSSORT(a) < NLSSORT(v_onceki) THEN v_sirasiz := v_sirasiz + 1; END IF;
+      v_onceki := a;
     END LOOP;
     CLOSE c;
     esit(p_ne || ': listedeki satır', v_satir, v_bek);
+    esit(p_ne || ': kutulara uymayan satır', v_uymayan, 0);
+    esit(p_ne || ': ada göre sırası bozuk satır', v_sirasiz, 0);
     esit(p_ne || ': p_adet', v_adet, v_bek);
   END;
 BEGIN
@@ -369,13 +377,28 @@ BEGIN
   OPEN p_liste FOR SELECT ad, sehir, tip FROM musteri WHERE sehir = p_sehir AND tip = p_tip ORDER BY ad;
 END;
 /
+yanlis: Liste sırasız geliyor.
+CREATE OR REPLACE PROCEDURE musteri_ara (p_sehir IN VARCHAR2, p_tip IN VARCHAR2, p_adet OUT NUMBER, p_liste OUT SYS_REFCURSOR) IS
+BEGIN
+  SELECT COUNT(*) INTO p_adet FROM musteri WHERE (p_sehir IS NULL OR sehir = p_sehir) AND (p_tip IS NULL OR tip = p_tip);
+  OPEN p_liste FOR SELECT ad, sehir, tip FROM musteri WHERE (p_sehir IS NULL OR sehir = p_sehir) AND (p_tip IS NULL OR tip = p_tip);
+END;
+/
+dogru: NVL ile
+CREATE OR REPLACE PROCEDURE musteri_ara (p_sehir IN VARCHAR2, p_tip IN VARCHAR2, p_adet OUT NUMBER, p_liste OUT SYS_REFCURSOR) IS
+BEGIN
+  SELECT COUNT(*) INTO p_adet FROM musteri WHERE sehir = NVL(p_sehir, sehir) AND tip = NVL(p_tip, tip);
+  OPEN p_liste FOR SELECT ad, sehir, tip FROM musteri WHERE sehir = NVL(p_sehir, sehir) AND tip = NVL(p_tip, tip) ORDER BY ad;
+END;
+/
 ```
 
 ```alistirma 61.3 Barkod okuyucu
 Bu kez cevabı DBeaver'da değil, **istediğin dilde bir programla** vereceksin. Okuyucudan dört barkod geldi: `LK2600418`, `LK2602268`, `YANLIS-01`, `LK2602305`.
 
 Programın her barkod için `odev_61_okutma` tablosuna bir satır yazsın: `takip_no` ve kargo bulunduysa `gonderi_id`. Bulunamayanın `gonderi_id`'si boş kalsın, program durmasın. Dört satırın hepsi **tek transaction'da** kaydedilsin. Bitince DBeaver'da kontrol et. Yeniden denemek için aşağıdaki hazırlığı tekrar çalıştır.
-ipucu: Numarayı bulmak için ayrı bir sorguya gerek yok: `INSERT ... SELECT :takip_no, (SELECT gonderi_id FROM gonderi WHERE takip_no = :takip_no) FROM dual`. Bulunamayan kendiliğinden NULL olur.
+ipucu: Bulunamayan barkod hata değil, `gonderi_id`'si boş bir satırdır. Dört satırı yazdıktan sonra bir kere `COMMIT` et, sürücünün otomatik `COMMIT`'ini kapat.
+ipucu: Ayrı bir sorguya gerek yok: `INSERT ... SELECT :takip_no, (SELECT gonderi_id FROM gonderi WHERE takip_no = :takip_no) FROM dual`. Bulunamayan kendiliğinden NULL olur.
 tur: NESNE
 nesne: odev_61_okutma
 hazirlik:

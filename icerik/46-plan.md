@@ -57,13 +57,15 @@ SELECT /*+ gather_plan_statistics */ /* plan46 */
 FROM   musteri m
 JOIN   arsiv   a ON a.musteri_id = m.musteri_id
 WHERE  m.sehir = 'Ankara'
-GROUP  BY m.ad;
+GROUP  BY m.musteri_id, m.ad;
 
 SELECT p.*
 FROM   v$sql s
 CROSS  APPLY DBMS_XPLAN.DISPLAY_CURSOR(s.sql_id, s.child_number, 'ALLSTATS LAST') p
 WHERE  s.sql_text LIKE 'SELECT /*+ gather_plan_statistics */ /* plan46 */%';
 ```
+
+`v$sql` sorgunun numarasını bulur, `CROSS APPLY` o numarayı fonksiyona verip dönen satırları yanına koyar ([[13]]. bölüm).
 
 | Sütun | Anlamı | Bu sayfada |
 |---|---|---|
@@ -253,9 +255,9 @@ SELECT s.sube_id, s.ad,
 FROM   sube s;
 ~~~
 
-Aynı sonucu `arsiv`'i **bir kere** okuyarak veren görünümü `sube_ozeti` adıyla kaydet. Arşivde hiç kaydı olmayan şubeler de listede kalsın, sayıları 0 olsun.
-ipucu:
-`LEFT JOIN` ve gruplama. Kayıpları ve iadeleri ayrı ayrı saymak için `COUNT(CASE WHEN … THEN 1 END)`.
+Aynı sonucu `arsiv`'i **bir kere** okuyarak veren görünümü `sube_ozeti` adıyla kaydet. Arşivde hiç kaydı olmayan şubeler de listede kalsın: `kayip` ve `iade` 0 olsun, `ciro` boş kalabilir.
+ipucu: Tabloyu bir kere `LEFT JOIN` ile bağla, sonra şubeye göre grupla. Kayıp ve iadeyi aynı gruptan ayrı ayrı say.
+ipucu: `COUNT(CASE WHEN a.durum = 'KAYIP' THEN 1 END)`, iade için bir tane daha, ciro için `SUM(a.ucret)`
 tur: NESNE
 nesne: sube_ozeti
 baslangic:
@@ -311,12 +313,27 @@ SELECT s.sube_id, s.ad,
        (SELECT COUNT(*) FROM arsiv a WHERE a.sube_id = s.sube_id AND a.durum = 'IADE') AS iade,
        (SELECT SUM(a.ucret) FROM arsiv a WHERE a.sube_id = s.sube_id) AS ciro
 FROM   sube s;
+yanlis: Kaydı olmayan şubelerde sayı 0 değil, boş
+CREATE OR REPLACE VIEW sube_ozeti AS
+SELECT s.sube_id, s.ad, a.kayip, a.iade, a.ciro
+FROM   sube s
+LEFT   JOIN (SELECT sube_id, COUNT(CASE WHEN durum = 'KAYIP' THEN 1 END) AS kayip,
+                    COUNT(CASE WHEN durum = 'IADE' THEN 1 END) AS iade, SUM(ucret) AS ciro
+             FROM arsiv GROUP BY sube_id) a ON a.sube_id = s.sube_id;
 test:
 esit('Satır sayısı (her şube bir satır)', say('SELECT COUNT(*) FROM sube_ozeti'), say('SELECT COUNT(*) FROM sube'));
 esit('Toplam kayıp', say('SELECT SUM(kayip) FROM sube_ozeti'), say(q'[SELECT COUNT(*) FROM arsiv WHERE durum = 'KAYIP']'));
 esit('Toplam iade', say('SELECT SUM(iade) FROM sube_ozeti'), say(q'[SELECT COUNT(*) FROM arsiv WHERE durum = 'IADE']'));
-esit('Şube 5''in cirosu', say('SELECT ciro FROM sube_ozeti WHERE sube_id = 5'), say('SELECT SUM(ucret) FROM arsiv WHERE sube_id = 5'));
+esit('Kaydı olmayan şubelerde kayip ve iade 0 olmalı', say('SELECT COUNT(*) FROM sube_ozeti o WHERE o.kayip = 0 AND o.iade = 0 AND NOT EXISTS (SELECT 1 FROM arsiv a WHERE a.sube_id = o.sube_id)'), say('SELECT COUNT(*) FROM sube s WHERE NOT EXISTS (SELECT 1 FROM arsiv a WHERE a.sube_id = s.sube_id)'));
+esit('Üç sayısı da doğru olan şube', say(q'[SELECT COUNT(*) FROM sube_ozeti o JOIN (SELECT s.sube_id, COUNT(CASE WHEN a.durum = 'KAYIP' THEN 1 END) k, COUNT(CASE WHEN a.durum = 'IADE' THEN 1 END) i, NVL(SUM(a.ucret), 0) c FROM sube s LEFT JOIN arsiv a ON a.sube_id = s.sube_id GROUP BY s.sube_id) d ON d.sube_id = o.sube_id AND d.k = o.kayip AND d.i = o.iade AND d.c = NVL(o.ciro, 0)]'), say('SELECT COUNT(*) FROM sube'));
 esit('ARSIV kaç kez taranıyor', REGEXP_COUNT(plan_metni('SELECT * FROM sube_ozeti'), 'TABLE ACCESS FULL ARSIV'), 1);
+dogru: Önce toplayıp sonra bağlamak
+CREATE OR REPLACE VIEW sube_ozeti AS
+SELECT s.sube_id, s.ad, NVL(a.kayip, 0) AS kayip, NVL(a.iade, 0) AS iade, NVL(a.ciro, 0) AS ciro
+FROM   sube s
+LEFT   JOIN (SELECT sube_id, SUM(CASE WHEN durum = 'KAYIP' THEN 1 ELSE 0 END) AS kayip,
+                    SUM(DECODE(durum, 'IADE', 1, 0)) AS iade, SUM(ucret) AS ciro
+             FROM arsiv GROUP BY sube_id) a ON a.sube_id = s.sube_id;
 ```
 
 ```alistirma 46.2 Sıralamadan kurtul
@@ -332,11 +349,26 @@ FETCH  FIRST 5 ROWS ONLY;
 ~~~
 
 Beş satır için 33 bin satır okunup sıralanıyor. Doğru index'le Oracle listenin sonundan beş satır alıp durabilir. Index'in adı `odev_46_son_ix` olsun.
-ipucu:
-Index zaten sıralıdır. Şubeyi bulunca tarihlerin sıralı durmasını istiyorsan sütunları hangi sırayla koyarsın?
+ipucu: Index zaten sıralıdır. Şubeyi bulduktan sonra o şubenin tarihleri yan yana ve sıralı dursun.
+ipucu: Önce eşitlikle aranan sütun, sonra sıralanan sütun: `(sube_id, kabul_tarihi)`
 tur: NESNE
 nesne: odev_46_son_ix
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_46_son_ix;
 cozum:
 CREATE INDEX odev_46_son_ix ON arsiv (sube_id, kabul_tarihi);
@@ -347,8 +379,10 @@ CREATE INDEX odev_46_son_ix ON arsiv (kabul_tarihi);
 yanlis: Yalnızca şube
 CREATE INDEX odev_46_son_ix ON arsiv (sube_id);
 test:
-dogru('Index tersten taranmalı', plan_metni('SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY') LIKE '%INDEX RANGE SCAN DESCENDING ODEV_46_SON_IX%');
+dogru('Bu index aralık olarak taranmalı', plan_metni('SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY') LIKE '%INDEX RANGE SCAN%ODEV_46_SON_IX%');
 dogru('Planda sıralama olmamalı', plan_metni('SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY') NOT LIKE '%SORT%');
+dogru: Tarihi index'te tersten sıralamak
+CREATE INDEX odev_46_son_ix ON arsiv (sube_id, kabul_tarihi DESC);
 ```
 
 ```alistirma 46.3 OR'un eksik ayağı
@@ -362,11 +396,26 @@ OR     fis_no = '623456';
 ~~~
 
 `musteri_id` üzerinde index var ama plan yine de bütün tabloyu okuyor. `odev_46_or_ix` adında **tek** bir index daha kurarak bunu düzelt.
-ipucu:
-Yukarıda gördün: iki yanın da index'i olmalı.
+ipucu: `OR`'un iki yanının da index'i olmalı. Biri hazır, ötekinin yok.
+ipucu: Aranan sütun `fis_no`, index'in başında olmalı.
 tur: NESNE
 nesne: odev_46_or_ix
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_46_or_ix;
 DROP INDEX IF EXISTS arsiv_musteri_ix;
 CREATE INDEX arsiv_musteri_ix ON arsiv (musteri_id);
@@ -382,4 +431,6 @@ test:
 dogru('Tablo da index de baştan sona okunmamalı', plan_metni(q'[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = '623456']') NOT LIKE '%FULL%');
 dogru('Index atlanarak da taranmamalı (SKIP SCAN)', plan_metni(q'[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = '623456']') NOT LIKE '%SKIP%');
 dogru('Yeni index kullanılmalı', plan_metni(q'[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = '623456']') LIKE '%ODEV_46_OR_IX%');
+dogru: Fiş numarası başta, arkasında bir sütun daha
+CREATE INDEX odev_46_or_ix ON arsiv (fis_no, musteri_id);
 ```

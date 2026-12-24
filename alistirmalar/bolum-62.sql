@@ -32,6 +32,8 @@ SELECT * FROM kontrol('62.1');
 -- - oran: kural tablosundan
 -- - tutar: ücretin o yüzdesi, kuruşa yuvarlanmış, en çok 150
 -- - sekil: ücretin tamamı ödenmediyse BEKLE, müşteri kurumsalsa MAHSUP, bireyselse GERI_ODE
+--
+-- Gereken: 62.1'deki tazminat_kural.
 
 -- Önce bunu çalıştır:
 DROP VIEW IF EXISTS geciken_kargo;
@@ -73,6 +75,9 @@ SELECT * FROM kontrol('62.3');
 -- şekli BEKLE ise -20620 hatası verir.
 -- - bekleyen(p_musteri_id): o müşterinin henüz ODENDI olmamış tazminatlarının toplamını döndürür,
 -- yoksa 0.
+--
+-- Paket COMMIT yazmasın, kaydetmek çağıranın işi. Gereken: 62.2'deki geciken_kargo ve 62.3'teki
+-- tazminat.
 
 CREATE OR REPLACE PACKAGE tazminat_pkg AS
   PROCEDURE olustur  (p_adet OUT NUMBER);
@@ -96,6 +101,8 @@ SELECT * FROM kontrol('62.4');
 -- - Satırın eski durumu ODENDI ise -20622 hatası versin, değişiklik olmasın.
 -- - durum değiştiyse tazminat_iz tablosuna tazminat_id, eski, yeni yazsın. kim ve zaman kendiliğinden
 -- doluyor.
+--
+-- Gereken: 62.3'teki tazminat ve 62.4'teki tazminat_pkg.
 
 -- Önce bunu çalıştır:
 DROP TABLE IF EXISTS tazminat_iz PURGE;
@@ -120,6 +127,8 @@ SELECT * FROM kontrol('62.5');
 -- kargo), geciken (kaçı geç), yuzde (gecikme yüzdesi, bir ondalık), tazminat (toplam tutar). Hiç
 -- gecikmesi olmayan şubede 0 yazsın. Tazminatı çok olan üstte, eşitse ada göre. En altta TOPLAM satırı
 -- olsun.
+--
+-- Gereken: 62.2'deki geciken_kargo.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...
@@ -130,8 +139,10 @@ SELECT * FROM kontrol('62.6');
 ----------------------------------------------------------------------------------------------------
 -- 62.7  Gece işi
 --
--- TAZMINAT_GECE adında bir scheduler işi kur. Her gece 02:30'da tazminat_pkg.olusturu çağırsın ve
--- kaydetsin, açık olsun. Paket COMMIT yazmadığı için bu görev artık işin.
+-- TAZMINAT_GECE adında bir scheduler işi kur. Türkiye saatiyle her gece 02:30'da tazminat_pkg.olusturu
+-- çağırsın ve kaydetsin, açık olsun. Paket COMMIT yazmadığı için kaydetmeyi işin bloğuna yaz.
+--
+-- Gereken: 62.4'teki tazminat_pkg.
 
 -- Önce bunu çalıştır:
 BEGIN
@@ -151,6 +162,8 @@ SELECT * FROM kontrol('62.7');
 --
 -- tazminat_muhasebe rolünü aç. Muhasebe tazminatları ve geciken kargoları okuyabilsin (kilitlemeden)
 -- ve paketi çalıştırabilsin. Tabloya doğrudan yazamasın: bütün değişiklik paketten geçsin.
+--
+-- Gereken: 62.2, 62.3 ve 62.4'te kurduğun geciken_kargo, tazminat ve tazminat_pkg.
 
 -- Önce bunu çalıştır:
 BEGIN

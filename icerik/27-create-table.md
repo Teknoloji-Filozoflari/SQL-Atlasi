@@ -96,6 +96,42 @@ Bağlı satırı olan şubeyi silersen ne olsun? Varsayılan: hata. Bunu tabloyu
 - `ON DELETE CASCADE`: şube silinince araçları da silinir. Dikkatli kullan.
 - `ON DELETE SET NULL`: araç kalır, `sube_id` boşalır.
 
+### Kuralı COMMIT'e kadar bekletmek
+
+Bir deponun sorumlusu olmak zorunda, o sorumlu da bir depoya bağlı olmak zorunda. İlk satırı hangisine ekleyeceksin? Hangisinden başlasan öteki henüz yok. Kısıtı **ertelenebilir** kurarsan Oracle onu her komutta değil, `COMMIT` anında denetler:
+
+```sql
+CREATE TABLE depo (
+  depo_id    NUMBER PRIMARY KEY,
+  sorumlu_id NUMBER NOT NULL
+);
+
+CREATE TABLE depocu (
+  depocu_id NUMBER PRIMARY KEY,
+  depo_id   NUMBER NOT NULL CONSTRAINT depocu_depo_fk REFERENCES depo
+);
+
+ALTER TABLE depo ADD CONSTRAINT depo_sorumlu_fk
+  FOREIGN KEY (sorumlu_id) REFERENCES depocu
+  DEFERRABLE INITIALLY DEFERRED;
+
+INSERT INTO depo   VALUES (1, 10);
+INSERT INTO depocu VALUES (10, 1);
+COMMIT;
+```
+
+`INSERT INTO depo` çalışırken 10 numaralı depocu yoktu, sorun çıkmadı. `COMMIT` geldiğinde vardı. Eksik kalırsa `COMMIT` hata verir ve **bütün** transaction geri alınır:
+
+```sql
+INSERT INTO depo VALUES (2, 99);
+```
+
+```sql hata
+COMMIT;
+```
+
+`SET CONSTRAINTS ALL IMMEDIATE` yazarsan `COMMIT`'i beklemeden o an denetletirsin. Var olan bir kısıt sonradan ertelenebilir yapılamaz, düşürüp yeniden kurman gerekir. İhtiyacın yoksa kullanma: hata, onu yapan komutta değil çok sonra `COMMIT`'te çıktığı için bulması zorlaşır.
+
 > [!dikkat] CHECK ve NULL
 > `CHECK (kapasite > 0)`, `kapasite` `NULL` ise satırı **kabul eder**. Koşul "yanlış" değil "bilinmiyor" çıkar ve kısıt yalnızca yanlışa itiraz eder. Boş olmasın istiyorsan ayrıca `NOT NULL` yaz.
 
@@ -137,6 +173,20 @@ SELECT COUNT(*) AS committen_sonra FROM ara_sonuc;
 
 `ON COMMIT PRESERVE ROWS` yazarsan satırlar bağlantın kapanana kadar durur.
 
+{18c+} Tablonun **tanımı** da geçici olsun istersen `PRIVATE` yaz. Tabloyu senden başka kimse görmez, bağlantın kapanınca kendisi de yok olur. Adı `ora$ptt_` ile başlamak zorunda:
+
+```sql
+CREATE PRIVATE TEMPORARY TABLE ora$ptt_ciro
+ON COMMIT PRESERVE DEFINITION AS
+SELECT cikis_sube_id AS sube_id, SUM(ucret) AS ciro
+FROM   gonderi
+GROUP  BY cikis_sube_id;
+
+SELECT * FROM ora$ptt_ciro ORDER BY ciro DESC;
+```
+
+Uygulama içinde hep aynı ara tabloyu kullanacaksan `GLOBAL`, elinle bir şey araştırırken `PRIVATE` işini görür. `ON COMMIT PRESERVE DEFINITION` yazmazsan ilk `COMMIT`'te tablo da gider.
+
 ## Varsa kurma, yoksa düşürme
 
 {23ai+} Betik yazarken işine yarar (en yeni yamaları yüklü bir 19c'de de çalışır):
@@ -168,7 +218,8 @@ tur: NESNE
 nesne: kupon
 hazirlik:
 DROP TABLE IF EXISTS kupon PURGE;
-ipucu: `yuzde` için `CHECK (yuzde BETWEEN 1 AND 50)`.
+ipucu: Her kuralın bir karşılığı var: birincil anahtar, `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`. Sütunları yaz, kuralları altına ekle.
+ipucu: `CHECK (yuzde BETWEEN 1 AND 50)`, `FOREIGN KEY (musteri_id) REFERENCES musteri (musteri_id)`. "20 harf" için `VARCHAR2(20 CHAR)`.
 baslangic:
 CREATE TABLE kupon (
   kupon_id NUMBER,
@@ -203,9 +254,27 @@ hata_bekle('Yüzde 50''den büyük olamaz', q'[INSERT INTO kupon (kupon_id, kod,
 ---
 hata_bekle('Yüzde 1''den küçük olamaz', q'[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (6, 'C', 0, DATE '2026-04-30')]', -2290);
 ---
+EXECUTE IMMEDIATE q'[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (11, 'ŞÜKRÜGÜNÜÇİĞÖŞÜÇĞIÖ1', 1, DATE '2026-04-30')]';
+EXECUTE IMMEDIATE q'[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (12, 'SINIR', 50, DATE '2026-04-30')]';
+esit('20 Türkçe harflik kod, yüzde 1 ve yüzde 50 girebilmeli', say('SELECT COUNT(*) FROM kupon WHERE kupon_id IN (11, 12)'), 2);
+---
+hata_bekle('21 harflik kod girememeli', q'[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (13, 'ABCDEFGHIJKLMNOPQRSTU', 5, DATE '2026-04-30')]', -12899);
+---
+hata_bekle('Yüzde 51 olamaz', q'[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (14, 'E', 51, DATE '2026-04-30')]', -2290);
+---
+hata_bekle('Kod boş olamaz', q'[INSERT INTO kupon (kupon_id, yuzde, bitis) VALUES (8, 5, DATE '2026-04-30')]', -1400);
+---
+hata_bekle('Bitiş boş olamaz', q'[INSERT INTO kupon (kupon_id, kod, yuzde) VALUES (9, 'F', 5)]', -1400);
+---
 hata_bekle('Yüzde boş olamaz', q'[INSERT INTO kupon (kupon_id, kod, bitis) VALUES (7, 'D', DATE '2026-04-30')]', -1400);
 yanlis: `CHECK` unutulmuş.
 CREATE TABLE kupon (kupon_id NUMBER PRIMARY KEY, kod VARCHAR2(20 CHAR) NOT NULL UNIQUE, musteri_id NUMBER REFERENCES musteri, yuzde NUMBER(2) NOT NULL, bitis DATE NOT NULL);
+yanlis: `VARCHAR2(20)` çoğu kurulumda 20 **bayt** demek. Türkçe harfler iki bayt tuttuğu için 20 harflik kod sığmıyor: `20 CHAR` yaz.
+CREATE TABLE kupon (kupon_id NUMBER PRIMARY KEY, kod VARCHAR2(20 BYTE) NOT NULL UNIQUE, musteri_id NUMBER REFERENCES musteri, yuzde NUMBER(2) NOT NULL CHECK (yuzde BETWEEN 1 AND 50), bitis DATE NOT NULL);
+yanlis: `bitis` boş kalabiliyor.
+CREATE TABLE kupon (kupon_id NUMBER PRIMARY KEY, kod VARCHAR2(20 CHAR) NOT NULL UNIQUE, musteri_id NUMBER REFERENCES musteri, yuzde NUMBER(2) NOT NULL CHECK (yuzde BETWEEN 1 AND 50), bitis DATE);
+dogru: Kurallar sütunun yanına, adsız da yazılabilir.
+CREATE TABLE kupon (kupon_id NUMBER PRIMARY KEY, kod VARCHAR2(20 CHAR) NOT NULL UNIQUE, musteri_id NUMBER REFERENCES musteri, yuzde NUMBER NOT NULL CHECK (yuzde >= 1 AND yuzde <= 50), bitis DATE NOT NULL);
 ```
 
 ```alistirma 27.2 Bozuk tabloyu onar
@@ -215,8 +284,8 @@ nesne: servis_kaydi
 hazirlik:
 DROP TABLE IF EXISTS servis_kaydi PURGE;
 CREATE TABLE servis_kaydi (servis_id VARCHAR2(50), plaka VARCHAR2(50), tarih VARCHAR2(50), tutar VARCHAR2(50));
-ipucu: Önce eskisini düşür: `DROP TABLE servis_kaydi`.
-ipucu: "Numarayı Oracle versin" demek `GENERATED BY DEFAULT AS IDENTITY` demek.
+ipucu: Önce eskisini düşür, sonra doğrusunu kur. Her sütun için sor: hangi tip, boş olabilir mi, yazılmazsa ne olsun?
+ipucu: "Numarayı Oracle versin" demek `GENERATED BY DEFAULT AS IDENTITY`, "yazılmazsa bugünü alsın" demek `DEFAULT SYSDATE`, "eksi olamasın" demek `CHECK (tutar >= 0)`.
 cozum:
 DROP TABLE servis_kaydi;
 
@@ -240,16 +309,87 @@ hata_bekle('Eksi tutar girememeli', q'[INSERT INTO servis_kaydi (plaka, tutar) V
 ---
 hata_bekle('Plaka boş olamaz', q'[INSERT INTO servis_kaydi (tutar) VALUES (5)]', -1400);
 ---
+EXECUTE IMMEDIATE q'[INSERT INTO servis_kaydi (plaka, tutar) VALUES ('34 LYK 01', 0)]';
+esit('0 liralık kayıt girebilmeli', say('SELECT COUNT(*) FROM servis_kaydi WHERE tutar = 0'), 1);
+---
+EXECUTE IMMEDIATE q'[INSERT INTO servis_kaydi (plaka, tutar) VALUES ('34 LYK 01', 10.129)]';
+esit('Tutar iki ondalık tutmalı: 10,129 yazınca', say('SELECT MAX(tutar) FROM servis_kaydi WHERE tutar BETWEEN 1 AND 20'), 10.13);
+---
 esit('Birincil anahtar olmalı', say(q'[SELECT COUNT(*) FROM user_constraints WHERE table_name = 'SERVIS_KAYDI' AND constraint_type = 'P']'), 1);
+yanlis: `CHECK (tutar > 0)` ücretsiz servisi de reddeder. Eksi olmasın demek 0 olabilir demek.
+DROP TABLE servis_kaydi;
+CREATE TABLE servis_kaydi (servis_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, plaka VARCHAR2(10 CHAR) NOT NULL, tarih DATE DEFAULT SYSDATE, tutar NUMBER(10,2) CHECK (tutar > 0));
+yanlis: `NUMBER(10)` ondalık tutmaz, kuruşlar kaybolur.
+DROP TABLE servis_kaydi;
+CREATE TABLE servis_kaydi (servis_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, plaka VARCHAR2(10 CHAR) NOT NULL, tarih DATE DEFAULT SYSDATE, tutar NUMBER(10) CHECK (tutar >= 0));
+yanlis: Tarih yazılmazsa boş kalıyor, `DEFAULT SYSDATE` eksik.
+DROP TABLE servis_kaydi;
+CREATE TABLE servis_kaydi (servis_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, plaka VARCHAR2(10 CHAR) NOT NULL, tarih DATE, tutar NUMBER(10,2) CHECK (tutar >= 0));
 ```
 
 ```alistirma 27.3 Hangisi sığmaz?
 `VARCHAR2(10)` (bayt sınırlı) bir sütuna sığmayacak müşteri adları hangileri olurdu? `ad`, harf sayısı ve bayt sayısını getir. Yalnızca **harf olarak 14 ve altında** olup bayt sayısı harf sayısından büyük olanları göster.
+ipucu: Bir metnin uzunluğunu harf ve bayt olarak ölçen iki ayrı fonksiyon var. Türkçe harf varsa ikisi farklı çıkar.
+ipucu: `LENGTH(ad)` harf, `LENGTHB(ad)` bayt sayar. Koşullar: `LENGTH(ad) <= 14 AND LENGTHB(ad) > LENGTH(ad)`.
 cozum:
 SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt
 FROM   musteri
 WHERE  LENGTH(ad) <= 14
 AND    LENGTHB(ad) > LENGTH(ad);
+ek:
+musteri ad='Gülşen Şentürk'
+musteri ad='Gülizar Şentürk'
+musteri ad='Kemal Soylular'
+musteri ad='Gökçe Şentürk'
 yanlis: Yalnızca harf sayısına bakılmış, içinde Türkçe harf olmayanlar da gelmiş.
 SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTH(ad) <= 14;
+yanlis: Tam 14 harfli adlar kaybolmuş. "14 ve altı" için `<=`.
+SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTH(ad) < 14 AND LENGTHB(ad) > LENGTH(ad)
+yanlis: Sınırı bayta uygulamışsın. Soru harf sayısı 14 ve altında olanları istiyor.
+SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTHB(ad) <= 14 AND LENGTHB(ad) > LENGTH(ad)
+```
+
+```alistirma 27.4 Durakların yerini değiştir
+Kuryenin rotasını tutan `rota` tablosunu kur: `durak_id` (birincil anahtar), `sira` (boş olamaz). Aynı sıra numarası iki durakta olamaz, bu kısıtın adı `rota_sira_uk` olsun. Ama iki durağın yerini değiştirirken numaralar **bir an** için aynı olabilsin: kısıt `COMMIT`'e kadar beklesin.
+tur: NESNE
+nesne: rota
+ipucu: Benzersizlik kuralını yazdıktan sonra, onun ne zaman denetleneceğini de söyleyebilirsin.
+ipucu: `sira NUMBER NOT NULL CONSTRAINT rota_sira_uk UNIQUE DEFERRABLE INITIALLY DEFERRED`
+hazirlik:
+DROP TABLE IF EXISTS rota PURGE;
+baslangic:
+CREATE TABLE rota (
+  durak_id NUMBER PRIMARY KEY,
+  sira     NUMBER
+);
+cozum:
+CREATE TABLE rota (
+  durak_id NUMBER PRIMARY KEY,
+  sira     NUMBER NOT NULL
+           CONSTRAINT rota_sira_uk UNIQUE DEFERRABLE INITIALLY DEFERRED
+);
+test:
+esit('rota_sira_uk adlı benzersizlik kısıtı', say(q'[SELECT COUNT(*) FROM user_constraints WHERE table_name = 'ROTA' AND constraint_name = 'ROTA_SIRA_UK' AND constraint_type = 'U']'), 1);
+hata_bekle('Boş sıra numarası', 'INSERT INTO rota (durak_id, sira) VALUES (1, NULL)', -1400);
+---
+EXECUTE IMMEDIATE 'INSERT INTO rota (durak_id, sira) VALUES (1, 1)';
+EXECUTE IMMEDIATE 'INSERT INTO rota (durak_id, sira) VALUES (2, 2)';
+BEGIN
+  EXECUTE IMMEDIATE 'UPDATE rota SET sira = 2 WHERE durak_id = 1';
+  EXECUTE IMMEDIATE 'UPDATE rota SET sira = 1 WHERE durak_id = 2';
+  EXECUTE IMMEDIATE 'SET CONSTRAINTS ALL IMMEDIATE';
+EXCEPTION WHEN DUP_VAL_ON_INDEX THEN
+  dogru('İki durağın yerini değiştirirken kısıt hemen itiraz etti. COMMIT''e kadar beklemesi gerekiyor', FALSE);
+END;
+---
+hata_bekle('Denetim anında iki durak aynı sırada', q'[BEGIN
+  EXECUTE IMMEDIATE 'SET CONSTRAINTS ALL DEFERRED';
+  INSERT INTO rota (durak_id, sira) VALUES (3, 3);
+  INSERT INTO rota (durak_id, sira) VALUES (4, 3);
+  EXECUTE IMMEDIATE 'SET CONSTRAINTS ALL IMMEDIATE';
+END;]', -1);
+yanlis: Kısıt var ama her komutta denetleniyor. `DEFERRABLE INITIALLY DEFERRED` ekle.
+CREATE TABLE rota (durak_id NUMBER PRIMARY KEY, sira NUMBER NOT NULL CONSTRAINT rota_sira_uk UNIQUE);
+yanlis: `DEFERRABLE` tek başına yetmez, varsayılanı yine hemen denetlemektir. `INITIALLY DEFERRED` de yaz.
+CREATE TABLE rota (durak_id NUMBER PRIMARY KEY, sira NUMBER NOT NULL CONSTRAINT rota_sira_uk UNIQUE DEFERRABLE);
 ```

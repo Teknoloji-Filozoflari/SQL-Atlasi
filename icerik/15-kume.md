@@ -127,7 +127,7 @@ Yalnızca birincisini çalıştırsaydın "iki liste aynı" derdin.
 > [!is] Küme işlemlerinde NULL eşittir
 > `=` ile `NULL` hiçbir şeye eşit değildir, ama `UNION`, `MINUS` ve `INTERSECT` iki `NULL`'ı **aynı** sayar. Boş değer içerebilen sütunları karşılaştırırken `MINUS` bu yüzden `=`'den güvenlidir.
 
-{21c+} `EXCEPT`, `MINUS`'un diğer veri tabanlarındaki adıdır, artık Oracle'da da çalışır. `INTERSECT ALL` ve `EXCEPT ALL` tekrarları sayarak karşılaştırır.
+{21c+} `EXCEPT`, `MINUS`'un diğer veritabanlarındaki adıdır, artık Oracle'da da çalışır. `INTERSECT ALL` ve `EXCEPT ALL` tekrarları sayarak karşılaştırır.
 
 ```sql
 SELECT sehir FROM musteri
@@ -141,7 +141,8 @@ ORDER  BY sehir;
 ```alistirma 15.1 Hiç kargo vermemiş müşteriler
 `MINUS` ile hiç kargo göndermemiş müşterilerin `musteri_id` değerlerini bul.
 sart: \sMINUS\s => Sonuç doğru ama bu soruda MINUS kullanman isteniyor.
-ipucu: Bütün müşteriler eksi kargo gönderenler.
+ipucu: İki liste kur: bütün müşteriler ve kargo gönderenler. Hangisinden hangisini çıkaracaksın?
+ipucu: `SELECT musteri_id FROM musteri MINUS SELECT ... FROM gonderi`
 cozum:
 SELECT musteri_id FROM musteri
 MINUS
@@ -152,7 +153,8 @@ SELECT gonderen_id AS musteri_id FROM gonderi MINUS SELECT musteri_id FROM muste
 
 ```alistirma 15.2 Telefon rehberi
 Çalışanlar ve müşterileri tek listede topla. Sütunlar: `ad`, `kim`. Çalışanların adı `ad soyad` biçiminde, `kim` sütunu `Çalışan` ya da `Müşteri` olsun.
-ipucu: Karşılıklı sütunlar aynı sırada olmalı. `UNION ALL` yeter.
+ipucu: Karşılıklı sütunlar aynı sırada olmalı. `kim` sütununu her listede sabit bir metin olarak yaz.
+ipucu: `SELECT ad || ' ' || soyad AS ad, 'Çalışan' AS kim FROM calisan`, altına `UNION ALL` ve müşteriler.
 cozum:
 SELECT ad || ' ' || soyad AS ad, 'Çalışan' AS kim
 FROM   calisan
@@ -161,27 +163,48 @@ SELECT ad, 'Müşteri'
 FROM   musteri;
 yanlis: Çalışanların soyadı eksik.
 SELECT ad, 'Çalışan' AS kim FROM calisan UNION ALL SELECT ad, 'Müşteri' FROM musteri
+yanlis: `UNION` aynı satırları teke indirir. Aynı adda iki müşteri varsa rehberde yalnızca biri kalır. `UNION ALL` yaz.
+SELECT ad || ' ' || soyad AS ad, 'Çalışan' AS kim FROM calisan UNION SELECT ad, 'Müşteri' FROM musteri
 ```
 
 ```alistirma 15.3 Hem çıkış hem varış
 Hem en az bir hızlı kargonun **çıktığı** hem de en az bir hızlı kargonun **vardığı** şubelerin numaralarını `sube_id` adıyla getir.
-ipucu: İki liste kur, `INTERSECT` ile ortak olanları al. Sütun adı ilk sorgudan gelir.
+ipucu: İki liste kur: hızlı kargoların çıkış şubeleri ve varış şubeleri. Sana ikisinde de olanlar lazım.
+ipucu: Araya `INTERSECT` yaz. Sütun adı ilk sorgudan gelir: `cikis_sube_id AS sube_id`.
 cozum:
 SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = 'HIZLI'
 INTERSECT
 SELECT varis_sube_id FROM gonderi WHERE hizmet = 'HIZLI';
+ek:
+sube sube_id=951
+sube sube_id=952
+gonderi cikis_sube_id=951 varis_sube_id=4 hizmet='HIZLI'
+gonderi cikis_sube_id=4 varis_sube_id=951 hizmet='STANDART'
+gonderi cikis_sube_id=4 varis_sube_id=952 hizmet='HIZLI'
+gonderi cikis_sube_id=952 varis_sube_id=4 hizmet='STANDART'
 yanlis: Bu, ikisinden **en az birinde** olanlar. Ortak olanlar için `INTERSECT` gerekir.
 SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = 'HIZLI' UNION SELECT varis_sube_id FROM gonderi WHERE hizmet = 'HIZLI'
+yanlis: Hizmet koşulu yalnızca ilk listede var. İki `SELECT` birbirinden habersiz çalışır, koşulu ikincisine de yaz.
+SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = 'HIZLI' INTERSECT SELECT varis_sube_id FROM gonderi
 ```
 
 ```alistirma 15.4 Tabloya toplam satırı eklemek
 Ödeme yöntemlerine göre toplam tutarı getir, en alta da `TOPLAM` satırı ekle. Sütunlar: `yontem`, `tutar`. Yöntemler ada göre sıralı, `TOPLAM` en sonda olsun.
 sirali: evet
-ipucu: Sıralama için sorguların içine gizli bir sıra sütunu koyup dışarıda sadece iki sütunu seçebilirsin.
+ipucu: `TOPLAM` satırını `UNION ALL` ile ekle. Alta inmesi için harf sırasına güvenme, satırlara gizli bir sıra numarası ver.
+ipucu: İçeride `SELECT 1 AS sira, yontem, ...` ve `SELECT 2, 'TOPLAM', ...`, dışarıda iki sütun ve `ORDER BY sira, yontem`.
 cozum:
 SELECT yontem, tutar
 FROM  (SELECT 1 AS sira, yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem
        UNION ALL
        SELECT 2, 'TOPLAM', SUM(tutar) FROM odeme)
 ORDER  BY sira, yontem;
+ek:
+odeme yontem='VERESIYE' tutar=75
+yanlis: `TOPLAM` şimdilik altta, çünkü alfabede H, K ve N'den sonra geliyor. Yarın `VERESIYE` diye bir yöntem eklenince araya girer. Sırayı kendin ver.
+SELECT yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem UNION ALL SELECT 'TOPLAM', SUM(tutar) FROM odeme ORDER BY yontem
+yanlis: `TOPLAM` satırı yok. Aynı tablodan gruplamadan bir toplam daha alıp `UNION ALL` ile ekle.
+SELECT yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem ORDER BY yontem
+dogru: ROLLUP ile de olur, onu [[19]]. bölümde göreceksin.
+SELECT NVL(yontem, 'TOPLAM') AS yontem, SUM(tutar) AS tutar FROM odeme GROUP BY ROLLUP (yontem) ORDER BY GROUPING_ID(odeme.yontem), 1
 ```

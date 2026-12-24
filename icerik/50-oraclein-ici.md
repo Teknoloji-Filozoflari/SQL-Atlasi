@@ -170,6 +170,8 @@ DROP TABLE kirli_deneme PURGE;
 
 Söz yerine deney. Birinci satırı `COMMIT` ediyoruz, ikincisini etmeden bırakıyoruz ve veritabanını `SHUTDOWN ABORT` ile, yani fişini çeker gibi kapatıyoruz.
 
+Aşağıdaki `sqlplus` ve `lsnrctl` ile başlayan komutlar DBeaver'da değil, Oracle'ın çalıştığı bilgisayarın komut satırında çalışır. Docker'da oraya `docker exec -it sql-atlasi bash` ile girersin. Docker kullanmıyorsan karşılığı [[0]]. bölümde.
+
 > [!dikkat] Yalnızca kendi bilgisayarında
 > Bu bölümdeki kapatma komutları sunucudaki **herkesi** düşürür. İş yerindeki hiçbir veritabanında deneme.
 
@@ -276,8 +278,8 @@ Bir sabah "veritabanı gece kendi kendine kapanmış" denirse bakılacak ilk yer
 ```alistirma 50.1 Elle değiştirilmiş ayarlar
 soru:
 Yeni devraldığın bir sunucuda ilk soru şudur: buraya kim, neyi ayarlamış? `V$PARAMETER`'da varsayılan değerinde olmayan ayarları getir. Adı alt çizgiyle başlayanlar (Oracle'ın gizli ayarları) listede olmasın. Sütunlar: `name`, `value`. Ada göre sırala.
-ipucu:
-`isdefault` sütunu metindir: `'TRUE'` ya da `'FALSE'`. `LIKE '_%'` "en az bir karakter" demektir, alt çizginin kendisini aramak için `ESCAPE` ya da `SUBSTR` gerekir.
+ipucu: Bir ayarın elle verilip verilmediğini `isdefault` sütunu söyler, içinde `'TRUE'` ya da `'FALSE'` metni durur. `LIKE '_%'` "en az bir karakter" demektir, işini görmez.
+ipucu: `name NOT LIKE '\_%' ESCAPE '\'` ya da `SUBSTR(name, 1, 1) <> '_'`
 sirali: evet
 cozum:
 SELECT name, value
@@ -289,12 +291,16 @@ yanlis: Alt çizgi joker kaldı
 SELECT name, value FROM v$parameter WHERE isdefault = 'FALSE' AND name NOT LIKE '_%' ORDER BY name;
 yanlis: Gizli ayarları da almak
 SELECT name, value FROM v$parameter WHERE isdefault = 'FALSE' ORDER BY name;
+dogru: SUBSTR ile
+SELECT name, value FROM v$parameter WHERE isdefault = 'FALSE' AND SUBSTR(name, 1, 1) <> '_' ORDER BY name;
 ```
 
 ```alistirma 50.2 Bellek kime gitmiş?
 soru:
 SGA'nın büyüyüp küçülebilen parçaları (`V$SGAINFO`, `resizeable = 'Yes'`) belleği nasıl paylaşmış? Boyutu sıfır olanları alma. Sütunlar: `name`, `mb` (tam sayı), listedeki toplam içindeki yüzdesi `pay` (tam sayı). Büyükten küçüğe, eşitlikte ada göre sırala.
 sirali: evet
+ipucu: Önce satırları süz, sonra payı yalnızca kalan satırların toplamına göre hesapla.
+ipucu: `ROUND(100 * RATIO_TO_REPORT(bytes) OVER ())`, bir MB `1048576` bayttır.
 cozum:
 SELECT name,
        ROUND(bytes / 1048576) AS mb,
@@ -307,13 +313,19 @@ yanlis: Bütün satırlara bölmek
 SELECT name, ROUND(bytes / 1048576) AS mb,
        ROUND(100 * bytes / (SELECT SUM(bytes) FROM v$sgainfo)) AS pay
 FROM   v$sgainfo WHERE resizeable = 'Yes' AND bytes > 0 ORDER BY bytes DESC, name;
+yanlis: Boyutu sıfır olanlar da listede
+SELECT name, ROUND(bytes / 1048576) AS mb, ROUND(100 * RATIO_TO_REPORT(bytes) OVER ()) AS pay
+FROM   v$sgainfo WHERE resizeable = 'Yes' ORDER BY bytes DESC, name;
+dogru: Toplamı pencereyle bulmak
+SELECT name, ROUND(bytes / 1024 / 1024) AS mb, ROUND(bytes / SUM(bytes) OVER () * 100) AS pay
+FROM   v$sgainfo WHERE resizeable = 'Yes' AND bytes <> 0 ORDER BY bytes DESC, name;
 ```
 
 ```alistirma 50.3 Doğru yerde miyim?
 soru:
 Canlı veritabanı sanıp test veritabanında (ya da tam tersi) çalışmak pahalı bir hatadır. Tek satır döndüren `odev_50_neredeyim` view'ını yaz: `kullanici`, `pdb`, `servis` (küçük harf), `acik_kalma` (instance'ın açık kaldığı tam gün sayısı).
-ipucu:
-İlk üçü `USER` ve `SYS_CONTEXT('USERENV', ...)`. Açılış zamanı `V$INSTANCE.STARTUP_TIME` sütununda.
+ipucu: İlk üçü oturumun kendisi bilir, `USER` ve `SYS_CONTEXT` söyler. Açılış zamanını `V$INSTANCE` bilir.
+ipucu: `SYS_CONTEXT('USERENV', 'CON_NAME')`, `SYS_CONTEXT('USERENV', 'SERVICE_NAME')` ve `TRUNC(SYSDATE - startup_time)`
 tur: NESNE
 nesne: odev_50_neredeyim
 cozum:

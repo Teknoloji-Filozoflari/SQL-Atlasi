@@ -70,6 +70,8 @@ GROUP  BY hizmet
 ORDER  BY hizmet;
 ```
 
+Hesapladığın her sütuna `AS` ile ad ver. Adsız da çalışır ama alıştırmalarda cevabını bir görünüme (`cevap`) kaydediyorsun ve görünümün her sütununun adı olmak zorunda. `COUNT(*)` yazıp adını unutursan Oracle `ORA-00998` verir: "bu ifade bir sütun diğer adı ile adlandırılmalıdır".
+
 ## ORA-00979: herkesin gördüğü hata
 
 Kovadan tek satır çıkacaksa, `SELECT`'e yazdığın her şeyin kova için **tek bir değeri** olmalı. Şubenin 13 kargosunun 13 ayrı numarası var, Oracle hangisini göstersin?
@@ -151,18 +153,22 @@ ORDER  BY cikis_sube_id;
 
 ```alistirma 9.1 Şehir başına müşteri
 Her şehir için müşteri sayısını getir: `sehir`, `adet`.
-ipucu: "Her şehir" dediği için `GROUP BY sehir`.
+ipucu: Cümledeki "her şehir" sana kovayı söylüyor. Kovadaki satırları say.
+ipucu: `COUNT(*)` say, `GROUP BY sehir` ile grupla.
 cozum:
 SELECT sehir, COUNT(*) AS adet
 FROM   musteri
 GROUP  BY sehir;
 yanlis: Bu telefonu dolu olanları sayar. `COUNT(*)` satırların hepsini sayar.
 SELECT sehir, COUNT(telefon) AS adet FROM musteri GROUP BY sehir
+yanlis: Şehirler tekrar etmiş, çünkü tipe göre de gruplamışsın. Kova yalnızca şehir olmalı.
+SELECT sehir, COUNT(*) AS adet FROM musteri GROUP BY sehir, tip
 ```
 
 ```alistirma 9.2 Çok kargo taşıyan kuryeler
 En az 6 kargo **teslim etmiş** kuryelerin `kurye_id` değerini ve teslim sayısını (`teslim`) getir.
-ipucu: Teslim edilmiş olması tek kargoya bakarak bilinir: `WHERE`. "En az 6" ise kovanın sayısı: `HAVING`.
+ipucu: Teslim edilmiş olması tek kargoya bakarak bilinir, "en az 6" ise ancak kovanın tamamına bakınca. Biri `WHERE`, biri `HAVING`.
+ipucu: `WHERE durum = 'TESLIM' GROUP BY kurye_id HAVING COUNT(*) >= ...`
 cozum:
 SELECT kurye_id, COUNT(*) AS teslim
 FROM   gonderi
@@ -177,7 +183,8 @@ SELECT kurye_id, COUNT(*) AS teslim FROM gonderi WHERE durum = 'TESLIM' GROUP BY
 
 ```alistirma 9.3 Ödeme yöntemleri
 Her ödeme yöntemi için ödeme sayısını (`adet`), toplam tutarı (`toplam`) ve en son ödeme tarihini (`son_odeme`) getir.
-ipucu: En son tarih, tarihlerin en büyüğüdür.
+ipucu: Üç sütun için üç ayrı fonksiyon. En son tarih, tarihlerin en büyüğüdür.
+ipucu: `COUNT(*)`, `SUM(tutar)`, `MAX(odeme_tarihi)`, hepsi `GROUP BY yontem` ile.
 cozum:
 SELECT yontem,
        COUNT(*)           AS adet,
@@ -187,25 +194,49 @@ FROM   odeme
 GROUP  BY yontem;
 yanlis: En eski tarih gelmiş, `MIN` yerine `MAX` gerekiyor.
 SELECT yontem, COUNT(*) AS adet, SUM(tutar) AS toplam, MIN(odeme_tarihi) AS son_odeme FROM odeme GROUP BY yontem
+yanlis: Farklı tutarları saymışsın, aynı tutarlı ödemeler tek sayılıyor. Bütün satırları say.
+SELECT yontem, COUNT(DISTINCT tutar) AS adet, SUM(tutar) AS toplam, MAX(odeme_tarihi) AS son_odeme FROM odeme GROUP BY yontem
 ```
 
 ```alistirma 9.4 Birden çok kere ödenmiş
 İki ya da daha çok ödeme kaydı olan kargoların `gonderi_id`, ödeme sayısı (`adet`) ve toplam ödenen (`odenen`) değerlerini getir.
-ipucu: Kargo başına bir kova, sonra kovanın sayısına bak.
+ipucu: Kargo başına bir kova kur, sonra kovanın içinde kaç ödeme olduğuna bak.
+ipucu: `GROUP BY gonderi_id` ve en sonda kovayı eleyen `HAVING COUNT(*) ...`
 cozum:
 SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen
 FROM   odeme
 GROUP  BY gonderi_id
 HAVING COUNT(*) >= 2;
+ek:
+odeme gonderi_id=1001 tutar=1
+odeme gonderi_id=1001 tutar=1
+odeme gonderi_id=1001 tutar=1
+yanlis: Tek ödemesi olanlar da gelmiş. Kovaları elemek için `HAVING COUNT(*) >= 2` ekle.
+SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id
+yanlis: Ödeme yöntemine göre de gruplamışsın. Biri kartla, biri havaleyle ödenen kargo iki ayrı kovaya düşüyor ve elenip gidiyor.
+SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id, yontem HAVING COUNT(*) >= 2
+yanlis: Tam iki ödemesi olanları almışsın, üç kere ödenen de sayılmalı.
+SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id HAVING COUNT(*) = 2
 ```
 
 ```alistirma 9.5 Ay ve hizmet
-2026'nın her ayı ve her hizmet için kabul edilen kargo sayısını getir. Ay, ayın ilk günü olarak görünsün. Sütunlar: `ay`, `hizmet`, `adet`.
+2026'nın her ayı ve her hizmet için kabul edilen kargo sayısını getir. Başka yılların kargoları karışmasın. Ay, ayın ilk günü olarak görünsün. Sütunlar: `ay`, `hizmet`, `adet`.
+ipucu: Kova iki sütunlu: ay ve hizmet. Yıl koşulu tek kargoya bakarak bilinir, `WHERE`'e yaz.
 ipucu: `TRUNC(kabul_tarihi, 'MM')` hem `SELECT`'te hem `GROUP BY`'da olacak.
 cozum:
 SELECT TRUNC(kabul_tarihi, 'MM') AS ay, hizmet, COUNT(*) AS adet
 FROM   gonderi
+WHERE  kabul_tarihi >= DATE '2026-01-01'
+AND    kabul_tarihi <  DATE '2027-01-01'
 GROUP  BY TRUNC(kabul_tarihi, 'MM'), hizmet;
+ek:
+gonderi kabul_tarihi=TIMESTAMP '2027-01-01 00:00:00'
+gonderi kabul_tarihi=TIMESTAMP '2026-12-31 23:59:59'
+gonderi kabul_tarihi=TIMESTAMP '2026-01-01 00:00:00'
 yanlis: Gün gün gruplanmış, çünkü `kabul_tarihi` her satırda farklı. Aya indirmek için `TRUNC(..., 'MM')` ile grupla.
 SELECT TRUNC(kabul_tarihi, 'MM') AS ay, hizmet, COUNT(*) AS adet FROM gonderi GROUP BY kabul_tarihi, hizmet
+yanlis: Yıl koşulu yok. Tabloda şimdi yalnızca 2026 var ama geçen yılın kargoları gelince rapora onlar da girer.
+SELECT TRUNC(kabul_tarihi, 'MM') AS ay, hizmet, COUNT(*) AS adet FROM gonderi GROUP BY TRUNC(kabul_tarihi, 'MM'), hizmet
+dogru: Yılı EXTRACT ile süzmek de doğru.
+SELECT TRUNC(kabul_tarihi, 'MM') AS ay, hizmet, COUNT(*) AS adet FROM gonderi WHERE EXTRACT(YEAR FROM kabul_tarihi) = 2026 GROUP BY TRUNC(kabul_tarihi, 'MM'), hizmet
 ```

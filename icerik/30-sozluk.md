@@ -157,7 +157,8 @@ Başka bir şemadaki `FATURA` tablosuna `SELECT` yetkin var. Onu hangisinde gör
 
 ```alistirma 30.1 Tarih sütunları
 Leylek Kargo tablolarındaki (`SUBE`, `CALISAN`, `MUSTERI`, `GONDERI`, `HAREKET`, `ODEME`, `SIKAYET`) bütün `DATE` ve `TIMESTAMP` sütunlarını bul: tablo adı, sütun adı, veri tipi.
-ipucu: `data_type` içinde `TIMESTAMP(0)`, `TIMESTAMP(6)` gibi değerler olabilir, `LIKE` kullan.
+ipucu: Bütün sütunların listesi `user_tab_columns` içinde. `TIMESTAMP` tipinin yanında ayraçlı bir sayı olabilir, eşitlikle aramak yetmez.
+ipucu: `(data_type = 'DATE' OR data_type LIKE 'TIMESTAMP%')`. Ayraçları unutma, tablo koşulu ikisine de uygulansın.
 cozum:
 SELECT table_name, column_name, data_type
 FROM   user_tab_columns
@@ -169,6 +170,7 @@ SELECT table_name, column_name, data_type FROM user_tab_columns WHERE table_name
 
 ```alistirma 30.2 Birincil anahtarlar
 Aynı yedi tablo ve `TARIFE` için birincil anahtarın sütunlarını getir: `tablo`, `sutun`, `sira` (anahtar içindeki sırası).
+ipucu: Kuralın türü bir view'da, sütunları başka bir view'da durur. İkisini kuralın adı birleştirir.
 ipucu: `user_constraints` (tür `P`) ile `user_cons_columns`'u `constraint_name` üzerinden birleştir. Sıra `position` sütununda.
 cozum:
 SELECT k.table_name AS tablo, s.column_name AS sutun, s.position AS sira
@@ -183,6 +185,8 @@ SELECT k.table_name AS tablo, s.column_name AS sutun, s.position AS sira FROM us
 ```alistirma 30.3 Boş olabilen sütunlar
 `GONDERI` tablosunda hangi sütunlar boş (`NULL`) olabilir? Sütun adını tablodaki sırasıyla getir.
 sirali: evet
+ipucu: Sütun listesinde her sütunun boş olup olamayacağı da yazar, tablodaki yeri de.
+ipucu: `user_tab_columns` içinde `nullable = 'Y'`, sıralama `column_id`.
 cozum:
 SELECT column_name
 FROM   user_tab_columns

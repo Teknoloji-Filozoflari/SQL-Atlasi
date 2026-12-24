@@ -172,7 +172,7 @@ SELECT gonderi_id, alici_ad, durum, ucret FROM ogren.gonderi ORDER BY gonderi_id
 ```
 
 > [!bilgi] DBeaver'da sorun çıkarsa
-> End user yeni bir tür ve DBeaver bağlanırken kendi sorgularını da çalıştırır. Ağaç boş kalır ya da bağlantı hata verirse aynı şeyi kutunun içindeki SQL*Plus'tan yap: `docker exec -it sql-atlasi sqlplus murat_tez/murat@//localhost/FREEPDB1`
+> End user yeni bir tür ve DBeaver bağlanırken kendi sorgularını da çalıştırır. Ağaç boş kalır ya da bağlantı hata verirse aynı şeyi kutunun içindeki SQL*Plus'tan yap: `docker exec -it sql-atlasi sqlplus murat_tez/murat@//localhost/FREEPDB1`. Docker kullanmıyorsan `sqlplus` ile başla.
 
 `ucret` sütunu duruyor ama boş. Murat kargosunu teslim edebilir:
 
@@ -439,8 +439,8 @@ DROP USER uygulama CASCADE;
 ```alistirma 55.1 Şikayetler kendi şubesine
 soru:
 VPD'ye bağlanacak `odev_55_kural(p_sema VARCHAR2, p_nesne VARCHAR2)` fonksiyonunu yaz. `sikayet` tablosu için bir koşul metni döndürecek: kullanıcı yalnızca, çıkış şubesi `odev_55_yetki` tablosunda kendi adına yazılı olan kargoların şikayetlerini görsün. Kullanıcı adı `SYS_CONTEXT('USERENV', 'SESSION_USER')`. Tablolara `ogren.` önekiyle eriş.
-ipucu:
-`sikayet` tablosunda şube yok, `gonderi_id` var. Dönen metin `gonderi_id IN (SELECT … FROM ogren.gonderi … JOIN ogren.odev_55_yetki …)` gibi olmalı. İçinde tek tırnak geçen metin için `q'[ … ]'` kullan.
+ipucu: `sikayet` tablosunda şube yok, `gonderi_id` var. Koşul, izinli şubelerden çıkan kargoların numaralarına bakmalı. Kullanıcı adını metne gömme, `SYS_CONTEXT` çağrısı koşulun içinde kalsın.
+ipucu: `gonderi_id IN (SELECT … FROM ogren.gonderi … JOIN ogren.odev_55_yetki … WHERE …)`. İçinde tek tırnak geçen metin için `q'[ … ]'` kullan.
 tur: NESNE
 nesne: ODEV_55_KURAL
 hazirlik:
@@ -472,17 +472,34 @@ BEGIN
   RETURN 'gonderi_id IN (SELECT g.gonderi_id FROM ogren.gonderi g JOIN ogren.odev_55_yetki y ON y.sube_id = g.cikis_sube_id WHERE y.kullanici = ''' || SYS_CONTEXT('USERENV','SESSION_USER') || ''')';
 END;
 /
+yanlis: Varış şubesine bakmak
+CREATE OR REPLACE FUNCTION odev_55_kural (p_sema VARCHAR2, p_nesne VARCHAR2) RETURN VARCHAR2 IS
+BEGIN
+  RETURN q'[gonderi_id IN (SELECT g.gonderi_id FROM ogren.gonderi g JOIN ogren.odev_55_yetki y ON y.sube_id = g.varis_sube_id
+             WHERE y.kullanici = SYS_CONTEXT('USERENV', 'SESSION_USER'))]';
+END;
+/
 test:
 esit('Şikayet sayısı', say('SELECT COUNT(*) FROM sikayet WHERE ' || odev_55_kural('OGREN', 'SIKAYET')), 3);
-esit('Başka şube sızmıyor', say('SELECT COUNT(*) FROM sikayet s JOIN gonderi g USING (gonderi_id) WHERE g.cikis_sube_id NOT IN (4, 7) AND ' || odev_55_kural('OGREN', 'SIKAYET')), 0);
+esit('Başka şube sızmıyor', say('SELECT COUNT(*) FROM (SELECT * FROM sikayet WHERE ' || odev_55_kural('OGREN', 'SIKAYET') || ') s JOIN gonderi g ON g.gonderi_id = s.gonderi_id WHERE g.cikis_sube_id NOT IN (4, 7)'), 0);
 dogru('Kullanıcı adı metnin içinde sabit değil', INSTR(UPPER(odev_55_kural('OGREN', 'SIKAYET')), 'SESSION_USER') > 0);
+---
+INSERT INTO odev_55_yetki VALUES ('OGREN', 6);
+esit('Yetki tablosuna Çankaya da eklenince şikayet sayısı', say('SELECT COUNT(*) FROM sikayet WHERE ' || odev_55_kural('OGREN', 'SIKAYET')), say('SELECT COUNT(*) FROM sikayet s JOIN gonderi g ON g.gonderi_id = s.gonderi_id WHERE g.cikis_sube_id IN (4, 6, 7)'));
+dogru: EXISTS ile
+CREATE OR REPLACE FUNCTION odev_55_kural (p_sema VARCHAR2, p_nesne VARCHAR2) RETURN VARCHAR2 IS
+BEGIN
+  RETURN 'EXISTS (SELECT 1 FROM ogren.gonderi g JOIN ogren.odev_55_yetki y ON y.sube_id = g.cikis_sube_id
+           WHERE g.gonderi_id = sikayet.gonderi_id AND y.kullanici = SYS_CONTEXT(''USERENV'', ''SESSION_USER''))';
+END;
+/
 ```
 
 ```alistirma 55.2 Parola denemesi yapan kim?
 soru:
 `odev_55_giris` denetim kaydından alınmış: `zaman`, `kullanici`, `adres`, `kod` (0 başarılı, 1017 yanlış parola). Bir adresten **10 dakika içinde 5 ya da daha fazla** başarısız deneme yapılmışsa o adres şüphelidir. Şüpheli adresleri ve 10 dakikalık pencerede ulaştıkları en yüksek başarısız deneme sayısını (`en_cok`) getir.
-ipucu:
-[[18]]. bölümdeki kayan pencere: `COUNT(*) OVER (PARTITION BY adres ORDER BY zaman RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW)`. Önce başarısızları süz.
+ipucu: Önce başarısız denemeleri süz. Her deneme için geriye doğru 10 dakikada kaç deneme olduğunu say, sonra adres başına en büyüğüne bak.
+ipucu: [[18]]. bölümdeki kayan pencere: `COUNT(*) OVER (PARTITION BY adres ORDER BY zaman RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW)`
 hazirlik:
 DROP TABLE IF EXISTS odev_55_giris PURGE;
 CREATE TABLE odev_55_giris (zaman DATE, kullanici VARCHAR2(20), adres VARCHAR2(20), kod NUMBER);
@@ -506,19 +523,31 @@ GROUP  BY adres
 HAVING MAX(pencerede) >= 5;
 aciklama:
 `10.0.0.12` gün boyunca altı kez yanılmış, bu unutkan bir insandır. `10.0.0.70` ise gece yarısını ortalayan beş dakikada beş kez denemiş. Saate göre gruplasaydın denemeleri iki ayrı saate bölünür, gözünden kaçardı.
+ek:
+INSERT INTO odev_55_giris VALUES (DATE '2026-03-26' + 9/24 + 9/1440, 'HAKAN', '10.0.0.15', 1017);
+INSERT INTO odev_55_giris SELECT DATE '2026-03-27' + 12/24 + LEVEL * 3 / 1440, 'NIL', '10.0.0.90', 1017 FROM dual CONNECT BY LEVEL <= 12;
 yanlis: Günün toplamına bakmak
 SELECT adres, COUNT(*) AS en_cok FROM odev_55_giris WHERE kod = 1017 GROUP BY adres HAVING COUNT(*) >= 5;
 yanlis: Saat başlarına bölmek
 SELECT adres, MAX(n) AS en_cok FROM (SELECT adres, TRUNC(zaman, 'HH24') s, COUNT(*) n FROM odev_55_giris WHERE kod = 1017 GROUP BY adres, TRUNC(zaman, 'HH24')) GROUP BY adres HAVING MAX(n) >= 5;
 yanlis: Başarılı girişleri de saymak
 SELECT adres, MAX(p) AS en_cok FROM (SELECT adres, COUNT(*) OVER (PARTITION BY adres ORDER BY zaman RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW) p FROM odev_55_giris) GROUP BY adres HAVING MAX(p) >= 5;
+dogru: Her denemeyi kendi penceresiyle eşleştirmek
+SELECT adres, MAX(n) AS en_cok
+FROM   (SELECT a.adres, a.zaman, COUNT(*) AS n
+        FROM   (SELECT DISTINCT adres, zaman FROM odev_55_giris WHERE kod = 1017) a
+        JOIN   odev_55_giris b ON b.adres = a.adres AND b.kod = 1017
+               AND b.zaman BETWEEN a.zaman - INTERVAL '10' MINUTE AND a.zaman
+        GROUP  BY a.adres, a.zaman)
+GROUP  BY adres
+HAVING MAX(n) >= 5;
 ```
 
 ```alistirma 55.3 Aynı kişi, her yerde aynı takma ad
 soru:
-`odev_55_hasta` (`tc`, `ad`) ve `odev_55_randevu` (`tc`, `gun`) test ortamına gidecek. İki tablodaki `tc` değerlerini `K0001`, `K0002` … biçiminde takma adlarla değiştir. Sıra, `odev_55_hasta` tablosunda `ad` sırasına göre verilsin ve aynı kişi iki tabloda aynı takma adı alsın. `ad` sütununu da takma adla doldur. Bittiğinde `COMMIT` et.
-ipucu:
-Eski ve yeni değeri yan yana tutan bir eşleme tablosu kur, iki tabloyu da ondan güncelle. Sonra eşlemeyi **sil**: ortada kalırsa maskeleme boşa gider. `MERGE`'te `ON` koşulundaki sütunu güncelleyemezsin, alt sorgulu `UPDATE` kullan.
+`odev_55_hasta` (`tc`, `ad`) ve `odev_55_randevu` (`tc`, `gun`) test ortamına gidecek. İki tablodaki `tc` değerlerini `K0001`, `K0002` … biçiminde takma adlarla değiştir. Sıra, `odev_55_hasta` tablosunda `ad` sırasına göre verilsin ve aynı kişi iki tabloda aynı takma adı alsın. Adı aynı olan iki ayrı kişi ayrı takma ad almalı, hangisinin önce geldiği fark etmez. `ad` sütununu da takma adla doldur. Bittiğinde `COMMIT` et.
+ipucu: Eski ve yeni değeri yan yana tutan bir eşleme tablosu kur, iki tabloyu da ondan güncelle. Sonra eşlemeyi **sil**: ortada kalırsa maskeleme boşa gider.
+ipucu: Takma ad: `'K' || TO_CHAR(ROW_NUMBER() OVER (ORDER BY ad), 'FM0000')`. `MERGE`'te `ON` koşulundaki sütunu güncelleyemezsin, alt sorgulu `UPDATE` kullan.
 tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS odev_55_hasta PURGE;
@@ -526,8 +555,8 @@ DROP TABLE IF EXISTS odev_55_randevu PURGE;
 DROP TABLE IF EXISTS odev_55_esleme PURGE;
 CREATE TABLE odev_55_hasta (tc VARCHAR2(20), ad VARCHAR2(40));
 CREATE TABLE odev_55_randevu (tc VARCHAR2(20), gun DATE);
-INSERT INTO odev_55_hasta VALUES ('T-120', 'Zuhal'), ('T-900', 'Adem'), ('T-455', 'Mine');
-INSERT INTO odev_55_randevu VALUES ('T-120', DATE '2026-03-02'), ('T-900', DATE '2026-03-03'), ('T-120', DATE '2026-03-09'), ('T-455', DATE '2026-03-10');
+INSERT INTO odev_55_hasta VALUES ('T-120', 'Zuhal'), ('T-900', 'Adem'), ('T-455', 'Mine'), ('T-310', 'Mine');
+INSERT INTO odev_55_randevu VALUES ('T-120', DATE '2026-03-02'), ('T-900', DATE '2026-03-03'), ('T-120', DATE '2026-03-09'), ('T-455', DATE '2026-03-10'), ('T-310', DATE '2026-03-11');
 COMMIT;
 cozum:
 CREATE TABLE odev_55_esleme AS
@@ -547,10 +576,31 @@ SELECT tc AS eski, 'K' || TO_CHAR(ROW_NUMBER() OVER (ORDER BY ad), 'FM0000') AS 
 UPDATE odev_55_randevu r SET tc = (SELECT e.yeni FROM odev_55_esleme e WHERE e.eski = r.tc);
 UPDATE odev_55_hasta h SET (tc, ad) = (SELECT e.yeni, e.yeni FROM odev_55_esleme e WHERE e.eski = h.tc);
 COMMIT;
+yanlis: Adı aynı olan iki kişiyi tek kişi saymak
+CREATE TABLE odev_55_esleme AS
+SELECT tc AS eski, 'K' || TO_CHAR(DENSE_RANK() OVER (ORDER BY ad), 'FM0000') AS yeni FROM odev_55_hasta;
+UPDATE odev_55_randevu r SET tc = (SELECT e.yeni FROM odev_55_esleme e WHERE e.eski = r.tc);
+UPDATE odev_55_hasta h SET (tc, ad) = (SELECT e.yeni, e.yeni FROM odev_55_esleme e WHERE e.eski = h.tc);
+COMMIT;
+DROP TABLE odev_55_esleme PURGE;
 test:
-esit('Takma adlar', say(q'[SELECT COUNT(DISTINCT tc) FROM odev_55_hasta WHERE tc IN ('K0001', 'K0002', 'K0003')]'), 3);
-esit('Gerçek ad kalmadı', say(q'[SELECT COUNT(*) FROM odev_55_hasta WHERE ad <> tc]'), 0);
-esit('Zuhal iki tabloda da aynı kişi', say(q'[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = 'K0003']'), 2);
-esit('Randevular yerinde', say('SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc'), 4);
+esit('Takma adlar', say(q'[SELECT COUNT(DISTINCT tc) FROM odev_55_hasta WHERE tc IN ('K0001', 'K0002', 'K0003', 'K0004')]'), 4);
+esit('Gerçek ad kalmadı', say(q'[SELECT COUNT(*) FROM odev_55_hasta WHERE ad = tc]'), 4);
+esit('Zuhal iki randevuda da aynı kişi', say(q'[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = 'K0004']'), 2);
+esit('Zuhal''in randevu günleri', say(q'[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = 'K0004' AND gun IN (DATE '2026-03-02', DATE '2026-03-09')]'), 2);
+esit('Adem''in randevusu', say(q'[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = 'K0001' AND gun = DATE '2026-03-03']'), 1);
+esit('Randevular yerinde', say('SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc'), 5);
 esit('Eşleme tablosu', say(q'[SELECT COUNT(*) FROM user_tables WHERE table_name = 'ODEV_55_ESLEME']'), 0);
+dogru: PL/SQL döngüsüyle, eşleme tablosu olmadan
+DECLARE
+  n PLS_INTEGER := 0;
+BEGIN
+  FOR h IN (SELECT tc FROM odev_55_hasta ORDER BY ad, tc) LOOP
+    n := n + 1;
+    UPDATE odev_55_randevu SET tc = 'K' || TO_CHAR(n, 'FM0000') WHERE tc = h.tc;
+    UPDATE odev_55_hasta SET tc = 'K' || TO_CHAR(n, 'FM0000'), ad = 'K' || TO_CHAR(n, 'FM0000') WHERE tc = h.tc;
+  END LOOP;
+  COMMIT;
+END;
+/
 ```

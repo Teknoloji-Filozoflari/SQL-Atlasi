@@ -227,9 +227,9 @@
 ],
 "ozut": "e295534cd7a6"
 },
-"10": {
+"12": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "29196f42afee",
+"ozut": "c7f54f1c2a84",
 "sonuc": {
 "kolon": [
 "AD",
@@ -276,9 +276,9 @@
 "toplam": 9
 }
 },
-"11": {
+"13": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "396ba6dbad1b",
+"ozut": "a971384c30ef",
 "sonuc": {
 "kolon": [
 "AD",
@@ -297,9 +297,9 @@
 "toplam": 1
 }
 },
-"12": {
+"14": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "839591a27bee",
+"ozut": "780e0c8d5952",
 "sonuc": {
 "kolon": [
 "ALAN",
@@ -346,9 +346,9 @@
 "toplam": 8
 }
 },
-"13": {
+"15": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "1b9413916dfd",
+"ozut": "d13d26e1b060",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -481,6 +481,58 @@ null,
 "m"
 ],
 "toplam": 4
+}
+]
+},
+"9": {
+"ozut": "210cbbd1ebc5",
+"sonuc": [
+{
+"kolon": [
+"HARF",
+"INGILIZCE_AYAR",
+"TURKCE_AYAR",
+"UPPER_YAZINCA"
+],
+"satir": [
+[
+"A",
+"tutar",
+"tutar",
+"tutar"
+],
+[
+"Ç",
+null,
+"tutar",
+"tutar"
+],
+[
+"İ",
+null,
+"tutar",
+"tutar"
+],
+[
+"c",
+null,
+"tutar",
+null
+],
+[
+"7",
+null,
+null,
+null
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 5
 }
 ]
 }

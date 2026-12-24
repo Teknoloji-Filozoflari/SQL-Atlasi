@@ -153,6 +153,8 @@ Bir raporda `subenin_kargolari(7)` SQL macro'su ile aynı işi yapan pipelined f
 tur: NESNE
 nesne: musteri_gecmisi
 sart: SQL_MACRO => SQL macro olmalı.
+ipucu: SQL macro sonucu değil, sorgunun metnini döndürür. Parametreyi metnin içine değer olarak yapıştırmazsın, adıyla yazarsın.
+ipucu: Metnin içi: `SELECT takip_no, kabul_tarihi, durum, ucret FROM gonderi WHERE gonderen_id = musteri_gecmisi.p_musteri`
 baslangic:
 CREATE OR REPLACE FUNCTION musteri_gecmisi(p_musteri IN NUMBER)
   RETURN VARCHAR2 SQL_MACRO(TABLE) IS
@@ -177,6 +179,7 @@ test:
 esit('1 numaralı müşterinin kargo sayısı', say('SELECT COUNT(*) FROM musteri_gecmisi(1)'), 9);
 esit('Hiç kargosu olmayan müşteri', say('SELECT COUNT(*) FROM musteri_gecmisi(13)'), 0);
 esit('Ücret sütunu gelmeli', say('SELECT COUNT(ucret) FROM musteri_gecmisi(3)'), 5);
+esit('Bütün sütunları gerçek kargoyla aynı olan satır', say('SELECT COUNT(*) FROM musteri_gecmisi(3) m JOIN gonderi g ON g.takip_no = m.takip_no AND g.durum = m.durum AND g.ucret = m.ucret AND g.kabul_tarihi = m.kabul_tarihi AND g.gonderen_id = 3'), 5);
 yanlis: Yazım yanlış sütuna bakıyor.
 CREATE OR REPLACE FUNCTION musteri_gecmisi(p_musteri IN NUMBER)
   RETURN VARCHAR2 SQL_MACRO(TABLE) IS
@@ -186,13 +189,30 @@ BEGIN
   ]';
 END;
 /
+yanlis: Müşterinin gönderdiklerine değil, ona gelenlere bakıyor.
+CREATE OR REPLACE FUNCTION musteri_gecmisi(p_musteri IN NUMBER)
+  RETURN VARCHAR2 SQL_MACRO(TABLE) IS
+BEGIN
+  RETURN q'[
+    SELECT takip_no, kabul_tarihi, durum, ucret FROM gonderi WHERE varis_sube_id = musteri_gecmisi.p_musteri
+  ]';
+END;
+/
+dogru: Parametre fonksiyon adı olmadan yazılmış
+CREATE OR REPLACE FUNCTION musteri_gecmisi(p_musteri IN NUMBER)
+  RETURN CLOB SQL_MACRO IS
+BEGIN
+  RETURN 'SELECT g.takip_no, g.kabul_tarihi, g.durum, g.ucret FROM gonderi g WHERE g.gonderen_id = p_musteri';
+END;
+/
 ```
 
 ```alistirma 42.2 Metni satırlara böl
 `parcala` adında, `t_metinler` (`TABLE OF VARCHAR2(200)`) döndüren pipelined bir fonksiyon yaz: `p_metin` içindeki virgülle ayrılmış parçaları, başındaki ve sonundaki boşlukları silerek satır satır versin. `'Ankara, İzmir,Bursa'` üç satır olsun. `p_metin` boşsa hiç satır gelmesin.
 tur: NESNE
 nesne: parcala
-ipucu: `REGEXP_SUBSTR(p_metin, '[^,]+', 1, i)` i'inci parçayı verir, parça kalmayınca `NULL` olur.
+ipucu: Bir döngüde sırayla birinci, ikinci, üçüncü parçayı al. Parça kalmayınca döngüden çık.
+ipucu: `REGEXP_SUBSTR(p_metin, '[^,]+', 1, i)` i'inci parçayı verir, parça kalmayınca `NULL` olur. Her parçayı `PIPE ROW (TRIM(…))` ile yolla.
 baslangic:
 CREATE OR REPLACE TYPE t_metinler AS TABLE OF VARCHAR2(200);
 /
@@ -221,6 +241,8 @@ END;
 test:
 esit('Üç parça', say(q'[SELECT COUNT(*) FROM TABLE(parcala('Ankara, İzmir,Bursa'))]'), 3);
 esit('Boşluklar silinmeli', say(q'[SELECT COUNT(*) FROM TABLE(parcala('Ankara, İzmir,Bursa')) WHERE column_value = 'İzmir']'), 1);
+esit('Virgülsüz tek parça', say(q'[SELECT COUNT(*) FROM TABLE(parcala('Van')) WHERE column_value = 'Van']'), 1);
+esit('Parçanın içindeki boşluk durmalı', say(q'[SELECT COUNT(*) FROM TABLE(parcala('Afyon Merkez , Van')) WHERE column_value = 'Afyon Merkez']'), 1);
 esit('Boş metin', say('SELECT COUNT(*) FROM TABLE(parcala(NULL))'), 0);
 yanlis: Boşlukları silmiyor.
 CREATE OR REPLACE TYPE t_metinler AS TABLE OF VARCHAR2(200);
@@ -233,6 +255,50 @@ BEGIN
     EXIT WHEN v IS NULL;
     PIPE ROW (v);
     i := i + 1;
+  END LOOP;
+  RETURN;
+END;
+/
+yanlis: Son virgülden sonrası unutulmuş.
+CREATE OR REPLACE TYPE t_metinler AS TABLE OF VARCHAR2(200);
+/
+CREATE OR REPLACE FUNCTION parcala(p_metin IN VARCHAR2) RETURN t_metinler PIPELINED IS
+  v VARCHAR2(4000) := p_metin; n PLS_INTEGER;
+BEGIN
+  LOOP
+    n := INSTR(v, ',');
+    EXIT WHEN n = 0 OR n IS NULL;
+    PIPE ROW (TRIM(SUBSTR(v, 1, n - 1)));
+    v := SUBSTR(v, n + 1);
+  END LOOP;
+  RETURN;
+END;
+/
+yanlis: Bütün boşlukları siliyor, `Afyon Merkez` de `AfyonMerkez` oluyor.
+CREATE OR REPLACE TYPE t_metinler AS TABLE OF VARCHAR2(200);
+/
+CREATE OR REPLACE FUNCTION parcala(p_metin IN VARCHAR2) RETURN t_metinler PIPELINED IS
+  v VARCHAR2(200); i PLS_INTEGER := 1;
+BEGIN
+  LOOP
+    v := REGEXP_SUBSTR(REPLACE(p_metin, ' '), '[^,]+', 1, i);
+    EXIT WHEN v IS NULL;
+    PIPE ROW (v);
+    i := i + 1;
+  END LOOP;
+  RETURN;
+END;
+/
+dogru: INSTR ve SUBSTR ile
+CREATE OR REPLACE TYPE t_metinler AS TABLE OF VARCHAR2(200);
+/
+CREATE OR REPLACE FUNCTION parcala(p_metin IN VARCHAR2) RETURN t_metinler PIPELINED IS
+  v VARCHAR2(4000) := p_metin; n PLS_INTEGER;
+BEGIN
+  WHILE v IS NOT NULL LOOP
+    n := INSTR(v || ',', ',');
+    PIPE ROW (TRIM(SUBSTR(v, 1, n - 1)));
+    v := SUBSTR(v, n + 1);
   END LOOP;
   RETURN;
 END;

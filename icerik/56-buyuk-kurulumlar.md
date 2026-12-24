@@ -265,8 +265,8 @@ SELECT COUNT(*) AS kayit, SUM(tutar) AS toplam FROM tahsilat;
 ```alistirma 56.1 Kesintiler ne kadar sürdü?
 soru:
 `odev_56_yoklama` tablosunda uygulamanın her dakika sorduğu "ayakta mısın" cevabı var: `dakika` (DATE), `durum` (`VAR` ya da `YOK`). Art arda gelen `YOK` dakikalarını bir kesinti say. Her kesinti için `baslangic`, `bitis` (son YOK dakikası) ve `sure` (kaç dakika) getir, başlangıca göre sırala.
-ipucu:
-[[18]]. bölümdeki adalar yöntemi: yalnızca `YOK` satırlarını al, dakikadan sıra numarasını çıkar. Art arda gelenlerde fark aynı kalır: `dakika - ROW_NUMBER() OVER (ORDER BY dakika) / 1440`. Ondalık kaymasın diye dakikayı önce tam sayıya çevir: `ROUND((dakika - DATE '2026-03-26') * 1440)`.
+ipucu: [[18]]. bölümdeki adalar yöntemi: yalnızca `YOK` satırlarını al, dakikadan sıra numarasını çıkar. Art arda gelenlerde fark aynı kalır.
+ipucu: Ondalık kaymasın diye dakikayı önce tam sayıya çevir: `ROUND((dakika - DATE '2026-03-26') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika)`. Bu farka göre grupla.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_56_yoklama PURGE;
@@ -286,6 +286,9 @@ GROUP  BY ada
 ORDER  BY baslangic;
 aciklama:
 Toplam 12 dakika kesinti var. Günde 1440 dakika olduğuna göre erişilebilirlik yüzde 99,17. "Yüzde 99,9" sözü verildiyse bir günde en çok 1,4 dakika kapalı kalınabilirdi.
+ek:
+UPDATE odev_56_yoklama SET durum = 'YOK' WHERE dakika >= TO_DATE('2026-03-26 23:58', 'YYYY-MM-DD HH24:MI');
+INSERT INTO odev_56_yoklama SELECT DATE '2026-03-27' + NUMTODSINTERVAL(LEVEL - 1, 'MINUTE'), CASE WHEN LEVEL <= 2 THEN 'YOK' ELSE 'VAR' END FROM dual CONNECT BY LEVEL <= 60;
 yanlis: 10:01'de bir dakika düzelmişti
 SELECT TO_DATE('2026-03-26 02:14', 'YYYY-MM-DD HH24:MI') AS baslangic, TO_DATE('2026-03-26 02:21', 'YYYY-MM-DD HH24:MI') AS bitis, 8 AS sure
 UNION ALL SELECT TO_DATE('2026-03-26 10:00', 'YYYY-MM-DD HH24:MI'), TO_DATE('2026-03-26 10:04', 'YYYY-MM-DD HH24:MI'), 5 ORDER BY 1;
@@ -293,13 +296,27 @@ yanlis: Saat başına gruplamak
 SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure FROM odev_56_yoklama WHERE durum = 'YOK' GROUP BY TRUNC(dakika, 'HH24') ORDER BY 1;
 yanlis: Süreyi bir eksik bulmak
 SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, ROUND((MAX(dakika) - MIN(dakika)) * 1440) AS sure FROM (SELECT dakika, ROUND((dakika - DATE '2026-03-26') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika) AS ada FROM odev_56_yoklama WHERE durum = 'YOK') GROUP BY ada ORDER BY 1;
+yanlis: Günleri ayrı ayrı ele almak, gece yarısını geçen kesinti ikiye bölünür
+SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure
+FROM   (SELECT dakika, ROUND((dakika - TRUNC(dakika)) * 1440) - ROW_NUMBER() OVER (PARTITION BY TRUNC(dakika) ORDER BY dakika) AS ada, TRUNC(dakika) AS gun
+        FROM odev_56_yoklama WHERE durum = 'YOK')
+GROUP  BY gun, ada ORDER BY baslangic;
+dogru: MATCH_RECOGNIZE ile
+SELECT baslangic, bitis, sure
+FROM   odev_56_yoklama
+MATCH_RECOGNIZE (
+  ORDER BY dakika
+  MEASURES FIRST(dakika) AS baslangic, LAST(dakika) AS bitis, COUNT(*) AS sure
+  PATTERN (yok+)
+  DEFINE yok AS durum = 'YOK')
+ORDER  BY baslangic;
 ```
 
 ```alistirma 56.2 Bina yandı, ne kaybettik?
 soru:
 `odev_56_redo` primary'de commit edilen işlemleri tutuyor: `islem_no`, `commit_zamani`, `standby_zamani` (standby'a vardığı an, hiç varmadıysa NULL). Primary tam `2026-03-26 14:30:00`'da gitti. Tek satırda `kayip_islem` (o ana kadar commit edilmiş ama standby'a varmamış işlem sayısı) ve `kayip_saniye` (kaybolan ilk işlemin commit'inden kaza anına kadar geçen saniye) getir.
-ipucu:
-Kayıp olan: commit zamanı kaza anından önce ve standby zamanı ya NULL ya da kaza anından sonra. Burada `OR` var, parantezi unutma.
+ipucu: Kayıp olan işlem kazadan önce commit edilmiş ama kaza anında standby'da yok. Hiç varmamış ya da kazadan sonra varmış olabilir.
+ipucu: `commit_zamani <= … AND (standby_zamani IS NULL OR standby_zamani > …)`. Burada `OR` var, parantezi unutma. İlk kaybolan işlem `MIN(commit_zamani)`.
 hazirlik:
 DROP TABLE IF EXISTS odev_56_redo PURGE;
 CREATE TABLE odev_56_redo (islem_no NUMBER, commit_zamani DATE, standby_zamani DATE);
@@ -315,17 +332,26 @@ WHERE  commit_zamani <= TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS')
 AND    (standby_zamani IS NULL OR standby_zamani > TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS'));
 aciklama:
 `kayip_saniye` o kazanın gerçekleşen RPO'sudur. Toplantıda konuşulan "en çok 5 saniye kaybederiz" sözünü böyle bir tabloyla sınarsın.
+ek:
+INSERT INTO odev_56_redo VALUES (100, TO_DATE('2026-03-26 14:29:05', 'YYYY-MM-DD HH24:MI:SS'), NULL);
+INSERT INTO odev_56_redo VALUES (101, TO_DATE('2026-03-26 14:29:50', 'YYYY-MM-DD HH24:MI:SS'), TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS'));
 yanlis: Yalnızca NULL olanlara bakmak
 SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE standby_zamani IS NULL;
 yanlis: Parantezi unutmak
 SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE commit_zamani <= TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS') AND standby_zamani IS NULL OR standby_zamani > TO_DATE('2026-03-26 14:20:00', 'YYYY-MM-DD HH24:MI:SS');
+dogru: Boş varış zamanını çok ileri bir tarih saymak
+SELECT COUNT(*) AS kayip_islem,
+       ROUND((TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS') - MIN(commit_zamani)) * 24 * 60 * 60) AS kayip_saniye
+FROM   odev_56_redo
+WHERE  commit_zamani <= TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS')
+AND    NVL(standby_zamani, DATE '9999-01-01') > TO_DATE('2026-03-26 14:30:00', 'YYYY-MM-DD HH24:MI:SS');
 ```
 
 ```alistirma 56.3 Dördüncü makine geldi
 soru:
 `odev_56_parca` tablosunda 24 parça üç makineye sekizer sekizer dağıtılmış (`parca_no`, `shard`). Dördüncü makine geldi. `shard` sütununu öyle güncelle ki dört makinede de **altışar** parça olsun ve **olabilecek en az parça** yer değiştirsin. Bittiğinde `COMMIT` et.
-ipucu:
-Her makine ikişer parça verecek. `ROW_NUMBER() OVER (PARTITION BY shard ORDER BY parca_no)` ile her makinenin 6'dan sonraki parçalarını bul, yalnızca onları 4 yap.
+ipucu: Her makine ikişer parça verecek. Her makinenin 6'dan sonraki parçalarını bul, yalnızca onları taşı.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY shard ORDER BY parca_no)` sonucu 6'dan büyük olanlar için `SET shard = 4`
 tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS odev_56_parca PURGE;
@@ -350,7 +376,11 @@ yanlis: Son altı parçayı vermek
 UPDATE odev_56_parca SET shard = 4 WHERE parca_no IN (3, 6, 9, 12, 15, 18);
 COMMIT;
 test:
-esit('Dört makine', say('SELECT COUNT(DISTINCT shard) FROM odev_56_parca'), 4);
+esit('Toplam parça', say('SELECT COUNT(*) FROM odev_56_parca'), 24);
+esit('Dördüncü makinedeki parça', say('SELECT COUNT(*) FROM odev_56_parca WHERE shard = 4'), 6);
 esit('Altı parçası olan makine', say('SELECT COUNT(*) FROM (SELECT shard FROM odev_56_parca GROUP BY shard HAVING COUNT(*) = 6)'), 4);
 esit('Yer değiştiren parça', say('SELECT COUNT(*) FROM odev_56_parca p JOIN odev_56_eski e ON e.parca_no = p.parca_no WHERE e.shard <> p.shard'), 6);
+dogru: Son ikişer parçayı değil, ilk ikişer parçayı vermek
+UPDATE odev_56_parca SET shard = 4 WHERE parca_no <= 6;
+COMMIT;
 ```

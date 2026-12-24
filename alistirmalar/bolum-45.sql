@@ -53,6 +53,21 @@ SELECT * FROM kontrol('45.1');
 -- isteniyor.
 
 -- Önce bunu çalıştır:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_tarih_ix;
 DROP INDEX IF EXISTS arsiv_tarih_ix;
 CREATE INDEX odev_45_tarih_ix ON arsiv (kabul_tarihi);
@@ -76,6 +91,21 @@ SELECT * FROM kontrol('45.2');
 -- index'ini kur.
 
 -- Önce bunu çalıştır:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_son4_ix;
 
 -- Komutunu buraya yaz:
@@ -94,6 +124,21 @@ SELECT * FROM kontrol('45.3');
 -- odev_45_kapsayan_ix olsun.
 
 -- Önce bunu çalıştır:
+CREATE TABLE IF NOT EXISTS arsiv AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP INDEX IF EXISTS odev_45_kapsayan_ix;
 
 -- Komutunu buraya yaz:

@@ -59,3 +59,32 @@ SELECT ...
 ;
 
 SELECT * FROM kontrol('13.5');
+
+----------------------------------------------------------------------------------------------------
+-- 13.6  Herkes mi gelmiş?
+--
+-- Aşağıdaki sorgu Nilüfer şubesinde (sube_id 5) çalışanların taşıdığı kargoları getirsin diye
+-- yazılmış. Hata vermiyor ama kuryesi olan bütün kargolar geliyor. Hatayı bul ve düzelt.
+
+CREATE OR REPLACE VIEW cevap AS
+SELECT gonderi_id, alici_ad
+FROM   gonderi
+WHERE  kurye_id IN (SELECT kurye_id
+                    FROM   calisan
+                    WHERE  sube_id = 5)
+;
+
+SELECT * FROM kontrol('13.6');
+
+----------------------------------------------------------------------------------------------------
+-- 13.7  Müşteri başına en pahalı iki kargo
+--
+-- Her müşterinin en pahalı iki kargosunu getir: ad, gonderi_id, ucret. Aynı ücrette iki kargo varsa
+-- numarası küçük olan önce gelsin. Hiç kargo göndermemiş müşteriler de listede kalsın, kargo sütunları
+-- boş olsun.
+
+CREATE OR REPLACE VIEW cevap AS
+SELECT ...
+;
+
+SELECT * FROM kontrol('13.7');

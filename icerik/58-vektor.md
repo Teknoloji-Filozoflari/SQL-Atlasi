@@ -321,9 +321,9 @@ ok: c d
 
 ```alistirma 58.1 Kırık fincana benzeyenler
 soru:
-Hazır `odev_58_yorum(yorum_id, metin, anlam)` tablosunda, **4 numaralı yoruma** anlamca en yakın 3 yorumu getir. 4'ün kendisi listede olmasın. Sütunlar: `yorum_id`, `metin`. En yakın en üstte.
-ipucu:
-4 numaranın vektörünü bir alt sorguyla al: `(SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4)`.
+Hazır `odev_58_yorum(yorum_id, metin, anlam)` tablosunda, **4 numaralı yoruma** anlamca en yakın 3 yorumu getir. Uzaklık ölçüsü `COSINE`. 4'ün kendisi listede olmasın. Sütunlar: `yorum_id`, `metin`. En yakın en üstte.
+ipucu: Yorumları 4 numaranın vektörüne uzaklığa göre sırala, ilk üçü al. 4'ün kendisini sıralamadan önce çıkar.
+ipucu: `ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) FETCH FIRST 3 ROWS ONLY`
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_58_yorum PURGE;
@@ -347,17 +347,25 @@ ORDER  BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id
 FETCH  FIRST 3 ROWS ONLY;
 aciklama:
 Bir satırın en yakını her zaman kendisidir, uzaklığı 0 olur. "Buna benzeyenler" sorgularında kendisini dışarıda bırakmayı unutma.
+ek:
+INSERT INTO odev_58_yorum VALUES (10, 'Bardak çatlamış geldi.', '[0.12,0.9,0]');
+INSERT INTO odev_58_yorum VALUES (11, 'Tabaklar tuzla buz, vazo da kırık.', '[0.3,2.7,0]');
 yanlis: Yorumun kendisini de getirmek
 SELECT yorum_id, metin FROM odev_58_yorum ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) FETCH FIRST 3 ROWS ONLY;
 yanlis: En uzakları getirmek
 SELECT yorum_id, metin FROM odev_58_yorum WHERE yorum_id <> 4 ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) DESC FETCH FIRST 3 ROWS ONLY;
+dogru: Kısa işaretle ve kendisiyle birleştirerek
+SELECT y.yorum_id, y.metin
+FROM   odev_58_yorum y JOIN odev_58_yorum d ON d.yorum_id = 4 AND y.yorum_id <> d.yorum_id
+ORDER  BY y.anlam <=> d.anlam
+FETCH  FIRST 3 ROWS ONLY;
 ```
 
 ```alistirma 58.2 Yorumları etiketle
 soru:
 `odev_58_konu(konu, merkez)` tablosunda üç konunun merkezi var: Gecikme, Hasar, Kurye. `odev_58_y(yorum_id, anlam)` tablosundaki **her yorumu en yakın konuyla** etiketle. Uzaklık ölçüsü `COSINE`. Sütunlar: `yorum_id`, `konu`.
-ipucu:
-Her yorumu bütün konularla eşleştir (`CROSS JOIN`), yorum başına uzaklığa göre numarala, 1 numarayı al. [[17]]. bölümdeki `ROW_NUMBER` kalıbı. `CROSS APPLY` ile de olur.
+ipucu: Her yorumu bütün konularla eşleştir, yorum başına uzaklığa göre numarala, 1 numarayı al.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY y.yorum_id ORDER BY VECTOR_DISTANCE(k.merkez, y.anlam, COSINE))`. Bölümde gördüğün `CROSS APPLY` ile de olur.
 hazirlik:
 DROP TABLE IF EXISTS odev_58_y PURGE;
 DROP TABLE IF EXISTS odev_58_konu PURGE;
@@ -374,18 +382,31 @@ CROSS  APPLY (SELECT konu
               ORDER  BY VECTOR_DISTANCE(merkez, y.anlam, COSINE)
               FETCH  FIRST 1 ROW ONLY) k;
 aciklama:
-Hiç kural yazmadan yorumları sınıflandırdın. 7 ve 8 numara iki konuya birden yakın. Gerçek bir işte ikinci sıradaki konu çok yakınsa ikisini de yazmak daha dürüst olur.
+`CROSS APPLY`, içteki sorguyu her yorum için bir kere çalıştırdı ([[13]]. bölüm). Hiç kural yazmadan yorumları sınıflandırdın. 7 ve 8 numara iki konuya birden yakın. Gerçek bir işte ikinci sıradaki konu çok yakınsa ikisini de yazmak daha dürüst olur.
+ek:
+INSERT INTO odev_58_konu VALUES ('İade', '[1,1,0]');
+INSERT INTO odev_58_y VALUES (10, '[0.1,0.2,0.9]');
+INSERT INTO odev_58_y VALUES (11, '[0.5,0.5,0.1]');
 yanlis: Bütün yorumlara aynı konuyu yazmak
 SELECT yorum_id, (SELECT konu FROM odev_58_konu FETCH FIRST 1 ROW ONLY) AS konu FROM odev_58_y;
 yanlis: Yorum başına bütün konuları getirmek
 SELECT y.yorum_id, k.konu FROM odev_58_y y CROSS JOIN odev_58_konu k;
+dogru: ROW_NUMBER ile
+SELECT yorum_id, konu
+FROM  (SELECT y.yorum_id, k.konu,
+              ROW_NUMBER() OVER (PARTITION BY y.yorum_id ORDER BY VECTOR_DISTANCE(k.merkez, y.anlam, COSINE)) AS sira
+       FROM odev_58_y y CROSS JOIN odev_58_konu k)
+WHERE  sira = 1;
+dogru: MIN … KEEP ile
+SELECT y.yorum_id, MIN(k.konu) KEEP (DENSE_RANK FIRST ORDER BY y.anlam <=> k.merkez) AS konu
+FROM odev_58_y y CROSS JOIN odev_58_konu k GROUP BY y.yorum_id;
 ```
 
 ```alistirma 58.3 Yalnızca gerçekten benzeyenler
 soru:
 `odev_58_m(musteri_id, ad, oranlar)` tablosunda müşterilerin kargo alışkanlıkları var. Aralarındaki `EUCLIDEAN` uzaklık **0,15'ten küçük** olan müşteri çiftlerini getir. Her çift bir kez görünsün, küçük numaralı olan `ad1`, öbürü `ad2` olsun.
-ipucu:
-Tabloyu kendisiyle birleştir ([[10]]. bölüm). `a.musteri_id < b.musteri_id` hem kendisini hem ters çifti eler.
+ipucu: Tabloyu kendisiyle birleştir ([[10]]. bölüm). Hem müşterinin kendisini hem ters çifti elemek için numaraları karşılaştır.
+ipucu: `a.musteri_id < b.musteri_id` ve `VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15`
 hazirlik:
 DROP TABLE IF EXISTS odev_58_m PURGE;
 CREATE TABLE odev_58_m AS
@@ -398,8 +419,15 @@ JOIN   odev_58_m b ON a.musteri_id < b.musteri_id
 WHERE  VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15;
 aciklama:
 Eşik sayesinde benzeri olmayan müşteri listeye hiç girmedi. `FETCH FIRST` ile yazsaydın herkese zorla bir benzer bulunurdu.
+ek:
+INSERT INTO odev_58_m VALUES (951, 'Zeynep Ak', '[0.5,0.1,0.4]');
+INSERT INTO odev_58_m VALUES (952, 'Ali Zor', '[0.52,0.08,0.4]');
 yanlis: Her çifti iki kez yazmak
 SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id <> b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15;
 yanlis: COSINE ile ölçmek
 SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id < b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, COSINE) < 0.15;
+yanlis: Çiftleri numaraya değil ada göre dizmek
+SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.ad < b.ad WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15;
+dogru: Kısa işaretle
+SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a, odev_58_m b WHERE b.musteri_id > a.musteri_id AND a.oranlar <-> b.oranlar < 0.15;
 ```

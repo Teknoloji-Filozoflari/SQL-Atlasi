@@ -190,7 +190,8 @@ Sonradan eklenen parametreye varsayılan vermek, prosedürü çağıran eski kod
 `kidem_yil` adında bir fonksiyon yaz: `p_giris` ve `p_bugun` tarihlerini alsın, aradaki **tamamlanmış yıl** sayısını döndürsün. `p_bugun` verilmezse bugünü (`SYSDATE`) kullansın. `p_giris` boşsa `NULL` döndürsün.
 tur: NESNE
 nesne: kidem_yil
-ipucu: `TRUNC(MONTHS_BETWEEN(p_bugun, p_giris) / 12)`
+ipucu: İki tarih arasındaki ay sayısını veren hazır fonksiyonu kullan. Dolmamış yılı saymamak için aşağı kes, yuvarlama.
+ipucu: `RETURN TRUNC(MONTHS_BETWEEN(p_bugun, p_giris) / 12);`
 baslangic:
 CREATE OR REPLACE FUNCTION kidem_yil(
   p_giris IN DATE,
@@ -220,6 +221,12 @@ BEGIN
   RETURN ROUND(MONTHS_BETWEEN(p_bugun, p_giris) / 12);
 END;
 /
+yanlis: Gün farkını 365'e bölmek artık yıllarda şaşar: 5 yıl dolmadan 5 çıkabiliyor.
+CREATE OR REPLACE FUNCTION kidem_yil(p_giris IN DATE, p_bugun IN DATE DEFAULT SYSDATE) RETURN NUMBER IS
+BEGIN
+  RETURN TRUNC((p_bugun - p_giris) / 365);
+END;
+/
 ```
 
 ```alistirma 36.2 Kargoyu teslim et
@@ -229,7 +236,8 @@ END;
 - Kargo zaten `TESLIM` ya da `IADE` ise `-20030` hatası versin.
 tur: NESNE
 nesne: teslim_et
-ipucu: Önce `SELECT durum, varis_sube_id INTO ...`
+ipucu: Sıra şöyle: kargonun durumunu ve varış şubesini oku, kapanmışsa hata ver, kargoyu güncelle, hareketi ekle.
+ipucu: `SELECT durum, varis_sube_id INTO v_durum, v_varis ...`, hata `IF v_durum IN ('TESLIM', 'IADE')`, ekleme `INSERT INTO hareket (...) SELECT MAX(hareket_id) + 1, ... FROM hareket`.
 cozum:
 CREATE OR REPLACE PROCEDURE teslim_et(
   p_gonderi IN gonderi.gonderi_id%TYPE,
@@ -262,6 +270,18 @@ teslim_et(1050, DATE '2026-03-27');
 esit('1050 teslim oldu mu', say(q'[SELECT COUNT(*) FROM gonderi WHERE gonderi_id = 1050 AND durum = 'TESLIM' AND teslim_tarihi = DATE '2026-03-27']'), 1);
 esit('Teslim hareketi eklendi mi', say(q'[SELECT COUNT(*) FROM hareket h JOIN gonderi g ON g.gonderi_id = h.gonderi_id WHERE h.gonderi_id = 1050 AND h.islem = 'TESLIM' AND h.sube_id = g.varis_sube_id]'), 1);
 ---
+DECLARE
+  v_en NUMBER;
+BEGIN
+  ROLLBACK;
+  SELECT MAX(hareket_id) INTO v_en FROM hareket;
+  teslim_et(1050, DATE '2026-03-27');
+  esit('Yeni hareket numarası en büyükten 1 fazla olmalı', say('SELECT MAX(hareket_id) FROM hareket') - v_en, 1);
+  esit('Hareketin zamanı p_zaman olmalı', say(q'[SELECT COUNT(*) FROM hareket WHERE gonderi_id = 1050 AND islem = 'TESLIM' AND zaman = DATE '2026-03-27']'), 1);
+END;
+---
+hata_bekle('İade edilmiş kargo teslim edilemez', q'[DECLARE n NUMBER; BEGIN SELECT MIN(gonderi_id) INTO n FROM gonderi WHERE durum = 'IADE'; teslim_et(n); END;]', -20030);
+---
 hata_bekle('Teslim edilmiş kargo ikinci kez teslim edilemez', 'BEGIN teslim_et(1001); END;', -20030);
 ---
 esit('Başka kargolar değişmemeli', say(q'[SELECT COUNT(*) FROM gonderi WHERE durum = 'TESLIM']'), 44);
@@ -274,12 +294,24 @@ BEGIN
   UPDATE gonderi SET durum = 'TESLIM', teslim_tarihi = p_zaman WHERE gonderi_id = p_gonderi;
 END;
 /
+yanlis: İade edilmiş kargo teslim edilebiliyor. Soru `TESLIM` **ya da** `IADE` diyor.
+CREATE OR REPLACE PROCEDURE teslim_et(p_gonderi IN NUMBER, p_zaman IN DATE DEFAULT SYSDATE) IS
+  v_durum gonderi.durum%TYPE; v_varis NUMBER;
+BEGIN
+  SELECT durum, varis_sube_id INTO v_durum, v_varis FROM gonderi WHERE gonderi_id = p_gonderi;
+  IF v_durum = 'TESLIM' THEN RAISE_APPLICATION_ERROR(-20030, 'x'); END IF;
+  UPDATE gonderi SET durum = 'TESLIM', teslim_tarihi = p_zaman WHERE gonderi_id = p_gonderi;
+  INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) SELECT MAX(hareket_id) + 1, p_gonderi, v_varis, 'TESLIM', p_zaman FROM hareket;
+END;
+/
 ```
 
 ```alistirma 36.3 İki değer birden
 `fiyat_araligi` adında bir prosedür yaz: `p_hizmet` alsın, o hizmetin tarifedeki en düşük ve en yüksek fiyatını `p_en_az` ve `p_en_cok` adlı `OUT` parametrelerle versin.
 tur: NESNE
 nesne: fiyat_araligi
+ipucu: Bir prosedür birden çok değeri `OUT` parametrelerle geri verir. Onlara değer yazmak değişkene yazmak gibidir.
+ipucu: `SELECT MIN(fiyat), MAX(fiyat) INTO p_en_az, p_en_cok FROM tarife WHERE hizmet = p_hizmet;`
 cozum:
 CREATE OR REPLACE PROCEDURE fiyat_araligi(
   p_hizmet IN  VARCHAR2,
@@ -300,6 +332,19 @@ BEGIN
   esit('HIZLI en düşük', a, 140);
   esit('HIZLI en yüksek', b, 480);
   fiyat_araligi(p_hizmet => 'AYNI_GUN', p_en_az => a, p_en_cok => b);
+  esit('AYNI_GUN en düşük', a, 220);
   esit('AYNI_GUN en yüksek', b, 320);
 END;
+yanlis: Hizmete bakılmıyor, bütün tarifenin en düşüğü ve en yükseği geliyor.
+CREATE OR REPLACE PROCEDURE fiyat_araligi(p_hizmet IN VARCHAR2, p_en_az OUT NUMBER, p_en_cok OUT NUMBER) IS
+BEGIN
+  SELECT MIN(fiyat), MAX(fiyat) INTO p_en_az, p_en_cok FROM tarife;
+END;
+/
+yanlis: İki değer ters: `INTO` sırası `SELECT` sırasıyla aynı olmalı.
+CREATE OR REPLACE PROCEDURE fiyat_araligi(p_hizmet IN VARCHAR2, p_en_az OUT NUMBER, p_en_cok OUT NUMBER) IS
+BEGIN
+  SELECT MIN(fiyat), MAX(fiyat) INTO p_en_cok, p_en_az FROM tarife WHERE hizmet = p_hizmet;
+END;
+/
 ```

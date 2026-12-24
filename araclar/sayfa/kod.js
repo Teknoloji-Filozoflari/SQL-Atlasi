@@ -6,6 +6,10 @@ try{kayit=Object.assign(kayit,JSON.parse(localStorage.getItem(ANAHTAR)||'{}'))}c
 function sakla(){try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit))}catch(e){}}
 var sakin=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function el(ad,sinif,ic){var e=document.createElement(ad);if(sinif)e.className=sinif;if(ic!=null)e.innerHTML=ic;return e}
+var duyuruP=$('.duyuru'),duyuruZ;
+/* Ekran okuyucuya söylenecek kısa cümle. Aynı cümle ikinci kez de okunsun diye önce boşaltılır. */
+function duyur(m){clearTimeout(duyuruZ);duyuruP.textContent='';duyuruZ=setTimeout(function(){duyuruP.textContent=m},120)}
+function odakla(e){if(!e)return;if(!e.matches('a,button,input,select,textarea,summary,[tabindex]'))e.tabIndex=-1;e.focus({preventScroll:true})}
 function kac(m){return String(m).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 
 /* tema */
@@ -149,7 +153,12 @@ document.addEventListener('click',function(e){
   d=e.target.closest('.kopya');
   if(d){kopyala(d.dataset.metin||$('pre',d.closest('.kod')).textContent,d);return}
   d=e.target.closest('.tahmin li button');
-  if(d){var t=d.closest('.tahmin');$$('li button',t).forEach(function(b){b.disabled=true;if(b.dataset.d==='1')b.classList.add('dogru')});if(d.dataset.d!=='1')d.classList.add('yanlis');$('.neden',t).hidden=false;return}
+  if(d){
+    if(d.getAttribute('aria-disabled'))return;
+    var t=d.closest('.tahmin'),n=$('.neden',t),dogru='';
+    $$('li button',t).forEach(function(b){b.setAttribute('aria-disabled','true');if(b.dataset.d==='1'){dogru=b.textContent.trim();b.classList.add('dogru')}});
+    var bildi=d.dataset.d==='1';if(!bildi)d.classList.add('yanlis');n.hidden=false;
+    duyur((bildi?'Doğru bildin. ':'Değil. Doğru cevap: '+dogru+'. ')+n.textContent.trim());return}
   if(!e.target.closest('.ara'))$('.ara-sonuc').hidden=true;
   if(menu.classList.contains('acik')&&!e.target.closest('.menu')&&!e.target.closest('.menu-ac'))menuKapa();
 });
@@ -161,17 +170,50 @@ function say(){
     $$('.menu a[data-no="'+a.dataset.no+'"]').forEach(function(m){m.classList.toggle('tam',!!tam)});
   });
 }
-$$('.soru').forEach(function(s){var c=$('.cozdum input',s),n=s.dataset.soru;c.checked=!!kayit.cozulen[n];c.addEventListener('change',function(){if(c.checked)kayit.cozulen[n]=1;else delete kayit.cozulen[n];sakla();say()})});
+var kutu={};
+$$('.soru').forEach(function(s){var c=$('.cozdum input',s),n=s.dataset.soru;kutu[n]=c;c.checked=!!kayit.cozulen[n];c.addEventListener('change',function(){if(c.checked)kayit.cozulen[n]=1;else delete kayit.cozulen[n];sakla();say();listeYaz()})});
 say();
+
+/* ilerlemeyi dosyayla ya da kopyalayarak taşıma: soru numaralarından oluşan düz bir liste */
+var ilerleme=$('.ilerleme'),liste=$('textarea',ilerleme),dosya=$('input[type=file]',ilerleme),ilDurum=$('.ilerleme-durum',ilerleme);
+function cozulenler(){return Object.keys(kutu).filter(function(n){return kayit.cozulen[n]})}
+function listeYaz(){liste.value=cozulenler().join(', ')}
+function listeOku(m){
+  var yeni=0,vardi=0,gorulen={};
+  (String(m).match(/\d+\.\d+/g)||[]).forEach(function(n){if(!kutu[n]||gorulen[n])return;gorulen[n]=1;if(kayit.cozulen[n])vardi++;else{kayit.cozulen[n]=1;kutu[n].checked=true;yeni++}});
+  if(yeni){sakla();say()}
+  listeYaz();
+  ilDurum.textContent=yeni?yeni+' soru daha işaretlendi. Toplam '+cozulenler().length+' soru çözülmüş görünüyor.':vardi?'Bu sorular burada zaten işaretli.':'Soru numarası bulunamadı. Liste 1.1, 1.2 gibi numaralardan oluşmalı.';
+}
+listeYaz();
+$('.kaydet',ilerleme).addEventListener('click',function(){
+  var c=cozulenler();if(!c.length){ilDurum.textContent='Henüz işaretli soru yok.';return}
+  var u=URL.createObjectURL(new Blob(['SQL Atlası, çözülen sorular\n'+c.join('\n')+'\n'],{type:'text/plain'})),a=el('a');
+  a.href=u;a.download='sql-atlasi-ilerleme.txt';a.hidden=true;ilerleme.appendChild(a);a.click();setTimeout(function(){ilerleme.removeChild(a);URL.revokeObjectURL(u)},4000);
+  ilDurum.textContent=c.length+' soru sql-atlasi-ilerleme.txt dosyasına yazıldı. İndirilenler klasörüne bak.';
+});
+$('.yukle',ilerleme).addEventListener('click',function(){dosya.click()});
+dosya.addEventListener('change',function(){var f=dosya.files[0];if(!f)return;var o=new FileReader();o.onload=function(){listeOku(o.result);dosya.value=''};o.onerror=function(){ilDurum.textContent='Dosya okunamadı. Listeyi kutuya yapıştırmayı dene.'};o.readAsText(f)});
+$('.isaretle',ilerleme).addEventListener('click',function(){listeOku(liste.value)});
 
 /* menü ve sayfa geçişi */
 var menu=$('#menu'),menuD=$('.menu-ac');
 function menuKapa(){menu.classList.remove('acik');menuD.setAttribute('aria-expanded','false')}
 menuD.addEventListener('click',function(){var a=menu.classList.toggle('acik');menuD.setAttribute('aria-expanded',a)});
-addEventListener('keydown',function(e){if(e.key==='Escape'){menuKapa();$('.ara-sonuc').hidden=true}});
+addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var s=$('.ara-sonuc'),o=document.activeElement;
+  if(!s.hidden){if(s.contains(o))$('.ara input').focus();s.hidden=true}
+  if(menu.classList.contains('acik')){if(menu.contains(o))menuD.focus();menuKapa()}
+});
+/* "İçeriğe geç": adresi değiştirmez, açık olan sayfanın başlığına gider */
+$('.atla').addEventListener('click',function(e){e.preventDefault();var h=$('.bolum:not([hidden]) h1')||$('#ana h1');h.scrollIntoView({block:'center'});odakla(h)});
 var baslik=document.title;
+var acildi=false;
 function ac(){
-  var x=document.getElementById(location.hash.slice(1)),ana=$('#ana'),b=x&&x.closest('.bolum'),ayni=b&&!b.hidden;
+  if(acildi&&location.hash==='#icerik')return;
+  var x=document.getElementById(location.hash.slice(1)),ana=$('#ana'),b=x&&x.closest('.bolum'),ayni=b&&!b.hidden,ilk=!acildi;
+  acildi=true;
   if(!ayni){
     $$('.bolum').forEach(function(a){a.hidden=a!==b});ana.hidden=!!b;
     document.title=b?b.dataset.ad+' | '+baslik:baslik;
@@ -179,8 +221,9 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&x!==b&&x!==ana&&!x.closest('header,nav')){x.scrollIntoView();return}
+  if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
+  if(!ilk)odakla($('h1',b||ana));
 }
 addEventListener('hashchange',ac);ac();
 
@@ -194,7 +237,7 @@ function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
 ara.addEventListener('focus',function(){if(!dizin)dizinle()});
 ara.addEventListener('input',function(){
   if(!dizin)dizinle();
-  var s=kucuk(ara.value.trim());s=(es[s]||s).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length)return;
+  var s=kucuk(ara.value.trim());s=(es[s]||s).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length){duyur('');return}
   var kac_=function(x){return x.replace(/[^a-z0-9_]/g,'\\$&')},bas='(^|[^a-z0-9_])',tam=new RegExp(bas+s.map(kac_).join('\\s+')+'(?![a-z0-9_])'),tamlar=new RegExp(tam.source,'g'),baslar=s.map(function(x){return new RegExp(bas+kac_(x))});
   var hepsi=function(m){return baslar.every(function(x){return x.test(m)})};
   var r=dizin.map(function(d){var p=0,n=d.g?(d.g.match(tamlar)||[]).length:0;
@@ -204,7 +247,18 @@ ara.addEventListener('input',function(){
     else if(d.g&&hepsi(d.g))p=1;
     return{d:d,p:p}}).filter(function(x){return x.p}).sort(function(a,b){return b.p-a.p}).slice(0,12);
   sonuc.innerHTML=r.length?r.map(function(x){return '<a href="#'+x.d.yer+'">'+kac(x.d.ad)+'<small>'+kac(x.d.alt)+'</small></a>'}).join(''):'<p>Bu kelimeyle bir şey bulunamadı. Daha kısa bir kelime dene.</p>';
+  duyur(r.length?r.length+' sonuç. Aşağı okla gez.':'Sonuç yok.');
 });
 sonuc.addEventListener('click',function(e){if(e.target.closest('a')){sonuc.hidden=true;ara.value=''}});
-ara.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=$('a',sonuc);if(a&&!sonuc.hidden){a.click()}}if(e.key==='ArrowDown'){var f=$('a',sonuc);if(f){e.preventDefault();f.focus()}}});
+ara.addEventListener('keydown',function(e){
+  var a=$('a',sonuc);if(!a||sonuc.hidden)return;
+  if(e.key==='Enter')a.click();
+  if(e.key==='ArrowDown'){e.preventDefault();a.focus()}
+});
+sonuc.addEventListener('keydown',function(e){
+  var l=$$('a',sonuc),i=l.indexOf(document.activeElement);if(i<0)return;
+  if(e.key==='ArrowDown'){e.preventDefault();if(l[i+1])l[i+1].focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();(l[i-1]||ara).focus()}
+});
+$('.ara').addEventListener('focusout',function(e){if(e.relatedTarget&&!this.contains(e.relatedTarget))sonuc.hidden=true});
 })();

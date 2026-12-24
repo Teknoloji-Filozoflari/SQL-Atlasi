@@ -204,7 +204,8 @@ ORDER  BY m.musteri_id;
 
 ```alistirma 11.1 Bütün kuryeler ve kargo sayıları
 Her kuryenin `ad`, `soyad` ve taşıdığı kargo sayısını (`adet`) getir. Hiç kargo taşımamış kuryeler de 0 ile görünsün.
-ipucu: Sol tablo `calisan`, süzmesi `c.gorev = 'Kurye'`. Sayarken `COUNT(g.gonderi_id)` kullan.
+ipucu: Hiç kargosu olmayan kurye de kalsın istiyorsan sol tablo kurye olmalı. Sayarken de satırı değil, sağdan gerçekten geleni say.
+ipucu: `calisan c LEFT JOIN gonderi g ON g.kurye_id = c.calisan_id`, `WHERE c.gorev = 'Kurye'` ve `COUNT(g.gonderi_id)`.
 cozum:
 SELECT c.ad, c.soyad, COUNT(g.gonderi_id) AS adet
 FROM   calisan c
@@ -219,7 +220,8 @@ SELECT c.ad, c.soyad, COUNT(g.gonderi_id) FROM calisan c JOIN gonderi g ON g.kur
 
 ```alistirma 11.2 Ödemesi gelmemiş kargolar
 `odeme` tablosunda hiç kaydı olmayan kargoların `gonderi_id`, `durum` ve `ucret` değerlerini getir.
-ipucu: `gonderi LEFT JOIN odeme`, sonra sağın anahtarı `IS NULL`.
+ipucu: Eşi olmayan satırı arıyorsun: sola kargoyu, sağa ödemeyi koy, sonra sağı boş kalanları tut.
+ipucu: `gonderi g LEFT JOIN odeme o ON ...`, süzme `WHERE o.odeme_id IS NULL`.
 cozum:
 SELECT g.gonderi_id, g.durum, g.ucret
 FROM   gonderi g
@@ -227,12 +229,15 @@ LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
 WHERE  o.odeme_id IS NULL;
 yanlis: Ödemesi olanlar gelmiş. Eşi olmayanı bulmak için IS NOT NULL değil IS NULL yaz.
 SELECT g.gonderi_id, g.durum, g.ucret FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.odeme_id IS NOT NULL
+dogru: NOT EXISTS de aynı soruyu sorar, [[13]]. bölümde göreceksin.
+SELECT g.gonderi_id, g.durum, g.ucret FROM gonderi g WHERE NOT EXISTS (SELECT 1 FROM odeme o WHERE o.gonderi_id = g.gonderi_id)
 ```
 
 ```alistirma 11.3 Açık şikâyetler
 **Bütün** kargo durumlarını listelemek yerine şunu istiyoruz: Nilüfer'den (`cikis_sube_id = 5`) çıkan her kargonun `gonderi_id` değeri ve yanında, varsa, **hâlâ kapanmamış** şikâyetinin konusu. Kapanmış şikâyetler görünmesin ama kargosu listede kalsın.
 Kapanmamış şikâyetin `kapanis` değeri boştur.
-ipucu: `kapanis IS NULL` koşulu sağ tabloya ait, o yüzden `ON` içine.
+ipucu: "Kapanmamış olsun" koşulu sağ tabloya ait. `WHERE`'e yazarsan kargo da düşer. Başka nereye yazabilirsin?
+ipucu: `LEFT JOIN sikayet s ON s.gonderi_id = g.gonderi_id AND s.kapanis IS NULL`
 cozum:
 SELECT g.gonderi_id, s.konu
 FROM   gonderi g
@@ -247,23 +252,25 @@ SELECT g.gonderi_id, s.konu FROM gonderi g LEFT JOIN sikayet s ON s.gonderi_id =
 ```
 
 ```alistirma 11.4 Müşteri özeti
-Her müşteri için `ad`, toplam kargo sayısı (`toplam`) ve teslim edilmiş kargo sayısı (`teslim`) getir. Kargosu olmayan müşteriler de 0, 0 ile gelsin.
-ipucu: Tek `LEFT JOIN` yeter. İkinci sayıyı `COUNT(CASE WHEN g.durum = 'TESLIM' THEN 1 END)` ile çıkar.
+Her müşteri için `musteri_id`, `ad`, toplam kargo sayısı (`toplam`) ve teslim edilmiş kargo sayısı (`teslim`) getir. Kargosu olmayan müşteriler de 0, 0 ile gelsin.
+ipucu: Tek `LEFT JOIN` yeter. İkinci sayı, kovanın içinde koşullu sayılır. Aynı adda iki müşteri olabileceği için adla değil numarayla grupla.
+ipucu: `GROUP BY m.musteri_id, m.ad`, ikinci sayı `COUNT(CASE WHEN g.durum = 'TESLIM' THEN 1 END)`.
 cozum:
-SELECT m.ad,
+SELECT m.musteri_id, m.ad,
        COUNT(g.gonderi_id) AS toplam,
        COUNT(CASE WHEN g.durum = 'TESLIM' THEN 1 END) AS teslim
 FROM   musteri m
 LEFT   JOIN gonderi g ON g.gonderen_id = m.musteri_id
-GROUP  BY m.ad;
+GROUP  BY m.musteri_id, m.ad;
 yanlis: Kargosu olmayanlarda toplam 1 görünüyor. COUNT(*) yerine COUNT(g.gonderi_id) yaz.
-SELECT m.ad, COUNT(*), COUNT(CASE WHEN g.durum = 'TESLIM' THEN 1 END) FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id GROUP BY m.ad
+SELECT m.musteri_id, m.ad, COUNT(*), COUNT(CASE WHEN g.durum = 'TESLIM' THEN 1 END) FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id GROUP BY m.musteri_id, m.ad
 yanlis: Durum koşulunu WHERE'e yazınca kargosu olmayan müşteriler düşmüş, toplam da sadece teslim edilenleri saymış.
-SELECT m.ad, COUNT(g.gonderi_id), COUNT(g.gonderi_id) AS t FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id WHERE g.durum = 'TESLIM' GROUP BY m.ad
+SELECT m.musteri_id, m.ad, COUNT(g.gonderi_id), COUNT(g.gonderi_id) AS t FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id WHERE g.durum = 'TESLIM' GROUP BY m.musteri_id, m.ad
 ```
 
 ```alistirma 11.5 Tahsilat durumu
 Müşteri numarası 5 olan firmanın her kargosu için `gonderi_id`, `ucret` ve o ana kadar ödenen toplam tutarı (`odenen`) getir. Ödeme yoksa 0 yazsın. Bir kargonun birden çok ödemesi olabilir.
+ipucu: Ödemesi olmayan kargo da kalsın: `LEFT JOIN`. Birden çok ödeme varsa topla, hiç yoksa boş gelen toplamı 0 yap.
 ipucu: `NVL(SUM(o.tutar), 0)` ve `GROUP BY g.gonderi_id, g.ucret`.
 cozum:
 SELECT g.gonderi_id, g.ucret, NVL(SUM(o.tutar), 0) AS odenen
@@ -271,6 +278,14 @@ FROM   gonderi g
 LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
 WHERE  g.gonderen_id = 5
 GROUP  BY g.gonderi_id, g.ucret;
+ek:
+gonderi gonderen_id=5 ucret=300
+odeme gonderi_id=9501 tutar=100
+odeme gonderi_id=9501 tutar=50 yontem='KART'
+odeme gonderi_id=9501 tutar=50 yontem='KART'
+gonderi gonderen_id=5 ucret=300
 yanlis: Ödemesi olmayanlarda boş geliyor. SUM hiç satır bulamazsa NULL verir, NVL ile 0 yap.
 SELECT g.gonderi_id, g.ucret, SUM(o.tutar) FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.gonderen_id = 5 GROUP BY g.gonderi_id, g.ucret
+yanlis: Aynı tutarlı iki ödeme tek sayılmış. `SUM(DISTINCT ...)` farklı değerleri toplar, ödemeleri değil.
+SELECT g.gonderi_id, g.ucret, NVL(SUM(DISTINCT o.tutar), 0) AS odenen FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.gonderen_id = 5 GROUP BY g.gonderi_id, g.ucret
 ```

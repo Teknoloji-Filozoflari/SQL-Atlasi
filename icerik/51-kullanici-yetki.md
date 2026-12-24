@@ -20,7 +20,7 @@ CREATE USER cagri IDENTIFIED BY "Leylek_2026"
   QUOTA 0 ON users;
 ```
 
-Kapı var ama anahtar yok. Bağlanmayı dene:
+Kapı var ama anahtar yok. Komut satırından bağlanmayı dene (oraya nasıl girildiği [[50]]. bölümde):
 
 ```komut hata atla="^\s*$|Help:|SP2"
 echo "SELECT USER FROM dual;" | sqlplus -L -s cagri/Leylek_2026@//localhost/FREEPDB1
@@ -260,8 +260,8 @@ DROP VIEW takip_ekrani;
 ```alistirma 51.1 Gişe rolü
 soru:
 `odev_51_gise` adında bir rol aç. Gişe görevlisi `gonderi` tablosunu okuyabilsin (kilitlemeden), yeni kayıt ekleyebilsin ve yalnızca `durum` sütununu güncelleyebilsin. Silemesin.
-ipucu:
-Sütuna yetki şöyle verilir: `GRANT UPDATE (sutun) ON tablo TO rol`.
+ipucu: Okuma ve ekleme tablonun bütününe, güncelleme tek bir sütuna verilir. Kilitlemeden okumak için `SELECT` değil `READ`.
+ipucu: `GRANT READ, INSERT ON gonderi TO …` ve `GRANT UPDATE (durum) ON gonderi TO …`
 tur: NESNE
 nesne: gonderi
 hazirlik:
@@ -292,8 +292,8 @@ esit('O sütun durum mu', say(q'[SELECT COUNT(*) FROM user_col_privs_made WHERE 
 ```alistirma 51.2 Telefonu göstermeden rehber
 soru:
 Kuryeler müşteriyi arayabilmeli ama numaranın tamamını görmemeli. `odev_51_rehber` view'ı `musteri_id`, `ad`, `sehir` ve `telefon` versin; telefonun yalnızca son 2 hanesi görünsün, önündeki her karakter `*` olsun. Telefonu olmayanlarda `NULL` kalsın. View'a `READ` yetkisini `odev_51_kurye` rolüne ver. `musteri` tablosuna kimse yetki almasın.
-ipucu:
-`LPAD(SUBSTR(telefon, -2), LENGTH(telefon), '*')`
+ipucu: View telefonun kendisini değil, maskelenmiş halini versin. Yıldızların sayısı telefonun uzunluğuna bağlı.
+ipucu: `LPAD(SUBSTR(telefon, -2), LENGTH(telefon), '*')`
 tur: NESNE
 nesne: odev_51_rehber
 hazirlik:
@@ -325,16 +325,24 @@ GRANT SELECT ON musteri TO odev_51_kurye;
 test:
 esit('Müşteri sayısı', say('SELECT COUNT(*) FROM odev_51_rehber'), say('SELECT COUNT(*) FROM musteri'));
 esit('Doğru maskelenen telefon', say(q'[SELECT COUNT(*) FROM odev_51_rehber r JOIN musteri m ON m.musteri_id = r.musteri_id WHERE LENGTH(r.telefon) = LENGTH(m.telefon) AND SUBSTR(r.telefon, -2) = SUBSTR(m.telefon, -2) AND LTRIM(SUBSTR(r.telefon, 1, LENGTH(r.telefon) - 2), '*') IS NULL]'), say('SELECT COUNT(telefon) FROM musteri'));
+esit('Adı ve şehri doğru olan', say('SELECT COUNT(*) FROM odev_51_rehber r JOIN musteri m ON m.musteri_id = r.musteri_id AND m.ad = r.ad AND NVL(m.sehir, CHR(45)) = NVL(r.sehir, CHR(45))'), say('SELECT COUNT(*) FROM musteri'));
 esit('Telefonu boş olan', say('SELECT COUNT(*) FROM odev_51_rehber WHERE telefon IS NULL'), say('SELECT COUNT(*) FROM musteri WHERE telefon IS NULL'));
 esit('Rolün view yetkisi', say(q'[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = 'ODEV_51_KURYE' AND table_name = 'ODEV_51_REHBER' AND privilege = 'READ']'), 1);
 esit('musteri tablosunda yetki', say(q'[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = 'ODEV_51_KURYE' AND table_name = 'MUSTERI']'), 0);
+dogru: Düzenli ifadeyle
+CREATE ROLE odev_51_kurye;
+CREATE OR REPLACE VIEW odev_51_rehber AS
+SELECT musteri_id, ad, sehir,
+       REGEXP_REPLACE(SUBSTR(telefon, 1, LENGTH(telefon) - 2), '.', '*') || SUBSTR(telefon, -2) AS telefon
+FROM   musteri;
+GRANT READ ON odev_51_rehber TO odev_51_kurye;
 ```
 
 ```alistirma 51.3 İç içe roller
 soru:
 Roller başka rollerin içinde olabilir. `odev_51_verilen (alan, rol)` kime hangi rolün verildiğini, `odev_51_icerik (rol, yetki)` rolün içindeki yetkileri tutuyor. `BURAK` kullanıcısının dolaylı yollar dahil bütün yetkilerini bul. Sütunlar: `yetki`, `yol` (roller `>` ile birleşik, örneğin `SUBE_MUDURU>GISE`). Aynı yetki iki yoldan geliyorsa iki satır olsun. `yetki`, sonra `yol` sırasında.
-ipucu:
-`START WITH alan = 'BURAK'` ve `CONNECT BY PRIOR rol = alan`. `SYS_CONNECT_BY_PATH(rol, '>')` başa da `>` koyar, `LTRIM` ile alırsın.
+ipucu: Burak'tan başla, her rolün içindeki rollere doğru ağacı aşağı in. Yolu inerken biriktir, yetkileri en sonda bağla.
+ipucu: `START WITH alan = 'BURAK' CONNECT BY PRIOR rol = alan`. `SYS_CONNECT_BY_PATH(rol, '>')` başa da `>` koyar, `LTRIM` ile alırsın.
 sirali: evet
 hazirlik:
 DROP TABLE IF EXISTS odev_51_verilen PURGE;
@@ -358,6 +366,10 @@ JOIN   odev_51_icerik i ON i.rol = v.rol
 ORDER  BY i.yetki, v.yol;
 aciklama:
 `CREATE SESSION` iki yoldan geliyor. Birini geri almak yetmez, Burak bağlanmaya devam eder. "Yetkiyi aldım ama hâlâ görüyor" şikâyetinin sebebi çoğunlukla budur.
+ek:
+INSERT INTO odev_51_verilen VALUES ('BURAK', 'BOS_ROL');
+INSERT INTO odev_51_verilen VALUES ('BOS_ROL', 'YONETIM_EKI');
+INSERT INTO odev_51_icerik VALUES ('YONETIM_EKI', 'READ ON GONDERI');
 yanlis: Yalnızca ilk basamak
 SELECT i.yetki, v.rol AS yol FROM odev_51_verilen v JOIN odev_51_icerik i ON i.rol = v.rol WHERE v.alan = 'BURAK' ORDER BY i.yetki, yol;
 yanlis: İki yoldan geleni teke indirmek
@@ -365,4 +377,11 @@ SELECT i.yetki, MIN(v.yol) AS yol
 FROM  (SELECT rol, LTRIM(SYS_CONNECT_BY_PATH(rol, '>'), '>') AS yol
        FROM odev_51_verilen START WITH alan = 'BURAK' CONNECT BY PRIOR rol = alan) v
 JOIN odev_51_icerik i ON i.rol = v.rol GROUP BY i.yetki ORDER BY i.yetki, yol;
+dogru: WITH ile
+WITH agac (rol, yol) AS (
+  SELECT rol, CAST(rol AS VARCHAR2(400)) FROM odev_51_verilen WHERE alan = 'BURAK'
+  UNION ALL
+  SELECT v.rol, a.yol || '>' || v.rol FROM agac a JOIN odev_51_verilen v ON v.alan = a.rol
+)
+SELECT i.yetki, a.yol FROM agac a JOIN odev_51_icerik i ON i.rol = a.rol ORDER BY i.yetki, a.yol;
 ```

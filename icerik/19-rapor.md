@@ -138,6 +138,27 @@ ORDER  BY s.ad;
 > [!is] ORA-01489: sonuç çok uzun
 > Liste 4000 baytı geçerse `LISTAGG` hata verir. `LISTAGG(ad, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT)` yazarsan sığdığı kadarını yazar, kalan sayıyı ekler.
 
+## KEEP: kovanın son satırından değer almak
+
+"Her müşteri kaç kargo gönderdi, **sonuncusunun** ücreti neydi?" `MAX(ucret)` bunu vermez, o en pahalısını bulur. `KEEP` kovayı önce sıralar, yalnızca sondaki satırı tutar, hesabı onun üstünde yapar:
+
+```sql satir=6
+SELECT gonderen_id,
+       COUNT(*)          AS kargo,
+       MAX(kabul_tarihi) AS son_kabul,
+       MAX(ucret)        AS en_pahalisi,
+       MAX(ucret) KEEP (DENSE_RANK LAST ORDER BY kabul_tarihi) AS sonuncunun_ucreti
+FROM   gonderi
+GROUP  BY gonderen_id
+ORDER  BY gonderen_id;
+```
+
+Parantezi sağdan sola oku: kabul tarihine göre sırala, sondakini tut, onun ücretini ver. Baştakini istersen `LAST` yerine `FIRST` yaz.
+
+Öndeki `MAX` ne işe yarıyor? Aynı anda kabul edilmiş iki kargo varsa ikisi de "sonuncu" sayılır. Hangisinin ücretini yazacağını o söyler. Tek satır kaldıysa `MAX` da `MIN` de aynı değeri verir, ama birini yazmak zorundasın.
+
+## FILTER: toplamı seçili satırlardan almak
+
 {26ai+} Bir toplamın yalnızca bazı satırlara bakması için `CASE` yerine `FILTER` de yazılabilir:
 
 ```sql
@@ -160,6 +181,7 @@ ORDER  BY cikis_sube_id;
 
 ```alistirma 19.1 Yönteme göre ödeme raporu
 Ödemeleri ay (`ay`, `'2026-01'` biçiminde) ve `yontem` başına topla. Her ayın ara toplamı ve en altta genel toplam da gelsin. Sütunlar: `ay`, `yontem`, `toplam`.
+ipucu: Hem ayrıntı hem ara toplam hem genel toplam tek `GROUP BY` ile çıkar. Hangi sütun önce yazılırsa ara toplam onun için gelir.
 ipucu: `GROUP BY ROLLUP (TO_CHAR(odeme_tarihi, 'YYYY-MM'), yontem)`
 cozum:
 SELECT TO_CHAR(odeme_tarihi, 'YYYY-MM') AS ay, yontem, SUM(tutar) AS toplam
@@ -175,31 +197,39 @@ SELECT TO_CHAR(odeme_tarihi, 'YYYY-MM') AS ay, yontem, SUM(tutar) AS toplam FROM
 
 ```alistirma 19.2 Durumlar yan yana
 Her `hizmet` için kaç kargonun `TESLIM`, kaçının `IADE`, kaçının `YOLDA` olduğunu yan yana getir. Sütunlar: `hizmet`, `teslim`, `iade`, `yolda`. İstersen `PIVOT`, istersen `CASE` kullan. Hiç yoksa 0 yazsın.
-ipucu: `COUNT` bulamayınca 0 verir, `SUM` ise `NULL`.
+ipucu: Hizmet başına tek satır, durumlar sütun olacak. Olmayanı 0 gösteren bir sayma yolu seç: `COUNT` bulamayınca 0 verir, `SUM` ise `NULL`.
+ipucu: `COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END) AS teslim` kalıbını üç durum için yaz ya da `PIVOT (COUNT(*) FOR durum IN (...))` kullan.
 cozum:
 SELECT *
 FROM  (SELECT hizmet, durum FROM gonderi)
 PIVOT (COUNT(*) FOR durum IN ('TESLIM' AS teslim, 'IADE' AS iade, 'YOLDA' AS yolda));
 yanlis: Olmayanlarda 0 yerine `NULL` var. `SUM(CASE ... END)` yerine `COUNT(CASE ... END)` yaz ya da `ELSE 0` ekle.
 SELECT hizmet, SUM(CASE durum WHEN 'TESLIM' THEN 1 END) AS teslim, SUM(CASE durum WHEN 'IADE' THEN 1 END) AS iade, SUM(CASE durum WHEN 'YOLDA' THEN 1 END) AS yolda FROM gonderi GROUP BY hizmet
+dogru: CASE ile de aynı tablo çıkar.
+SELECT hizmet, COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END) AS teslim, COUNT(CASE WHEN durum = 'IADE' THEN 1 END) AS iade, COUNT(CASE WHEN durum = 'YOLDA' THEN 1 END) AS yolda FROM gonderi GROUP BY hizmet
 ```
 
 ```alistirma 19.3 Kargonun izi
 Numarası 1010 ve altında olan her kargonun `gonderi_id` değerini ve hareketlerini, zaman sırasıyla, aralarında `' > '` olacak şekilde tek hücrede (`iz`) getir. Örnek: `KABUL > AKTARMA > VARIS`.
-ipucu: `LISTAGG(islem, ' > ') WITHIN GROUP (ORDER BY zaman)`
+ipucu: Bir kovadaki metinleri yan yana dizen fonksiyon `LISTAGG`. Dizme sırasını ayrıca söylemen gerekir.
+ipucu: `LISTAGG(islem, ' > ') WITHIN GROUP (ORDER BY zaman)`, sonda `GROUP BY gonderi_id`.
 cozum:
 SELECT gonderi_id,
        LISTAGG(islem, ' > ') WITHIN GROUP (ORDER BY zaman) AS iz
 FROM   hareket
 WHERE  gonderi_id <= 1010
 GROUP  BY gonderi_id;
+ek:
+hareket gonderi_id=1005 islem='ARAMA' zaman=TIMESTAMP '2026-03-25 10:00:00'
+hareket gonderi_id=1005 islem='NOT' zaman=TIMESTAMP '2026-03-24 10:00:00'
 yanlis: Adımlar zamana göre değil alfabeye göre dizilmiş. `WITHIN GROUP (ORDER BY zaman)` olmalı.
 SELECT gonderi_id, LISTAGG(islem, ' > ') WITHIN GROUP (ORDER BY islem) AS iz FROM hareket WHERE gonderi_id <= 1010 GROUP BY gonderi_id
 ```
 
 ```alistirma 19.4 Bölge karnesi
 Çıkış şubesinin bölgesine göre: `bolge`, kargo sayısı (`kargo`), iade sayısı (`iade`) ve o bölgeden kargo göndermiş müşterilerin **farklı** şehirlerinin alfabetik, `', '` ile ayrılmış listesi (`sehirler`).
-ipucu: Son sürümde `LISTAGG(DISTINCT m.sehir, ', ')` yazabilirsin. Üç tablo gerekiyor: `gonderi`, `sube`, `musteri`.
+ipucu: Üç tablo gerekiyor: kargo, çıkış şubesi (bölge için), gönderen müşteri (şehir için). Hepsi bölge başına tek satıra inecek.
+ipucu: Son sürümde `LISTAGG(DISTINCT m.sehir, ', ') WITHIN GROUP (ORDER BY m.sehir)` yazabilirsin.
 cozum:
 SELECT s.bolge,
        COUNT(*)                                      AS kargo,
@@ -213,4 +243,22 @@ yanlis: Şehirler tekrar ediyor, `DISTINCT` ekle.
 SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = 'IADE' THEN 1 END) AS iade, LISTAGG(m.sehir, ', ') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge
 yanlis: İade sayısı kargo sayısıyla aynı. `COUNT(CASE ... ELSE 0 END)` sıfırları da sayar, `ELSE` kısmını sil.
 SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = 'IADE' THEN 1 ELSE 0 END) AS iade, LISTAGG(DISTINCT m.sehir, ', ') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge
+```
+
+```alistirma 19.5 Son hareketi
+Her kargo için: `gonderi_id`, hareket sayısı (`adet`), son hareketin zamanı (`son_zaman`) ve o son hareketin `islem` değeri (`son_islem`). Yalnızca numarası 1040 ve üstünde olanlar.
+ipucu: Zamanın en büyüğü kolay. İşlemin en büyüğü ise alfabede sonda olandır, sen en son **yapılanı** istiyorsun.
+ipucu: `MAX(islem) KEEP (DENSE_RANK LAST ORDER BY zaman) AS son_islem`
+cozum:
+SELECT gonderi_id,
+       COUNT(*)   AS adet,
+       MAX(zaman) AS son_zaman,
+       MAX(islem) KEEP (DENSE_RANK LAST ORDER BY zaman) AS son_islem
+FROM   hareket
+WHERE  gonderi_id >= 1040
+GROUP  BY gonderi_id;
+yanlis: `son_islem` alfabede sonda olan işlem. Sıralamayı zamana göre yapmak için `KEEP` gerekiyor.
+SELECT gonderi_id, COUNT(*) AS adet, MAX(zaman) AS son_zaman, MAX(islem) AS son_islem FROM hareket WHERE gonderi_id >= 1040 GROUP BY gonderi_id
+yanlis: Bu, **ilk** hareketin işlemi. `FIRST` değil `LAST`.
+SELECT gonderi_id, COUNT(*) AS adet, MAX(zaman) AS son_zaman, MAX(islem) KEEP (DENSE_RANK FIRST ORDER BY zaman) AS son_islem FROM hareket WHERE gonderi_id >= 1040 GROUP BY gonderi_id
 ```

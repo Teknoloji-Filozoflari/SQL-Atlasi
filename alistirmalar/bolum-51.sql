@@ -24,9 +24,9 @@ SELECT * FROM kontrol('51.1');
 -- 51.2  Telefonu göstermeden rehber
 --
 -- Kuryeler müşteriyi arayabilmeli ama numaranın tamamını görmemeli. odev_51_rehber view'ı musteri_id,
--- ad, sehir ve telefon versin; telefonun yalnızca son 2 hanesi görünsün, önündeki her karakter  olsun.
--- Telefonu olmayanlarda NULL kalsın. View'a READ yetkisini odev_51_kurye rolüne ver. musteri tablosuna
--- kimse yetki almasın.
+-- ad, sehir ve telefon versin; telefonun yalnızca son 2 hanesi görünsün, önündeki her karakter *
+-- olsun. Telefonu olmayanlarda NULL kalsın. View'a READ yetkisini odev_51_kurye rolüne ver. musteri
+-- tablosuna kimse yetki almasın.
 
 -- Önce bunu çalıştır:
 BEGIN

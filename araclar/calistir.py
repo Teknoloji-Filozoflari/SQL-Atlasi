@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """İçerikteki her sorguyu gerçek Oracle'da çalıştırır, çıktısını uretim/ altına yazar.
 
-Kullanım:  python3 araclar/calistir.py [bölüm no ...]
+Kullanım:  python3 araclar/calistir.py [--evet] [bölüm no ...]
+
+DİKKAT: her bölümden önce bağlandığı kullanıcının (ogren) bütün tablolarını siler, örnek veriyi yeniden kurar.
+Kendi açtığın tablolar ve çözdüğün soruların kaydı da gider. Bu yüzden önce sorar; --evet yazarsan sormaz.
+50. ve 53. bölüm veritabanını kapatıp açar.
+
 Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATLAS_PAROLA
            ATLAS_OJDBC: ojdbc11.jar dosyasının yolu, 61. bölümdeki Java örnekleri için
            ATLAS_DSN_TAM (varsayılan localhost:1522/FREEPDB1): başında "kutu: tam" yazan bölüm burada çalışır
            ATLAS_YONETICI_PAROLA (SYSTEM parolası, varsayılan atlas): oturum=yonetici blokları için
            ATLAS_KUTU (Docker kutusunun adı, varsayılan sql-atlasi): komut blokları bunun içinde çalışır
-          ATLAS_KUTU_TAM (varsayılan sql-atlasi-tam): kutu=tam yazan komut blokları bunun içinde çalışır
+           ATLAS_KUTU_TAM (varsayılan sql-atlasi-tam): kutu=tam yazan komut blokları bunun içinde çalışır
 Gerekli:   python3 -m pip install oracledb
 """
 import datetime
@@ -32,8 +37,10 @@ KUL = os.environ.get("ATLAS_KULLANICI", "ogren")
 PAR = os.environ.get("ATLAS_PAROLA", "ogren")
 DIL = os.environ.get("ATLAS_NLS", "TURKISH/TURKEY")
 NLS = [f"ALTER SESSION SET NLS_LANGUAGE='{DIL.split('/')[0]}'",
-       f"ALTER SESSION SET NLS_TERRITORY='{DIL.split('/')[1]}'"]
+       f"ALTER SESSION SET NLS_TERRITORY='{DIL.split('/')[1]}'",
+       "ALTER SESSION SET TIME_ZONE='Europe/Istanbul'"]    # Türkiye'deki bir bilgisayarda DBeaver'ın gönderdiği ayar
 
+ASIL_DSN = DSN
 hatalar = []
 
 
@@ -136,16 +143,21 @@ def dosya_kos(c, yol):
             raise SystemExit(f"{yol.name}: {s}\n{komut[:400]}")
 
 
-def temizle(c):
-    """Bölümün bıraktığı her şeyi siler (Leylek Kargo ve kontrol sistemi dışında)."""
-    with c.cursor() as k:
-        k.execute("""
+def fazlalar(k):
+    """Şemadaki, Leylek Kargo ve kontrol sistemi dışında kalan her şey: (tür, ad)."""
+    k.execute("""
           SELECT object_type, object_name FROM user_objects
           WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM','PROPERTY GRAPH')
           AND NOT REGEXP_LIKE(object_name, '^(KONTROL|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD)')
           AND object_name NOT IN ('SUBE','CALISAN','MUSTERI','TARIFE','GONDERI','HAREKET','ODEME','SIKAYET')
           ORDER BY DECODE(object_type,'JOB',0,'PROPERTY GRAPH',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
-        for t, ad in k.fetchall():
+    return k.fetchall()
+
+
+def temizle(c):
+    """Bölümün bıraktığı her şeyi siler (Leylek Kargo ve kontrol sistemi dışında)."""
+    with c.cursor() as k:
+        for t, ad in fazlalar(k):
             try:
                 if t == "JOB":
                     k.execute("BEGIN dbms_scheduler.drop_job(:1, force=>TRUE); END;", [ad])
@@ -161,6 +173,27 @@ def temizle(c):
                 k.execute("BEGIN ctx_ddl.drop_preference(:1); END;", [ad])
         except oracledb.Error:
             pass
+
+
+def onay_al(dsnler):
+    """Silmeden önce neyin gideceğini söyler ve sorar. --evet verilmişse çağrılmaz."""
+    for dsn in dsnler:
+        c = oracledb.connect(user=KUL, password=PAR, dsn=dsn)
+        with c.cursor() as k:
+            adlar = [ad for _, ad in fazlalar(k)]
+            try:
+                k.execute("SELECT COUNT(*) FROM kontrol_gunluk")
+                kayit = k.fetchone()[0]
+            except oracledb.Error:
+                kayit = 0
+        c.close()
+        print(f"{KUL} kullanıcısının {dsn} adresindeki tabloları silinip yeniden kurulacak.")
+        print(f"  Leylek Kargo dışında silinecekler: {', '.join(adlar[:12]) + (f' ve {len(adlar) - 12} nesne daha' if len(adlar) > 12 else '') if adlar else 'yok'}")
+        print(f"  Silinecek alıştırma kaydı: {kayit}")
+    if not sys.stdin.isatty():
+        sys.exit("Soracak kimse yok, bir şey silinmedi. Eminsen komuta --evet ekle.")
+    if input("Devam etmek için evet yaz: ").strip().lower() != "evet":
+        sys.exit("Vazgeçildi, bir şey silinmedi.")
 
 
 def sifirla():
@@ -307,6 +340,14 @@ def alistirma_kos(c, b, a):
                 return s
         return s
 
+    # ikinci denemenin satırları gerçekten eklenebiliyor mu? (kontrol, eklenemeyen satırı sessizce geçer)
+    if a["ctur"] in ("SORGU", "CIKTI") and a["ek"].strip() != "yok":
+        for komut in uret.deneme_komutlari(uret.kaynak("4-deneme.sql")) + uret.deneme_komutlari(a["ek"]):
+            s = kos(c, komut)
+            if "hata" in s:
+                bildir(b, a, f"{a['no']} deneme satırı eklenemedi: {s['hata']}\n    {komut}")
+        c.rollback()
+
     # yanlış cevaplar gerçekten yakalanıyor mu?
     for y in a["yanlis"]:
         s = dene(y["sql"], True)
@@ -315,10 +356,21 @@ def alistirma_kos(c, b, a):
             continue
         r = kontrol_et(c, a["no"])
         if a["ctur"] == "SORGU":
-            if not any(d == "NEDEN" and m == y["aciklama"] for d, m in r):
+            beklenen = uret.duz_metin(y["aciklama"])      # NEDEN satırında ya da sart/yasak mesajında
+            if not any(d in ("NEDEN", "SONUÇ DOĞRU, AMA") and m == beklenen for d, m in r):
                 bildir(b, a, f"{a['no']} yanlış örnek beklenen açıklamayı vermedi: {r}")
         elif any(d == "DOĞRU" for d, _ in r):
             bildir(b, a, f"{a['no']} yanlış örnek doğru sayıldı")
+        c.rollback()
+        if a["ctur"] != "SORGU" and a["hazirlik"]:
+            for komut in icerik.komutlara_bol(a["hazirlik"]):
+                kos(c, komut)
+            c.commit()
+    for y in a["dogru"]:         # başka türlü yazılmış doğru cevaplar kabul ediliyor mu?
+        s = dene(y["sql"], True)
+        r = kontrol_et(c, a["no"])
+        if "hata" in s or not any(d == "DOĞRU" for d, _ in r):
+            bildir(b, a, f"{a['no']} doğru yazım kabul edilmedi ({y['aciklama']}): {s.get('hata') or r}")
         c.rollback()
         if a["ctur"] != "SORGU" and a["hazirlik"]:
             for komut in icerik.komutlara_bol(a["hazirlik"]):
@@ -527,11 +579,12 @@ def bolum_kos(b):
 def main():
     global DSN
     asil = DSN
-    istenen = {int(x) for x in sys.argv[1:]}
+    istenen = {int(x) for x in sys.argv[1:] if x != "--evet"}
     sayac = 0
-    for b in icerik.hepsi():
-        if istenen and b["no"] not in istenen:
-            continue
+    bolumler = [b for b in icerik.hepsi() if not istenen or b["no"] in istenen]
+    if "--evet" not in sys.argv:
+        onay_al(sorted({DSN_TAM if b.get("kutu") == "tam" else asil for b in bolumler}))
+    for b in bolumler:
         print(f"{b['no']:>2} {b['ad']}")
         DSN = DSN_TAM if b.get("kutu") == "tam" else asil
         s = bolum_kos(b)

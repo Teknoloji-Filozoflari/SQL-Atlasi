@@ -83,6 +83,42 @@
 ]
 },
 "14": {
+"ozut": "9866583ca14a",
+"sonuc": [
+{
+"cikti": [
+"Dıştaki blok yakaladı"
+],
+"tamam": true
+}
+]
+},
+"15": {
+"ozut": "9b673d2f0b58",
+"sonuc": [
+{
+"kolon": [
+"SUBE_ID",
+"AD"
+],
+"satir": [
+[
+"51",
+"Deneme 2"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
 "ozut": "02ff3987db9a",
 "sonuc": [
 {
@@ -93,13 +129,13 @@
 }
 ]
 },
-"16": {
-"mesaj": "2 testin hepsi geçti.",
-"ozut": "f09c76ffea1d"
+"19": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "30c119321018"
 },
-"17": {
-"mesaj": "5 testin hepsi geçti.",
-"ozut": "6db9967115e7"
+"20": {
+"mesaj": "7 testin hepsi geçti.",
+"ozut": "ec668ce9f85b"
 },
 "3": {
 "ozut": "3679a841afec",

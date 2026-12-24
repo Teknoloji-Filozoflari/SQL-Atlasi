@@ -267,6 +267,8 @@ DROP TRIGGER trg_tarife_haber;
 `deneme_kargo` tablosunda `durum` her **değiştiğinde** `durum_izi` tablosuna kargo numarasını, eski ve yeni durumu yazan `trg_durum_izi` trigger'ını yaz. Aynı değer yeniden yazılırsa iz oluşmasın.
 tur: NESNE
 nesne: trg_durum_izi
+ipucu: Güncellemeden sonra, her satır için çalışan bir trigger. Eski ve yeni değer aynıysa hiç çalışmasın.
+ipucu: `AFTER UPDATE OF durum ON deneme_kargo FOR EACH ROW WHEN (OLD.durum <> NEW.durum)`. Gövdede `:OLD.durum` ve `:NEW.durum`.
 hazirlik:
 DROP TABLE IF EXISTS deneme_kargo PURGE;
 CREATE TABLE deneme_kargo AS SELECT gonderi_id, durum FROM gonderi;
@@ -289,6 +291,7 @@ esit('Bir değişiklik, bir iz', say(q'[SELECT COUNT(*) FROM durum_izi WHERE gon
 DELETE FROM durum_izi;
 UPDATE deneme_kargo SET durum = 'IADE' WHERE gonderi_id IN (1001, 1002, 1003);
 esit('Üç satır, üç iz', say('SELECT COUNT(*) FROM durum_izi'), 3);
+esit('Her izde kargonun kendi eski durumu yazmalı', say(q'[SELECT COUNT(*) FROM durum_izi i JOIN gonderi g ON g.gonderi_id = i.gonderi_id WHERE i.eski = g.durum AND i.yeni = 'IADE']'), 3);
 ---
 DELETE FROM durum_izi;
 UPDATE deneme_kargo SET durum = durum;
@@ -301,6 +304,15 @@ BEGIN
   INSERT INTO durum_izi (gonderi_id, eski, yeni) VALUES (:OLD.gonderi_id, :OLD.durum, :NEW.durum);
 END;
 /
+yanlis: Eski ve yeni durum yer değiştirmiş.
+CREATE OR REPLACE TRIGGER trg_durum_izi
+AFTER UPDATE OF durum ON deneme_kargo
+FOR EACH ROW
+WHEN (OLD.durum <> NEW.durum)
+BEGIN
+  INSERT INTO durum_izi (gonderi_id, eski, yeni) VALUES (:OLD.gonderi_id, :NEW.durum, :OLD.durum);
+END;
+/
 ```
 
 ```alistirma 38.2 Yazılırken düzelt
@@ -310,7 +322,8 @@ nesne: trg_telefon
 hazirlik:
 DROP TABLE IF EXISTS deneme_telefon PURGE;
 CREATE TABLE deneme_telefon (no NUMBER, telefon VARCHAR2(30));
-ipucu: `REGEXP_REPLACE(x, '[^0-9]', '')` rakam dışını siler, `LTRIM(x, '0')` baştaki sıfırları.
+ipucu: Yazılacak değeri değiştirmek için trigger **önce** çalışmalı. Hem eklemede hem güncellemede.
+ipucu: `BEFORE INSERT OR UPDATE OF telefon`. Gövdede `REGEXP_REPLACE(:NEW.telefon, '[^0-9]', '')` rakam dışını siler, `LTRIM(..., '0')` baştaki sıfırı.
 cozum:
 CREATE OR REPLACE TRIGGER trg_telefon
 BEFORE INSERT OR UPDATE OF telefon ON deneme_telefon
@@ -331,6 +344,14 @@ BEFORE INSERT ON deneme_telefon
 FOR EACH ROW
 BEGIN
   :NEW.telefon := LTRIM(REGEXP_REPLACE(:NEW.telefon, '[^0-9]', ''), '0');
+END;
+/
+yanlis: Yalnızca boşluklar ve ayraçlar silinmiş, tire kalıyor. "Rakam olmayan her şey" için `[^0-9]`.
+CREATE OR REPLACE TRIGGER trg_telefon
+BEFORE INSERT OR UPDATE OF telefon ON deneme_telefon
+FOR EACH ROW
+BEGIN
+  :NEW.telefon := LTRIM(TRANSLATE(:NEW.telefon, '1 ()', '1'), '0');
 END;
 /
 ```

@@ -720,7 +720,7 @@ null
 },
 "22": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "9246fd80c1fb",
+"ozut": "f53419934cdb",
 "sonuc": {
 "kolon": [
 "AD",
@@ -779,7 +779,7 @@ null
 },
 "23": {
 "mesaj": "13 satırın hepsi tutuyor.",
-"ozut": "69ec010f1af8",
+"ozut": "8eeb8ff4aee0",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -838,7 +838,7 @@ null
 },
 "24": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "e7a88ef0eb5f",
+"ozut": "6ec11a0a5f13",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -887,56 +887,66 @@ null
 },
 "25": {
 "mesaj": "18 satırın hepsi tutuyor.",
-"ozut": "8fc003410e01",
+"ozut": "dc5efb3b9e8d",
 "sonuc": {
 "kolon": [
+"MUSTERI_ID",
 "AD",
 "TOPLAM",
 "TESLIM"
 ],
 "satir": [
 [
+"1",
 "Defne Kitabevi",
 "9",
 "6"
 ],
 [
+"2",
 "Mavi Fincan Seramik",
 "7",
 "7"
 ],
 [
+"3",
 "Toros Zeytin",
 "5",
 "4"
 ],
 [
+"4",
 "Anka Elektronik",
 "9",
 "7"
 ],
 [
+"5",
 "Yeşil Vadi Tekstil",
 "6",
 "0"
 ],
 [
+"6",
 "Karadeniz Fındık Evi",
 "4",
 "3"
 ],
 [
+"7",
 "Minik Adımlar Oyuncak",
 "0",
 "0"
 ],
 [
+"8",
 "Ayşe Tunalı",
 "4",
 "4"
 ]
 ],
 "tip": [
+"s",
 "m",
 "s",
 "s"
@@ -946,7 +956,7 @@ null
 },
 "26": {
 "mesaj": "6 satırın hepsi tutuyor.",
-"ozut": "12911c4caeff",
+"ozut": "dce4279353f6",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",

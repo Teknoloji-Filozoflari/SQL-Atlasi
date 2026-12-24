@@ -134,6 +134,7 @@ kanit: SELECT COUNT(*) FROM (SELECT DISTINCT gonderi_id, hizmet FROM gonderi)
 
 ```alistirma 2.1 Şube tabelaları
 Şubelerin adını ve şehrini tek sütunda, `Kadıköy (İstanbul)` biçiminde getir. Sütunun adı `tabela` olsun.
+ipucu: Metinler `||` ile birleşir. Boşluk ve parantezler de tırnak içinde birer metindir.
 ipucu: `ad || ' (' || sehir || ')'`
 cozum:
 SELECT ad || ' (' || sehir || ')' AS tabela
@@ -153,6 +154,8 @@ yanlis: Bu sadece zam tutarı. Yeni maaş için eskisini de eklemen gerekir.
 SELECT ad, soyad, maas, maas * 0.12 AS yeni_maas FROM calisan WHERE gorev = 'Kurye'
 yanlis: Bütün çalışanlar gelmiş, soru sadece kuryeleri istiyor.
 SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas FROM calisan
+dogru: Zammı ayrıca eklemek de olur.
+SELECT ad, soyad, maas, maas + maas * 12 / 100 AS yeni_maas FROM calisan WHERE gorev = 'Kurye'
 ```
 
 ```alistirma 2.3 Hangi yollar kullanılıyor?
@@ -167,13 +170,18 @@ SELECT cikis_sube_id, varis_sube_id FROM gonderi
 
 ```alistirma 2.4 Kilo başına ücret
 Desisi 30'dan büyük kargoların `gonderi_id` değerini ve kilogram başına ücretini (`ucret / agirlik`), iki basamağa yuvarlayıp `kilo_basi` adıyla getir.
+ipucu: Önce bölmeyi yaz, sonra sonucu `ROUND` ile yuvarla. `ROUND`'un ikinci değeri basamak sayısı.
 ipucu: `ROUND(ucret / agirlik, 2)`
 cozum:
 SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi
 FROM   gonderi
 WHERE  desi > 30;
+ek:
+gonderi desi=31 agirlik=7 ucret=340
 yanlis: Yuvarlama yok. İki basamak için `ROUND(..., 2)` yaz.
 SELECT gonderi_id, ucret / agirlik AS kilo_basi FROM gonderi WHERE desi > 30
 yanlis: Ücreti desiye bölmüşsün, soru ağırlığı istiyor.
 SELECT gonderi_id, ROUND(ucret / desi, 2) AS kilo_basi FROM gonderi WHERE desi > 30
+yanlis: Desisi tam 30 olanlar da gelmiş. "30'dan büyük" 30'u içermez, `>` yaz.
+SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi FROM gonderi WHERE desi >= 30
 ```

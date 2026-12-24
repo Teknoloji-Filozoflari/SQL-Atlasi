@@ -63,6 +63,148 @@
 ]
 },
 "15": {
+"ozut": "9f350926fb3d",
+"sonuc": [
+{
+"kolon": [
+"TOPLAM"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"16": {
+"ozut": "58d946e3854c",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "2db0f78c139e",
+"sonuc": [
+{
+"kolon": [
+"TOPLAM"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"19": {
+"ozut": "ff401603d290",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"TOPLAM"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"2": {
+"ozut": "9b0db66bff06",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"20": {
+"ozut": "bf8cede9bf08",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "8db6772c4496",
+"sonuc": [
+{
+"kolon": [
+"TOPLAM"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"23": {
+"ozut": "53773e598ad4",
+"sonuc": [
+{
+"hata": "ORA-08177: bu işlem için erişim serileştirilemiyor"
+}
+]
+},
+"24": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"26": {
 "ozut": "554308298a01",
 "sonuc": [
 {
@@ -70,7 +212,7 @@
 }
 ]
 },
-"16": {
+"27": {
 "ozut": "69838d34083d",
 "sonuc": [
 {
@@ -78,7 +220,7 @@
 }
 ]
 },
-"17": {
+"28": {
 "ozut": "ac653e1630f4",
 "sonuc": [
 {
@@ -89,7 +231,32 @@
 }
 ]
 },
-"19": {
+"3": {
+"ozut": "180ba6537930",
+"sonuc": [
+{
+"kolon": [
+"HIZMET",
+"DESI_ALT",
+"FIYAT"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"95"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
 "ozut": "91271453fa5c",
 "sonuc": [
 {
@@ -135,32 +302,7 @@
 }
 ]
 },
-"2": {
-"ozut": "9b0db66bff06",
-"sonuc": [
-{
-"kolon": [
-"HIZMET",
-"DESI_ALT",
-"FIYAT"
-],
-"satir": [
-[
-"STANDART",
-"0",
-"999"
-]
-],
-"tip": [
-"m",
-"s",
-"s"
-],
-"toplam": 1
-}
-]
-},
-"21": {
+"32": {
 "ozut": "e84f96f84795",
 "sonuc": [
 {
@@ -171,7 +313,7 @@
 }
 ]
 },
-"23": {
+"34": {
 "ozut": "0a84ea0857ce",
 "sonuc": [
 {
@@ -196,44 +338,19 @@
 }
 ]
 },
-"26": {
+"37": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "0d635f24c861"
+"ozut": "fa7bd96f6395"
 },
-"27": {
+"38": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "945e22cad345"
-},
-"3": {
-"ozut": "180ba6537930",
-"sonuc": [
-{
-"kolon": [
-"HIZMET",
-"DESI_ALT",
-"FIYAT"
-],
-"satir": [
-[
-"STANDART",
-"0",
-"95"
-]
-],
-"tip": [
-"m",
-"s",
-"s"
-],
-"toplam": 1
-}
-]
+"ozut": "3581d37ecc15"
 },
 "5": {
 "ozut": "7a9ff51f77f6",
 "sonuc": [
 {
-"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TX\", Adı: \"Transaction\", Açıklama: \"Lock held by a transaction to allow other transactions to wait for it\") elde edilemedi. Kilitlenen kaynak 393239 (\"usn<<16 | slot\") ve 656 (\"sequence\") ile belirlenebilir.\nORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 6.23.656 tarafından tutuluyor"
+"hata": "ORA-00054: Mevcut durumda başka bir oturum tarafından tutulduğu için bir kilit (Tip: \"TX\", Adı: \"Transaction\", Açıklama: \"Lock held by a transaction to allow other transactions to wait for it\") elde edilemedi. Kilitlenen kaynak 131082 (\"usn<<16 | slot\") ve 1623 (\"sequence\") ile belirlenebilir.\nORA-40097: Satır kilidi elde edilemedi, Şu anda işlem No 2.10.1623 tarafından tutuluyor"
 }
 ]
 },

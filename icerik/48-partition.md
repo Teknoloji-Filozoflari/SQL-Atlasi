@@ -282,8 +282,8 @@ Gerekiyorsa `ALTER TABLE arsiv ENABLE ROW MOVEMENT` ile açılır. Ama anahtar s
 ```alistirma 48.1 Kargoları aylara böl
 soru:
 `gonderi` tablosunun `gonderi_id`, `takip_no`, `kabul_tarihi` ve `ucret` sütunlarını `odev_48_gonderi` adında yeni bir tabloya al. Tablo `kabul_tarihi`'ne göre **aylık** bölünsün, yeni aylar kendiliğinden açılsın. İlk parça 1 Şubat 2026'dan öncesi olsun.
-ipucu:
-Bölümün başındaki `arsiv_aylik` ile aynı kalıp.
+ipucu: Bölümün başındaki `arsiv_aylik` ile aynı kalıp: sütuna göre `RANGE`, yeni aylar için `INTERVAL`, bir de ilk parça.
+ipucu: `PARTITION BY RANGE (kabul_tarihi) INTERVAL (NUMTOYMINTERVAL(1, 'MONTH')) (PARTITION … VALUES LESS THAN (DATE '2026-02-01')) AS SELECT …`
 tur: NESNE
 nesne: odev_48_gonderi
 hazirlik:
@@ -308,10 +308,25 @@ AS SELECT gonderi_id, takip_no, kabul_tarihi, ucret FROM gonderi;
 yanlis: Bölmeden kopyalamak
 CREATE TABLE odev_48_gonderi
 AS SELECT gonderi_id, takip_no, kabul_tarihi, ucret FROM gonderi;
+yanlis: İlk parça bir ay geç bitiyor, şubat ocakla aynı parçada
+CREATE TABLE odev_48_gonderi
+PARTITION BY RANGE (kabul_tarihi)
+INTERVAL (NUMTOYMINTERVAL(1, 'MONTH'))
+(PARTITION p_ilk VALUES LESS THAN (DATE '2026-03-01'))
+AS SELECT gonderi_id, takip_no, kabul_tarihi, ucret FROM gonderi;
 test:
-esit('Satır sayısı', say('SELECT COUNT(*) FROM odev_48_gonderi'), 60);
+esit('Satır sayısı', say('SELECT COUNT(*) FROM odev_48_gonderi'), say('SELECT COUNT(*) FROM gonderi'));
+esit('Dört sütunu da gonderi ile aynı olan satır', say('SELECT COUNT(*) FROM odev_48_gonderi o JOIN gonderi g ON g.gonderi_id = o.gonderi_id AND g.takip_no = o.takip_no AND g.kabul_tarihi = o.kabul_tarihi AND g.ucret = o.ucret'), say('SELECT COUNT(*) FROM gonderi'));
 esit('Bölünmüş mü', say(q'[SELECT COUNT(*) FROM user_part_tables WHERE table_name = 'ODEV_48_GONDERI' AND interval IS NOT NULL]'), 1);
+esit('İlk parçanın sınırı', say(q'[SELECT COUNT(*) FROM user_tab_partitions WHERE table_name = 'ODEV_48_GONDERI' AND partition_position = 1 AND high_value_clob LIKE '% 2026-02-01 %']'), 1);
 esit('Mart 2026 parçasındaki kargolar', say(q'[SELECT COUNT(*) FROM odev_48_gonderi PARTITION FOR (DATE '2026-03-15')]'), say(q'[SELECT COUNT(*) FROM gonderi WHERE kabul_tarihi >= DATE '2026-03-01' AND kabul_tarihi < DATE '2026-04-01']'));
+dogru: Önce boş tablo, sonra INSERT
+CREATE TABLE odev_48_gonderi (gonderi_id NUMBER, takip_no VARCHAR2(20), kabul_tarihi DATE, ucret NUMBER(10,2))
+PARTITION BY RANGE (kabul_tarihi)
+INTERVAL (INTERVAL '1' MONTH)
+(PARTITION ocak VALUES LESS THAN (TO_DATE('01.02.2026', 'DD.MM.YYYY')));
+INSERT INTO odev_48_gonderi SELECT gonderi_id, takip_no, kabul_tarihi, ucret FROM gonderi;
+COMMIT;
 ```
 
 ```alistirma 48.2 Tek parça oku
@@ -326,8 +341,8 @@ AND    EXTRACT(MONTH FROM kabul_tarihi) = 8;
 ~~~
 
 Aynı satırları **tek parça** okuyarak getiren sorguyu `agustos_2024` görünümüne koy.
-ipucu:
-1 Ağustos dahil, 1 Eylül hariç.
+ipucu: Sütunu fonksiyondan çıkar, ayı iki tarih arasında bir aralık olarak yaz. 1 Ağustos dahil, 1 Eylül hariç.
+ipucu: `kabul_tarihi >= DATE '2024-08-01' AND kabul_tarihi < …`
 tur: NESNE
 nesne: agustos_2024
 baslangic:
@@ -337,6 +352,27 @@ FROM   arsiv_aylik
 WHERE  ...
 ;
 hazirlik:
+CREATE TABLE IF NOT EXISTS arsiv_aylik
+PARTITION BY RANGE (kabul_tarihi)
+INTERVAL (NUMTOYMINTERVAL(1, 'MONTH'))
+(
+  PARTITION p_2021_01 VALUES LESS THAN (DATE '2021-02-01')
+)
+AS
+SELECT level                                  AS arsiv_id,
+       'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
+       TO_CHAR(500000 + level)                AS fis_no,
+       ORA_HASH(level, 4999) + 1              AS musteri_id,
+       ORA_HASH(level, 5, 7) + 4              AS sube_id,
+       CASE WHEN MOD(level, 1000) = 7 THEN 'KAYIP'
+            WHEN MOD(level, 50)   = 3 THEN 'IADE'
+            ELSE 'TESLIM' END                 AS durum,
+       DATE '2021-01-01' + FLOOR(level / 110)
+         + ORA_HASH(level, 1439, 3) / 1440    AS kabul_tarihi,
+       95 + ORA_HASH(level, 40, 5) * 5        AS ucret,
+       RPAD('Arşiv kaydı ', 60, '.')          AS notlar
+FROM   dual
+CONNECT BY level <= 200000;
 DROP VIEW IF EXISTS agustos_2024;
 cozum:
 CREATE OR REPLACE VIEW agustos_2024 AS
@@ -354,16 +390,32 @@ CREATE OR REPLACE VIEW agustos_2024 AS
 SELECT arsiv_id, takip_no, ucret
 FROM   arsiv_aylik
 WHERE  TRUNC(kabul_tarihi, 'MM') = DATE '2024-08-01';
+yanlis: 1 Ağustos'un ilk anı dışarıda kalıyor
+CREATE OR REPLACE VIEW agustos_2024 AS
+SELECT arsiv_id, takip_no, ucret
+FROM   arsiv_aylik
+WHERE  kabul_tarihi > DATE '2024-08-01'
+AND    kabul_tarihi < DATE '2024-09-01';
 test:
 esit('Satır sayısı', say('SELECT COUNT(*) FROM agustos_2024'), say(q'[SELECT COUNT(*) FROM arsiv_aylik PARTITION FOR (DATE '2024-08-15')]'));
 dogru('Tek parça okunmalı', plan_metni('SELECT * FROM agustos_2024') LIKE '%PARTITION RANGE SINGLE%');
+---
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-1, 'X1', 1, TO_DATE('2024-08-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS'));
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-2, 'X2', 1, TO_DATE('2024-08-31 23:59:59', 'YYYY-MM-DD HH24:MI:SS'));
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-3, 'X3', 1, TO_DATE('2024-09-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS'));
+esit('1 Ağustos 00:00 ve 31 Ağustos 23:59:59 girmeli', say('SELECT COUNT(*) FROM agustos_2024 WHERE arsiv_id IN (-1, -2)'), 2);
+esit('1 Eylül 00:00 girmemeli', say('SELECT COUNT(*) FROM agustos_2024 WHERE arsiv_id = -3'), 0);
+dogru: Parçayı doğrudan söylemek
+CREATE OR REPLACE VIEW agustos_2024 AS
+SELECT arsiv_id, takip_no, ucret
+FROM   arsiv_aylik PARTITION FOR (DATE '2024-08-15');
 ```
 
 ```alistirma 48.3 Eski yılı at, index'i koru
 soru:
 `odev_48_log` tablosu yıllara bölünmüş, `kod` sütununda da global bir index var. 2023 yılının parçasını at. İş bittiğinde index hâlâ kullanılabilir olsun.
-ipucu:
-İki kelime eksik kalırsa index `UNUSABLE` olur.
+ipucu: Parçayı tarihiyle göster, adını bilmen gerekmez. Yalnızca `DROP PARTITION` dersen global index `UNUSABLE` olur.
+ipucu: `ALTER TABLE odev_48_log DROP PARTITION FOR (DATE '2023-…') UPDATE INDEXES`
 tur: NESNE
 nesne: odev_48_log
 hazirlik:
@@ -384,4 +436,9 @@ test:
 esit('2023''ten kalan satır', say(q'[SELECT COUNT(*) FROM odev_48_log WHERE zaman >= DATE '2023-01-01' AND zaman < DATE '2024-01-01']'), 0);
 esit('Kalan toplam satır', say('SELECT COUNT(*) FROM odev_48_log'), 10350);
 esit('Index kullanılabilir mi', say(q'[SELECT COUNT(*) FROM user_indexes WHERE index_name = 'ODEV_48_LOG_IX' AND status = 'VALID']'), 1);
+dogru: GLOBAL sözüyle
+ALTER TABLE odev_48_log DROP PARTITION FOR (DATE '2023-01-01') UPDATE GLOBAL INDEXES;
+dogru: Önce atıp sonra index'i yeniden kurmak
+ALTER TABLE odev_48_log DROP PARTITION FOR (DATE '2023-12-31');
+ALTER INDEX odev_48_log_ix REBUILD;
 ```

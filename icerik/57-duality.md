@@ -232,8 +232,8 @@ ORDER  BY puan;
 ```alistirma 57.1 Şube belgesi
 soru:
 `odev_57_sube` adında bir duality view oluştur. Kökü `odev_57_s` tablosu: `_id` (sube_id), `ad`, `sehir`. İçinde `calisanlar` dizisi, `odev_57_c` tablosundan: `no` (calisan_id), `ad`, `maas`. Bu belgeyle **yalnızca `maas`** değiştirilebilsin. Silme ve ekleme olmasın.
-ipucu:
-Kök tabloda hiçbir izin yazma. `calisanlar` alt sorgusunda `FROM odev_57_c c WITH UPDATE` yaz ve `ad` alanını `WITH NOUPDATE` ile kapat.
+ipucu: Yazmadığın izin yok sayılır. Kök tabloda hiçbir izin yazma, yalnızca çalışanların tablosuna güncelleme izni ver, sonra adı kapat.
+ipucu: `calisanlar` alt sorgusunda `FROM odev_57_c c WITH UPDATE` yaz ve `ad` alanını `WITH NOUPDATE` ile kapat.
 tur: NESNE
 nesne: ODEV_57_SUBE
 hazirlik:
@@ -270,23 +270,42 @@ SELECT JSON {'_id' : s.sube_id, 'ad' : s.ad, 'sehir' : s.sehir,
              'calisanlar' : [SELECT JSON {'no' : c.calisan_id, 'ad' : c.ad, 'maas' : c.maas}
                              FROM odev_57_c c WHERE c.sube_id = s.sube_id]}
 FROM odev_57_s s;
+yanlis: Silmeye ve eklemeye de izin vermek
+CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW odev_57_sube AS
+SELECT JSON {'_id' : s.sube_id, 'ad' : s.ad, 'sehir' : s.sehir,
+             'calisanlar' : [SELECT JSON {'no' : c.calisan_id, 'ad' : c.ad WITH NOUPDATE, 'maas' : c.maas}
+                             FROM odev_57_c c WITH INSERT UPDATE DELETE WHERE c.sube_id = s.sube_id]}
+FROM odev_57_s s;
 test:
 esit('Belge sayısı', say('SELECT COUNT(*) FROM odev_57_sube'), 2);
 esit('Kadıköy çalışanları', say(q'~SELECT COUNT(*) FROM odev_57_sube v, JSON_TABLE(v.data, '$.calisanlar[*]' COLUMNS (no NUMBER, ad, maas NUMBER)) WHERE v.data."_id" = 4 AND no IS NOT NULL AND ad IS NOT NULL AND maas IS NOT NULL~'), say('SELECT COUNT(*) FROM odev_57_c WHERE sube_id = 4'));
 ---
 EXECUTE IMMEDIATE q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET '$.calisanlar[0].maas' = 77777) WHERE v.data."_id" = 4~';
+esit('Belgedeki şube adı ve şehri', say(q'~SELECT COUNT(*) FROM odev_57_sube v JOIN odev_57_s s ON s.sube_id = v.data."_id".number() AND s.ad = v.data.ad.string() AND s.sehir = v.data.sehir.string()~'), 2);
 esit('Maaş tabloya yazıldı', say('SELECT COUNT(*) FROM odev_57_c WHERE maas = 77777'), 1);
 ---
 hata_bekle('Çalışan adı değişmemeli', q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET '$.calisanlar[0].ad' = 'X') WHERE v.data."_id" = 4~', -40940);
 hata_bekle('Şube adı değişmemeli', q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET '$.ad' = 'X') WHERE v.data."_id" = 4~', -40939);
+hata_bekle('Şehir değişmemeli', q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET '$.sehir' = 'X') WHERE v.data."_id" = 4~', -40939);
 hata_bekle('Çalışan silinmemeli', q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, REMOVE '$.calisanlar[0]') WHERE v.data."_id" = 4~', -40938);
+hata_bekle('Çalışan eklenmemeli', q'~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, APPEND '$.calisanlar' = JSON('{"no" : 9999, "ad" : "Yeni", "maas" : 1}')) WHERE v.data."_id" = 4~', -40937);
+hata_bekle('Şube belgesi silinmemeli', q'~DELETE FROM odev_57_sube v WHERE v.data."_id" = 4~', -40938);
+hata_bekle('Yeni şube belgesi eklenmemeli', q'~INSERT INTO odev_57_sube VALUES ('{"_id" : 77, "ad" : "X", "sehir" : "Y", "calisanlar" : []}')~', -40937);
+dogru: GraphQL yazımıyla
+CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW odev_57_sube AS
+odev_57_s {
+  _id        : sube_id
+  ad         : ad
+  sehir      : sehir
+  calisanlar : odev_57_c @update [ { no : calisan_id  ad : ad @noupdate  maas : maas } ]
+};
 ```
 
 ```alistirma 57.2 Belgeden rapor
 soru:
 Hazır `odev_57_musteri` duality view'ında belgeler `{_id, ad, kargolar: [{no, durum, ucret}]}` biçiminde. **Yalnızca bu view'ı** kullanarak, kargosu olan her müşteri için `ad`, `adet` (kargo sayısı) ve `iade` (durumu `IADE` olan kargo sayısı) getir.
-ipucu:
-[[22]]. bölümdeki `JSON_TABLE` ile `$.kargolar[*]` dizisini satırlara aç, sonra grupla. Virgülle yazılan `JSON_TABLE` boş dizileri kendiliğinden dışarıda bırakır.
+ipucu: Diziyi satırlara aç, sonra müşteriye göre grupla. İki müşterinin adı aynı olabilir, gruplamaya numarayı da koy.
+ipucu: [[22]]. bölümdeki `JSON_TABLE(v.data, '$.kargolar[*]' COLUMNS (…))`. Virgülle yazılınca boş dizileri kendiliğinden dışarıda bırakır.
 sart: odev_57_musteri => Yalnızca odev_57_musteri view'ını kullan.
 hazirlik:
 CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW odev_57_musteri AS
@@ -305,13 +324,20 @@ aciklama:
 Aynı rapor tablolardan daha kısa yazılır. Burada amaç, elinde yalnızca belge varken de çaresiz olmadığını görmek.
 yanlis: Kargosu olmayan müşterileri de saymak
 SELECT v.data.ad.string() AS ad, COUNT(*) AS adet, COUNT(CASE WHEN k.durum = 'IADE' THEN 1 END) AS iade FROM odev_57_musteri v LEFT JOIN JSON_TABLE(v.data, '$.kargolar[*]' COLUMNS (no NUMBER, durum VARCHAR2(10))) k ON 1 = 1 GROUP BY v.data."_id".number(), v.data.ad.string();
+dogru: NESTED PATH ile
+SELECT k.ad, COUNT(k.no) AS adet, COUNT(DECODE(k.durum, 'IADE', 1)) AS iade
+FROM   odev_57_musteri v,
+       JSON_TABLE(v.data, '$' COLUMNS (id NUMBER PATH '$._id', ad VARCHAR2(60) PATH '$.ad',
+                  NESTED PATH '$.kargolar[*]' COLUMNS (no NUMBER, durum VARCHAR2(10)))) k
+WHERE  k.no IS NOT NULL
+GROUP  BY k.id, k.ad;
 ```
 
 ```alistirma 57.3 Eskimiş belgeyi reddet
 soru:
 `odev_57_kaydet(p_belge JSON) RETURN VARCHAR2` fonksiyonunu yaz. `odev_57_kart` duality view'ında, gelen belgenin `_id`'sine ait belgeyi `p_belge` ile değiştirsin. Kaydettiyse `KAYDEDILDI`, belge bu arada değişmişse `ESKIMIS`, böyle bir kayıt yoksa `YOK` döndürsün. Başka hatalar yutulmasın.
-ipucu:
-Etag uyuşmazlığı `ORA-42699`. [[35]]. bölümdeki gibi `PRAGMA EXCEPTION_INIT` ile ona ad ver. Kaydın olmadığını `SQL%ROWCOUNT` söyler. Belgenin numarası: `JSON_VALUE(p_belge, '$._id' RETURNING NUMBER)`.
+ipucu: Üç durum var: güncelleme olur, etag uymaz, satır bulunmaz. Yalnızca etag hatasını yakala, ötekiler dışarı çıksın.
+ipucu: Etag uyuşmazlığı `ORA-42699`, `PRAGMA EXCEPTION_INIT` ile ona ad ver. Kaydın olmadığını `SQL%ROWCOUNT` söyler. Belgenin numarası: `JSON_VALUE(p_belge, '$._id' RETURNING NUMBER)`.
 tur: NESNE
 nesne: ODEV_57_KAYDET
 hazirlik:

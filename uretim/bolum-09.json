@@ -754,7 +754,7 @@
 },
 "18": {
 "mesaj": "7 satırın hepsi tutuyor.",
-"ozut": "5af08043fbb5",
+"ozut": "8407772dc28e",
 "sonuc": {
 "kolon": [
 "SEHIR",
@@ -799,7 +799,7 @@
 },
 "19": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "dbb9c2460e6e",
+"ozut": "e625c350d70a",
 "sonuc": {
 "kolon": [
 "KURYE_ID",
@@ -828,7 +828,7 @@
 },
 "20": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "de0c89030095",
+"ozut": "4ecc47d94ca4",
 "sonuc": {
 "kolon": [
 "YONTEM",
@@ -867,7 +867,7 @@
 },
 "21": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "f8a764c72072",
+"ozut": "d0b278c37a5d",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -896,7 +896,7 @@
 },
 "22": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "acdd7a35934a",
+"ozut": "8ba3467426be",
 "sonuc": {
 "kolon": [
 "AY",

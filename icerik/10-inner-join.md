@@ -142,29 +142,44 @@ Buna **kartezyen çarpım** denir. Bilerek istediğinde `CROSS JOIN` yaz ki okuy
 
 ```alistirma 10.1 Kim, hangi şubede?
 Kuryelerin `ad`, `soyad` değerlerini ve çalıştıkları şubenin adını `sube` adıyla getir.
-ipucu: `calisan c JOIN sube s ON s.sube_id = c.sube_id`. İki tabloda da `ad` var, hangisini istediğini `c.ad` diye söyle.
+ipucu: Kuryenin satırında şubenin numarası var, adı `sube` tablosunda. İki tabloda da `ad` sütunu olduğu için hangisini istediğini söylemen gerekecek.
+ipucu: `calisan c JOIN sube s ON s.sube_id = c.sube_id`, sütunları `c.ad`, `c.soyad`, `s.ad AS sube` diye yaz.
 cozum:
 SELECT c.ad, c.soyad, s.ad AS sube
 FROM   calisan c
 JOIN   sube s ON s.sube_id = c.sube_id
 WHERE  c.gorev = 'Kurye';
+ek:
+calisan ad='Aynı' soyad='Kişi'
+calisan ad='Aynı' soyad='Kişi'
 yanlis: Bütün çalışanlar gelmiş, sadece kuryeler isteniyordu.
 SELECT c.ad, c.soyad, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.sube_id
+yanlis: Yanlış sütunları eşlemişsin: kuryenin yöneticisi bir şube değildir. Ortak sütun `sube_id`.
+SELECT c.ad, c.soyad, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.yonetici_id - 101 WHERE c.gorev = 'Kurye'
 ```
 
 ```alistirma 10.2 Şikâyet eden müşteriler
 Her şikâyet için şikâyetin konusunu ve kargoyu **gönderen** müşterinin adını getir: `konu`, `musteri`.
-ipucu: Şikâyetten kargoya, kargodan müşteriye: iki `JOIN`.
+ipucu: Şikâyette müşterinin adı yok, kargonun numarası var. Kargoda da gönderenin numarası var. İki adım gerekiyor.
+ipucu: `sikayet s JOIN gonderi g ON ... JOIN musteri m ON m.musteri_id = g.gonderen_id`
 cozum:
 SELECT s.konu, m.ad AS musteri
 FROM   sikayet s
 JOIN   gonderi g ON g.gonderi_id = s.gonderi_id
 JOIN   musteri m ON m.musteri_id = g.gonderen_id;
+ek:
+sikayet gonderi_id=1001 konu='Gecikme'
+sikayet gonderi_id=1001 konu='Gecikme'
+yanlis: Şikâyet numarasını müşteri numarası sanmışsın, ikisi de sayı olduğu için hata çıkmadı. Araya `gonderi` tablosunu koy.
+SELECT s.konu, m.ad AS musteri FROM sikayet s JOIN musteri m ON m.musteri_id = s.sikayet_id
+yanlis: Aynı müşterinin aynı konudaki iki şikâyeti tek satıra inmiş. "Her şikâyet için" dediği için `DISTINCT` olmamalı.
+SELECT DISTINCT s.konu, m.ad AS musteri FROM sikayet s JOIN gonderi g ON g.gonderi_id = s.gonderi_id JOIN musteri m ON m.musteri_id = g.gonderen_id
 ```
 
 ```alistirma 10.3 Bölge ciroları
 Kargonun **çıktığı** şubenin bölgesine göre kargo sayısını (`kargo`) ve toplam ücreti (`ciro`) getir.
-ipucu: Önce birleştir, sonra `GROUP BY s.bolge`.
+ipucu: Bölge `sube` tablosunda, ücret `gonderi` tablosunda. Önce birleştir, sonra bölge başına topla.
+ipucu: `ON s.sube_id = g.cikis_sube_id`, sonda `GROUP BY s.bolge`.
 cozum:
 SELECT s.bolge, COUNT(*) AS kargo, SUM(g.ucret) AS ciro
 FROM   gonderi g
@@ -176,7 +191,8 @@ SELECT s.bolge, COUNT(*) AS kargo, SUM(g.ucret) AS ciro FROM gonderi g JOIN sube
 
 ```alistirma 10.4 Yanlış ücret var mı?
 Tarifeyle karşılaştır: bireysel müşterilerin kargolarından, ücreti tarifedeki fiyattan farklı olan **kaç tane** var? Tek sütun: `farkli`.
-ipucu: `gonderi`, `musteri` ve `tarife` tablolarını birleştir. Tarife için hem hizmet hem desi aralığı tutmalı.
+ipucu: Üç tablo gerekiyor. Tarifede doğru satırı bulmak için iki şey tutmalı: hizmet ve desi aralığı.
+ipucu: `JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust`, sonra `WHERE m.tip = ... AND g.ucret <> ...`
 cozum:
 SELECT COUNT(*) AS farkli
 FROM   gonderi g
@@ -184,19 +200,41 @@ JOIN   musteri m ON m.musteri_id = g.gonderen_id
 JOIN   tarife t  ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust
 WHERE  m.tip = 'BIREYSEL'
 AND    g.ucret <> t.fiyat;
+ek:
+gonderi gonderen_id=8 desi=0 ucret=1
+gonderi gonderen_id=8 desi=5 ucret=1
+gonderi gonderen_id=8 desi=6 ucret=1
+gonderi gonderen_id=8 desi=6 ucret=9999
+gonderi gonderen_id=8 desi=6 ucret=9998
+gonderi gonderen_id=8 hizmet='AYNI_GUN' desi=15 ucret=9999
 yanlis: Kurumsal müşterileri de saymışsın. Onlara indirim yapıldığı için ücretleri zaten farklı.
 SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE g.ucret <> t.fiyat
 yanlis: Hizmet eşliği eksik. Her kargo üç hizmetin de aynı aralığıyla eşleşip çoğalmış.
 SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = 'BIREYSEL' AND g.ucret <> t.fiyat
+yanlis: Yalnızca tarifeden **yüksek** ücretleri saymışsın. "Farklı" dediği için `<>` gerekiyor.
+SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = 'BIREYSEL' AND g.ucret > t.fiyat
+yanlis: Aralığın alt ucundaki kargolar tarifede karşılık bulamıyor. İki uç da dahil: `BETWEEN` ya da `>=` ve `<=`.
+SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi > t.desi_alt AND g.desi <= t.desi_ust WHERE m.tip = 'BIREYSEL' AND g.ucret <> t.fiyat
 ```
 
 ```alistirma 10.5 Aynı şehre kargo
 Çıkış ve varış şubesi **aynı şehirde** olan kargoların `gonderi_id`, iki şubenin adı (`nereden`, `nereye`) ve `sehir` değerlerini getir.
-ipucu: `sube` tablosunu iki kere birleştir, sonra iki şehri karşılaştır.
+ipucu: Her kargonun iki şubesi var. `sube` tablosunu iki ayrı takma adla iki kere birleştir.
+ipucu: `JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON ...`, sonra `WHERE c.sehir = v.sehir`.
 cozum:
 SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir
 FROM   gonderi g
 JOIN   sube c ON c.sube_id = g.cikis_sube_id
 JOIN   sube v ON v.sube_id = g.varis_sube_id
 WHERE  c.sehir = v.sehir;
+ek:
+gonderi cikis_sube_id=4 varis_sube_id=2
+gonderi cikis_sube_id=2 varis_sube_id=4
+gonderi cikis_sube_id=4 varis_sube_id=5
+yanlis: Şubeleri karşılaştırmışsın. Aynı şehirde iki ayrı şube de olabilir: şehirlere bak.
+SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE g.cikis_sube_id = g.varis_sube_id
+yanlis: Çıkış ve varış yer değiştirmiş.
+SELECT g.gonderi_id, v.ad AS nereden, c.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE c.sehir = v.sehir
+yanlis: Bölge şehirden büyüktür: İstanbul ile Bursa aynı bölgede ama aynı şehir değil.
+SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE c.bolge = v.bolge
 ```

@@ -51,7 +51,7 @@ ok: pk rl kesik
 ok: tz rl kesik
 ```
 
-Her adım bir öncekinin üstüne kurulur. Bir yerde takılırsan o adımın çözümünü çalıştır ve devam et, zincir kopmasın. Adları soruda yazdığı gibi kullan, kontrol onları arıyor.
+Her adım bir öncekinin üstüne kurulur, o yüzden her sorunun sonunda **Gereken** satırı var. Bir adımı atlamak istersen önce onun çözümünü çalıştır, yoksa sonraki adım `ORA-00942` (tablo yok) verir. Çözümü her sorunun altındaki düğme açıyor. Adları soruda yazdığı gibi kullan, kontrol onları arıyor.
 
 ## Kurallar tabloya
 
@@ -64,7 +64,8 @@ Her adım bir öncekinin üstüne kurulur. Bir yerde takılırsan o adımın ç�
 - `gun_alt` en az 1, `gun_ust` ondan küçük olamaz.
 
 Sonra e-postadaki kuralları gir: STANDART ve HIZLI için üçer satır, AYNI_GUN için bir satır.
-ipucu: `CHECK` koşulu boş değerde itiraz etmez ([[27]]. bölüm). `CHECK (gun_ust >= gun_alt)` yeterli, `gun_ust` boşken satır geçer.
+ipucu: Her cümleyi bir kısıta çevir. "Aynı hizmet için aynı `gun_alt` iki kere olamaz" iki sütunlu bir birincil anahtar. `CHECK` koşulu boş değerde itiraz etmez ([[27]]. bölüm).
+ipucu: `PRIMARY KEY (hizmet, gun_alt)`, `CHECK (hizmet IN (…))`, `CHECK (oran > 0 AND oran <= 100)`, `CHECK (gun_alt >= 1)`, `CHECK (gun_ust >= gun_alt)`. Sonuncusu `gun_ust` boşken satırı geçirir.
 tur: NESNE
 nesne: tazminat_kural
 hazirlik:
@@ -101,15 +102,15 @@ DECLARE
     esit(p_h || ', ' || p_gun || ' gün', say('SELECT SUM(oran) FROM tazminat_kural WHERE hizmet = ''' || p_h || ''' AND ' || p_gun || ' BETWEEN gun_alt AND NVL(gun_ust, 999)'), p_bek);
   END;
 BEGIN
-  sina('STANDART', 1, 10); sina('STANDART', 3, 25); sina('STANDART', 30, 50);
-  sina('HIZLI', 1, 25); sina('HIZLI', 2, 50); sina('HIZLI', 4, 100); sina('AYNI_GUN', 1, 100);
+  sina('STANDART', 1, 10); sina('STANDART', 2, 25); sina('STANDART', 3, 25); sina('STANDART', 4, 50); sina('STANDART', 30, 50);
+  sina('HIZLI', 1, 25); sina('HIZLI', 2, 50); sina('HIZLI', 3, 50); sina('HIZLI', 4, 100); sina('HIZLI', 9, 100); sina('AYNI_GUN', 1, 100);
 END;
 ---
 hata_bekle('Aynı basamak ikinci kez girememeli', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('HIZLI', 2, 5, 60)]', -1);
 ---
 hata_bekle('Olmayan hizmet girememeli', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('GECE', 1, NULL, 50)]', -2290);
 ---
-hata_bekle('Oran 100''den büyük olamaz', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('HIZLI', 9, NULL, 120)]', -2290);
+hata_bekle('Oran 100''den büyük olamaz', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('HIZLI', 9, NULL, 101)]', -2290);
 ---
 hata_bekle('Oran 0 olamaz', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('HIZLI', 9, NULL, 0)]', -2290);
 ---
@@ -118,9 +119,31 @@ hata_bekle('gun_ust, gun_alt''tan küçük olamaz', q'[INSERT INTO tazminat_kura
 hata_bekle('gun_alt 0 olamaz', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('HIZLI', 0, 0, 50)]', -2290);
 ---
 hata_bekle('Oran boş olamaz', q'[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust) VALUES ('HIZLI', 9, NULL)]', -1400);
+---
+hata_bekle('Hizmet boş olamaz', q'[INSERT INTO tazminat_kural (gun_alt, gun_ust, oran) VALUES (9, NULL, 50)]', -1400);
+---
+INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('AYNI_GUN', 20, 20, 1);
+INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES ('AYNI_GUN', 21, NULL, 100);
+esit('Oran 1 ve 100 girilebilmeli', say(q'[SELECT COUNT(*) FROM tazminat_kural WHERE hizmet = 'AYNI_GUN' AND gun_alt >= 20]'), 2);
 yanlis: Kısıtlar yok, her şey girilebiliyor.
 CREATE TABLE tazminat_kural (hizmet VARCHAR2(10), gun_alt NUMBER(3), gun_ust NUMBER(3), oran NUMBER(3));
 INSERT INTO tazminat_kural VALUES ('STANDART', 1, 1, 10), ('STANDART', 2, 3, 25), ('STANDART', 4, NULL, 50), ('HIZLI', 1, 1, 25), ('HIZLI', 2, 3, 50), ('HIZLI', 4, NULL, 100), ('AYNI_GUN', 1, NULL, 100);
+COMMIT;
+yanlis: `BETWEEN 0 AND 100` sıfırı da içeri alır, istenen "0'dan büyük".
+CREATE TABLE tazminat_kural (hizmet VARCHAR2(10) NOT NULL CHECK (hizmet IN ('STANDART', 'HIZLI', 'AYNI_GUN')), gun_alt NUMBER(3) NOT NULL CHECK (gun_alt >= 1), gun_ust NUMBER(3),
+  oran NUMBER(3) NOT NULL CHECK (oran BETWEEN 0 AND 100), PRIMARY KEY (hizmet, gun_alt), CHECK (gun_ust >= gun_alt));
+INSERT INTO tazminat_kural VALUES ('STANDART', 1, 1, 10), ('STANDART', 2, 3, 25), ('STANDART', 4, NULL, 50), ('HIZLI', 1, 1, 25), ('HIZLI', 2, 3, 50), ('HIZLI', 4, NULL, 100), ('AYNI_GUN', 1, NULL, 100);
+COMMIT;
+dogru: Kısıt adları verilmeden, satırlar tek tek
+CREATE TABLE tazminat_kural (hizmet VARCHAR2(10) NOT NULL CHECK (hizmet IN ('STANDART', 'HIZLI', 'AYNI_GUN')), gun_alt NUMBER(3) NOT NULL CHECK (gun_alt > 0), gun_ust NUMBER(3),
+  oran NUMBER(5,2) NOT NULL CHECK (oran > 0 AND oran <= 100), PRIMARY KEY (gun_alt, hizmet), CHECK (gun_ust IS NULL OR gun_ust >= gun_alt));
+INSERT INTO tazminat_kural VALUES ('STANDART', 1, 1, 10);
+INSERT INTO tazminat_kural VALUES ('STANDART', 2, 3, 25);
+INSERT INTO tazminat_kural VALUES ('STANDART', 4, NULL, 50);
+INSERT INTO tazminat_kural VALUES ('HIZLI', 1, 1, 25);
+INSERT INTO tazminat_kural VALUES ('HIZLI', 2, 3, 50);
+INSERT INTO tazminat_kural VALUES ('HIZLI', 4, NULL, 100);
+INSERT INTO tazminat_kural VALUES ('AYNI_GUN', 1, NULL, 100);
 COMMIT;
 ```
 
@@ -136,13 +159,16 @@ Projenin kalbi bu. İş yerindeki iç içe SELECT'lerin çoğu böyle doğar: ö
 - `oran`: kural tablosundan
 - `tutar`: ücretin o yüzdesi, kuruşa yuvarlanmış, en çok 150
 - `sekil`: ücretin tamamı ödenmediyse `BEKLE`, müşteri kurumsalsa `MAHSUP`, bireyselse `GERI_ODE`
+
+Gereken: 62.1'deki `tazminat_kural`.
 ipucu:
 Dört kat düşün:
 
-1. En içte `gonderi` ile `musteri`: `durum = 'TESLIM'` ve `TRUNC(teslim_tarihi) > soz_tarihi`. Gün farkını burada hesapla.
-2. Aynı yerde ödenen toplam: `NVL((SELECT SUM(tutar) FROM odeme ...), 0)`. `odeme`yi `JOIN` ile bağlarsan iki parça ödenen kargo iki satır olur.
-3. Bir dışında kurala bağla: `gun BETWEEN gun_alt AND NVL(gun_ust, gun)`.
-4. En dışta `LEAST(ROUND(...), 150)` ve `CASE`.
+1. En içte `gonderi` ile `musteri`, yalnızca geç teslim edilenler ve gün farkı.
+2. Aynı yerde o kargo için ödenen toplam. `odeme`yi `JOIN` ile bağlarsan iki parça ödenen kargo iki satır olur, bir alt sorgu yaz.
+3. Bir dışında gün sayısını kurala bağla.
+4. En dışta tutar, sınır ve şekil.
+ipucu: `durum = 'TESLIM' AND TRUNC(teslim_tarihi) > soz_tarihi`, `NVL((SELECT SUM(tutar) FROM odeme …), 0)`, `gun BETWEEN gun_alt AND NVL(gun_ust, gun)`, `LEAST(ROUND(…, 2), 150)`
 tur: NESNE
 nesne: geciken_kargo
 hazirlik:
@@ -179,6 +205,8 @@ FROM  (SELECT g.gonderi_id,
 JOIN   tazminat_kural k ON  k.hizmet = x.hizmet
                         AND x.gun BETWEEN k.gun_alt AND NVL(k.gun_ust, x.gun);
 test:
+dogru('Önce 62.1 adımı gerekiyor: tazminat_kural tablosu', say(q'[SELECT COUNT(*) FROM user_tables WHERE table_name = 'TAZMINAT_KURAL']') = 1);
+---
 esit('Geciken kargo', say('SELECT COUNT(*) FROM geciken_kargo'), 17);
 ---
 esit('LK2600418: 2 gün geç, 140 liranın yüzde 25''i', say('SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1001'), 35);
@@ -199,6 +227,13 @@ esit('Kalan 40 lira da gelince tek satır, GERI_ODE', say(q'[SELECT COUNT(*) FRO
 ---
 UPDATE tazminat_kural SET oran = 20 WHERE hizmet = 'STANDART' AND gun_alt = 1;
 esit('Kural değişince tutar da değişmeli', say('SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1002'), 19);
+---
+UPDATE gonderi SET durum = 'IADE' WHERE gonderi_id = 1021;
+esit('İade edilen kargo listede olmamalı', say('SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1021'), 0);
+UPDATE gonderi SET teslim_tarihi = soz_tarihi + 23/24 WHERE gonderi_id = 1036;
+esit('Söz verilen günün akşamı teslim edilen geç sayılmamalı', say('SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1036'), 0);
+UPDATE gonderi SET teslim_tarihi = soz_tarihi + 1 + 22/24 WHERE gonderi_id = 1036;
+esit('Ertesi gün akşamı teslim edilen 1 gün gecikmiştir', say('SELECT gun FROM geciken_kargo WHERE gonderi_id = 1036'), 1);
 yanlis: `odeme` JOIN ile bağlanmış: ödemesi olmayan kargo kayboluyor, iki parça ödenen ikiye katlanıyor.
 CREATE OR REPLACE VIEW geciken_kargo AS
 SELECT g.gonderi_id, g.takip_no, g.gonderen_id AS musteri_id, g.hizmet, g.ucret, TRUNC(g.teslim_tarihi) - g.soz_tarihi AS gun, k.oran,
@@ -214,6 +249,24 @@ CREATE OR REPLACE VIEW geciken_kargo AS
 SELECT x.*, k.oran, LEAST(ROUND(x.ucret * k.oran / 100, 2), 150) AS tutar, 'GERI_ODE' AS sekil
 FROM  (SELECT gonderi_id, takip_no, gonderen_id AS musteri_id, hizmet, ucret, TRUNC(teslim_tarihi) - soz_tarihi AS gun FROM gonderi WHERE durum = 'TESLIM') x
 JOIN   tazminat_kural k ON k.hizmet = x.hizmet AND x.gun BETWEEN k.gun_alt AND k.gun_ust;
+yanlis: Saat farkı da sayılıyor, söz verilen günün akşamı teslim edilen geç görünüyor.
+CREATE OR REPLACE VIEW geciken_kargo AS
+SELECT x.*, k.oran, LEAST(ROUND(x.ucret * k.oran / 100, 2), 150) AS tutar,
+       CASE WHEN (SELECT NVL(SUM(o.tutar), 0) FROM odeme o WHERE o.gonderi_id = x.gonderi_id) < x.ucret THEN 'BEKLE' WHEN m.tip = 'KURUMSAL' THEN 'MAHSUP' ELSE 'GERI_ODE' END AS sekil
+FROM  (SELECT gonderi_id, takip_no, gonderen_id AS musteri_id, hizmet, ucret, CEIL(teslim_tarihi - soz_tarihi) AS gun FROM gonderi WHERE durum = 'TESLIM' AND teslim_tarihi > soz_tarihi) x
+JOIN   musteri m ON m.musteri_id = x.musteri_id
+JOIN   tazminat_kural k ON k.hizmet = x.hizmet AND x.gun BETWEEN k.gun_alt AND NVL(k.gun_ust, x.gun);
+dogru: WITH ile, ödemeyi önce toplayarak
+CREATE OR REPLACE VIEW geciken_kargo AS
+WITH odenen AS (SELECT gonderi_id, SUM(tutar) AS toplam FROM odeme GROUP BY gonderi_id)
+SELECT g.gonderi_id, g.takip_no, g.gonderen_id AS musteri_id, g.hizmet, g.ucret, TRUNC(g.teslim_tarihi) - g.soz_tarihi AS gun, k.oran,
+       LEAST(ROUND(g.ucret * k.oran / 100, 2), 150) AS tutar,
+       CASE WHEN COALESCE(o.toplam, 0) < g.ucret THEN 'BEKLE' WHEN m.tip = 'KURUMSAL' THEN 'MAHSUP' ELSE 'GERI_ODE' END AS sekil
+FROM   gonderi g
+JOIN   musteri m ON m.musteri_id = g.gonderen_id
+LEFT JOIN odenen o ON o.gonderi_id = g.gonderi_id
+JOIN   tazminat_kural k ON k.hizmet = g.hizmet AND TRUNC(g.teslim_tarihi) - g.soz_tarihi >= k.gun_alt AND (k.gun_ust IS NULL OR TRUNC(g.teslim_tarihi) - g.soz_tarihi <= k.gun_ust)
+WHERE  g.durum = 'TESLIM';
 ```
 
 View doğruysa artık bütün karar tek yerde duruyor. Kural değişirse tabloda bir satır değişir, kod değişmez.
@@ -231,7 +284,8 @@ View hep bugünkü durumu gösterir. Müşteriye söz verilen tutar ise değişm
 - `sekil`: `BEKLE`, `MAHSUP` ya da `GERI_ODE`, boş olamaz
 - `durum`: `BEKLIYOR`, `ONAYLANDI` ya da `ODENDI`. Verilmezse `BEKLIYOR` olsun
 - `kayit_tarihi`: verilmezse o an
-ipucu: `NUMBER GENERATED ALWAYS AS IDENTITY`, `DEFAULT 'BEKLIYOR' NOT NULL`, `DEFAULT SYSDATE NOT NULL`. "Bir kargo için tek satır" bir `UNIQUE` kısıtı.
+ipucu: "Verilmezse şu olsun" bir `DEFAULT`, "bir kargo için tek satır" bir `UNIQUE` kısıtı. "Gerçek bir kargo" ise yabancı anahtar.
+ipucu: `NUMBER GENERATED ALWAYS AS IDENTITY`, `DEFAULT 'BEKLIYOR' NOT NULL`, `DEFAULT SYSDATE NOT NULL`, `CHECK (tutar > 0 AND tutar <= 150)`
 tur: NESNE
 nesne: tazminat
 hazirlik:
@@ -262,7 +316,7 @@ hata_bekle('Aynı kargo ikinci kez girememeli', q'[INSERT INTO tazminat (gonderi
 ---
 hata_bekle('Olmayan kargo girememeli', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (99, 1, 10, 10, 'MAHSUP')]', -2291);
 ---
-hata_bekle('151 lira girememeli', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 151, 'MAHSUP')]', -2290);
+hata_bekle('150 lira 1 kuruş girememeli', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 150.01, 'MAHSUP')]', -2290);
 ---
 hata_bekle('0 lira girememeli', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 0, 'MAHSUP')]', -2290);
 ---
@@ -271,10 +325,31 @@ hata_bekle('Bilinmeyen şekil girememeli', q'[INSERT INTO tazminat (gonderi_id, 
 hata_bekle('Bilinmeyen durum girememeli', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 10, 'MAHSUP', 'BELKI')]', -2290);
 ---
 hata_bekle('Tutar boş olamaz', q'[INSERT INTO tazminat (gonderi_id, gun, oran, sekil) VALUES (1006, 1, 10, 'MAHSUP')]', -1400);
+hata_bekle('Kargo boş olamaz', q'[INSERT INTO tazminat (gun, oran, tutar, sekil) VALUES (1, 10, 10, 'MAHSUP')]', -1400);
+hata_bekle('Gün boş olamaz', q'[INSERT INTO tazminat (gonderi_id, oran, tutar, sekil) VALUES (1006, 10, 10, 'MAHSUP')]', -1400);
+hata_bekle('Oran boş olamaz', q'[INSERT INTO tazminat (gonderi_id, gun, tutar, sekil) VALUES (1006, 1, 10, 'MAHSUP')]', -1400);
+hata_bekle('Şekil boş olamaz', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar) VALUES (1006, 1, 10, 10)]', -1400);
+hata_bekle('Durum boş bırakılamaz', q'[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 10, 'MAHSUP', NULL)]', -1400);
+---
+INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 150, 'BEKLE', 'ONAYLANDI');
+INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1007, 1, 10, 0.01, 'GERI_ODE', 'ODENDI');
+esit('150 lira da 1 kuruş da girilebilmeli', say('SELECT SUM(tutar) FROM tazminat WHERE gonderi_id IN (1006, 1007)'), 150.01);
 yanlis: Aynı kargo iki kere girebiliyor.
 CREATE TABLE tazminat (tazminat_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, gonderi_id NUMBER(8) NOT NULL REFERENCES gonderi, gun NUMBER(3) NOT NULL, oran NUMBER(3) NOT NULL,
   tutar NUMBER(8,2) NOT NULL CHECK (tutar > 0 AND tutar <= 150), sekil VARCHAR2(10) NOT NULL CHECK (sekil IN ('BEKLE', 'MAHSUP', 'GERI_ODE')),
   durum VARCHAR2(10) DEFAULT 'BEKLIYOR' NOT NULL CHECK (durum IN ('BEKLIYOR', 'ONAYLANDI', 'ODENDI')), kayit_tarihi DATE DEFAULT SYSDATE NOT NULL);
+yanlis: `tutar < 150` sınırın kendisini dışarıda bırakır, 150 liralık tazminat yazılamaz.
+CREATE TABLE tazminat (tazminat_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, gonderi_id NUMBER(8) NOT NULL UNIQUE REFERENCES gonderi, gun NUMBER(3) NOT NULL, oran NUMBER(3) NOT NULL,
+  tutar NUMBER(8,2) NOT NULL CHECK (tutar > 0 AND tutar < 150), sekil VARCHAR2(10) NOT NULL CHECK (sekil IN ('BEKLE', 'MAHSUP', 'GERI_ODE')),
+  durum VARCHAR2(10) DEFAULT 'BEKLIYOR' NOT NULL CHECK (durum IN ('BEKLIYOR', 'ONAYLANDI', 'ODENDI')), kayit_tarihi DATE DEFAULT SYSDATE NOT NULL);
+yanlis: `gun`, `oran` ve `sekil` boş kalabiliyor. `CHECK (sekil IN (…))` boş değere itiraz etmez.
+CREATE TABLE tazminat (tazminat_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, gonderi_id NUMBER(8) NOT NULL UNIQUE REFERENCES gonderi, gun NUMBER(3), oran NUMBER(3),
+  tutar NUMBER(8,2) NOT NULL CHECK (tutar > 0 AND tutar <= 150), sekil VARCHAR2(10) CHECK (sekil IN ('BEKLE', 'MAHSUP', 'GERI_ODE')),
+  durum VARCHAR2(10) DEFAULT 'BEKLIYOR' NOT NULL CHECK (durum IN ('BEKLIYOR', 'ONAYLANDI', 'ODENDI')), kayit_tarihi DATE DEFAULT SYSDATE NOT NULL);
+dogru: Kısıtlar sütunun yanında, BY DEFAULT kimlik
+CREATE TABLE tazminat (tazminat_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, gonderi_id NUMBER(8) NOT NULL UNIQUE REFERENCES gonderi, gun NUMBER(3) NOT NULL, oran NUMBER(5,2) NOT NULL,
+  tutar NUMBER(8,2) NOT NULL CHECK (tutar BETWEEN 0.01 AND 150), sekil VARCHAR2(10) NOT NULL CHECK (sekil IN ('BEKLE', 'MAHSUP', 'GERI_ODE')),
+  durum VARCHAR2(10) DEFAULT 'BEKLIYOR' NOT NULL CHECK (durum IN ('BEKLIYOR', 'ONAYLANDI', 'ODENDI')), kayit_tarihi TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL);
 ```
 
 ## İşi yapan paket
@@ -287,7 +362,10 @@ Uygulama tabloya doğrudan dokunmayacak, bu paketi çağıracak. Dikkat edeceği
 - `olustur(p_adet OUT)`: `geciken_kargo`daki kargolardan `tazminat`ta olmayanları ekler, kaç tane eklediğini `p_adet`e yazar. Eskiden `BEKLE` olanların ödemesi geldiyse `sekil`lerini de günceller (bunlar `p_adet`e sayılmaz).
 - `onayla(p_tazminat_id)`: `BEKLIYOR` olanı `ONAYLANDI` yapar. Kayıt yoksa `-20621`, `BEKLIYOR` değilse ya da şekli `BEKLE` ise `-20620` hatası verir.
 - `bekleyen(p_musteri_id)`: o müşterinin henüz `ODENDI` olmamış tazminatlarının toplamını döndürür, yoksa 0.
-ipucu: `olustur` için döngü gerekmez: `INSERT ... SELECT ... WHERE NOT EXISTS`, ardından `p_adet := SQL%ROWCOUNT`. `onayla`da önce `SELECT ... INTO ... FOR UPDATE`, `NO_DATA_FOUND` gelirse kendi hatanı ver.
+
+Paket `COMMIT` yazmasın, kaydetmek çağıranın işi. Gereken: 62.2'deki `geciken_kargo` ve 62.3'teki `tazminat`.
+ipucu: `olustur` için döngü gerekmez, tek bir `INSERT … SELECT` yeni kargoları ekler, ardından tek bir `UPDATE` bekleyenlere bakar. `onayla`da önce kaydı oku ve kilitle, sonra karar ver.
+ipucu: `WHERE NOT EXISTS (…)`, hemen ardından `p_adet := SQL%ROWCOUNT`. `SELECT … INTO … FOR UPDATE`, `EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20621, …)`. Toplamda `NVL(SUM(…), 0)`.
 tur: NESNE
 nesne: tazminat_pkg
 baslangic:
@@ -370,6 +448,8 @@ CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
 END tazminat_pkg;
 /
 test:
+dogru('Önce 62.2 ve 62.3 adımları gerekiyor: geciken_kargo ve tazminat', say(q'[SELECT COUNT(*) FROM user_objects WHERE object_name IN ('GECIKEN_KARGO', 'TAZMINAT') AND object_type IN ('VIEW', 'TABLE')]') = 2);
+---
 DECLARE
   n NUMBER; v_once NUMBER := say('SELECT COUNT(*) FROM tazminat');
 BEGIN
@@ -393,13 +473,27 @@ BEGIN
 END;
 ---
 DECLARE
-  n NUMBER; v_id NUMBER; v_bekle NUMBER;
+  n NUMBER; v_kalan NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  DELETE FROM tazminat WHERE durum <> 'ODENDI' AND gonderi_id <> 1002;
+  UPDATE tazminat SET sekil = CASE sekil WHEN 'MAHSUP' THEN 'GERI_ODE' ELSE 'MAHSUP' END WHERE gonderi_id = 1002 AND durum <> 'ODENDI';
+  v_kalan := say('SELECT COUNT(*) FROM tazminat');
+  tazminat_pkg.olustur(n);
+  esit('Bir kısmı zaten varken yalnızca eksikler eklenmeli', n, 17 - v_kalan);
+  esit('BEKLE olmayan kaydın şekline dokunulmamalı', say(q'[SELECT COUNT(*) FROM tazminat t JOIN geciken_kargo k ON k.gonderi_id = t.gonderi_id WHERE t.gonderi_id = 1002 AND (t.sekil <> k.sekil OR t.durum = 'ODENDI')]'), 1);
+END;
+---
+DECLARE
+  n NUMBER; v_id NUMBER; v_bekle NUMBER; v_onayli NUMBER;
 BEGIN
   tazminat_pkg.olustur(n);
   UPDATE tazminat SET durum = 'BEKLIYOR' WHERE gonderi_id IN (1001, 1010) AND durum <> 'BEKLIYOR';
   UPDATE tazminat SET sekil = 'BEKLE' WHERE gonderi_id = 1010;
   SELECT MAX(CASE WHEN gonderi_id = 1001 THEN tazminat_id END), MAX(CASE WHEN gonderi_id = 1010 THEN tazminat_id END) INTO v_id, v_bekle FROM tazminat;
+  v_onayli := say(q'[SELECT COUNT(*) FROM tazminat WHERE durum = 'ONAYLANDI']');
   tazminat_pkg.onayla(v_id);
+  esit('Yalnızca bir kayıt onaylanmalı', say(q'[SELECT COUNT(*) FROM tazminat WHERE durum = 'ONAYLANDI']'), v_onayli + 1);
   esit('Onaylanan kayıt', say(q'[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1001 AND durum = 'ONAYLANDI']'), 1);
   hata_bekle('İkinci kez onaylanamaz', 'BEGIN tazminat_pkg.onayla(' || v_id || '); END;', -20620);
   hata_bekle('Ödemesi gelmemiş olan onaylanamaz', 'BEGIN tazminat_pkg.onayla(' || v_bekle || '); END;', -20620);
@@ -437,6 +531,121 @@ CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
   END;
 END tazminat_pkg;
 /
+yanlis: `BEKLE` olanlar hiç güncellenmiyor, ödemesi gelen müşteri sonsuza kadar bekler.
+CREATE OR REPLACE PACKAGE tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER); PROCEDURE onayla (p_tazminat_id IN NUMBER); FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER;
+END tazminat_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER) IS
+  BEGIN
+    INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil)
+    SELECT gonderi_id, gun, oran, tutar, sekil FROM geciken_kargo WHERE gonderi_id NOT IN (SELECT gonderi_id FROM tazminat);
+    p_adet := SQL%ROWCOUNT;
+    NULL;
+  END;
+  PROCEDURE onayla (p_tazminat_id IN NUMBER) IS
+    v_durum tazminat.durum%TYPE; v_sekil tazminat.sekil%TYPE;
+  BEGIN
+    SELECT durum, sekil INTO v_durum, v_sekil FROM tazminat WHERE tazminat_id = p_tazminat_id FOR UPDATE;
+    IF v_durum <> 'BEKLIYOR' OR v_sekil = 'BEKLE' THEN RAISE_APPLICATION_ERROR(-20620, 'Onaylanamaz'); END IF;
+    UPDATE tazminat SET durum = 'ONAYLANDI' WHERE tazminat_id = p_tazminat_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20621, 'Kayıt yok');
+  END;
+  FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN
+    SELECT NVL(SUM(t.tutar), 0) INTO v FROM tazminat t JOIN gonderi g ON g.gonderi_id = t.gonderi_id WHERE g.gonderen_id = p_musteri_id AND t.durum <> 'ODENDI';
+    RETURN v;
+  END;
+END tazminat_pkg;
+/
+yanlis: `onayla` tek kaydı değil, müşterinin gördüğü her bekleyeni onaylıyor.
+CREATE OR REPLACE PACKAGE tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER); PROCEDURE onayla (p_tazminat_id IN NUMBER); FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER;
+END tazminat_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER) IS
+  BEGIN
+    INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil)
+    SELECT gonderi_id, gun, oran, tutar, sekil FROM geciken_kargo WHERE gonderi_id NOT IN (SELECT gonderi_id FROM tazminat);
+    p_adet := SQL%ROWCOUNT;
+    MERGE INTO tazminat t USING geciken_kargo k ON (t.gonderi_id = k.gonderi_id)
+    WHEN MATCHED THEN UPDATE SET t.sekil = k.sekil WHERE t.sekil = 'BEKLE' AND k.sekil <> 'BEKLE';
+  END;
+  PROCEDURE onayla (p_tazminat_id IN NUMBER) IS
+    v_durum tazminat.durum%TYPE; v_sekil tazminat.sekil%TYPE;
+  BEGIN
+    SELECT durum, sekil INTO v_durum, v_sekil FROM tazminat WHERE tazminat_id = p_tazminat_id FOR UPDATE;
+    IF v_durum <> 'BEKLIYOR' OR v_sekil = 'BEKLE' THEN RAISE_APPLICATION_ERROR(-20620, 'Onaylanamaz'); END IF;
+    UPDATE tazminat SET durum = 'ONAYLANDI' WHERE durum = 'BEKLIYOR';
+  EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20621, 'Kayıt yok');
+  END;
+  FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN
+    SELECT NVL(SUM(t.tutar), 0) INTO v FROM tazminat t JOIN gonderi g ON g.gonderi_id = t.gonderi_id WHERE g.gonderen_id = p_musteri_id AND t.durum <> 'ODENDI';
+    RETURN v;
+  END;
+END tazminat_pkg;
+/
+yanlis: Tazminatı olmayan müşteride 0 yerine boş değer dönüyor.
+CREATE OR REPLACE PACKAGE tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER); PROCEDURE onayla (p_tazminat_id IN NUMBER); FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER;
+END tazminat_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER) IS
+  BEGIN
+    INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil)
+    SELECT gonderi_id, gun, oran, tutar, sekil FROM geciken_kargo WHERE gonderi_id NOT IN (SELECT gonderi_id FROM tazminat);
+    p_adet := SQL%ROWCOUNT;
+    MERGE INTO tazminat t USING geciken_kargo k ON (t.gonderi_id = k.gonderi_id)
+    WHEN MATCHED THEN UPDATE SET t.sekil = k.sekil WHERE t.sekil = 'BEKLE' AND k.sekil <> 'BEKLE';
+  END;
+  PROCEDURE onayla (p_tazminat_id IN NUMBER) IS
+    v_durum tazminat.durum%TYPE; v_sekil tazminat.sekil%TYPE;
+  BEGIN
+    SELECT durum, sekil INTO v_durum, v_sekil FROM tazminat WHERE tazminat_id = p_tazminat_id FOR UPDATE;
+    IF v_durum <> 'BEKLIYOR' OR v_sekil = 'BEKLE' THEN RAISE_APPLICATION_ERROR(-20620, 'Onaylanamaz'); END IF;
+    UPDATE tazminat SET durum = 'ONAYLANDI' WHERE tazminat_id = p_tazminat_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20621, 'Kayıt yok');
+  END;
+  FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN
+    SELECT SUM(t.tutar) INTO v FROM tazminat t JOIN gonderi g ON g.gonderi_id = t.gonderi_id WHERE g.gonderen_id = p_musteri_id AND t.durum <> 'ODENDI';
+    RETURN v;
+  END;
+END tazminat_pkg;
+/
+dogru: MERGE ile güncelleyerek
+CREATE OR REPLACE PACKAGE tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER); PROCEDURE onayla (p_tazminat_id IN NUMBER); FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER;
+END tazminat_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY tazminat_pkg AS
+  PROCEDURE olustur (p_adet OUT NUMBER) IS
+  BEGIN
+    INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil)
+    SELECT gonderi_id, gun, oran, tutar, sekil FROM geciken_kargo WHERE gonderi_id NOT IN (SELECT gonderi_id FROM tazminat);
+    p_adet := SQL%ROWCOUNT;
+    MERGE INTO tazminat t USING geciken_kargo k ON (t.gonderi_id = k.gonderi_id)
+    WHEN MATCHED THEN UPDATE SET t.sekil = k.sekil WHERE t.sekil = 'BEKLE' AND k.sekil <> 'BEKLE';
+  END;
+  PROCEDURE onayla (p_tazminat_id IN NUMBER) IS
+    v_durum tazminat.durum%TYPE; v_sekil tazminat.sekil%TYPE;
+  BEGIN
+    SELECT durum, sekil INTO v_durum, v_sekil FROM tazminat WHERE tazminat_id = p_tazminat_id FOR UPDATE;
+    IF v_durum <> 'BEKLIYOR' OR v_sekil = 'BEKLE' THEN RAISE_APPLICATION_ERROR(-20620, 'Onaylanamaz'); END IF;
+    UPDATE tazminat SET durum = 'ONAYLANDI' WHERE tazminat_id = p_tazminat_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20621, 'Kayıt yok');
+  END;
+  FUNCTION bekleyen (p_musteri_id IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN
+    SELECT NVL(SUM(t.tutar), 0) INTO v FROM tazminat t JOIN gonderi g ON g.gonderi_id = t.gonderi_id WHERE g.gonderen_id = p_musteri_id AND t.durum <> 'ODENDI';
+    RETURN v;
+  END;
+END tazminat_pkg;
+/
 ```
 
 ## Bekçi
@@ -448,7 +657,10 @@ Paket düzgün davranıyor ama tabloya bir gün başka biri DBeaver'dan dokunaca
 
 - Satırın eski durumu `ODENDI` ise `-20622` hatası versin, değişiklik olmasın.
 - `durum` değiştiyse `tazminat_iz` tablosuna `tazminat_id`, `eski`, `yeni` yazsın. `kim` ve `zaman` kendiliğinden doluyor.
-ipucu: Tek trigger yeter: `BEFORE UPDATE OR DELETE ... FOR EACH ROW`. İçeride `UPDATING` ile güncelleme mi silme mi ayır ([[38]]. bölüm).
+
+Gereken: 62.3'teki `tazminat` ve 62.4'teki `tazminat_pkg`.
+ipucu: Tek trigger iki işi de görür. Önce eski duruma bak, ödenmişse hata ver. Sonra durum değiştiyse izi yaz. Güncelleme mi silme mi olduğunu içeride ayırabilirsin ([[38]]. bölüm).
+ipucu: `BEFORE UPDATE OR DELETE ON tazminat FOR EACH ROW`, `:OLD.durum = 'ODENDI'`, `IF UPDATING AND :OLD.durum <> :NEW.durum THEN …`
 tur: NESNE
 nesne: trg_tazminat
 hazirlik:
@@ -477,6 +689,8 @@ BEGIN
 END;
 /
 test:
+dogru('Önce 62.3 ve 62.4 adımları gerekiyor: tazminat ve tazminat_pkg', say(q'[SELECT COUNT(*) FROM user_objects WHERE object_name IN ('TAZMINAT', 'TAZMINAT_PKG') AND object_type IN ('TABLE', 'PACKAGE')]') = 2);
+---
 DECLARE
   n NUMBER;
 BEGIN
@@ -512,13 +726,38 @@ BEGIN
   END IF;
 END;
 /
+yanlis: Durum değişmese de iz yazılıyor.
+CREATE OR REPLACE TRIGGER trg_tazminat
+BEFORE UPDATE OR DELETE ON tazminat
+FOR EACH ROW
+BEGIN
+  IF :OLD.durum = 'ODENDI' THEN RAISE_APPLICATION_ERROR(-20622, 'Değiştirilemez'); END IF;
+  IF UPDATING THEN
+    INSERT INTO tazminat_iz (tazminat_id, eski, yeni) VALUES (:OLD.tazminat_id, :OLD.durum, :NEW.durum);
+  END IF;
+END;
+/
+dogru: AFTER trigger, hata yine değişikliği geri alır
+CREATE OR REPLACE TRIGGER trg_tazminat
+AFTER DELETE OR UPDATE ON tazminat
+FOR EACH ROW
+BEGIN
+  IF :OLD.durum = 'ODENDI' THEN RAISE_APPLICATION_ERROR(-20622, 'Değiştirilemez'); END IF;
+  IF UPDATING('DURUM') AND :NEW.durum <> :OLD.durum THEN
+    INSERT INTO tazminat_iz (tazminat_id, eski, yeni) VALUES (:NEW.tazminat_id, :OLD.durum, :NEW.durum);
+  END IF;
+END;
+/
 ```
 
 ## Müdürlerin tablosu
 
 ```alistirma 62.6 Şube raporu
 Teslim edilen kargolar (`durum = 'TESLIM'`) için çıkış şubesine göre bir rapor: `sube`, `teslim` (kaç kargo), `geciken` (kaçı geç), `yuzde` (gecikme yüzdesi, bir ondalık), `tazminat` (toplam tutar). Hiç gecikmesi olmayan şubede 0 yazsın. Tazminatı çok olan üstte, eşitse ada göre. En altta `TOPLAM` satırı olsun.
-ipucu: `gonderi`den başla, `geciken_kargo`yu `LEFT JOIN` ile bağla. Alt toplam için `GROUP BY ROLLUP (s.ad)`, toplam satırını `GROUPING(s.ad)` ile tanı ([[19]]. bölüm).
+
+Gereken: 62.2'deki `geciken_kargo`.
+ipucu: Bütün teslimleri sayacağın için `gonderi`den başla, `geciken_kargo`yu gecikmesi olmayanı kaybetmeyecek biçimde bağla. Alt toplam satırını `GROUP BY` kendisi üretebilir ([[19]]. bölüm).
+ipucu: `LEFT JOIN geciken_kargo`, `GROUP BY ROLLUP (s.ad)`, toplam satırını `GROUPING(s.ad)` ile tanı, `NVL(SUM(k.tutar), 0)`
 sirali: evet
 cozum:
 SELECT CASE WHEN GROUPING(s.ad) = 1 THEN 'TOPLAM' ELSE s.ad END AS sube,
@@ -532,6 +771,10 @@ LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 WHERE  g.durum = 'TESLIM'
 GROUP BY ROLLUP (s.ad)
 ORDER BY GROUPING(s.ad), tazminat DESC, sube;
+ek:
+gonderi cikis_sube_id=10 durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-24 11:00:00' soz_tarihi=DATE '2026-03-24' kabul_tarihi=TIMESTAMP '2026-03-21 10:00:00'
+gonderi cikis_sube_id=91 durum='TESLIM' teslim_tarihi=TIMESTAMP '2026-03-28 11:00:00' soz_tarihi=DATE '2026-03-27' ucret=333.33
+gonderi cikis_sube_id=92 durum='IADE' teslim_tarihi=TIMESTAMP '2026-03-28 11:00:00' soz_tarihi=DATE '2026-03-27'
 yanlis: `LEFT JOIN` yerine `JOIN` kullanılmış: yalnızca geciken kargolar sayılıyor, yüzde hep 100.
 SELECT CASE WHEN GROUPING(s.ad) = 1 THEN 'TOPLAM' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
@@ -547,13 +790,29 @@ SELECT CASE WHEN GROUPING(s.ad) = 1 THEN 'TOPLAM' ELSE s.ad END AS sube, COUNT(*
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
 FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 WHERE g.durum = 'TESLIM' GROUP BY ROLLUP (s.ad) ORDER BY tazminat DESC, sube
+yanlis: Gecikmesi olmayan şubede tazminat 0 değil, boş görünüyor.
+SELECT CASE WHEN GROUPING(s.ad) = 1 THEN 'TOPLAM' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, SUM(k.tutar) AS tazminat
+FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+WHERE g.durum = 'TESLIM' GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC NULLS LAST, sube
+dogru: UNION ALL ile
+SELECT sube, teslim, geciken, yuzde, tazminat FROM (
+  SELECT 0 AS sira, s.ad AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken, ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
+  FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id WHERE g.durum = 'TESLIM' GROUP BY s.ad
+  UNION ALL
+  SELECT 1, 'TOPLAM', COUNT(*), COUNT(k.gonderi_id), ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1), NVL(SUM(k.tutar), 0)
+  FROM gonderi g LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id WHERE g.durum = 'TESLIM')
+ORDER BY sira, tazminat DESC, sube
 ```
 
 ## Kendi kendine çalışsın
 
 ```alistirma 62.7 Gece işi
-`TAZMINAT_GECE` adında bir scheduler işi kur. Her gece **02:30**'da `tazminat_pkg.olustur`u çağırsın ve kaydetsin, açık olsun. Paket `COMMIT` yazmadığı için bu görev artık işin.
-ipucu: `job_type => 'PLSQL_BLOCK'` ile `job_action` bir blok olur: değişkeni tanımla, paketi çağır, `COMMIT` yaz. Takvim: `FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0`.
+`TAZMINAT_GECE` adında bir scheduler işi kur. Türkiye saatiyle her gece **02:30**'da `tazminat_pkg.olustur`u çağırsın ve kaydetsin, açık olsun. Paket `COMMIT` yazmadığı için kaydetmeyi işin bloğuna yaz.
+
+Gereken: 62.4'teki `tazminat_pkg`.
+ipucu: `olustur`un `OUT` parametresi var, işi adıyla çağıramazsın. İşin gövdesi küçük bir blok olsun: değişkeni tanımla, paketi çağır, kaydet. Saat dilimini takvime değil başlangıç zamanına yazarsın.
+ipucu: `job_type => 'PLSQL_BLOCK'`, `repeat_interval => 'FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0'`, `start_date => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul'`
 tur: VERI
 hazirlik:
 BEGIN
@@ -568,6 +827,7 @@ BEGIN
     job_name        => 'TAZMINAT_GECE',
     job_type        => 'PLSQL_BLOCK',
     job_action      => 'DECLARE v_adet NUMBER; BEGIN tazminat_pkg.olustur(v_adet); COMMIT; END;',
+    start_date      => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul',
     repeat_interval => 'FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0',
     enabled         => TRUE,
     comments        => 'Geciken kargolara tazminat kaydı açar'
@@ -588,13 +848,38 @@ BEGIN
   esit('26 Mart öğleden sonraki ilk çalışma', TO_CHAR(v_ilk, 'YYYY-MM-DD HH24:MI'), '2026-03-27 02:30');
   esit('Ondan sonraki', TO_CHAR(v_iki, 'YYYY-MM-DD HH24:MI'), '2026-03-28 02:30');
 END;
+---
+DECLARE
+  v_saat VARCHAR2(10);
+BEGIN
+  SELECT MAX(TO_CHAR(next_run_date AT TIME ZONE 'Europe/Istanbul', 'HH24:MI')) INTO v_saat
+  FROM   user_scheduler_jobs WHERE job_name = 'TAZMINAT_GECE';
+  esit('Türkiye saatiyle kaçta çalışacak (start_date''in saat dilimine bak)', v_saat, '02:30');
+END;
+yanlis: Saat dilimi UTC, iş Türkiye'de 05:30'da çalışır.
+BEGIN
+  DBMS_SCHEDULER.CREATE_JOB(job_name => 'TAZMINAT_GECE', job_type => 'PLSQL_BLOCK',
+    job_action => 'DECLARE v_adet NUMBER; BEGIN tazminat_pkg.olustur(v_adet); COMMIT; END;',
+    start_date => SYSTIMESTAMP AT TIME ZONE 'UTC', repeat_interval => 'FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0', enabled => TRUE);
+END;
+/
+yanlis: `COMMIT` yazılmamış. Zamanlayıcı başarıyla biten işi kendisi de kaydeder, ama aynı bloğu elle çalıştıran biri kaydı kaybeder. Açıkça yaz.
+BEGIN
+  DBMS_SCHEDULER.CREATE_JOB(job_name => 'TAZMINAT_GECE', job_type => 'PLSQL_BLOCK',
+    job_action => 'DECLARE v_adet NUMBER; BEGIN tazminat_pkg.olustur(v_adet); END;',
+    start_date => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul', repeat_interval => 'FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0', enabled => TRUE);
+END;
+/
 ```
 
 ## Kapıları kapat
 
 ```alistirma 62.8 Muhasebenin rolü
 `tazminat_muhasebe` rolünü aç. Muhasebe tazminatları ve geciken kargoları **okuyabilsin** (kilitlemeden) ve paketi **çalıştırabilsin**. Tabloya doğrudan yazamasın: bütün değişiklik paketten geçsin.
-ipucu: `GRANT READ ON ...` ve `GRANT EXECUTE ON ...` ([[51]]. bölüm). Paket senin yetkinle çalıştığı için rolün tabloya yazma yetkisine ihtiyacı yok.
+
+Gereken: 62.2, 62.3 ve 62.4'te kurduğun `geciken_kargo`, `tazminat` ve `tazminat_pkg`.
+ipucu: Üç yetki yeter: iki okuma, bir çalıştırma. `SELECT` yetkisi satırı `FOR UPDATE` ile kilitlemeye de izin verir, buna izin vermeyen bir okuma yetkisi var ([[51]]. bölüm).
+ipucu: `GRANT READ ON …` ve `GRANT EXECUTE ON …`. Paket senin yetkinle çalıştığı için rolün tabloya yazma yetkisine ihtiyacı yok.
 tur: NESNE
 nesne: tazminat_pkg
 hazirlik:
@@ -618,6 +903,11 @@ yanlis: Tabloya doğrudan yazma yetkisi de verilmiş, paketin kontrolü atlanabi
 CREATE ROLE tazminat_muhasebe;
 GRANT SELECT, UPDATE ON tazminat TO tazminat_muhasebe;
 GRANT READ ON geciken_kargo TO tazminat_muhasebe;
+GRANT EXECUTE ON tazminat_pkg TO tazminat_muhasebe;
+yanlis: `SELECT` verilmiş. Muhasebe satırları kilitleyebilir, gece işi onları bekler.
+CREATE ROLE tazminat_muhasebe;
+GRANT SELECT ON tazminat TO tazminat_muhasebe;
+GRANT SELECT ON geciken_kargo TO tazminat_muhasebe;
 GRANT EXECUTE ON tazminat_pkg TO tazminat_muhasebe;
 ```
 
@@ -656,7 +946,7 @@ SELECT m.ad                AS musteri,
 FROM   tazminat t
 JOIN   gonderi  g ON g.gonderi_id = t.gonderi_id
 JOIN   musteri  m ON m.musteri_id = g.gonderen_id
-GROUP BY m.ad
+GROUP BY m.musteri_id, m.ad
 ORDER BY tutar DESC, musteri;
 ```
 

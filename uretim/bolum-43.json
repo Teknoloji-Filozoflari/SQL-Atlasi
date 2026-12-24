@@ -8,7 +8,7 @@
 ]
 },
 "11": {
-"ozut": "448b27f4ca72",
+"ozut": "2779262f7b88",
 "sonuc": [
 {
 "tamam": true
@@ -16,6 +16,31 @@
 ]
 },
 "13": {
+"ozut": "8fd9245e2f57",
+"sonuc": [
+{
+"kolon": [
+"JOB_NAME",
+"SIRADA",
+"TURKIYE_SAATI"
+],
+"satir": [
+[
+"GECE_OZETI",
+"02:30 EUROPE/ISTANBUL",
+"02:30"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"15": {
 "ozut": "5823d714b3c4",
 "sonuc": [
 {
@@ -28,7 +53,7 @@
 }
 ]
 },
-"15": {
+"17": {
 "ozut": "091367de7a4e",
 "sonuc": [
 {
@@ -36,7 +61,7 @@
 }
 ]
 },
-"16": {
+"18": {
 "ozut": "ce3f24c93d09",
 "sonuc": [
 {
@@ -81,14 +106,6 @@
 }
 ]
 },
-"18": {
-"ozut": "e31f5b4eaf1c",
-"sonuc": [
-{
-"tamam": true
-}
-]
-},
 "2": {
 "ozut": "49485a432df3",
 "sonuc": [
@@ -121,20 +138,28 @@
 ]
 },
 "20": {
+"ozut": "e31f5b4eaf1c",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"22": {
 "calismadi": true,
 "ozut": "856c9d959523"
 },
-"21": {
+"23": {
 "calismadi": true,
 "ozut": "d52a369d864a"
 },
-"24": {
-"mesaj": "4 testin hepsi geçti.",
-"ozut": "83ca309771b4"
+"26": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "8386f3b3fada"
 },
-"25": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "66a099333f58"
+"27": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "863852fcc281"
 },
 "4": {
 "ozut": "344b465f9bd8",

@@ -18,7 +18,7 @@ DBeaver'da tabloya sağ tıklayıp **Import Data** dersen bir sihirbaz açılır
 
 ## Sunucudaki klasör: directory
 
-[[43]]. bölümde söylemiştik: Oracle, dosyayı **sunucunun** diskinde arar. Hangi klasöre dokunabileceğini de `DIRECTORY` nesnesi belirler. Klasörü Docker kutusunun içinde açıyoruz, bu yüzden önce kutunun komut satırı gerekiyor: `docker exec -it sql-atlasi bash`.
+[[43]]. bölümde söylemiştik: Oracle, dosyayı **sunucunun** diskinde arar. Hangi klasöre dokunabileceğini de `DIRECTORY` nesnesi belirler. Klasörü Docker kutusunun içinde açıyoruz, bu yüzden önce kutunun komut satırı gerekiyor: `docker exec -it sql-atlasi bash`. Docker kullanmıyorsan karşılığı [[0]]. bölümde.
 
 ```komut
 mkdir -p /opt/oracle/oradata/takas
@@ -413,8 +413,8 @@ Bu alıştırmalar `TAKAS` klasörünü kullanır. Bölümün başındaki iki ad
 ```alistirma 54.1 Banka dosyasındaki temiz satırlar
 soru:
 Bankadan gelen `odev_54_banka.csv` dosyasını `odev_54_banka` external table'ı okuyor: `dekont`, `tutar`, `tarih`, hepsi metin. Tutarlar `1.250,50`, tarihler `26/03/2026` biçiminde. Yalnızca hem tutarı hem tarihi geçerli olan satırları getir: `dekont`, sayı olarak `tutar`, tarih olarak `tarih`.
-ipucu:
-`VALIDATE_CONVERSION(tutar AS NUMBER, 'biçim', 'nls')` bire eşitse çevrilebilir. Boş değer de çevrilebilir sayılır, oysa bize dolu değer lazım.
+ipucu: Çevirmeden önce çevrilebilir mi diye sor. Boş değer de çevrilebilir sayılır, onu ayrıca ele.
+ipucu: `VALIDATE_CONVERSION(tutar AS NUMBER, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') = 1`, tarih için `VALIDATE_CONVERSION(tarih AS DATE, 'FXDD/MM/YYYY') = 1`
 hazirlik:
 DROP TABLE IF EXISTS odev_54_banka PURGE;
 DECLARE
@@ -429,6 +429,7 @@ BEGIN
   UTL_FILE.PUT_LINE(f, 'B-05;;26/03/2026');
   UTL_FILE.PUT_LINE(f, 'B-06;1.480,75;26/03/2026');
   UTL_FILE.PUT_LINE(f, 'B-07;210;31/04/2026');
+  UTL_FILE.PUT_LINE(f, 'B-08;400,00;');
   UTL_FILE.FCLOSE(f);
 END;
 /
@@ -462,13 +463,26 @@ SELECT dekont, TO_NUMBER(REPLACE(tutar, ',', '') DEFAULT NULL ON CONVERSION ERRO
 FROM odev_54_banka
 WHERE tutar IS NOT NULL AND VALIDATE_CONVERSION(REPLACE(tutar, ',', '') AS NUMBER, '999999999D99', q'[NLS_NUMERIC_CHARACTERS='.,']') = 1
 AND VALIDATE_CONVERSION(tarih AS DATE, 'FXDD/MM/YYYY') = 1;
+yanlis: Boş tarihi temiz saymak
+SELECT dekont, TO_NUMBER(tutar, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') AS tutar, TO_DATE(tarih, 'DD/MM/YYYY') AS tarih
+FROM odev_54_banka
+WHERE tutar IS NOT NULL
+AND VALIDATE_CONVERSION(tutar AS NUMBER, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') = 1
+AND VALIDATE_CONVERSION(tarih AS DATE, 'FXDD/MM/YYYY') = 1;
+dogru: Önce çevirip sonra elemek
+SELECT dekont, tutar, tarih FROM (
+  SELECT dekont,
+         TO_NUMBER(tutar DEFAULT NULL ON CONVERSION ERROR, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') AS tutar,
+         TO_DATE(tarih DEFAULT NULL ON CONVERSION ERROR, 'FXDD/MM/YYYY') AS tarih
+  FROM   odev_54_banka)
+WHERE tutar IS NOT NULL AND tarih IS NOT NULL;
 ```
 
 ```alistirma 54.2 Dosyanın tarifini sen yaz
 soru:
 Klasörde `odev_54_kur.txt` var. İlk satırı başlık, ayırıcı `|`, harfler UTF-8, satır sonu `NEWLINE`. Örnek satır: `USD|Amerikan Doları|41,20`. Onu okuyan `odev_54_kur` external table'ını oluştur: `kod VARCHAR2(3)`, `ad VARCHAR2(40)`, `deger VARCHAR2(20)`.
-ipucu:
-`flamingo_dosya` tarifini kopyala: `CHARACTERSET AL32UTF8`, `SKIP 1`, `FIELDS TERMINATED BY '|'`.
+ipucu: `flamingo_dosya` tarifini kopyala. Değişecek yerler: sütunlar, harf kümesi, başlık satırı, ayırıcı ve dosya adı.
+ipucu: `CHARACTERSET AL32UTF8`, `SKIP 1`, `FIELDS TERMINATED BY '|'`, `LOCATION ('odev_54_kur.txt')`
 tur: NESNE
 nesne: ODEV_54_KUR
 hazirlik:
@@ -515,15 +529,17 @@ ORGANIZATION EXTERNAL (TYPE ORACLE_LOADER DEFAULT DIRECTORY takas
   LOCATION ('odev_54_kur.txt')) REJECT LIMIT 0;
 test:
 esit('External table mı', say(q'[SELECT COUNT(*) FROM user_external_tables WHERE table_name = 'ODEV_54_KUR']'), 1);
+esit('Doğru tarif edilen sütun', say(q'[SELECT COUNT(*) FROM user_tab_columns WHERE table_name = 'ODEV_54_KUR' AND data_type = 'VARCHAR2' AND (column_name, data_length) IN (('KOD', 3), ('AD', 40), ('DEGER', 20))]'), 3);
 esit('Satır sayısı', say('SELECT COUNT(*) FROM odev_54_kur'), 3);
+esit('Kuru doğru okunan satır', say(q'[SELECT COUNT(*) FROM odev_54_kur WHERE (kod, deger) IN (('USD', '41,20'), ('EUR', '47,85'), ('GBP', '55,10'))]'), 3);
 esit('Türkçe harfler yerinde', say(q'[SELECT COUNT(*) FROM odev_54_kur WHERE ad IN ('Amerikan Doları', 'İngiliz Sterlini')]'), 2);
 ```
 
 ```alistirma 54.3 Tekrar gelen dosya
 soru:
 Bayi listesi her gece baştan sona yeniden geliyor. `odev_54_gelen` bu geceki dosya (metin olarak alınmış), `odev_54_bayi` ise gerçek tablo. Gelen satırları `kod`'a göre işle: varsa `unvan` ve `limit_tl` güncellensin, yoksa eklensin. `limit_tl` sayıya çevrilemiyorsa o satıra hiç dokunma. Gelen dosyada olmayan bayiler kalsın. İşin bitince `COMMIT` et.
-ipucu:
-[[25]]. bölümdeki `MERGE`. Bozuk satırı `USING` içindeki sorguda ele.
+ipucu: [[25]]. bölümdeki `MERGE`. Bozuk satırı `USING` içindeki sorguda ele.
+ipucu: `USING (SELECT kod, unvan, TO_NUMBER(…) AS limit_tl FROM odev_54_gelen WHERE VALIDATE_CONVERSION(limit_tl AS NUMBER, …) = 1) g ON (b.kod = g.kod)`
 tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS odev_54_gelen PURGE;
@@ -531,7 +547,7 @@ DROP TABLE IF EXISTS odev_54_bayi PURGE;
 CREATE TABLE odev_54_bayi (kod VARCHAR2(5) PRIMARY KEY, unvan VARCHAR2(40), limit_tl NUMBER);
 CREATE TABLE odev_54_gelen (kod VARCHAR2(50), unvan VARCHAR2(100), limit_tl VARCHAR2(50));
 INSERT INTO odev_54_bayi VALUES ('B1', 'Ada Kırtasiye', 5000), ('B2', 'Boran Market', 7500), ('B3', 'Ceviz Kitap', 3000);
-INSERT INTO odev_54_gelen VALUES ('B1', 'Ada Kırtasiye', '6.500'), ('B2', 'Boran Market AŞ', 'sorulacak'), ('B4', 'Defne Büfe', '2.250,50');
+INSERT INTO odev_54_gelen VALUES ('B1', 'Ada Kırtasiye Ltd.', '6.500'), ('B2', 'Boran Market AŞ', 'sorulacak'), ('B4', 'Defne Büfe', '2.250,50');
 COMMIT;
 cozum:
 MERGE INTO odev_54_bayi b
@@ -556,8 +572,17 @@ yanlis: Tabloyu boşaltıp yeniden doldurmak
 DELETE FROM odev_54_bayi;
 INSERT INTO odev_54_bayi SELECT kod, unvan, TO_NUMBER(limit_tl, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') FROM odev_54_gelen WHERE VALIDATE_CONVERSION(limit_tl AS NUMBER, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') = 1;
 COMMIT;
+yanlis: Unvanı güncellemeyi unutmak
+MERGE INTO odev_54_bayi b
+USING (SELECT kod, unvan, TO_NUMBER(limit_tl, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') AS limit_tl FROM odev_54_gelen
+       WHERE VALIDATE_CONVERSION(limit_tl AS NUMBER, '999G999G999D99', q'[NLS_NUMERIC_CHARACTERS=',.']') = 1) g
+ON (b.kod = g.kod)
+WHEN MATCHED THEN UPDATE SET b.limit_tl = g.limit_tl
+WHEN NOT MATCHED THEN INSERT (kod, unvan, limit_tl) VALUES (g.kod, g.unvan, g.limit_tl);
+COMMIT;
 test:
 esit('Bayi sayısı', say('SELECT COUNT(*) FROM odev_54_bayi'), 4);
+esit('B1 yeni unvan', say(q'[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = 'B1' AND unvan = 'Ada Kırtasiye Ltd.']'), 1);
 esit('B1 yeni limit', say(q'[SELECT limit_tl FROM odev_54_bayi WHERE kod = 'B1']'), 6500);
 esit('B2 olduğu gibi', say(q'[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = 'B2' AND unvan = 'Boran Market' AND limit_tl = 7500]'), 1);
 esit('B3 duruyor', say(q'[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = 'B3']'), 1);

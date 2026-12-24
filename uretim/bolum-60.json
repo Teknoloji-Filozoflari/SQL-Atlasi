@@ -719,7 +719,7 @@
 },
 "46": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "51032f0b0a1a",
+"ozut": "ba2d7e5c0b4f",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -758,11 +758,11 @@
 },
 "47": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "ba850bf40652"
+"ozut": "5ac2979b90d4"
 },
 "48": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "9d14ba4c939f",
+"ozut": "3a03259d1c02",
 "sonuc": {
 "kolon": [
 "AD",
@@ -787,7 +787,7 @@
 },
 "49": {
 "mesaj": "7 satırın hepsi tutuyor.",
-"ozut": "0654ccd61795",
+"ozut": "8a3461cd3686",
 "sonuc": {
 "kolon": [
 "SUBE",

@@ -113,12 +113,25 @@ BEGIN
     job_name        => 'GECE_OZETI',
     job_type        => 'STORED_PROCEDURE',
     job_action      => 'OZET_CIKAR',
-    start_date      => SYSTIMESTAMP,
+    start_date      => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul',
     repeat_interval => 'FREQ=DAILY; BYHOUR=2; BYMINUTE=30; BYSECOND=0',
     enabled         => TRUE,
     comments        => 'Her gece 02:30: yoldaki ve dağıtımdaki kargo sayısı'
   );
 END;
+```
+
+> [!dikkat] Hangi ülkenin 02:30'u?
+> `repeat_interval` yalnızca "02:30" der. Hangi saat dilimi olduğunu `start_date`'ten öğrenir, o yüzden oraya bölge adını yaz. Yalnızca `SYSTIMESTAMP` yazarsan sunucunun saati geçerli olur, UTC'de çalışan bir sunucuda iş 05:30'da başlar. Hiç yazmazsan bağlantının saat dilimine bakılır. Orada bölge adı yoksa Oracle'ın varsayılanı olan ABD Pasifik saati (`PST8PDT`) kullanılır ve gece işi öğleden sonra çalışır.
+
+Kurduktan sonra bir kere bak, sıradaki çalışma Türkiye saatiyle kaçta?
+
+```sql
+SELECT job_name,
+       TO_CHAR(next_run_date, 'HH24:MI TZR')                                AS sirada,
+       TO_CHAR(next_run_date AT TIME ZONE 'Europe/Istanbul', 'HH24:MI')     AS turkiye_saati
+FROM   user_scheduler_jobs
+WHERE  job_name = 'GECE_OZETI';
 ```
 
 `repeat_interval` cümle gibi okunur:
@@ -211,6 +224,7 @@ Klasör işi [[54]]. bölümde yeniden karşına çıkacak, orada çalıştırac
 
 ```alistirma 43.1 Rastgele kod
 `rastgele_kod` adında bir fonksiyon yaz: `p_uzunluk` alsın (varsayılan 10), büyük harf ve rakamlardan oluşan o uzunlukta bir metin döndürsün.
+ipucu: Kendin harf seçme. `DBMS_RANDOM` paketinde metin üreten bir fonksiyon var, ilk parametresi hangi karakterlerin kullanılacağını söyler.
 ipucu: `DBMS_RANDOM.STRING('X', n)` büyük harf ve rakam verir.
 tur: NESNE
 nesne: rastgele_kod
@@ -223,7 +237,8 @@ END;
 test:
 esit('Varsayılan uzunluk', LENGTH(rastgele_kod), 10);
 esit('İstenen uzunluk', LENGTH(rastgele_kod(25)), 25);
-dogru('Yalnızca büyük harf ve rakam', REGEXP_LIKE(rastgele_kod(200), '^[A-Z0-9]+$'));
+dogru('Yalnızca büyük harf ve rakam', REGEXP_LIKE(rastgele_kod(200), '^[[:upper:][:digit:]]+$'));
+dogru('200 karakterde hem harf hem rakam görünmeli', REGEXP_LIKE(rastgele_kod(200), '[[:upper:]]') AND REGEXP_LIKE(rastgele_kod(200), '[[:digit:]]'));
 dogru('Her çağrıda başka kod', rastgele_kod(20) <> rastgele_kod(20));
 yanlis: Küçük harf de çıkıyor.
 CREATE OR REPLACE FUNCTION rastgele_kod(p_uzunluk IN PLS_INTEGER DEFAULT 10) RETURN VARCHAR2 IS
@@ -231,10 +246,27 @@ BEGIN
   RETURN DBMS_RANDOM.STRING('A', p_uzunluk);
 END;
 /
+yanlis: Rakam hiç çıkmıyor.
+CREATE OR REPLACE FUNCTION rastgele_kod(p_uzunluk IN PLS_INTEGER DEFAULT 10) RETURN VARCHAR2 IS
+BEGIN
+  RETURN DBMS_RANDOM.STRING('U', p_uzunluk);
+END;
+/
+dogru: Karakterleri kendi listesinden seçiyor
+CREATE OR REPLACE FUNCTION rastgele_kod(p_uzunluk IN PLS_INTEGER DEFAULT 10) RETURN VARCHAR2 IS
+  c_harf CONSTANT VARCHAR2(36) := 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  v      VARCHAR2(4000);
+BEGIN
+  FOR i IN 1..p_uzunluk LOOP
+    v := v || SUBSTR(c_harf, TRUNC(DBMS_RANDOM.VALUE(1, 37)), 1);
+  END LOOP;
+  RETURN v;
+END;
+/
 ```
 
 ```alistirma 43.2 Haftalık iş kur
-`HAFTALIK_TEMIZLIK` adında bir scheduler işi kur. Her **pazar 04:00**'te `temizlik_yap` prosedürünü çalıştırsın ve açık (enabled) olsun.
+`HAFTALIK_TEMIZLIK` adında bir scheduler işi kur. Türkiye saatiyle her **pazar 04:00**'te `temizlik_yap` prosedürünü çalıştırsın ve açık (enabled) olsun.
 tur: VERI
 hazirlik:
 BEGIN
@@ -248,13 +280,15 @@ BEGIN
   NULL;
 END;
 /
-ipucu: `FREQ=WEEKLY; BYDAY=SUN; BYHOUR=4; BYMINUTE=0; BYSECOND=0`
+ipucu: Takvimi `repeat_interval`, hangi ülkenin saati olduğunu `start_date` söyler. İkisini de yaz.
+ipucu: `repeat_interval => 'FREQ=WEEKLY; BYDAY=SUN; BYHOUR=4; BYMINUTE=0; BYSECOND=0'` ve `start_date => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul'`
 cozum:
 BEGIN
   DBMS_SCHEDULER.CREATE_JOB(
     job_name        => 'HAFTALIK_TEMIZLIK',
     job_type        => 'STORED_PROCEDURE',
     job_action      => 'TEMIZLIK_YAP',
+    start_date      => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul',
     repeat_interval => 'FREQ=WEEKLY; BYDAY=SUN; BYHOUR=4; BYMINUTE=0; BYSECOND=0',
     enabled         => TRUE
   );
@@ -272,6 +306,26 @@ BEGIN
   esit('26 Mart 2026 perşembeden sonraki ilk çalışma', TO_CHAR(v_ilk, 'YYYY-MM-DD HH24:MI'), '2026-03-29 04:00');
   esit('Ondan sonraki', TO_CHAR(v_iki, 'YYYY-MM-DD HH24:MI'), '2026-04-05 04:00');
 END;
+---
+DECLARE
+  v_saat VARCHAR2(10);
+BEGIN
+  SELECT MAX(TO_CHAR(next_run_date AT TIME ZONE 'Europe/Istanbul', 'HH24:MI')) INTO v_saat
+  FROM   user_scheduler_jobs WHERE job_name = 'HAFTALIK_TEMIZLIK';
+  esit('Türkiye saatiyle kaçta çalışacak (start_date''in saat dilimine bak)', v_saat, '04:00');
+END;
+yanlis: Takvim doğru ama saat dilimi UTC, iş Türkiye'de 07:00'de çalışır.
+BEGIN
+  DBMS_SCHEDULER.CREATE_JOB(job_name => 'HAFTALIK_TEMIZLIK', job_type => 'STORED_PROCEDURE', job_action => 'TEMIZLIK_YAP',
+    start_date => SYSTIMESTAMP AT TIME ZONE 'UTC', repeat_interval => 'FREQ=WEEKLY; BYDAY=SUN; BYHOUR=4; BYMINUTE=0; BYSECOND=0', enabled => TRUE);
+END;
+/
+yanlis: Gün yazılmamış, iş haftanın kurulduğu gününde çalışıyor.
+BEGIN
+  DBMS_SCHEDULER.CREATE_JOB(job_name => 'HAFTALIK_TEMIZLIK', job_type => 'STORED_PROCEDURE', job_action => 'TEMIZLIK_YAP',
+    start_date => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul', repeat_interval => 'FREQ=WEEKLY; BYHOUR=4; BYMINUTE=0; BYSECOND=0', enabled => TRUE);
+END;
+/
 temizlik:
 BEGIN
   DBMS_SCHEDULER.DROP_JOB('HAFTALIK_TEMIZLIK');

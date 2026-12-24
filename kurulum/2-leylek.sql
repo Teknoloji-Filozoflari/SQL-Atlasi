@@ -11,7 +11,7 @@ BEGIN
     FROM   user_objects
     WHERE  object_name IN ('SIKAYET', 'ODEME', 'HAREKET', 'GONDERI', 'TARIFE',
                            'MUSTERI', 'CALISAN', 'SUBE',
-                           'KONTROL_YANLIS', 'KONTROL_SORU')
+                           'KONTROL_YANLIS', 'KONTROL_SART', 'KONTROL_EK', 'KONTROL_SORU')
     AND    object_type = 'TABLE'
   ) LOOP
     EXECUTE IMMEDIATE 'DROP TABLE ' || n.ad || ' CASCADE CONSTRAINTS PURGE';
@@ -613,8 +613,25 @@ CREATE TABLE kontrol_soru (
   cozum     CLOB,
   nesne     VARCHAR2(128),
   testler   CLOB,
-  sart      VARCHAR2(400 CHAR),
-  sart_msj  VARCHAR2(400 CHAR)
+  ek        VARCHAR2(1)          DEFAULT 'E' NOT NULL
+);
+
+-- Cevabın metninde bulunması ya da bulunmaması gereken yazılışlar (soru "EXISTS ile çöz" diyorsa).
+CREATE TABLE kontrol_sart (
+  soru      VARCHAR2(10)         NOT NULL,
+  sira      NUMBER(2)            NOT NULL,
+  gerekli   VARCHAR2(1)          NOT NULL,
+  desen     VARCHAR2(400 CHAR)   NOT NULL,
+  mesaj     VARCHAR2(400 CHAR)   NOT NULL,
+  CONSTRAINT kontrol_sart_pk PRIMARY KEY (soru, sira)
+);
+
+-- İkinci denemede tablolara geçici olarak eklenen satırlar. soru '*' ise her soruda eklenir.
+CREATE TABLE kontrol_ek (
+  soru      VARCHAR2(10)         NOT NULL,
+  sira      NUMBER(3)            NOT NULL,
+  komut     CLOB                 NOT NULL,
+  CONSTRAINT kontrol_ek_pk PRIMARY KEY (soru, sira)
 );
 
 CREATE TABLE kontrol_yanlis (
@@ -840,17 +857,154 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     s(s.LAST) := kontrol_satir(p_durum, SUBSTR(p_metin, 1, 1300));
   END;
 
+  ------------------------------------------------- yazılış koşulları
+  -- Cevabın metni: görünümse sorgusu, PL/SQL ise kaynak kodu. Yorumlar atılır, "-- JOIN yok" yazan ceza yemesin.
+  FUNCTION cevap_metni(p_nesne VARCHAR2) RETURN VARCHAR2 IS
+    v VARCHAR2(32767);
+  BEGIN
+    SELECT MAX(text_vc) INTO v FROM user_views WHERE view_name = UPPER(p_nesne);
+    IF v IS NULL THEN
+      FOR k IN (SELECT text FROM user_source WHERE name = UPPER(p_nesne) ORDER BY type, line) LOOP
+        v := SUBSTRB(v || k.text, 1, 32767);
+      END LOOP;
+    END IF;
+    RETURN REGEXP_REPLACE(REGEXP_REPLACE(v, '/\*.*?\*/', ' ', 1, 0, 'n'), '--[^' || CHR(10) || ']*', ' ');
+  END;
+
+  FUNCTION yazilis_uygun(p_soru VARCHAR2, p_nesne VARCHAR2, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    v_metin VARCHAR2(32767);
+  BEGIN
+    FOR k IN (SELECT gerekli, desen, mesaj FROM kontrol_sart WHERE soru = p_soru ORDER BY sira) LOOP
+      v_metin := NVL(v_metin, cevap_metni(p_nesne));
+      IF v_metin IS NOT NULL AND REGEXP_LIKE(v_metin, k.desen, 'in') <> (k.gerekli = 'E') THEN
+        ekle(s, 'SONUÇ DOĞRU, AMA', k.mesaj);
+        RETURN FALSE;
+      END IF;
+    END LOOP;
+    RETURN TRUE;
+  END;
+
   -------------------------------------------------------------- SORGU
+  FUNCTION tutuyor(p_sirali VARCHAR2, a metinler, b metinler) RETURN BOOLEAN IS
+  BEGIN
+    RETURN CASE WHEN p_sirali = 'E' THEN ayni_sira(a, b) ELSE ayni_kume(a, b) END;
+  END;
+
+  -- Aynı sonucu veren bilinen bir yanlış varsa açıklaması
+  FUNCTION neden(p_soru VARCHAR2, p_sirali VARCHAR2, p_satir metinler) RETURN VARCHAR2 IS
+    y_sut metinler;
+    y_sat metinler;
+  BEGIN
+    FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = p_soru ORDER BY sira) LOOP
+      BEGIN
+        y_sut.DELETE;  y_sat.DELETE;
+        oku(y.sorgu, y_sut, y_sat);
+        IF tutuyor(p_sirali, p_satir, y_sat) THEN
+          RETURN y.aciklama;
+        END IF;
+      EXCEPTION
+        WHEN OTHERS THEN NULL;   -- örnek yanlış sorgu çalışmadıysa atla
+      END;
+    END LOOP;
+    RETURN NULL;
+  END;
+
+  -- Tutmayan bir sonucu anlatır. p_ek: karşılaştırma eklenen deneme satırlarıyla yapıldı
+  PROCEDURE farki_anlat(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_ek BOOLEAN,
+                        s_sut metinler, s_sat metinler, b_sut metinler, b_sat metinler) IS
+    eksik     metinler;
+    fazla     metinler;
+    v_neden   VARCHAR2(4000);
+    v_sirada  BOOLEAN := q.sirali = 'E' AND ayni_kume(s_sat, b_sat);
+  BEGIN
+    eksik := fark(b_sat, s_sat);
+    fazla := fark(s_sat, b_sat);
+    IF p_ek THEN
+      ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla sonuç tutuyor. Kontrol birkaç deneme satırı ekleyip sorgunu bir kere daha çalıştırdı, '
+              || CASE WHEN v_sirada THEN 'bu sefer sıralama ayrıldı.' ELSE 'bu sefer sonuç ayrıldı.' END || ' Eklenen satırlar geri alındı.');
+    ELSIF v_sirada THEN
+      ekle(s, 'AZ KALDI', 'Satırların hepsi doğru, sıralaması farklı. ORDER BY kısmına bak.');
+    ELSE
+      ekle(s, 'HENÜZ DEĞİL', CASE
+             WHEN s_sat.COUNT <> b_sat.COUNT
+               THEN 'Satır sayısı farklı: sende ' || s_sat.COUNT || ', beklenen ' || b_sat.COUNT || '.'
+             ELSE 'Satır sayısı doğru (' || b_sat.COUNT || '), ama ' || eksik.COUNT || ' satırın içeriği farklı.' END);
+    END IF;
+
+    v_neden := neden(q.soru, CASE WHEN v_sirada THEN 'E' ELSE 'H' END, s_sat);
+    IF v_neden IS NOT NULL THEN
+      ekle(s, 'NEDEN', v_neden);
+    ELSIF fark(b_sut, s_sut).COUNT = 0 AND NOT ayni_sira(b_sut, s_sut) THEN
+      ekle(s, 'NEDEN', 'Sütunların sırası farklı. Beklenen sıra: ' || birlestir(b_sut));
+      RETURN;
+    END IF;
+    IF v_sirada THEN
+      FOR i IN 1 .. b_sat.COUNT LOOP
+        IF p_ek AND s_sat(i) <> b_sat(i) THEN
+          ekle(s, 'BEKLENEN ' || i || '. SATIR', b_sat(i));
+          ekle(s, 'SENDEKİ ' || i || '. SATIR', s_sat(i));
+          EXIT;
+        END IF;
+      END LOOP;
+      RETURN;
+    END IF;
+    IF eksik.COUNT > 0 THEN
+      ekle(s, 'SENDE OLMAYAN SATIR', eksik(1));
+    END IF;
+    IF fazla.COUNT > 0 THEN
+      ekle(s, 'SENDE FAZLA OLAN SATIR', fazla(1));
+    END IF;
+  END;
+
+  PROCEDURE deneme_satirlarini_ekle(p_soru VARCHAR2) IS
+  BEGIN
+    FOR e IN (SELECT komut FROM kontrol_ek WHERE soru IN ('*', p_soru) ORDER BY soru, sira) LOOP
+      EXECUTE IMMEDIATE e.komut;
+    END LOOP;
+  END;
+
+  -- Eldeki veride rastlantıyla tutan cevabı yakalar: tablolara sınırda duran, boş ya da tekrar eden
+  -- satırlar ekler, iki sorguyu yeniden karşılaştırır, sonra eklediği her şeyi geri alır.
+  FUNCTION ek_satirlarda_tutuyor(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+    s_sut metinler;  s_sat metinler;
+    b_sut metinler;  b_sat metinler;
+    v_tuttu BOOLEAN;
+  BEGIN
+    IF q.ek = 'H' THEN
+      RETURN TRUE;
+    END IF;
+    BEGIN
+      deneme_satirlarini_ekle(q.soru);
+      oku(q.cozum, b_sut, b_sat);
+    EXCEPTION
+      WHEN OTHERS THEN      -- tablolar değiştirilmiş ya da kilitli olabilir: ikinci deneme yapılmaz
+        ROLLBACK;
+        RETURN TRUE;
+    END;
+    BEGIN
+      oku('SELECT * FROM cevap', s_sut, s_sat);
+      v_tuttu := tutuyor(q.sirali, s_sat, b_sat);
+      IF NOT v_tuttu THEN
+        farki_anlat(q, s, TRUE, s_sut, s_sat, b_sut, b_sat);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        v_tuttu := FALSE;
+        ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla sonuç tutuyor. Kontrol birkaç deneme satırı ekleyince sorgun hata verdi. Eklenen satırlar geri alındı.');
+        ekle(s, 'ORACLE HATASI', SQLERRM);
+    END;
+    ROLLBACK;
+    RETURN v_tuttu;
+  END;
+
   PROCEDURE sorgu_denetle(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_gecti OUT BOOLEAN) IS
     v_an      DATE;
     v_durum   VARCHAR2(10);
-    v_metin   VARCHAR2(4000);
     v_onceki  VARCHAR2(10);
+    v_neden   VARCHAR2(4000);
     s_sut metinler;  s_sat metinler;
     b_sut metinler;  b_sat metinler;
-    y_sut metinler;  y_sat metinler;
-    eksik metinler;  fazla metinler;
-    v_buldu   BOOLEAN := FALSE;
   BEGIN
     p_gecti := FALSE;
     BEGIN
@@ -879,81 +1033,21 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     END;
     oku(q.cozum, b_sut, b_sat);
 
-    SELECT text_vc INTO v_metin FROM user_views WHERE view_name = 'CEVAP';
-
     IF s_sut.COUNT <> b_sut.COUNT THEN
       ekle(s, 'HENÜZ DEĞİL', 'Sütun sayısı farklı: sende ' || s_sut.COUNT || ', beklenen ' || b_sut.COUNT || '.');
+      v_neden := neden(q.soru, 'H', s_sat);
+      IF v_neden IS NOT NULL THEN
+        ekle(s, 'NEDEN', v_neden);
+      END IF;
       ekle(s, 'BEKLENEN SÜTUNLAR', birlestir(b_sut));
-      kaydet(q.soru, 'H', v_an);
-      RETURN;
-    END IF;
-
-    p_gecti := CASE WHEN q.sirali = 'E' THEN ayni_sira(s_sat, b_sat) ELSE ayni_kume(s_sat, b_sat) END;
-
-    IF p_gecti AND q.sart IS NOT NULL AND NOT REGEXP_LIKE(v_metin, q.sart, 'in') THEN
-      p_gecti := FALSE;
-      ekle(s, 'SONUÇ DOĞRU, AMA', q.sart_msj);
-      kaydet(q.soru, 'H', v_an);
-      RETURN;
-    END IF;
-
-    IF p_gecti THEN
+    ELSIF NOT tutuyor(q.sirali, s_sat, b_sat) THEN
+      farki_anlat(q, s, FALSE, s_sut, s_sat, b_sut, b_sat);
+    ELSIF yazilis_uygun(q.soru, 'CEVAP', s) AND ek_satirlarda_tutuyor(q, s) THEN
+      p_gecti := TRUE;
       ekle(s, 'DOĞRU', CASE WHEN s_sat.COUNT = 1 THEN 'Tek satırlık sonuç tutuyor.'
                             ELSE s_sat.COUNT || ' satırın hepsi tutuyor.' END);
-      kaydet(q.soru, 'E', v_an);
-      RETURN;
     END IF;
-
-    kaydet(q.soru, 'H', v_an);
-
-    IF q.sirali = 'E' AND ayni_kume(s_sat, b_sat) THEN
-      ekle(s, 'AZ KALDI', 'Satırların hepsi doğru, sıralaması farklı. ORDER BY kısmına bak.');
-      FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = q.soru ORDER BY sira) LOOP
-        BEGIN
-          y_sut.DELETE;  y_sat.DELETE;
-          oku(y.sorgu, y_sut, y_sat);
-          IF ayni_sira(s_sat, y_sat) THEN
-            ekle(s, 'NEDEN', y.aciklama);
-            EXIT;
-          END IF;
-        EXCEPTION
-          WHEN OTHERS THEN NULL;
-        END;
-      END LOOP;
-      RETURN;
-    END IF;
-
-    eksik := fark(b_sat, s_sat);
-    fazla := fark(s_sat, b_sat);
-    ekle(s, 'HENÜZ DEĞİL', CASE
-           WHEN s_sat.COUNT <> b_sat.COUNT
-             THEN 'Satır sayısı farklı: sende ' || s_sat.COUNT || ', beklenen ' || b_sat.COUNT || '.'
-           ELSE 'Satır sayısı doğru (' || b_sat.COUNT || '), ama ' || eksik.COUNT || ' satırın içeriği farklı.' END);
-
-    FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = q.soru ORDER BY sira) LOOP
-      BEGIN
-        y_sut.DELETE;  y_sat.DELETE;
-        oku(y.sorgu, y_sut, y_sat);
-        IF ayni_kume(s_sat, y_sat) THEN
-          ekle(s, 'NEDEN', y.aciklama);
-          v_buldu := TRUE;
-          EXIT;
-        END IF;
-      EXCEPTION
-        WHEN OTHERS THEN NULL;   -- örnek yanlış sorgu çalışmadıysa atla
-      END;
-    END LOOP;
-
-    IF NOT v_buldu AND fark(b_sut, s_sut).COUNT = 0 AND NOT ayni_sira(b_sut, s_sut) THEN
-      ekle(s, 'NEDEN', 'Sütunların sırası farklı. Beklenen sıra: ' || birlestir(b_sut));
-      RETURN;
-    END IF;
-    IF eksik.COUNT > 0 THEN
-      ekle(s, 'SENDE OLMAYAN SATIR', eksik(1));
-    END IF;
-    IF fazla.COUNT > 0 THEN
-      ekle(s, 'SENDE FAZLA OLAN SATIR', fazla(1));
-    END IF;
+    kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, v_an);
   END;
 
   ------------------------------------------------------ NESNE, VERI, CIKTI
@@ -1023,9 +1117,11 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     ELSE
       testleri_kos_ayri(q.testler);   -- testlerin değiştirdiği her şey geri alınır
     END IF;
-    p_gecti := g_kalan.COUNT = 0 AND g_tamam > 0;
-    IF p_gecti THEN
-      ekle(s, 'DOĞRU', g_tamam || ' testin hepsi geçti.');
+    IF g_kalan.COUNT = 0 AND g_tamam > 0 THEN
+      p_gecti := yazilis_uygun(q.soru, q.nesne, s);
+      IF p_gecti THEN
+        ekle(s, 'DOĞRU', g_tamam || ' testin hepsi geçti.');
+      END IF;
     ELSE
       ekle(s, 'HENÜZ DEĞİL', (g_kalan.COUNT + g_tamam) || ' testten ' || g_tamam || ' tanesi geçti.');
       FOR i IN 1 .. LEAST(g_kalan.COUNT, 5) LOOP
@@ -1035,19 +1131,72 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, NULL);
   END;
 
-  PROCEDURE ciktiyi_al(p_blok CLOB, p_satir OUT metinler) IS
+  -- p_soru verilirse blok, deneme satırları eklenmiş tablolarda çalışır
+  PROCEDURE ciktiyi_al(p_blok CLOB, p_satir OUT metinler, p_soru VARCHAR2 DEFAULT NULL) IS
     PRAGMA AUTONOMOUS_TRANSACTION;
     v_satir DBMS_OUTPUT.CHARARR;
     n       INTEGER := 5000;
   BEGIN
     DBMS_OUTPUT.DISABLE;
     DBMS_OUTPUT.ENABLE(1000000);
-    EXECUTE IMMEDIATE p_blok;
+    IF p_soru IS NOT NULL THEN
+      deneme_satirlarini_ekle(p_soru);
+      EXECUTE IMMEDIATE 'ALTER SESSION DISABLE COMMIT IN PROCEDURE';   -- deneme satırları kalıcı olmasın
+    END IF;
+    BEGIN
+      EXECUTE IMMEDIATE p_blok;
+    EXCEPTION
+      WHEN OTHERS THEN
+        EXECUTE IMMEDIATE 'ALTER SESSION ENABLE COMMIT IN PROCEDURE';
+        ROLLBACK;
+        RAISE;
+    END;
+    EXECUTE IMMEDIATE 'ALTER SESSION ENABLE COMMIT IN PROCEDURE';
     DBMS_OUTPUT.GET_LINES(v_satir, n);
     FOR i IN 1 .. n LOOP
       p_satir(i) := NVL(RTRIM(SUBSTR(v_satir(i), 1, 1300)), ' ');
     END LOOP;
     ROLLBACK;
+  END;
+
+  PROCEDURE cikti_farki(s IN OUT NOCOPY kontrol_sonuc, s_sat metinler, b_sat metinler) IS
+  BEGIN
+    FOR i IN 1 .. GREATEST(s_sat.COUNT, b_sat.COUNT) LOOP
+      IF NOT s_sat.EXISTS(i) OR NOT b_sat.EXISTS(i) OR s_sat(i) <> b_sat(i) THEN
+        ekle(s, 'BEKLENEN ' || i || '. SATIR', CASE WHEN b_sat.EXISTS(i) THEN b_sat(i) ELSE '(burada bitmeliydi)' END);
+        ekle(s, 'SENDEKİ ' || i || '. SATIR',  CASE WHEN s_sat.EXISTS(i) THEN s_sat(i) ELSE '(çıktın burada bitti)' END);
+        EXIT;
+      END IF;
+    END LOOP;
+  END;
+
+  FUNCTION ek_satirlarda_yaziyor(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    s_sat metinler;
+    b_sat metinler;
+  BEGIN
+    IF q.ek = 'H' THEN
+      RETURN TRUE;
+    END IF;
+    BEGIN
+      ciktiyi_al(q.cozum, b_sat, q.soru);
+    EXCEPTION
+      WHEN OTHERS THEN RETURN TRUE;
+    END;
+    BEGIN
+      ciktiyi_al('BEGIN ' || q.nesne || '; END;', s_sat, q.soru);
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE = -34 THEN RETURN TRUE; END IF;      -- içinde COMMIT var, ikinci deneme yapılamaz
+        ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla çıktı tutuyor. Kontrol birkaç deneme satırı ekleyince kodun hata verdi. Eklenen satırlar geri alındı.');
+        ekle(s, 'ORACLE HATASI', SQLERRM);
+        RETURN FALSE;
+    END;
+    IF ayni_sira(s_sat, b_sat) THEN
+      RETURN TRUE;
+    END IF;
+    ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla çıktı tutuyor. Kontrol birkaç deneme satırı ekleyip kodunu bir kere daha çalıştırdı, bu sefer çıktı ayrıldı. Eklenen satırlar geri alındı.');
+    cikti_farki(s, s_sat, b_sat);
+    RETURN FALSE;
   END;
 
   PROCEDURE cikti_denetle(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_gecti OUT BOOLEAN) IS
@@ -1067,21 +1216,17 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
         kaydet(q.soru, 'H', NULL);
         RETURN;
     END;
-    p_gecti := ayni_sira(s_sat, b_sat);
-    IF p_gecti THEN
-      ekle(s, 'DOĞRU', 'Çıktının ' || b_sat.COUNT || ' satırı da tutuyor.');
+    IF ayni_sira(s_sat, b_sat) THEN
+      p_gecti := yazilis_uygun(q.soru, q.nesne, s) AND ek_satirlarda_yaziyor(q, s);
+      IF p_gecti THEN
+        ekle(s, 'DOĞRU', 'Çıktının ' || b_sat.COUNT || ' satırı da tutuyor.');
+      END IF;
     ELSIF s_sat.COUNT = 0 THEN
       ekle(s, 'HENÜZ DEĞİL', 'Ekrana hiçbir şey yazılmadı. DBMS_OUTPUT.PUT_LINE kullandın mı?');
       ekle(s, 'BEKLENEN İLK SATIR', b_sat(1));
     ELSE
-      FOR i IN 1 .. GREATEST(s_sat.COUNT, b_sat.COUNT) LOOP
-        IF NOT s_sat.EXISTS(i) OR NOT b_sat.EXISTS(i) OR s_sat(i) <> b_sat(i) THEN
-          ekle(s, 'HENÜZ DEĞİL', 'Çıktı ' || i || '. satırda ayrılıyor.');
-          ekle(s, 'BEKLENEN', CASE WHEN b_sat.EXISTS(i) THEN b_sat(i) ELSE '(burada bitmeliydi)' END);
-          ekle(s, 'SENDEKİ',  CASE WHEN s_sat.EXISTS(i) THEN s_sat(i) ELSE '(çıktın burada bitti)' END);
-          EXIT;
-        END IF;
-      END LOOP;
+      ekle(s, 'HENÜZ DEĞİL', 'Çıktın beklenenden ayrılıyor.');
+      cikti_farki(s, s_sat, b_sat);
     END IF;
     kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, NULL);
   END;
@@ -1130,175 +1275,308 @@ LEFT   JOIN (SELECT DISTINCT soru FROM kontrol_gunluk WHERE gecti = 'E') g ON g.
 GROUP  BY q.bolum
 ORDER  BY q.bolum;
 
+-- Kontrolün ikinci denemede ekleyip geri aldığı satırlar
+DECLARE
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  ek('*', 1, '-- Deneme satırları: kontrol, tutan bir cevabı bir de bunlar tablolardayken çalıştırır, sonra hepsini geri alır.
+-- Amaç rastlantıyla tutan cevabı yakalamak: tam sınırda duran sayılar, gece yarısına denk gelen tarihler,
+-- hiç kaydı olmayan şube ve müşteri, sıfır prim, aynı adda iki kişi, geçen yılın aynı ayı gibi.
+-- En büyük, en yeni gibi uçlarda eşitlik yoktur; eşitliğin sorulduğu alıştırma kendi satırını "ek:" ile yazar.
+INSERT INTO sube (sube_id, ad, sehir, bolge, acilis, ust_sube_id) VALUES
+  (91, ''Meram'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'', 3),
+  (92, ''Bornova'', ''İzmir'', ''Ege'', DATE ''2022-01-01'', 2)');
+  ek('*', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, prim, ise_giris, ayrilis) VALUES
+  (901, ''Ceren'', ''Er'', ''Kurye'', 92, 107, 50000, NULL, DATE ''2022-01-01'', NULL),
+  (902, ''Murat'', ''Bal'', ''Gişe Görevlisi'', 92, 107, 45000, 0, DATE ''2026-01-01'', NULL),
+  (903, ''Nur'', ''Çam'', ''Kurye'', 92, 107, 52000, 5000, DATE ''2019-12-31'', DATE ''2025-12-31''),
+  (904, ''Deniz'', ''Kır'', ''Kurye'', 4, 105, 48000, 0, DATE ''2025-12-31'', NULL)');
+  ek('*', 3, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, eposta, kayit_tarihi) VALUES
+  (901, ''Burak Keskin'', ''BIREYSEL'', ''Konya'', ''0533 000 09 01'', NULL, DATE ''2026-01-01''),
+  (902, ''%50 İndirim Market'', ''KURUMSAL'', ''Konya'', NULL, ''yuzde50@market.example'', DATE ''2025-12-31''),
+  (903, ''leylek optik'', ''KURUMSAL'', ''Rize'', ''0464 000 09 03'', NULL, DATE ''2021-01-01'')');
+  ek('*', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, kurye_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, teslim_tarihi, ucret) VALUES
+  (9001, ''LK2690001'', 901, ''Umay Çelik'', 4, 92, 901, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2025-12-31 23:50:00'', DATE ''2026-01-03'', TIMESTAMP ''2026-01-03 00:00:00'', 140),
+  (9002, ''LK2690002'', 901, ''Taner Koç'', 92, 4, 904, ''HIZLI'', 5, 5, ''TESLIM'', TIMESTAMP ''2026-02-01 00:00:00'', DATE ''2026-02-02'', TIMESTAMP ''2026-02-02 09:00:00'', 200),
+  (9003, ''LK2690003'', 902, ''Ege Taş'', 92, 6, 901, ''STANDART'', 30, 30, ''IADE'', TIMESTAMP ''2026-01-31 23:59:00'', DATE ''2026-02-03'', NULL, 210),
+  (9004, ''LK2690004'', 4, ''Gani Soy'', 7, 92, NULL, ''HIZLI'', 6, 6, ''KABUL'', TIMESTAMP ''2026-03-01 00:00:00'', DATE ''2026-03-26'', NULL, 300),
+  (9005, ''LK2690005'', 6, ''Ege Taş'', 92, 92, 904, ''AYNI_GUN'', 15, 15, ''TESLIM'', TIMESTAMP ''2025-03-15 10:00:00'', DATE ''2025-03-15'', TIMESTAMP ''2025-03-16 08:00:00'', 320),
+  (9006, ''LK2690006'', 902, ''umay çelik'', 4, 9, NULL, ''STANDART'', 0.5, 0, ''YOLDA'', TIMESTAMP ''2026-03-25 23:30:00'', DATE ''2026-03-28'', NULL, 95)');
+  ek('*', 5, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES
+  (9001, 9001, 4, ''KABUL'', TIMESTAMP ''2025-12-31 23:50:00''),
+  (9002, 9001, 92, ''TESLIM'', TIMESTAMP ''2026-01-03 00:00:00''),
+  (9003, 9002, 92, ''KABUL'', TIMESTAMP ''2026-02-01 00:00:00''),
+  (9004, 9002, 4, ''VARIS'', TIMESTAMP ''2026-02-01 08:00:00''),
+  (9005, 9002, 4, ''DAGITIM'', TIMESTAMP ''2026-02-02 08:00:00''),
+  (9006, 9002, 4, ''TESLIM'', TIMESTAMP ''2026-02-02 09:00:00''),
+  (9007, 9003, 92, ''KABUL'', TIMESTAMP ''2026-01-31 23:59:00''),
+  (9008, 9006, 4, ''KABUL'', TIMESTAMP ''2026-03-25 23:30:00''),
+  (9009, 9006, 2, ''AKTARMA'', TIMESTAMP ''2026-03-26 00:00:00'')');
+  ek('*', 6, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES
+  (9001, 9001, ''HAVALE'', 140, TIMESTAMP ''2026-01-01 00:00:00''),
+  (9002, 9002, ''KART'', 100, TIMESTAMP ''2026-02-01 00:00:00''),
+  (9003, 9002, ''HAVALE'', 100, TIMESTAMP ''2026-02-28 23:59:00''),
+  (9004, 9005, ''NAKIT'', 100, TIMESTAMP ''2025-03-15 10:00:00'')');
+  ek('*', 7, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis, kapanis, puan) VALUES
+  (9001, 9001, ''Gecikme'', DATE ''2026-01-03'', DATE ''2026-01-03'', 3),
+  (9002, 9001, ''Hasar'', DATE ''2026-01-04'', NULL, NULL),
+  (9003, 9003, ''Hasar'', DATE ''2026-02-03'', DATE ''2026-02-10'', 1)');
+  COMMIT;
+END;
+/
+
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 0, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 0, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('0.1', 'İlk kontrol', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT COUNT(*) AS adet
+  soru('0.1', 'İlk kontrol', 'SORGU', 'H', NULL, 'E', 'SELECT COUNT(*) AS adet
 FROM   gonderi', NULL);
+  yanlis('0.1', 1, 'Bu, kargoların kendisi. Kaç tane oldukları isteniyor, COUNT(*) yaz.', 'SELECT * FROM gonderi');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 1, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 1, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('1.1', 'Tabloyu tanı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT * FROM musteri', NULL);
-  soru('1.2', 'Bir kargonun ödemesi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT * FROM odeme WHERE gonderi_id = 1006', NULL);
+  soru('1.1', 'Tabloyu tanı', 'SORGU', 'H', NULL, 'E', 'SELECT * FROM musteri', NULL);
+  yanlis('1.1', 1, 'Bu, satırların sayısı. Satırların kendisi isteniyor, COUNT(*) yerine * yaz.', 'SELECT COUNT(*) FROM musteri');
+  soru('1.2', 'Bir kargonun ödemesi', 'SORGU', 'H', NULL, 'E', 'SELECT * FROM odeme WHERE gonderi_id = 1006', NULL);
+  yanlis('1.2', 1, 'Bütün ödemeler gelmiş. Sadece 1006 numaralı kargonunkiler isteniyor, WHERE ile süz.', 'SELECT * FROM odeme');
+  yanlis('1.2', 2, 'odeme_id ödemenin kendi numarası. Kargonun numarası gonderi_id sütununda.', 'SELECT * FROM odeme WHERE odeme_id = 6');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 2, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 2, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('2.1', 'Şube tabelaları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad || '' ('' || sehir || '')'' AS tabela
+  soru('2.1', 'Şube tabelaları', 'SORGU', 'H', NULL, 'E', 'SELECT ad || '' ('' || sehir || '')'' AS tabela
 FROM   sube', NULL);
   yanlis('2.1', 1, 'Adla parantez arasında bir boşluk olmalı.', 'SELECT ad || ''('' || sehir || '')'' AS tabela FROM sube');
-  soru('2.2', 'Zam hesabı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas
+  soru('2.2', 'Zam hesabı', 'SORGU', 'H', NULL, 'E', 'SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas
 FROM   calisan
 WHERE  gorev = ''Kurye''', NULL);
   yanlis('2.2', 1, 'Bu sadece zam tutarı. Yeni maaş için eskisini de eklemen gerekir.', 'SELECT ad, soyad, maas, maas * 0.12 AS yeni_maas FROM calisan WHERE gorev = ''Kurye''');
   yanlis('2.2', 2, 'Bütün çalışanlar gelmiş, soru sadece kuryeleri istiyor.', 'SELECT ad, soyad, maas, maas * 1.12 AS yeni_maas FROM calisan');
-  soru('2.3', 'Hangi yollar kullanılıyor?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT DISTINCT cikis_sube_id, varis_sube_id
+  soru('2.3', 'Hangi yollar kullanılıyor?', 'SORGU', 'H', NULL, 'E', 'SELECT DISTINCT cikis_sube_id, varis_sube_id
 FROM   gonderi', NULL);
   yanlis('2.3', 1, 'Aynı yol birden çok kere gelmiş.', 'SELECT cikis_sube_id, varis_sube_id FROM gonderi');
-  soru('2.4', 'Kilo başına ücret', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi
+  soru('2.4', 'Kilo başına ücret', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi
 FROM   gonderi
 WHERE  desi > 30', NULL);
-  yanlis('2.4', 1, 'Yuvarlama yok. İki basamak için `ROUND(..., 2)` yaz.', 'SELECT gonderi_id, ucret / agirlik AS kilo_basi FROM gonderi WHERE desi > 30');
+  ek('2.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 7, 31, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 340)');
+  yanlis('2.4', 1, 'Yuvarlama yok. İki basamak için ROUND(..., 2) yaz.', 'SELECT gonderi_id, ucret / agirlik AS kilo_basi FROM gonderi WHERE desi > 30');
   yanlis('2.4', 2, 'Ücreti desiye bölmüşsün, soru ağırlığı istiyor.', 'SELECT gonderi_id, ROUND(ucret / desi, 2) AS kilo_basi FROM gonderi WHERE desi > 30');
+  yanlis('2.4', 3, 'Desisi tam 30 olanlar da gelmiş. "30''dan büyük" 30''u içermez, > yaz.', 'SELECT gonderi_id, ROUND(ucret / agirlik, 2) AS kilo_basi FROM gonderi WHERE desi >= 30');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 3, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 3, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('3.1', 'Hafif ve pahalı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT takip_no, hizmet, desi, ucret
+  soru('3.1', 'Hafif ve pahalı', 'SORGU', 'H', NULL, 'E', 'SELECT takip_no, hizmet, desi, ucret
 FROM   gonderi
 WHERE  desi <= 5
 AND    ucret > 200', NULL);
+  ek('3.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 5, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 250)');
+  ek('3.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 4, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 200.5)');
   yanlis('3.1', 1, 'OR kullanmışsın: hafif olanların hepsi ile pahalı olanların hepsi gelmiş. İkisi birden isteniyor, AND yaz.', 'SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi <= 5 OR ucret > 200');
-  soru('3.2', 'Ocak ayının kargoları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, kabul_tarihi
+  yanlis('3.1', 2, 'Desisi tam 5 olanlar eksik. "En çok 5" 5''i de içerir, <= yaz.', 'SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi < 5 AND ucret > 200');
+  yanlis('3.1', 3, 'Ücreti tam 200 olanlar da gelmiş. "200''den fazla" 200''ü içermez, > yaz.', 'SELECT takip_no, hizmet, desi, ucret FROM gonderi WHERE desi <= 5 AND ucret >= 200');
+  soru('3.2', 'Ocak ayının kargoları', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, kabul_tarihi
 FROM   gonderi
 WHERE  kabul_tarihi >= DATE ''2026-01-01''
 AND    kabul_tarihi <  DATE ''2026-02-01''', NULL);
-  soru('3.3', 'Parantez şart', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum
+  ek('3.2', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', DATE ''2026-01-01'', DATE ''2026-01-04'', 140)');
+  ek('3.2', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2025-01-15 10:00:00'', DATE ''2025-01-18'', 140)');
+  yanlis('3.2', 1, '31 Ocak gününün kargoları eksik. DATE ''2026-01-31'' o günün gece yarısıdır, gündüz kabul edilenler ondan sonradır.', 'SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE kabul_tarihi BETWEEN DATE ''2026-01-01'' AND DATE ''2026-01-31''');
+  yanlis('3.2', 2, '1 Şubat''ın gece yarısında kabul edilen kargo da gelmiş. Üst sınır dışarıda kalmalı, < yaz.', 'SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE kabul_tarihi BETWEEN DATE ''2026-01-01'' AND DATE ''2026-02-01''');
+  yanlis('3.2', 3, '2026 dışındaki Ocak ayları da gelir. Yılı da süzmelisin.', 'SELECT gonderi_id, kabul_tarihi FROM gonderi WHERE EXTRACT(MONTH FROM kabul_tarihi) = 1');
+  soru('3.3', 'Parantez şart', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum
 FROM   gonderi
 WHERE  (cikis_sube_id = 9 OR varis_sube_id = 9)
 AND    durum <> ''TESLIM''', NULL);
   yanlis('3.3', 1, 'Teslim edilmiş kargolar da gelmiş. AND, OR''dan önce çalışır; OR''lu kısmı paranteze al.', 'SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum FROM gonderi WHERE cikis_sube_id = 9 OR varis_sube_id = 9 AND durum <> ''TESLIM''');
   yanlis('3.3', 2, 'Sadece çıkışı 9 olanlara bakmışsın, varışı 9 olanlar eksik.', 'SELECT gonderi_id, cikis_sube_id, varis_sube_id, durum FROM gonderi WHERE cikis_sube_id = 9 AND durum <> ''TESLIM''');
-  soru('3.4', 'İki ayrı grup', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, hizmet, desi, durum
+  soru('3.4', 'İki ayrı grup', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, hizmet, desi, durum
 FROM   gonderi
 WHERE  (hizmet = ''AYNI_GUN'' AND ucret > 300)
 OR     (hizmet = ''STANDART'' AND desi > 30)', NULL);
+  ek('3.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''AYNI_GUN'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 300)');
+  ek('3.4', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''AYNI_GUN'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 301)');
+  ek('3.4', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 31, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
   yanlis('3.4', 1, 'Hiç satır gelmez, çünkü bir kargo aynı anda iki hizmette olamaz. Grupların arasında OR olmalı.', 'SELECT gonderi_id, hizmet, desi, durum FROM gonderi WHERE (hizmet = ''AYNI_GUN'' AND ucret > 300) AND (hizmet = ''STANDART'' AND desi > 30)');
-  soru('3.5', 'Adında ara', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, sehir
+  yanlis('3.4', 2, 'Ücreti tam 300 ya da desisi tam 30 olanlar da gelmiş. İkisi de sınırı içermiyor, > yaz.', 'SELECT gonderi_id, hizmet, desi, durum FROM gonderi WHERE (hizmet = ''AYNI_GUN'' AND ucret >= 300) OR (hizmet = ''STANDART'' AND desi >= 30)');
+  soru('3.5', 'Adında ara', 'SORGU', 'H', NULL, 'E', 'SELECT ad, sehir
 FROM   musteri
 WHERE  tip = ''BIREYSEL''
 AND    LOWER(ad) LIKE ''%an%''', NULL);
+  ek('3.5', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (951, ''Anıl Tezcan'', ''BIREYSEL'', ''Van'', ''0533 000 95 01'', DATE ''2023-05-08'')');
+  ek('3.5', 2, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (952, ''Anıl Kurt'', ''BIREYSEL'', ''Van'', ''0533 000 95 02'', DATE ''2023-05-08'')');
   yanlis('3.5', 1, 'Kurumsal müşteriler de gelmiş.', 'SELECT ad, sehir FROM musteri WHERE LOWER(ad) LIKE ''%an%''');
+  yanlis('3.5', 2, 'Büyük harfle An diye başlayanlar eksik. Önce LOWER ile küçük harfe çevir.', 'SELECT ad, sehir FROM musteri WHERE tip = ''BIREYSEL'' AND ad LIKE ''%an%''');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 4, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 4, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('4.1', 'Kuryesi atanmamış kargolar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, durum, kabul_tarihi
+  soru('4.1', 'Kuryesi atanmamış kargolar', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, durum, kabul_tarihi
 FROM   gonderi
 WHERE  kurye_id IS NULL', NULL);
   yanlis('4.1', 1, 'Bu, kuryesi olanları getirir.', 'SELECT gonderi_id, durum, kabul_tarihi FROM gonderi WHERE kurye_id IS NOT NULL');
-  soru('4.2', 'Kimin primi eksik?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, maas, prim, maas + NVL(prim, 0) AS toplam
+  soru('4.2', 'Kimin primi eksik?', 'SORGU', 'H', NULL, 'E', 'SELECT ad, maas, prim, maas + NVL(prim, 0) AS toplam
 FROM   calisan
 WHERE  gorev = ''Kurye''', NULL);
   yanlis('4.2', 1, 'Primi boş olanların toplamı da boş kalmış.', 'SELECT ad, maas, prim, maas + prim AS toplam FROM calisan WHERE gorev = ''Kurye''');
   yanlis('4.2', 2, 'Primi boş olan iki kurye listeden düşmüş, soru bütün kuryeleri istiyor.', 'SELECT ad, maas, prim, maas + prim AS toplam FROM calisan WHERE gorev = ''Kurye'' AND prim IS NOT NULL');
-  soru('4.3', '5 puan almayanlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT sikayet_id, konu, puan
+  soru('4.3', '5 puan almayanlar', 'SORGU', 'H', NULL, 'E', 'SELECT sikayet_id, konu, puan
 FROM   sikayet
 WHERE  puan <> 5
 OR     puan IS NULL', NULL);
-  yanlis('4.3', 1, 'Puanı boş olan şikâyetler eksik. `puan <> 5` onlar için "bilinmiyor" sonucunu verir.', 'SELECT sikayet_id, konu, puan FROM sikayet WHERE puan <> 5');
-  soru('4.4', 'Kargo nerede?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id,
+  yanlis('4.3', 1, 'Puanı boş olan şikâyetler eksik. puan <> 5 onlar için "bilinmiyor" sonucunu verir.', 'SELECT sikayet_id, konu, puan FROM sikayet WHERE puan <> 5');
+  soru('4.4', 'Kargo nerede?', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id,
        NVL2(teslim_tarihi, ''teslim edildi'', ''teslim edilmedi'') AS teslim_durumu
 FROM   gonderi
 WHERE  gonderi_id >= 1045', NULL);
-  yanlis('4.4', 1, 'Dolu ile boşun yazısı yer değiştirmiş. `NVL2`''de ikinci değer dolu olan için.', 'SELECT gonderi_id, NVL2(teslim_tarihi, ''teslim edilmedi'', ''teslim edildi'') AS teslim_durumu FROM gonderi WHERE gonderi_id >= 1045');
+  yanlis('4.4', 1, 'Dolu ile boşun yazısı yer değiştirmiş. NVL2''de ikinci değer dolu olan için.', 'SELECT gonderi_id, NVL2(teslim_tarihi, ''teslim edilmedi'', ''teslim edildi'') AS teslim_durumu FROM gonderi WHERE gonderi_id >= 1045');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 5, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 5, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('5.1', 'En yeni müşteriler', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT ad, kayit_tarihi
+  soru('5.1', 'En yeni müşteriler', 'SORGU', 'E', NULL, 'E', 'SELECT ad, kayit_tarihi
 FROM   musteri
 ORDER  BY kayit_tarihi DESC
 FETCH  FIRST 5 ROWS ONLY', NULL);
   yanlis('5.1', 1, 'En eskiler gelmiş. Yeniden eskiye için DESC gerekir.', 'SELECT ad, kayit_tarihi FROM musteri ORDER BY kayit_tarihi FETCH FIRST 5 ROWS ONLY');
-  soru('5.2', 'Prim sıralaması', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT ad, prim
+  soru('5.2', 'Prim sıralaması', 'SORGU', 'E', NULL, 'E', 'SELECT ad, prim
 FROM   calisan
 WHERE  gorev = ''Kurye''
 ORDER  BY prim DESC NULLS LAST, ad', NULL);
-  yanlis('5.2', 1, 'Primi boş olanlar en başta. Oracle boşu en büyük sayar, `NULLS LAST` ekle.', 'SELECT ad, prim FROM calisan WHERE gorev = ''Kurye'' ORDER BY prim DESC, ad');
-  soru('5.3', 'İkinci sayfa', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sikayet_id, konu, acilis
+  ek('5.2', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, prim) VALUES (951, ''Ali'', ''Kişi 1'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'', 5000)');
+  ek('5.2', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, prim) VALUES (952, ''Zeki'', ''Kişi 2'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'', 5000)');
+  yanlis('5.2', 1, 'Primi boş olanlar en başta. Oracle boşu en büyük sayar, NULLS LAST ekle.', 'SELECT ad, prim FROM calisan WHERE gorev = ''Kurye'' ORDER BY prim DESC, ad');
+  soru('5.3', 'İkinci sayfa', 'SORGU', 'E', NULL, 'E', 'SELECT sikayet_id, konu, acilis
 FROM   sikayet
 ORDER  BY acilis DESC, sikayet_id DESC
 OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY', NULL);
+  ek('5.3', 1, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9510, 1002, ''Gecikme'', DATE ''2026-02-08'')');
+  ek('5.3', 2, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9511, 1002, ''Gecikme'', DATE ''2026-02-08'')');
   yanlis('5.3', 1, 'Bu ilk sayfa. İlk 4 satırı atlaman gerekiyor.', 'SELECT sikayet_id, konu, acilis FROM sikayet ORDER BY acilis DESC, sikayet_id DESC FETCH FIRST 4 ROWS ONLY');
-  soru('5.4', 'Eşitleri de al', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, desi
+  yanlis('5.3', 2, 'Aynı gün açılanlarda küçük numara önce gelmiş. sikayet_id için de DESC yaz.', 'SELECT sikayet_id, konu, acilis FROM sikayet ORDER BY acilis DESC, sikayet_id OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY');
+  soru('5.4', 'Eşitleri de al', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, desi
 FROM   gonderi
 ORDER  BY desi DESC
 FETCH  FIRST 3 ROWS WITH TIES', NULL);
+  ek('5.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 90, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('5.4', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 88, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('5.4', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 85, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('5.4', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 4, 6, ''STANDART'', 10, 85, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('5.4', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9505, ''LK26955'', 4, ''Deneme 5'', 4, 6, ''STANDART'', 10, 80, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
   yanlis('5.4', 1, 'Tam üç satır gelmiş, ama üçüncüyle eşit bir kargo dışarıda kalmış.', 'SELECT gonderi_id, desi FROM gonderi ORDER BY desi DESC, gonderi_id FETCH FIRST 3 ROWS ONLY');
   COMMIT;
 END;
@@ -1306,88 +1584,148 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 6, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 6, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('6.1', 'Baş harfler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT SUBSTR(ad, 1, 1) || ''. '' || soyad AS kisa_ad
+  soru('6.1', 'Baş harfler', 'SORGU', 'H', NULL, 'E', 'SELECT SUBSTR(ad, 1, 1) || ''. '' || soyad AS kisa_ad
 FROM   calisan
 WHERE  gorev = ''Şube Müdürü''', NULL);
   yanlis('6.1', 1, 'Adın tamamı gelmiş, sadece ilk harfi gerekiyor.', 'SELECT ad || ''. '' || soyad AS kisa_ad FROM calisan WHERE gorev = ''Şube Müdürü''');
   yanlis('6.1', 2, 'Noktadan sonra bir boşluk olmalı.', 'SELECT SUBSTR(ad, 1, 1) || ''.'' || soyad AS kisa_ad FROM calisan WHERE gorev = ''Şube Müdürü''');
-  soru('6.2', 'E-posta kullanıcı adı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, ''@'') - 1) AS kullanici
+  soru('6.2', 'E-posta kullanıcı adı', 'SORGU', 'H', NULL, 'E', 'SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, ''@'') - 1) AS kullanici
 FROM   musteri
 WHERE  eposta IS NOT NULL', NULL);
-  yanlis('6.2', 1, '`@` işareti de gelmiş. Uzunluğu bir azalt.', 'SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, ''@'')) AS kullanici FROM musteri WHERE eposta IS NOT NULL');
-  yanlis('6.2', 2, 'Bu, `@`''ten sonrası. Öncesi isteniyor.', 'SELECT ad, SUBSTR(eposta, INSTR(eposta, ''@'') + 1) AS kullanici FROM musteri WHERE eposta IS NOT NULL');
+  yanlis('6.2', 1, '@ işareti de gelmiş. Uzunluğu bir azalt.', 'SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, ''@'')) AS kullanici FROM musteri WHERE eposta IS NOT NULL');
+  yanlis('6.2', 2, 'Bu, @''ten sonrası. Öncesi isteniyor.', 'SELECT ad, SUBSTR(eposta, INSTR(eposta, ''@'') + 1) AS kullanici FROM musteri WHERE eposta IS NOT NULL');
   yanlis('6.2', 3, 'E-postası olmayanlar da gelmiş.', 'SELECT ad, SUBSTR(eposta, 1, INSTR(eposta, ''@'') - 1) AS kullanici FROM musteri');
-  soru('6.3', 'Dört haneli şube kodu', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, ''S'' || LPAD(sube_id, 3, ''0'') AS kod
+  soru('6.3', 'Dört haneli şube kodu', 'SORGU', 'H', NULL, 'E', 'SELECT ad, ''S'' || LPAD(sube_id, 3, ''0'') AS kod
 FROM   sube', NULL);
+  ek('6.3', 1, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (104, ''Deneme 1'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'')');
+  ek('6.3', 2, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (100, ''Deneme 2'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'')');
   yanlis('6.3', 1, 'Sayılar üç haneye tamamlanmamış.', 'SELECT ad, ''S'' || sube_id AS kod FROM sube');
-  soru('6.4', 'Bozuk e-postalar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, eposta
+  soru('6.4', 'Bozuk e-postalar', 'SORGU', 'H', NULL, 'E', 'SELECT ad, eposta
 FROM   musteri
 WHERE  eposta IS NOT NULL
 AND    INSTR(eposta, ''.'', INSTR(eposta, ''@'')) = 0', NULL);
+  ek('6.4', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi, eposta) VALUES (951, ''Deneme 1'', ''BIREYSEL'', ''Konya'', ''0533 000 95 01'', DATE ''2023-05-08'', ''ad.soyad@posta'')');
   yanlis('6.4', 1, 'E-postası boş olanlar gelmiş, soru dolu olanları istiyor.', 'SELECT ad, eposta FROM musteri WHERE eposta IS NULL');
+  yanlis('6.4', 2, '@''ten önce nokta geçen bozuk adres kaçmış. Aramaya @''in yerinden başla.', 'SELECT ad, eposta FROM musteri WHERE eposta IS NOT NULL AND INSTR(eposta, ''.'') = 0');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 7, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 7, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('7.1', 'Mart ayının teslimleri', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, teslim_tarihi
+  soru('7.1', 'Mart ayının teslimleri', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, teslim_tarihi
 FROM   gonderi
 WHERE  teslim_tarihi >= DATE ''2026-03-01''
 AND    teslim_tarihi <  DATE ''2026-04-01''', NULL);
-  yanlis('7.1', 1, 'Bu, Mart''ta **kabul edilen** kargolar. Teslim tarihi isteniyor.', 'SELECT gonderi_id, teslim_tarihi FROM gonderi WHERE kabul_tarihi >= DATE ''2026-03-01'' AND kabul_tarihi < DATE ''2026-04-01''');
-  soru('7.2', 'Söz geçti, kargo gelmedi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, durum, soz_tarihi, DATE ''2026-03-26'' - soz_tarihi AS gecen_gun
+  ek('7.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-01 00:00:00'')');
+  ek('7.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-02-28 23:59:59'')');
+  ek('7.1', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-31 18:20:00'')');
+  ek('7.1', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-04-01 00:00:00'')');
+  ek('7.1', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9505, ''LK26955'', 4, ''Deneme 5'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-04-02 09:00:00'')');
+  ek('7.1', 6, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9506, ''LK26956'', 4, ''Deneme 6'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2025-03-12 09:00:00'')');
+  yanlis('7.1', 1, 'Bu, Mart''ta kabul edilen kargolar. Teslim tarihi isteniyor.', 'SELECT gonderi_id, teslim_tarihi FROM gonderi WHERE kabul_tarihi >= DATE ''2026-03-01'' AND kabul_tarihi < DATE ''2026-04-01''');
+  yanlis('7.1', 2, 'Üst sınır yok: Nisan''da teslim edilen kargolar da listeye girer. Bugünkü tabloda Nisan olmadığı için fark etmedin.', 'SELECT gonderi_id, teslim_tarihi FROM gonderi WHERE teslim_tarihi >= DATE ''2026-03-01''');
+  yanlis('7.1', 3, 'BETWEEN ile 31 Mart''ın yalnızca gece yarısı alınıyor, o gün saat 18.20''de teslim edilen kargo dışarıda kalıyor. Üst sınırı < DATE ''2026-04-01'' yaz.', 'SELECT gonderi_id, teslim_tarihi FROM gonderi WHERE teslim_tarihi BETWEEN DATE ''2026-03-01'' AND DATE ''2026-03-31''');
+  yanlis('7.1', 4, 'Yalnızca aya bakmışsın, geçen yılın Mart''ı da gelir.', 'SELECT gonderi_id, teslim_tarihi FROM gonderi WHERE EXTRACT(MONTH FROM teslim_tarihi) = 3');
+  soru('7.2', 'Söz geçti, kargo gelmedi', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, durum, soz_tarihi, DATE ''2026-03-26'' - soz_tarihi AS gecen_gun
 FROM   gonderi
 WHERE  soz_tarihi < DATE ''2026-03-26''
 AND    teslim_tarihi IS NULL
 AND    durum <> ''IADE''', NULL);
+  ek('7.2', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-25'', 140)');
+  ek('7.2', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-26'', 140)');
+  ek('7.2', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''KABUL'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-24'', 140)');
   yanlis('7.2', 1, 'İade edilmiş kargolar da listede.', 'SELECT gonderi_id, durum, soz_tarihi, DATE ''2026-03-26'' - soz_tarihi AS gecen_gun FROM gonderi WHERE soz_tarihi < DATE ''2026-03-26'' AND teslim_tarihi IS NULL');
   yanlis('7.2', 2, 'Çıkarmanın yönü ters, sayılar eksi çıkmış. Sonraki tarihten öncekini çıkar.', 'SELECT gonderi_id, durum, soz_tarihi, soz_tarihi - DATE ''2026-03-26'' AS gecen_gun FROM gonderi WHERE soz_tarihi < DATE ''2026-03-26'' AND teslim_tarihi IS NULL AND durum <> ''IADE''');
-  soru('7.3', 'Kıdem', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, ise_giris,
+  yanlis('7.2', 3, 'Sözü bugün olan kargo henüz gecikmedi, sınır bugünden önce olmalı: <, <= değil.', 'SELECT gonderi_id, durum, soz_tarihi, DATE ''2026-03-26'' - soz_tarihi AS gecen_gun FROM gonderi WHERE soz_tarihi <= DATE ''2026-03-26'' AND teslim_tarihi IS NULL AND durum <> ''IADE''');
+  soru('7.3', 'Kıdem', 'SORGU', 'H', NULL, 'E', 'SELECT ad, ise_giris,
        TRUNC(MONTHS_BETWEEN(DATE ''2026-03-26'', ise_giris) / 12) AS kidem
 FROM   calisan
 WHERE  gorev = ''Kurye''', NULL);
-  yanlis('7.3', 1, 'Yuvarlamışsın. Yedi buçuk yıl çalışan sekiz yılı tamamlamış sayılmaz, `TRUNC` kullan.', 'SELECT ad, ise_giris, ROUND(MONTHS_BETWEEN(DATE ''2026-03-26'', ise_giris) / 12) AS kidem FROM calisan WHERE gorev = ''Kurye''');
+  ek('7.3', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Tam'', ''Kişi 1'', ''Kurye'', 4, 105, 51000, DATE ''2023-03-26'')');
+  ek('7.3', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Birgün'', ''Kişi 2'', ''Kurye'', 4, 105, 51000, DATE ''2023-03-27'')');
+  ek('7.3', 3, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (953, ''Dün'', ''Kişi 3'', ''Kurye'', 4, 105, 51000, DATE ''2023-03-25'')');
+  ek('7.3', 4, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (954, ''Yılbaşı'', ''Kişi 4'', ''Kurye'', 4, 105, 51000, DATE ''2020-12-31'')');
+  yanlis('7.3', 1, 'Yuvarlamışsın. Yedi buçuk yıl çalışan sekiz yılı tamamlamış sayılmaz, TRUNC kullan.', 'SELECT ad, ise_giris, ROUND(MONTHS_BETWEEN(DATE ''2026-03-26'', ise_giris) / 12) AS kidem FROM calisan WHERE gorev = ''Kurye''');
   yanlis('7.3', 2, 'İki yılın farkı kıdem değildir. Yıl dönümü henüz gelmemiş olanlar bir fazla çıkıyor.', 'SELECT ad, ise_giris, 2026 - EXTRACT(YEAR FROM ise_giris) AS kidem FROM calisan WHERE gorev = ''Kurye''');
-  soru('7.4', 'Akşam kabulleri', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MI'') AS saat
+  yanlis('7.3', 3, 'Yılda 365 gün yok, dört yılda bir fazladan gün var. Yıl dönümü tam bugün olan bir kuryede kaysın istemiyorsan MONTHS_BETWEEN kullan.', 'SELECT ad, ise_giris, TRUNC((DATE ''2026-03-26'' - ise_giris) / 365) AS kidem FROM calisan WHERE gorev = ''Kurye''');
+  soru('7.4', 'Akşam kabulleri', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MI'') AS saat
 FROM   gonderi
 WHERE  TO_NUMBER(TO_CHAR(kabul_tarihi, ''HH24'')) >= 17', NULL);
-  yanlis('7.4', 1, 'Dakika yerine ay yazmışsın. `MM` ay, `MI` dakika.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MM'') AS saat FROM gonderi WHERE TO_NUMBER(TO_CHAR(kabul_tarihi, ''HH24'')) >= 17');
-  yanlis('7.4', 2, 'Saat 17.00 ile 17.59 arası eksik kalmış. `> 17` değil `>= 17`.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MI'') AS saat FROM gonderi WHERE TO_NUMBER(TO_CHAR(kabul_tarihi, ''HH24'')) > 17');
+  ek('7.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 17:00:00'', DATE ''2026-03-27'', 140)');
+  ek('7.4', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 16:59:59'', DATE ''2026-03-27'', 140)');
+  ek('7.4', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 05:30:00'', DATE ''2026-03-27'', 140)');
+  yanlis('7.4', 1, 'Dakika yerine ay yazmışsın. MM ay, MI dakika.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MM'') AS saat FROM gonderi WHERE TO_NUMBER(TO_CHAR(kabul_tarihi, ''HH24'')) >= 17');
+  yanlis('7.4', 2, 'Saat 17.00 ile 17.59 arası eksik kalmış. > 17 değil >= 17.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''HH24:MI'') AS saat FROM gonderi WHERE TO_NUMBER(TO_CHAR(kabul_tarihi, ''HH24'')) > 17');
+  soru('7.5', 'Berlin''deki ortağa', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id,
+       TO_CHAR(FROM_TZ(CAST(kabul_tarihi AS TIMESTAMP), ''Europe/Istanbul'')
+                 AT TIME ZONE ''Europe/Berlin'', ''DD.MM.YYYY HH24:MI'') AS berlin
+FROM   gonderi
+WHERE  gonderi_id BETWEEN 1001 AND 1010', NULL);
+  kosul('7.5', 1, 'E', 'Europe/Berlin', 'Sonuç tutuyor ama farkı elle yazmışsın. Almanya yazın saatini değiştirince sonuç bir saat kayar. Bölge adını kullan: Europe/Berlin.');
+  ek('7.5', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (1000, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('7.5', 2, 'UPDATE gonderi SET kabul_tarihi = TIMESTAMP ''2026-07-01 00:30:00'' WHERE gonderi_id = 1010');
+  yanlis('7.5', 1, 'Saatler hâlâ Türkiye saati. AT TIME ZONE ile çevirmemişsin.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi, ''DD.MM.YYYY HH24:MI'') AS berlin FROM gonderi WHERE gonderi_id BETWEEN 1001 AND 1010');
+  yanlis('7.5', 2, 'Ters yönde çevirmişsin. Tablodaki saat Berlin''in değil İstanbul''un saati, FROM_TZ içine onu yaz.', 'SELECT gonderi_id, TO_CHAR(FROM_TZ(CAST(kabul_tarihi AS TIMESTAMP), ''Europe/Berlin'') AT TIME ZONE ''Europe/Istanbul'', ''DD.MM.YYYY HH24:MI'') AS berlin FROM gonderi WHERE gonderi_id BETWEEN 1001 AND 1010');
+  yanlis('7.5', 3, 'Sonuç tutuyor ama farkı elle yazmışsın. Almanya yazın saatini değiştirince sonuç bir saat kayar. Bölge adını kullan: Europe/Berlin.', 'SELECT gonderi_id, TO_CHAR(kabul_tarihi - INTERVAL ''2'' HOUR, ''DD.MM.YYYY HH24:MI'') AS berlin FROM gonderi WHERE gonderi_id BETWEEN 1001 AND 1010');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 8, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 8, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('8.1', 'Maaş bandı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, soyad, maas,
+  soru('8.1', 'Maaş bandı', 'SORGU', 'H', NULL, 'E', 'SELECT ad, soyad, maas,
        CASE
          WHEN maas < 50000  THEN ''Başlangıç''
          WHEN maas <= 52000 THEN ''Orta''
@@ -1395,10 +1733,14 @@ BEGIN
        END AS band
 FROM   calisan
 WHERE  gorev = ''Kurye''', NULL);
+  ek('8.1', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Alt'', ''Kişi 1'', ''Kurye'', 4, 105, 49999.5, DATE ''2023-05-08'')');
+  ek('8.1', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Üst'', ''Kişi 2'', ''Kurye'', 4, 105, 52000.5, DATE ''2023-05-08'')');
+  ek('8.1', 3, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (953, ''Aynı'', ''Kişi'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
+  ek('8.1', 4, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (954, ''Aynı'', ''Kişi'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
   yanlis('8.1', 1, '52000 alan kuryeler yanlış banda düştü. "İki uç dahil" dediği için ikinci koşul <= olmalı.', 'SELECT ad, soyad, maas, CASE WHEN maas < 50000 THEN ''Başlangıç'' WHEN maas < 52000 THEN ''Orta'' ELSE ''Kıdemli'' END FROM calisan WHERE gorev = ''Kurye''');
   yanlis('8.1', 2, 'Koşulların sırasına bak: 52000''e kadar olan koşul en üstteyse 50000''in altındakiler de ona takılır.', 'SELECT ad, soyad, maas, CASE WHEN maas <= 52000 THEN ''Orta'' WHEN maas < 50000 THEN ''Başlangıç'' ELSE ''Kıdemli'' END FROM calisan WHERE gorev = ''Kurye''');
   yanlis('8.1', 3, 'Bütün çalışanları almışsın, sadece kuryeler istendi.', 'SELECT ad, soyad, maas, CASE WHEN maas < 50000 THEN ''Başlangıç'' WHEN maas <= 52000 THEN ''Orta'' ELSE ''Kıdemli'' END FROM calisan');
-  soru('8.2', 'Prim durumu', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad,
+  soru('8.2', 'Prim durumu', 'SORGU', 'H', NULL, 'E', 'SELECT ad,
        CASE
          WHEN prim IS NULL THEN ''Yok''
          WHEN prim >= 5000 THEN ''Yüksek''
@@ -1406,8 +1748,13 @@ WHERE  gorev = ''Kurye''', NULL);
        END AS prim_durumu
 FROM   calisan
 WHERE  gorev = ''Kurye''', NULL);
+  ek('8.2', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, prim) VALUES (951, ''Tam'', ''Kişi 1'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'', 5000)');
+  ek('8.2', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, prim) VALUES (952, ''Alt'', ''Kişi 2'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'', 4999.5)');
+  ek('8.2', 3, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, prim) VALUES (953, ''Sıfır'', ''Kişi 3'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'', 0)');
   yanlis('8.2', 1, 'Primi boş olanlar Normal çıkmış. NULL ile yapılan karşılaştırma tutmaz, satır ELSE''e düşer. IS NULL ile yakala.', 'SELECT ad, CASE prim WHEN NULL THEN ''Yok'' ELSE CASE WHEN prim >= 5000 THEN ''Yüksek'' ELSE ''Normal'' END END FROM calisan WHERE gorev = ''Kurye''');
-  soru('8.3', 'Şube karnesi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT cikis_sube_id,
+  yanlis('8.2', 2, '5000 alan kurye Normal çıkıyor. "5000 ve üzeri" dediği için >= 5000 olmalı.', 'SELECT ad, CASE WHEN prim IS NULL THEN ''Yok'' WHEN prim > 5000 THEN ''Yüksek'' ELSE ''Normal'' END AS prim_durumu FROM calisan WHERE gorev = ''Kurye''');
+  yanlis('8.2', 3, 'Primi 0 olan da Yok sayılmış. 0 bir değerdir, boş değildir.', 'SELECT ad, CASE WHEN NVL(prim, 0) = 0 THEN ''Yok'' WHEN prim >= 5000 THEN ''Yüksek'' ELSE ''Normal'' END AS prim_durumu FROM calisan WHERE gorev = ''Kurye''');
+  soru('8.3', 'Şube karnesi', 'SORGU', 'H', NULL, 'E', 'SELECT cikis_sube_id,
        COUNT(*) AS toplam,
        COUNT(CASE WHEN durum = ''TESLIM'' THEN 1 END) AS teslim,
        COUNT(CASE WHEN hizmet = ''HIZLI'' OR hizmet = ''AYNI_GUN'' THEN 1 END) AS yurt_ici_hizli
@@ -1415,13 +1762,15 @@ FROM   gonderi
 GROUP  BY cikis_sube_id', NULL);
   yanlis('8.3', 1, 'Bütün sayılar toplamla aynı çıkmış. COUNT içinde ELSE 0 yazınca 0''lar da sayılır; ELSE''i sil.', 'SELECT cikis_sube_id, COUNT(*), COUNT(CASE WHEN durum = ''TESLIM'' THEN 1 ELSE 0 END), COUNT(CASE WHEN hizmet IN (''HIZLI'', ''AYNI_GUN'') THEN 1 ELSE 0 END) FROM gonderi GROUP BY cikis_sube_id');
   yanlis('8.3', 2, 'Sadece HIZLI sayılmış, AYNI_GUN eksik.', 'SELECT cikis_sube_id, COUNT(*), COUNT(CASE WHEN durum = ''TESLIM'' THEN 1 END), COUNT(CASE WHEN hizmet = ''HIZLI'' THEN 1 END) FROM gonderi GROUP BY cikis_sube_id');
-  soru('8.4', 'Gecikme cezası', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT takip_no,
+  soru('8.4', 'Gecikme cezası', 'SORGU', 'H', NULL, 'E', 'SELECT takip_no,
        CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ucret * 0.10 ELSE 0 END AS ceza
 FROM   gonderi
 WHERE  durum = ''TESLIM''', NULL);
+  ek('8.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 200, TIMESTAMP ''2026-03-10 23:59:59'')');
+  ek('8.4', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 200, TIMESTAMP ''2026-03-11 00:00:00'')');
   yanlis('8.4', 1, 'Söz verilen gün teslim edilenlere de ceza çıkmış. teslim_tarihi içinde saat var: 13 Ocak 12:03, 13 Ocak 00:00''dan büyüktür. TRUNC ile saati at.', 'SELECT takip_no, CASE WHEN teslim_tarihi > soz_tarihi THEN ucret * 0.10 ELSE 0 END FROM gonderi WHERE durum = ''TESLIM''');
   yanlis('8.4', 2, 'Zamanında teslim edilenlerde ceza boş kalmış. ELSE 0 ekle.', 'SELECT takip_no, CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ucret * 0.10 END FROM gonderi WHERE durum = ''TESLIM''');
-  soru('8.5', 'Aranacaklar listesi', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT gonderi_id, durum
+  soru('8.5', 'Aranacaklar listesi', 'SORGU', 'E', NULL, 'E', 'SELECT gonderi_id, durum
 FROM   gonderi
 WHERE  durum NOT IN (''TESLIM'', ''IADE'')
 ORDER  BY CASE durum
@@ -1430,176 +1779,269 @@ ORDER  BY CASE durum
             ELSE 3
           END,
           gonderi_id', NULL);
+  yanlis('8.5', 1, 'Durumlar alfabetik sıralanmış, KABUL ortada kalmış. İstenen sıra alfabede yok, CASE ile kendin ver.', 'SELECT gonderi_id, durum FROM gonderi WHERE durum NOT IN (''TESLIM'', ''IADE'') ORDER BY durum, gonderi_id');
+  yanlis('8.5', 2, 'Aynı durumdaki kargolar numaraya göre dizilmemiş. ORDER BY sonuna gonderi_id ekle.', 'SELECT gonderi_id, durum FROM gonderi WHERE durum NOT IN (''TESLIM'', ''IADE'') ORDER BY CASE durum WHEN ''DAGITIMDA'' THEN 1 WHEN ''YOLDA'' THEN 2 ELSE 3 END, gonderi_id DESC');
+  yanlis('8.5', 3, '<> koşullarını OR ile bağlayınca her satır birini tutturur, teslim edilenler de gelir. AND ya da NOT IN yaz.', 'SELECT gonderi_id, durum FROM gonderi WHERE durum <> ''TESLIM'' OR durum <> ''IADE'' ORDER BY CASE durum WHEN ''DAGITIMDA'' THEN 1 WHEN ''YOLDA'' THEN 2 ELSE 3 END, gonderi_id');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 9, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 9, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('9.1', 'Şehir başına müşteri', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT sehir, COUNT(*) AS adet
+  soru('9.1', 'Şehir başına müşteri', 'SORGU', 'H', NULL, 'E', 'SELECT sehir, COUNT(*) AS adet
 FROM   musteri
 GROUP  BY sehir', NULL);
-  yanlis('9.1', 1, 'Bu telefonu dolu olanları sayar. `COUNT(*)` satırların hepsini sayar.', 'SELECT sehir, COUNT(telefon) AS adet FROM musteri GROUP BY sehir');
-  soru('9.2', 'Çok kargo taşıyan kuryeler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT kurye_id, COUNT(*) AS teslim
+  yanlis('9.1', 1, 'Bu telefonu dolu olanları sayar. COUNT(*) satırların hepsini sayar.', 'SELECT sehir, COUNT(telefon) AS adet FROM musteri GROUP BY sehir');
+  yanlis('9.1', 2, 'Şehirler tekrar etmiş, çünkü tipe göre de gruplamışsın. Kova yalnızca şehir olmalı.', 'SELECT sehir, COUNT(*) AS adet FROM musteri GROUP BY sehir, tip');
+  soru('9.2', 'Çok kargo taşıyan kuryeler', 'SORGU', 'H', NULL, 'E', 'SELECT kurye_id, COUNT(*) AS teslim
 FROM   gonderi
 WHERE  durum = ''TESLIM''
 GROUP  BY kurye_id
 HAVING COUNT(*) >= 6', NULL);
-  yanlis('9.2', 1, 'Teslim edilmemiş kargolar da sayılmış. `WHERE durum = ''TESLIM''` eksik.', 'SELECT kurye_id, COUNT(*) AS teslim FROM gonderi WHERE kurye_id IS NOT NULL GROUP BY kurye_id HAVING COUNT(*) >= 6');
-  yanlis('9.2', 2, '6''dan **fazla** aramışsın, tam 6 olanlar da olmalı.', 'SELECT kurye_id, COUNT(*) AS teslim FROM gonderi WHERE durum = ''TESLIM'' GROUP BY kurye_id HAVING COUNT(*) > 6');
-  soru('9.3', 'Ödeme yöntemleri', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT yontem,
+  yanlis('9.2', 1, 'Teslim edilmemiş kargolar da sayılmış. WHERE durum = ''TESLIM'' eksik.', 'SELECT kurye_id, COUNT(*) AS teslim FROM gonderi WHERE kurye_id IS NOT NULL GROUP BY kurye_id HAVING COUNT(*) >= 6');
+  yanlis('9.2', 2, '6''dan fazla aramışsın, tam 6 olanlar da olmalı.', 'SELECT kurye_id, COUNT(*) AS teslim FROM gonderi WHERE durum = ''TESLIM'' GROUP BY kurye_id HAVING COUNT(*) > 6');
+  soru('9.3', 'Ödeme yöntemleri', 'SORGU', 'H', NULL, 'E', 'SELECT yontem,
        COUNT(*)           AS adet,
        SUM(tutar)         AS toplam,
        MAX(odeme_tarihi)  AS son_odeme
 FROM   odeme
 GROUP  BY yontem', NULL);
-  yanlis('9.3', 1, 'En eski tarih gelmiş, `MIN` yerine `MAX` gerekiyor.', 'SELECT yontem, COUNT(*) AS adet, SUM(tutar) AS toplam, MIN(odeme_tarihi) AS son_odeme FROM odeme GROUP BY yontem');
-  soru('9.4', 'Birden çok kere ödenmiş', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen
+  yanlis('9.3', 1, 'En eski tarih gelmiş, MIN yerine MAX gerekiyor.', 'SELECT yontem, COUNT(*) AS adet, SUM(tutar) AS toplam, MIN(odeme_tarihi) AS son_odeme FROM odeme GROUP BY yontem');
+  yanlis('9.3', 2, 'Farklı tutarları saymışsın, aynı tutarlı ödemeler tek sayılıyor. Bütün satırları say.', 'SELECT yontem, COUNT(DISTINCT tutar) AS adet, SUM(tutar) AS toplam, MAX(odeme_tarihi) AS son_odeme FROM odeme GROUP BY yontem');
+  soru('9.4', 'Birden çok kere ödenmiş', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen
 FROM   odeme
 GROUP  BY gonderi_id
 HAVING COUNT(*) >= 2', NULL);
-  soru('9.5', 'Ay ve hizmet', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT TRUNC(kabul_tarihi, ''MM'') AS ay, hizmet, COUNT(*) AS adet
+  ek('9.4', 1, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 1001, ''KART'', 1, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('9.4', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 1001, ''KART'', 1, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('9.4', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9503, 1001, ''KART'', 1, TIMESTAMP ''2026-03-20 10:00:00'')');
+  yanlis('9.4', 1, 'Tek ödemesi olanlar da gelmiş. Kovaları elemek için HAVING COUNT(*) >= 2 ekle.', 'SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id');
+  yanlis('9.4', 2, 'Ödeme yöntemine göre de gruplamışsın. Biri kartla, biri havaleyle ödenen kargo iki ayrı kovaya düşüyor ve elenip gidiyor.', 'SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id, yontem HAVING COUNT(*) >= 2');
+  yanlis('9.4', 3, 'Tam iki ödemesi olanları almışsın, üç kere ödenen de sayılmalı.', 'SELECT gonderi_id, COUNT(*) AS adet, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id HAVING COUNT(*) = 2');
+  soru('9.5', 'Ay ve hizmet', 'SORGU', 'H', NULL, 'E', 'SELECT TRUNC(kabul_tarihi, ''MM'') AS ay, hizmet, COUNT(*) AS adet
 FROM   gonderi
+WHERE  kabul_tarihi >= DATE ''2026-01-01''
+AND    kabul_tarihi <  DATE ''2027-01-01''
 GROUP  BY TRUNC(kabul_tarihi, ''MM''), hizmet', NULL);
-  yanlis('9.5', 1, 'Gün gün gruplanmış, çünkü `kabul_tarihi` her satırda farklı. Aya indirmek için `TRUNC(..., ''MM'')` ile grupla.', 'SELECT TRUNC(kabul_tarihi, ''MM'') AS ay, hizmet, COUNT(*) AS adet FROM gonderi GROUP BY kabul_tarihi, hizmet');
+  ek('9.5', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2027-01-01 00:00:00'', DATE ''2026-03-27'', 140)');
+  ek('9.5', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-12-31 23:59:59'', DATE ''2026-03-27'', 140)');
+  ek('9.5', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-01-01 00:00:00'', DATE ''2026-03-27'', 140)');
+  yanlis('9.5', 1, 'Gün gün gruplanmış, çünkü kabul_tarihi her satırda farklı. Aya indirmek için TRUNC(..., ''MM'') ile grupla.', 'SELECT TRUNC(kabul_tarihi, ''MM'') AS ay, hizmet, COUNT(*) AS adet FROM gonderi GROUP BY kabul_tarihi, hizmet');
+  yanlis('9.5', 2, 'Yıl koşulu yok. Tabloda şimdi yalnızca 2026 var ama geçen yılın kargoları gelince rapora onlar da girer.', 'SELECT TRUNC(kabul_tarihi, ''MM'') AS ay, hizmet, COUNT(*) AS adet FROM gonderi GROUP BY TRUNC(kabul_tarihi, ''MM''), hizmet');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 10, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 10, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('10.1', 'Kim, hangi şubede?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT c.ad, c.soyad, s.ad AS sube
+  soru('10.1', 'Kim, hangi şubede?', 'SORGU', 'H', NULL, 'E', 'SELECT c.ad, c.soyad, s.ad AS sube
 FROM   calisan c
 JOIN   sube s ON s.sube_id = c.sube_id
 WHERE  c.gorev = ''Kurye''', NULL);
+  ek('10.1', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Aynı'', ''Kişi'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
+  ek('10.1', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Aynı'', ''Kişi'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
   yanlis('10.1', 1, 'Bütün çalışanlar gelmiş, sadece kuryeler isteniyordu.', 'SELECT c.ad, c.soyad, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.sube_id');
-  soru('10.2', 'Şikâyet eden müşteriler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.konu, m.ad AS musteri
+  yanlis('10.1', 2, 'Yanlış sütunları eşlemişsin: kuryenin yöneticisi bir şube değildir. Ortak sütun sube_id.', 'SELECT c.ad, c.soyad, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.yonetici_id - 101 WHERE c.gorev = ''Kurye''');
+  soru('10.2', 'Şikâyet eden müşteriler', 'SORGU', 'H', NULL, 'E', 'SELECT s.konu, m.ad AS musteri
 FROM   sikayet s
 JOIN   gonderi g ON g.gonderi_id = s.gonderi_id
 JOIN   musteri m ON m.musteri_id = g.gonderen_id', NULL);
-  soru('10.3', 'Bölge ciroları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.bolge, COUNT(*) AS kargo, SUM(g.ucret) AS ciro
+  ek('10.2', 1, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9501, 1001, ''Gecikme'', DATE ''2026-03-20'')');
+  ek('10.2', 2, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9502, 1001, ''Gecikme'', DATE ''2026-03-20'')');
+  yanlis('10.2', 1, 'Şikâyet numarasını müşteri numarası sanmışsın, ikisi de sayı olduğu için hata çıkmadı. Araya gonderi tablosunu koy.', 'SELECT s.konu, m.ad AS musteri FROM sikayet s JOIN musteri m ON m.musteri_id = s.sikayet_id');
+  yanlis('10.2', 2, 'Aynı müşterinin aynı konudaki iki şikâyeti tek satıra inmiş. "Her şikâyet için" dediği için DISTINCT olmamalı.', 'SELECT DISTINCT s.konu, m.ad AS musteri FROM sikayet s JOIN gonderi g ON g.gonderi_id = s.gonderi_id JOIN musteri m ON m.musteri_id = g.gonderen_id');
+  soru('10.3', 'Bölge ciroları', 'SORGU', 'H', NULL, 'E', 'SELECT s.bolge, COUNT(*) AS kargo, SUM(g.ucret) AS ciro
 FROM   gonderi g
 JOIN   sube s ON s.sube_id = g.cikis_sube_id
 GROUP  BY s.bolge', NULL);
   yanlis('10.3', 1, 'Varış şubesiyle birleştirmişsin, soru çıkış şubesini istiyor.', 'SELECT s.bolge, COUNT(*) AS kargo, SUM(g.ucret) AS ciro FROM gonderi g JOIN sube s ON s.sube_id = g.varis_sube_id GROUP BY s.bolge');
-  soru('10.4', 'Yanlış ücret var mı?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT COUNT(*) AS farkli
+  soru('10.4', 'Yanlış ücret var mı?', 'SORGU', 'H', NULL, 'E', 'SELECT COUNT(*) AS farkli
 FROM   gonderi g
 JOIN   musteri m ON m.musteri_id = g.gonderen_id
 JOIN   tarife t  ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust
 WHERE  m.tip = ''BIREYSEL''
 AND    g.ucret <> t.fiyat', NULL);
+  ek('10.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 8, ''Deneme 1'', 4, 6, ''STANDART'', 10, 0, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 1)');
+  ek('10.4', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 8, ''Deneme 2'', 4, 6, ''STANDART'', 10, 5, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 1)');
+  ek('10.4', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 8, ''Deneme 3'', 4, 6, ''STANDART'', 10, 6, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 1)');
+  ek('10.4', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9504, ''LK26954'', 8, ''Deneme 4'', 4, 6, ''STANDART'', 10, 6, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 9999)');
+  ek('10.4', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9505, ''LK26955'', 8, ''Deneme 5'', 4, 6, ''STANDART'', 10, 6, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 9998)');
+  ek('10.4', 6, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9506, ''LK26956'', 8, ''Deneme 6'', 4, 6, ''AYNI_GUN'', 10, 15, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 9999)');
   yanlis('10.4', 1, 'Kurumsal müşterileri de saymışsın. Onlara indirim yapıldığı için ücretleri zaten farklı.', 'SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE g.ucret <> t.fiyat');
   yanlis('10.4', 2, 'Hizmet eşliği eksik. Her kargo üç hizmetin de aynı aralığıyla eşleşip çoğalmış.', 'SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = ''BIREYSEL'' AND g.ucret <> t.fiyat');
-  soru('10.5', 'Aynı şehre kargo', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir
+  yanlis('10.4', 3, 'Yalnızca tarifeden yüksek ücretleri saymışsın. "Farklı" dediği için <> gerekiyor.', 'SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = ''BIREYSEL'' AND g.ucret > t.fiyat');
+  yanlis('10.4', 4, 'Aralığın alt ucundaki kargolar tarifede karşılık bulamıyor. İki uç da dahil: BETWEEN ya da >= ve <=.', 'SELECT COUNT(*) AS farkli FROM gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi > t.desi_alt AND g.desi <= t.desi_ust WHERE m.tip = ''BIREYSEL'' AND g.ucret <> t.fiyat');
+  soru('10.5', 'Aynı şehre kargo', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir
 FROM   gonderi g
 JOIN   sube c ON c.sube_id = g.cikis_sube_id
 JOIN   sube v ON v.sube_id = g.varis_sube_id
 WHERE  c.sehir = v.sehir', NULL);
+  ek('10.5', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 2, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('10.5', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 2, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('10.5', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 5, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  yanlis('10.5', 1, 'Şubeleri karşılaştırmışsın. Aynı şehirde iki ayrı şube de olabilir: şehirlere bak.', 'SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE g.cikis_sube_id = g.varis_sube_id');
+  yanlis('10.5', 2, 'Çıkış ve varış yer değiştirmiş.', 'SELECT g.gonderi_id, v.ad AS nereden, c.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE c.sehir = v.sehir');
+  yanlis('10.5', 3, 'Bölge şehirden büyüktür: İstanbul ile Bursa aynı bölgede ama aynı şehir değil.', 'SELECT g.gonderi_id, c.ad AS nereden, v.ad AS nereye, c.sehir FROM gonderi g JOIN sube c ON c.sube_id = g.cikis_sube_id JOIN sube v ON v.sube_id = g.varis_sube_id WHERE c.bolge = v.bolge');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 11, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 11, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('11.1', 'Bütün kuryeler ve kargo sayıları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT c.ad, c.soyad, COUNT(g.gonderi_id) AS adet
+  soru('11.1', 'Bütün kuryeler ve kargo sayıları', 'SORGU', 'H', NULL, 'E', 'SELECT c.ad, c.soyad, COUNT(g.gonderi_id) AS adet
 FROM   calisan c
 LEFT   JOIN gonderi g ON g.kurye_id = c.calisan_id
 WHERE  c.gorev = ''Kurye''
 GROUP  BY c.ad, c.soyad', NULL);
   yanlis('11.1', 1, 'Hiç kargo taşımayanlarda 1 yazıyor. COUNT(*) satırı sayar; sağ tablonun anahtarını say.', 'SELECT c.ad, c.soyad, COUNT(*) FROM calisan c LEFT JOIN gonderi g ON g.kurye_id = c.calisan_id WHERE c.gorev = ''Kurye'' GROUP BY c.ad, c.soyad');
   yanlis('11.1', 2, 'Kargo taşımayan iki kurye eksik. JOIN yerine LEFT JOIN gerekiyor.', 'SELECT c.ad, c.soyad, COUNT(g.gonderi_id) FROM calisan c JOIN gonderi g ON g.kurye_id = c.calisan_id WHERE c.gorev = ''Kurye'' GROUP BY c.ad, c.soyad');
-  soru('11.2', 'Ödemesi gelmemiş kargolar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, g.durum, g.ucret
+  soru('11.2', 'Ödemesi gelmemiş kargolar', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, g.durum, g.ucret
 FROM   gonderi g
 LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
 WHERE  o.odeme_id IS NULL', NULL);
   yanlis('11.2', 1, 'Ödemesi olanlar gelmiş. Eşi olmayanı bulmak için IS NOT NULL değil IS NULL yaz.', 'SELECT g.gonderi_id, g.durum, g.ucret FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.odeme_id IS NOT NULL');
-  soru('11.3', 'Açık şikâyetler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, s.konu
+  soru('11.3', 'Açık şikâyetler', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, s.konu
 FROM   gonderi g
 LEFT   JOIN sikayet s ON s.gonderi_id = g.gonderi_id
                      AND s.kapanis IS NULL
 WHERE  g.cikis_sube_id = 5', NULL);
   yanlis('11.3', 1, 'Şikâyeti kapanmış kargo listeden düşmüş. kapanis IS NULL koşulunu WHERE''den ON''a taşı.', 'SELECT g.gonderi_id, s.konu FROM gonderi g LEFT JOIN sikayet s ON s.gonderi_id = g.gonderi_id WHERE g.cikis_sube_id = 5 AND s.kapanis IS NULL');
   yanlis('11.3', 2, 'Kapanmış şikâyetin konusu da görünüyor. ON içine s.kapanis IS NULL ekle.', 'SELECT g.gonderi_id, s.konu FROM gonderi g LEFT JOIN sikayet s ON s.gonderi_id = g.gonderi_id WHERE g.cikis_sube_id = 5');
-  soru('11.4', 'Müşteri özeti', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT m.ad,
+  soru('11.4', 'Müşteri özeti', 'SORGU', 'H', NULL, 'E', 'SELECT m.musteri_id, m.ad,
        COUNT(g.gonderi_id) AS toplam,
        COUNT(CASE WHEN g.durum = ''TESLIM'' THEN 1 END) AS teslim
 FROM   musteri m
 LEFT   JOIN gonderi g ON g.gonderen_id = m.musteri_id
-GROUP  BY m.ad', NULL);
-  yanlis('11.4', 1, 'Kargosu olmayanlarda toplam 1 görünüyor. COUNT(*) yerine COUNT(g.gonderi_id) yaz.', 'SELECT m.ad, COUNT(*), COUNT(CASE WHEN g.durum = ''TESLIM'' THEN 1 END) FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id GROUP BY m.ad');
-  yanlis('11.4', 2, 'Durum koşulunu WHERE''e yazınca kargosu olmayan müşteriler düşmüş, toplam da sadece teslim edilenleri saymış.', 'SELECT m.ad, COUNT(g.gonderi_id), COUNT(g.gonderi_id) AS t FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id WHERE g.durum = ''TESLIM'' GROUP BY m.ad');
-  soru('11.5', 'Tahsilat durumu', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, g.ucret, NVL(SUM(o.tutar), 0) AS odenen
+GROUP  BY m.musteri_id, m.ad', NULL);
+  yanlis('11.4', 1, 'Kargosu olmayanlarda toplam 1 görünüyor. COUNT(*) yerine COUNT(g.gonderi_id) yaz.', 'SELECT m.musteri_id, m.ad, COUNT(*), COUNT(CASE WHEN g.durum = ''TESLIM'' THEN 1 END) FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id GROUP BY m.musteri_id, m.ad');
+  yanlis('11.4', 2, 'Durum koşulunu WHERE''e yazınca kargosu olmayan müşteriler düşmüş, toplam da sadece teslim edilenleri saymış.', 'SELECT m.musteri_id, m.ad, COUNT(g.gonderi_id), COUNT(g.gonderi_id) AS t FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id WHERE g.durum = ''TESLIM'' GROUP BY m.musteri_id, m.ad');
+  soru('11.5', 'Tahsilat durumu', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, g.ucret, NVL(SUM(o.tutar), 0) AS odenen
 FROM   gonderi g
 LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
 WHERE  g.gonderen_id = 5
 GROUP  BY g.gonderi_id, g.ucret', NULL);
+  ek('11.5', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 5, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 300)');
+  ek('11.5', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''KART'', 100, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('11.5', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 9501, ''KART'', 50, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('11.5', 4, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9503, 9501, ''KART'', 50, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('11.5', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 5, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 300)');
   yanlis('11.5', 1, 'Ödemesi olmayanlarda boş geliyor. SUM hiç satır bulamazsa NULL verir, NVL ile 0 yap.', 'SELECT g.gonderi_id, g.ucret, SUM(o.tutar) FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.gonderen_id = 5 GROUP BY g.gonderi_id, g.ucret');
+  yanlis('11.5', 2, 'Aynı tutarlı iki ödeme tek sayılmış. SUM(DISTINCT ...) farklı değerleri toplar, ödemeleri değil.', 'SELECT g.gonderi_id, g.ucret, NVL(SUM(DISTINCT o.tutar), 0) AS odenen FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.gonderen_id = 5 GROUP BY g.gonderi_id, g.ucret');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 12, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 12, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('12.1', 'En yeni şube', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, sehir, acilis
+  soru('12.1', 'En yeni şube', 'SORGU', 'H', NULL, 'E', 'SELECT ad, sehir, acilis
 FROM   sube
 WHERE  acilis = (SELECT MAX(acilis) FROM sube)', NULL);
-  soru('12.2', 'Ortalamadan pahalı kargolar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT takip_no, hizmet, ucret
+  kosul('12.1', 1, 'H', '''[^'']*[0-9][^'']*''', 'Tarihi elle yazmışsın. Yeni bir şube açıldığında sorgu eski şubeyi göstermeye devam eder. Tarihi iç sorguya buldur.');
+  ek('12.1', 1, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (951, ''Yepyeni'', ''Konya'', ''İç Anadolu'', DATE ''2026-03-26'')');
+  yanlis('12.1', 1, 'En eski şube gelmiş. MIN değil MAX.', 'SELECT ad, sehir, acilis FROM sube WHERE acilis = (SELECT MIN(acilis) FROM sube)');
+  yanlis('12.1', 2, 'Tarihi elle yazmışsın. Yeni bir şube açıldığında sorgu eski şubeyi göstermeye devam eder. Tarihi iç sorguya buldur.', 'SELECT ad, sehir, acilis FROM sube WHERE acilis = DATE ''2026-03-23''');
+  soru('12.2', 'Ortalamadan pahalı kargolar', 'SORGU', 'H', NULL, 'E', 'SELECT takip_no, hizmet, ucret
 FROM   gonderi
 WHERE  hizmet = ''HIZLI''
 AND    ucret > (SELECT AVG(ucret) FROM gonderi)', NULL);
+  ek('12.2', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''HIZLI'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 5000)');
+  ek('12.2', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''HIZLI'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 150)');
   yanlis('12.2', 1, 'İç sorguda ortalamayı sadece HIZLI kargolardan almışsın. Soru bütün kargoların ortalamasını istiyor.', 'SELECT takip_no, hizmet, ucret FROM gonderi WHERE hizmet = ''HIZLI'' AND ucret > (SELECT AVG(ucret) FROM gonderi WHERE hizmet = ''HIZLI'')');
   yanlis('12.2', 2, 'Hizmete göre süzmemişsin, diğer hizmetler de gelmiş.', 'SELECT takip_no, hizmet, ucret FROM gonderi WHERE ucret > (SELECT AVG(ucret) FROM gonderi)');
-  soru('12.3', 'İç Anadolu''ya gidenler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT takip_no, alici_ad
+  yanlis('12.2', 3, 'Ortalamayı elle yazmışsın. Yeni kargo gelince ortalama değişir, sorgu eski sayıyla karşılaştırır.', 'SELECT takip_no, hizmet, ucret FROM gonderi WHERE hizmet = ''HIZLI'' AND ucret > 180');
+  soru('12.3', 'İç Anadolu''ya gidenler', 'SORGU', 'H', NULL, 'E', 'SELECT takip_no, alici_ad
 FROM   gonderi
 WHERE  varis_sube_id IN (SELECT sube_id
                          FROM   sube
                          WHERE  bolge = ''İç Anadolu'')', NULL);
+  kosul('12.3', 1, 'E', '\(\s*SELECT\s', 'Sonuç doğru ama bu soruda JOIN kullanmadan, iç içe SELECT ile çözmen isteniyor.');
+  kosul('12.3', 2, 'H', '(^|\W)JOIN(\W|$)', 'Sonuç doğru ama bu soruda JOIN kullanmadan, iç içe SELECT ile çözmen isteniyor.');
+  ek('12.3', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 91, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('12.3', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
   yanlis('12.3', 1, 'Varış yerine çıkış şubesine bakmışsın.', 'SELECT takip_no, alici_ad FROM gonderi WHERE cikis_sube_id IN (SELECT sube_id FROM sube WHERE bolge = ''İç Anadolu'')');
-  soru('12.4', 'Havaleyle ödeyen müşteriler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad
+  yanlis('12.3', 2, 'Sonuç doğru ama bu soruda JOIN kullanmadan, iç içe SELECT ile çözmen isteniyor.', 'SELECT g.takip_no, g.alici_ad FROM gonderi g JOIN sube s ON s.sube_id = g.varis_sube_id WHERE s.bolge = ''İç Anadolu''');
+  yanlis('12.3', 3, 'Şube numaralarını elle yazmışsın. İç Anadolu''da yeni bir şube açılınca onun kargoları listeye girmez.', 'SELECT takip_no, alici_ad FROM gonderi WHERE varis_sube_id IN (SELECT sube_id FROM sube WHERE sube_id IN (3, 6, 10))');
+  soru('12.4', 'Havaleyle ödeyen müşteriler', 'SORGU', 'H', NULL, 'E', 'SELECT ad
 FROM   musteri
 WHERE  musteri_id IN (SELECT gonderen_id
                       FROM   gonderi
                       WHERE  gonderi_id IN (SELECT gonderi_id
                                             FROM   odeme
                                             WHERE  yontem = ''HAVALE''))', NULL);
+  ek('12.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 9, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('12.4', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''HAVALE'', 50, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('12.4', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 9501, ''HAVALE'', 50, TIMESTAMP ''2026-03-20 10:00:00'')');
   yanlis('12.4', 1, 'Bazı müşteriler birden çok kez gelmiş. JOIN satırları çoğaltır; IN kullanırsan her müşteri bir kere sorulur.', 'SELECT m.ad FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.yontem = ''HAVALE''');
-  soru('12.5', 'En yoğun şube', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.ad, t.adet
+  yanlis('12.4', 2, 'DISTINCT ad aynı adı taşıyan iki ayrı müşteriyi tek satıra indirir. Tekrarı en sonda silmek yerine hiç doğurma: IN ile her müşteriyi bir kere sor.', 'SELECT DISTINCT m.ad FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE o.yontem = ''HAVALE''');
+  soru('12.5', 'En yoğun şube', 'SORGU', 'H', NULL, 'E', 'SELECT s.ad, t.adet
 FROM   sube s
 JOIN   (SELECT cikis_sube_id, COUNT(*) AS adet
         FROM   gonderi
@@ -1607,43 +2049,57 @@ JOIN   (SELECT cikis_sube_id, COUNT(*) AS adet
 WHERE  t.adet = (SELECT MAX(COUNT(*))
                  FROM   gonderi
                  GROUP  BY cikis_sube_id)', NULL);
+  kosul('12.5', 1, 'H', 'FETCH\s+(FIRST|NEXT)', 'Sonuç doğru ama bu soruda FETCH FIRST kullanmadan çözmen isteniyor.');
   yanlis('12.5', 1, 'Bütün şubeler gelmiş. Dıştaki sorguda en büyük sayıya eşit olanı seçen koşul eksik.', 'SELECT s.ad, t.adet FROM sube s JOIN (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) t ON t.cikis_sube_id = s.sube_id');
+  yanlis('12.5', 2, 'Sonuç doğru ama bu soruda FETCH FIRST kullanmadan çözmen isteniyor.', 'SELECT s.ad, COUNT(*) AS adet FROM sube s JOIN gonderi g ON g.cikis_sube_id = s.sube_id GROUP BY s.sube_id, s.ad ORDER BY adet DESC FETCH FIRST 1 ROWS WITH TIES');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 13, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 13, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('13.1', 'Kendi türünün ortalamasını geçenler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, g.hizmet, g.ucret
+  soru('13.1', 'Kendi türünün ortalamasını geçenler', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, g.hizmet, g.ucret
 FROM   gonderi g
 WHERE  g.ucret > (SELECT AVG(x.ucret)
                   FROM   gonderi x
                   WHERE  x.hizmet = g.hizmet)', NULL);
+  ek('13.1', 1, 'UPDATE gonderi SET ucret = 100 WHERE hizmet = ''AYNI_GUN''');
   yanlis('13.1', 1, 'Bütün kargoların ortalamasıyla karşılaştırmışsın. İç sorguyu dıştaki satıra bağla: x.hizmet = g.hizmet. Takma ad koymadan hizmet = hizmet yazarsan iki taraf da içteki tabloyu gösterir ve koşul hep doğru olur.', 'SELECT g.gonderi_id, g.hizmet, g.ucret FROM gonderi g WHERE g.ucret > (SELECT AVG(x.ucret) FROM gonderi x)');
-  soru('13.2', 'Aynı gün hizmeti almış müşteriler', 'SORGU', 'H', NULL, 'EXISTS', 'Bu soruyu EXISTS ile çözmen isteniyor.', 'SELECT m.ad, m.tip
+  yanlis('13.1', 2, 'Ortalamaya eşit olanlar da gelmiş. Bütün kargoları aynı ücretli olan bir hizmette hiçbiri ortalamayı geçmez: > yaz.', 'SELECT g.gonderi_id, g.hizmet, g.ucret FROM gonderi g WHERE g.ucret >= (SELECT AVG(x.ucret) FROM gonderi x WHERE x.hizmet = g.hizmet)');
+  soru('13.2', 'Aynı gün hizmeti almış müşteriler', 'SORGU', 'H', NULL, 'E', 'SELECT m.ad, m.tip
 FROM   musteri m
 WHERE  EXISTS (SELECT 1
                FROM   gonderi g
                WHERE  g.gonderen_id = m.musteri_id
                AND    g.hizmet = ''AYNI_GUN'')', NULL);
+  kosul('13.2', 1, 'E', 'EXISTS', 'Bu soruyu EXISTS ile çözmen isteniyor.');
   yanlis('13.2', 1, 'Bütün müşteriler gelmiş. İçteki sorguyu dıştaki müşteriye bağlamayı unutmuşsun: g.gonderen_id = m.musteri_id.', 'SELECT m.ad, m.tip FROM musteri m WHERE EXISTS (SELECT 1 FROM gonderi g WHERE g.hizmet = ''AYNI_GUN'')');
-  soru('13.3', 'Sorunsuz şubeler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.ad
+  soru('13.3', 'Sorunsuz şubeler', 'SORGU', 'H', NULL, 'E', 'SELECT s.ad
 FROM   sube s
 WHERE  NOT EXISTS (SELECT 1
                    FROM   gonderi g
                    JOIN   sikayet k ON k.gonderi_id = g.gonderi_id
                    WHERE  g.cikis_sube_id = s.sube_id)', NULL);
   yanlis('13.3', 1, 'Şikâyeti olan şubeler de gelmiş. "En az bir şikâyetsiz kargosu var" ile "hiç şikâyeti yok" aynı şey değil.', 'SELECT s.ad FROM sube s WHERE EXISTS (SELECT 1 FROM gonderi g WHERE g.cikis_sube_id = s.sube_id AND g.gonderi_id NOT IN (SELECT gonderi_id FROM sikayet))');
-  soru('13.4', 'Eksik ödemeler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.gonderi_id, g.ucret,
+  yanlis('13.3', 2, 'Hiç kargo çıkarmamış şubeler eksik kalmış. Onlar da şikâyetsiz sayılıyor. JOIN yerine NOT EXISTS ile sor.', 'SELECT s.ad FROM sube s JOIN gonderi g ON g.cikis_sube_id = s.sube_id LEFT JOIN sikayet k ON k.gonderi_id = g.gonderi_id GROUP BY s.ad HAVING COUNT(k.sikayet_id) = 0');
+  soru('13.4', 'Eksik ödemeler', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, g.ucret,
        NVL((SELECT SUM(o.tutar)
             FROM   odeme o
             WHERE  o.gonderi_id = g.gonderi_id), 0) AS odenen
@@ -1651,29 +2107,62 @@ FROM   gonderi g
 WHERE  g.ucret > NVL((SELECT SUM(o.tutar)
                       FROM   odeme o
                       WHERE  o.gonderi_id = g.gonderi_id), 0)', NULL);
+  ek('13.4', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 300)');
+  ek('13.4', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''KART'', 100, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('13.4', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 9501, ''KART'', 100, TIMESTAMP ''2026-03-20 10:00:00'')');
+  ek('13.4', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 300)');
+  ek('13.4', 5, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9503, 9502, ''KART'', 300, TIMESTAMP ''2026-03-20 10:00:00'')');
   yanlis('13.4', 1, 'Hiç ödemesi olmayanlar eksik. SUM boş dönünce karşılaştırma tutmaz, WHERE içindekini de NVL ile sar.', 'SELECT g.gonderi_id, g.ucret, NVL((SELECT SUM(o.tutar) FROM odeme o WHERE o.gonderi_id = g.gonderi_id), 0) FROM gonderi g WHERE g.ucret > (SELECT SUM(o.tutar) FROM odeme o WHERE o.gonderi_id = g.gonderi_id)');
-  soru('13.5', 'Kurye başına son teslimat', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.kurye_id, g.gonderi_id, g.teslim_tarihi
+  yanlis('13.4', 2, 'Her ödemeyi tek başına karşılaştırmışsın. İki parçada tamamı ödenmiş kargo da eksik görünüyor. Önce topla.', 'SELECT g.gonderi_id, g.ucret, NVL(o.tutar, 0) AS odenen FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.ucret > NVL(o.tutar, 0)');
+  soru('13.5', 'Kurye başına son teslimat', 'SORGU', 'H', NULL, 'E', 'SELECT g.kurye_id, g.gonderi_id, g.teslim_tarihi
 FROM   gonderi g
 WHERE  g.teslim_tarihi = (SELECT MAX(x.teslim_tarihi)
                           FROM   gonderi x
                           WHERE  x.kurye_id = g.kurye_id)', NULL);
   yanlis('13.5', 1, 'Tek satır geldi. İçteki sorguyu kuryeye bağlamadığın için bütün tablonun son teslimatını bulmuş.', 'SELECT g.kurye_id, g.gonderi_id, g.teslim_tarihi FROM gonderi g WHERE g.teslim_tarihi = (SELECT MAX(x.teslim_tarihi) FROM gonderi x)');
+  soru('13.6', 'Herkes mi gelmiş?', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id, g.alici_ad
+FROM   gonderi g
+WHERE  g.kurye_id IN (SELECT c.calisan_id
+                      FROM   calisan c
+                      WHERE  c.sube_id = 5)', NULL);
+  ek('13.6', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Deneme'', ''Kişi 1'', ''Kurye'', 5, 105, 51000, DATE ''2023-05-08'')');
+  ek('13.6', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, 951)');
+  ek('13.6', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, 115)');
+  yanlis('13.6', 1, 'Hâlâ kuryesi olan bütün kargolar geliyor. calisan tablosunda kurye_id yok, Oracle onu dıştaki gonderi satırından alıyor. İçeride calisan_id seç.', 'SELECT gonderi_id, alici_ad FROM gonderi WHERE kurye_id IN (SELECT kurye_id FROM calisan WHERE sube_id = 5)');
+  yanlis('13.6', 2, 'Nilüfer''den çıkan kargoları almışsın. Soru, orada çalışanların taşıdıklarını istiyor.', 'SELECT gonderi_id, alici_ad FROM gonderi WHERE cikis_sube_id = 5');
+  soru('13.7', 'Müşteri başına en pahalı iki kargo', 'SORGU', 'H', NULL, 'E', 'SELECT m.ad, p.gonderi_id, p.ucret
+FROM   musteri m
+OUTER  APPLY (SELECT g.gonderi_id, g.ucret
+              FROM   gonderi g
+              WHERE  g.gonderen_id = m.musteri_id
+              ORDER  BY g.ucret DESC, g.gonderi_id
+              FETCH  FIRST 2 ROWS ONLY) p', NULL);
+  yanlis('13.7', 1, 'Kargo göndermemiş müşteriler kaybolmuş. CROSS APPLY onları atar, OUTER APPLY yaz.', 'SELECT m.ad, p.gonderi_id, p.ucret FROM musteri m CROSS APPLY (SELECT g.gonderi_id, g.ucret FROM gonderi g WHERE g.gonderen_id = m.musteri_id ORDER BY g.ucret DESC, g.gonderi_id FETCH FIRST 2 ROWS ONLY) p');
+  yanlis('13.7', 2, 'En ucuz iki kargo gelmiş. Sıralamaya DESC ekle.', 'SELECT m.ad, p.gonderi_id, p.ucret FROM musteri m OUTER APPLY (SELECT g.gonderi_id, g.ucret FROM gonderi g WHERE g.gonderen_id = m.musteri_id ORDER BY g.ucret, g.gonderi_id FETCH FIRST 2 ROWS ONLY) p');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 14, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 14, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('14.1', 'İç içeyi WITH''e çevir', 'SORGU', 'H', NULL, '^\s*WITH\s', 'Sonuç tutuyor ama soru WITH ile yazmanı istiyor.', 'WITH x AS (
+  soru('14.1', 'İç içeyi WITH''e çevir', 'SORGU', 'H', NULL, 'E', 'WITH x AS (
   SELECT cikis_sube_id, COUNT(*) AS adet
   FROM   gonderi
   GROUP  BY cikis_sube_id
@@ -1682,7 +2171,15 @@ SELECT s.ad, x.adet
 FROM   x
 JOIN   sube s ON s.sube_id = x.cikis_sube_id
 WHERE  x.adet >= 8', NULL);
-  soru('14.2', 'Müşteri özeti', 'SORGU', 'H', NULL, NULL, NULL, 'WITH kargo AS (
+  kosul('14.1', 1, 'E', '^\s*WITH\s', 'Sonuç tutuyor ama soru WITH ile yazmanı istiyor.');
+  ek('14.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 92, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('14.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 92, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('14.1', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 92, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('14.1', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 92, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('14.1', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9505, ''LK26955'', 4, ''Deneme 5'', 10, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  yanlis('14.1', 1, 'Sonuç tutuyor ama soru WITH ile yazmanı istiyor.', 'SELECT s.ad, x.adet FROM (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) x JOIN sube s ON s.sube_id = x.cikis_sube_id WHERE x.adet >= 8');
+  yanlis('14.1', 2, 'Tam 8 kargosu olan şubeler kaybolmuş. "En az 8" dediği için >=.', 'WITH x AS (SELECT cikis_sube_id, COUNT(*) AS adet FROM gonderi GROUP BY cikis_sube_id) SELECT s.ad, x.adet FROM x JOIN sube s ON s.sube_id = x.cikis_sube_id WHERE x.adet > 8');
+  soru('14.2', 'Müşteri özeti', 'SORGU', 'H', NULL, 'E', 'WITH kargo AS (
   SELECT gonderen_id, COUNT(*) AS kargo_sayisi, SUM(ucret) AS toplam
   FROM   gonderi
   GROUP  BY gonderen_id
@@ -1697,7 +2194,7 @@ FROM   musteri m
 JOIN   kargo k ON k.gonderen_id = m.musteri_id
 JOIN   dert  d ON d.gonderen_id = m.musteri_id', NULL);
   yanlis('14.2', 1, 'Kargo sayısı yalnızca şikâyetli kargoları saymış. Kargoları ayrı bir parçada, şikâyetle birleştirmeden topla.', 'SELECT m.ad, COUNT(DISTINCT g.gonderi_id) AS kargo_sayisi, SUM(g.ucret) AS toplam, COUNT(*) AS sikayet_sayisi FROM sikayet s JOIN gonderi g ON g.gonderi_id = s.gonderi_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY m.ad');
-  soru('14.3', 'Boş günler de görünsün', 'SORGU', 'H', NULL, NULL, NULL, 'WITH gunler (gun) AS (
+  soru('14.3', 'Boş günler de görünsün', 'SORGU', 'H', NULL, 'E', 'WITH gunler (gun) AS (
   SELECT DATE ''2026-03-01'' FROM dual
   UNION ALL
   SELECT gun + 1 FROM gunler
@@ -1707,72 +2204,110 @@ SELECT d.gun, COUNT(g.gonderi_id) AS teslim
 FROM   gunler d
 LEFT   JOIN gonderi g ON g.teslim_tarihi >= d.gun AND g.teslim_tarihi < d.gun + 1
 GROUP  BY d.gun', NULL);
-  yanlis('14.3', 1, 'Boş günlerde de 1 yazıyor. `COUNT(*)` satırı sayar, eşi olmayan gün de bir satırdır. Kargo numarasını say.', 'WITH gunler (gun) AS (SELECT DATE ''2026-03-01'' FROM dual UNION ALL SELECT gun + 1 FROM gunler WHERE gun < DATE ''2026-03-07'') SELECT d.gun, COUNT(*) AS teslim FROM gunler d LEFT JOIN gonderi g ON g.teslim_tarihi >= d.gun AND g.teslim_tarihi < d.gun + 1 GROUP BY d.gun');
-  yanlis('14.3', 2, 'Teslim olmayan günler listeden düşmüş. `JOIN` yerine `LEFT JOIN` gerekiyor.', 'SELECT TRUNC(teslim_tarihi) AS gun, COUNT(*) AS teslim FROM gonderi WHERE teslim_tarihi >= DATE ''2026-03-01'' AND teslim_tarihi < DATE ''2026-03-08'' GROUP BY TRUNC(teslim_tarihi)');
+  ek('14.3', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-01 00:00:00'')');
+  ek('14.3', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-04 00:00:00'')');
+  ek('14.3', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-07 23:59:59'')');
+  ek('14.3', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-08 00:00:00'')');
+  ek('14.3', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9505, ''LK26955'', 4, ''Deneme 5'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-02-28 23:59:59'')');
+  yanlis('14.3', 1, 'Boş günlerde de 1 yazıyor. COUNT(*) satırı sayar, eşi olmayan gün de bir satırdır. Kargo numarasını say.', 'WITH gunler (gun) AS (SELECT DATE ''2026-03-01'' FROM dual UNION ALL SELECT gun + 1 FROM gunler WHERE gun < DATE ''2026-03-07'') SELECT d.gun, COUNT(*) AS teslim FROM gunler d LEFT JOIN gonderi g ON g.teslim_tarihi >= d.gun AND g.teslim_tarihi < d.gun + 1 GROUP BY d.gun');
+  yanlis('14.3', 2, 'Teslim olmayan günler listeden düşmüş. JOIN yerine LEFT JOIN gerekiyor.', 'SELECT TRUNC(teslim_tarihi) AS gun, COUNT(*) AS teslim FROM gonderi WHERE teslim_tarihi >= DATE ''2026-03-01'' AND teslim_tarihi < DATE ''2026-03-08'' GROUP BY TRUNC(teslim_tarihi)');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 15, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 15, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('15.1', 'Hiç kargo vermemiş müşteriler', 'SORGU', 'H', NULL, '\sMINUS\s', 'Sonuç doğru ama bu soruda MINUS kullanman isteniyor.', 'SELECT musteri_id FROM musteri
+  soru('15.1', 'Hiç kargo vermemiş müşteriler', 'SORGU', 'H', NULL, 'E', 'SELECT musteri_id FROM musteri
 MINUS
 SELECT gonderen_id FROM gonderi', NULL);
+  kosul('15.1', 1, 'E', '\sMINUS\s', 'Sonuç doğru ama bu soruda MINUS kullanman isteniyor.');
   yanlis('15.1', 1, 'Hiç satır gelmez, çünkü yönü ters: her gönderen zaten müşteri.', 'SELECT gonderen_id AS musteri_id FROM gonderi MINUS SELECT musteri_id FROM musteri');
-  soru('15.2', 'Telefon rehberi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad || '' '' || soyad AS ad, ''Çalışan'' AS kim
+  soru('15.2', 'Telefon rehberi', 'SORGU', 'H', NULL, 'E', 'SELECT ad || '' '' || soyad AS ad, ''Çalışan'' AS kim
 FROM   calisan
 UNION ALL
 SELECT ad, ''Müşteri''
 FROM   musteri', NULL);
   yanlis('15.2', 1, 'Çalışanların soyadı eksik.', 'SELECT ad, ''Çalışan'' AS kim FROM calisan UNION ALL SELECT ad, ''Müşteri'' FROM musteri');
-  soru('15.3', 'Hem çıkış hem varış', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = ''HIZLI''
+  yanlis('15.2', 2, 'UNION aynı satırları teke indirir. Aynı adda iki müşteri varsa rehberde yalnızca biri kalır. UNION ALL yaz.', 'SELECT ad || '' '' || soyad AS ad, ''Çalışan'' AS kim FROM calisan UNION SELECT ad, ''Müşteri'' FROM musteri');
+  soru('15.3', 'Hem çıkış hem varış', 'SORGU', 'H', NULL, 'E', 'SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = ''HIZLI''
 INTERSECT
 SELECT varis_sube_id FROM gonderi WHERE hizmet = ''HIZLI''', NULL);
-  yanlis('15.3', 1, 'Bu, ikisinden **en az birinde** olanlar. Ortak olanlar için `INTERSECT` gerekir.', 'SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = ''HIZLI'' UNION SELECT varis_sube_id FROM gonderi WHERE hizmet = ''HIZLI''');
-  soru('15.4', 'Tabloya toplam satırı eklemek', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT yontem, tutar
+  ek('15.3', 1, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (951, ''Deneme 1'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'')');
+  ek('15.3', 2, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (952, ''Deneme 2'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'')');
+  ek('15.3', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 951, 4, ''HIZLI'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('15.3', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 951, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('15.3', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 952, ''HIZLI'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('15.3', 6, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 952, 4, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  yanlis('15.3', 1, 'Bu, ikisinden en az birinde olanlar. Ortak olanlar için INTERSECT gerekir.', 'SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = ''HIZLI'' UNION SELECT varis_sube_id FROM gonderi WHERE hizmet = ''HIZLI''');
+  yanlis('15.3', 2, 'Hizmet koşulu yalnızca ilk listede var. İki SELECT birbirinden habersiz çalışır, koşulu ikincisine de yaz.', 'SELECT cikis_sube_id AS sube_id FROM gonderi WHERE hizmet = ''HIZLI'' INTERSECT SELECT varis_sube_id FROM gonderi');
+  soru('15.4', 'Tabloya toplam satırı eklemek', 'SORGU', 'E', NULL, 'E', 'SELECT yontem, tutar
 FROM  (SELECT 1 AS sira, yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem
        UNION ALL
        SELECT 2, ''TOPLAM'', SUM(tutar) FROM odeme)
 ORDER  BY sira, yontem', NULL);
+  ek('15.4', 1, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 1002, ''VERESIYE'', 75, TIMESTAMP ''2026-03-20 10:00:00'')');
+  yanlis('15.4', 1, 'TOPLAM şimdilik altta, çünkü alfabede H, K ve N''den sonra geliyor. Yarın VERESIYE diye bir yöntem eklenince araya girer. Sırayı kendin ver.', 'SELECT yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem UNION ALL SELECT ''TOPLAM'', SUM(tutar) FROM odeme ORDER BY yontem');
+  yanlis('15.4', 2, 'TOPLAM satırı yok. Aynı tablodan gruplamadan bir toplam daha alıp UNION ALL ile ekle.', 'SELECT yontem, SUM(tutar) AS tutar FROM odeme GROUP BY yontem ORDER BY yontem');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 16, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 16, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('16.1', 'OR''u düzelt', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT m.ad, m.sehir
+  soru('16.1', 'OR''u düzelt', 'SORGU', 'H', NULL, 'E', 'SELECT m.ad, m.sehir
 FROM   musteri m
 WHERE  (m.sehir = ''İstanbul'' OR m.sehir = ''Ankara'')
 AND    m.tip = ''KURUMSAL''
 AND    EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id)', NULL);
+  ek('16.1', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (951, ''Deneme 1'', ''BIREYSEL'', ''İstanbul'', ''0533 000 95 01'', DATE ''2023-05-08'')');
+  ek('16.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 951, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('16.1', 3, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (952, ''Deneme 2'', ''KURUMSAL'', ''Ankara'', ''0533 000 95 02'', DATE ''2023-05-08'')');
+  ek('16.1', 4, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (953, ''Deneme 3'', ''KURUMSAL'', ''İstanbul'', ''0533 000 95 03'', DATE ''2023-05-08'')');
   yanlis('16.1', 1, 'İstanbul''daki müşterilerin hepsi geliyor, tip ve kargo koşulu onlara uygulanmıyor. OR''lu iki koşulu paranteze al.', 'SELECT m.ad, m.sehir FROM musteri m WHERE m.sehir = ''İstanbul'' OR m.sehir = ''Ankara'' AND m.tip = ''KURUMSAL'' AND EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id)');
-  soru('16.2', 'Şişen toplamı düzelt', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT m.ad, SUM(g.ucret) AS ucret, NVL(SUM(o.tutar), 0) AS odenen
+  soru('16.2', 'Şişen toplamı düzelt', 'SORGU', 'H', NULL, 'E', 'SELECT m.ad, SUM(g.ucret) AS ucret, NVL(SUM(o.tutar), 0) AS odenen
 FROM   musteri m
 JOIN   gonderi g ON g.gonderen_id = m.musteri_id
 LEFT   JOIN (SELECT gonderi_id, SUM(tutar) AS tutar
              FROM   odeme
              GROUP  BY gonderi_id) o ON o.gonderi_id = g.gonderi_id
-GROUP  BY m.ad', NULL);
-  yanlis('16.2', 1, 'İki parçada ödenen 1006 ve 1034 numaralı kargoların ücreti iki kere toplanıyor. Ödemeleri birleştirmeden önce kargo başına topla.', 'SELECT m.ad, SUM(g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.ad');
-  soru('16.3', 'Raporu sen yaz', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT c.ad,
+GROUP  BY m.musteri_id, m.ad', NULL);
+  yanlis('16.2', 1, 'İki parçada ödenen 1006 ve 1034 numaralı kargoların ücreti iki kere toplanıyor. Ödemeleri birleştirmeden önce kargo başına topla.', 'SELECT m.ad, SUM(g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad');
+  yanlis('16.2', 2, 'SUM(DISTINCT ...) farklı değerleri toplar. Müşterinin aynı ücretli iki kargosu varsa biri kaybolur. Çoğalmayı en baştan önle.', 'SELECT m.ad, SUM(DISTINCT g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad');
+  soru('16.3', 'Raporu sen yaz', 'SORGU', 'H', NULL, 'E', 'SELECT c.ad,
        NVL(t.toplam, 0) AS toplam,
        NVL(t.gec, 0)    AS gec,
        CASE
@@ -1788,92 +2323,136 @@ LEFT   JOIN (SELECT kurye_id,
              FROM   gonderi
              GROUP  BY kurye_id) t ON t.kurye_id = c.calisan_id
 WHERE  c.gorev = ''Kurye''', NULL);
+  ek('16.3', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Yarı'', ''Kişi 1'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
+  ek('16.3', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, 951, TIMESTAMP ''2026-03-10 18:00:00'')');
+  ek('16.3', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, 951, TIMESTAMP ''2026-03-11 09:00:00'')');
+  ek('16.3', 4, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Çoğu'', ''Kişi 2'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
+  ek('16.3', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id, teslim_tarihi) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, 952, TIMESTAMP ''2026-03-10 18:00:00'')');
+  ek('16.3', 6, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id, teslim_tarihi) VALUES (9504, ''LK26954'', 4, ''Deneme 4'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, 952, TIMESTAMP ''2026-03-11 09:00:00'')');
+  ek('16.3', 7, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id, teslim_tarihi) VALUES (9505, ''LK26955'', 4, ''Deneme 5'', 4, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, 952, TIMESTAMP ''2026-03-12 09:00:00'')');
   yanlis('16.3', 1, 'Kargosu olmayan kuryelerde sayılar boş. NVL ile 0 yap.', 'SELECT c.ad, t.toplam, t.gec, CASE WHEN t.toplam IS NULL THEN ''Yeni'' WHEN t.gec = 0 THEN ''Hep zamanında'' WHEN t.gec > t.toplam / 2 THEN ''Görüş'' ELSE ''Normal'' END FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = ''Kurye''');
+  yanlis('16.3', 2, 'Kargolarının tam yarısı geç olan kurye Görüş çıkıyor. "Yarısından fazlası" dediği için > olmalı.', 'SELECT c.ad, NVL(t.toplam, 0) AS toplam, NVL(t.gec, 0) AS gec, CASE WHEN t.toplam IS NULL THEN ''Yeni'' WHEN t.gec = 0 THEN ''Hep zamanında'' WHEN t.gec >= t.toplam / 2 THEN ''Görüş'' ELSE ''Normal'' END AS yorum FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = ''Kurye''');
+  yanlis('16.3', 3, 'Söz verilen gün teslim edilenler de geç sayılmış. teslim_tarihi içinde saat var, TRUNC ile güne indir.', 'SELECT c.ad, NVL(t.toplam, 0) AS toplam, NVL(t.gec, 0) AS gec, CASE WHEN t.toplam IS NULL THEN ''Yeni'' WHEN t.gec = 0 THEN ''Hep zamanında'' WHEN t.gec > t.toplam / 2 THEN ''Görüş'' ELSE ''Normal'' END AS yorum FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN teslim_tarihi > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = ''Kurye''');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 17, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 17, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('17.1', 'Son hareket', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, islem, zaman
+  soru('17.1', 'Son hareket', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, islem, zaman
 FROM  (SELECT gonderi_id, islem, zaman,
               ROW_NUMBER() OVER (PARTITION BY gonderi_id ORDER BY zaman DESC) AS sira
        FROM   hareket
        WHERE  gonderi_id >= 1050)
 WHERE  sira = 1', NULL);
-  yanlis('17.1', 1, 'Bunlar kargoların **ilk** hareketi. Sıralamayı `DESC` yap.', 'SELECT gonderi_id, islem, zaman FROM (SELECT gonderi_id, islem, zaman, ROW_NUMBER() OVER (PARTITION BY gonderi_id ORDER BY zaman) AS sira FROM hareket WHERE gonderi_id >= 1050) WHERE sira = 1');
-  yanlis('17.1', 2, 'Tek satır gelmiş: `PARTITION BY` olmadığı için bütün kargolar tek kova sayılmış.', 'SELECT gonderi_id, islem, zaman FROM (SELECT gonderi_id, islem, zaman, ROW_NUMBER() OVER (ORDER BY zaman DESC) AS sira FROM hareket WHERE gonderi_id >= 1050) WHERE sira = 1');
-  soru('17.2', 'Görevinde en çok kazananlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gorev, ad, maas
+  yanlis('17.1', 1, 'Bunlar kargoların ilk hareketi. Sıralamayı DESC yap.', 'SELECT gonderi_id, islem, zaman FROM (SELECT gonderi_id, islem, zaman, ROW_NUMBER() OVER (PARTITION BY gonderi_id ORDER BY zaman) AS sira FROM hareket WHERE gonderi_id >= 1050) WHERE sira = 1');
+  yanlis('17.1', 2, 'Tek satır gelmiş: PARTITION BY olmadığı için bütün kargolar tek kova sayılmış.', 'SELECT gonderi_id, islem, zaman FROM (SELECT gonderi_id, islem, zaman, ROW_NUMBER() OVER (ORDER BY zaman DESC) AS sira FROM hareket WHERE gonderi_id >= 1050) WHERE sira = 1');
+  soru('17.2', 'Görevinde en çok kazananlar', 'SORGU', 'H', NULL, 'E', 'SELECT gorev, ad, maas
 FROM  (SELECT gorev, ad, maas,
               RANK() OVER (PARTITION BY gorev ORDER BY maas DESC) AS sira
        FROM   calisan)
 WHERE  sira = 1', NULL);
+  ek('17.2', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Eşit'', ''Kişi 1'', ''Kurye'', 4, 105, 54000, DATE ''2023-05-08'')');
+  ek('17.2', 2, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Eşit'', ''Kişi 2'', ''Kurye'', 4, 105, 54000, DATE ''2023-05-08'')');
+  ek('17.2', 3, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (953, ''Ortak'', ''Kişi 3'', ''Şube Müdürü'', 4, 105, 92000, DATE ''2023-05-08'')');
   yanlis('17.2', 1, 'En düşük maaşlılar gelmiş, sıralama ters.', 'SELECT gorev, ad, maas FROM (SELECT gorev, ad, maas, RANK() OVER (PARTITION BY gorev ORDER BY maas) AS sira FROM calisan) WHERE sira = 1');
-  soru('17.3', 'Müşterinin payı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderen_id,
+  yanlis('17.2', 2, 'Aynı en yüksek maaşı alan iki kişiden yalnızca biri geliyor. ROW_NUMBER eşitlere de ayrı numara verir, RANK aynı numarayı verir.', 'SELECT gorev, ad, maas FROM (SELECT gorev, ad, maas, ROW_NUMBER() OVER (PARTITION BY gorev ORDER BY maas DESC) AS sira FROM calisan) WHERE sira = 1');
+  soru('17.3', 'Müşterinin payı', 'SORGU', 'H', NULL, 'E', 'SELECT gonderen_id,
        SUM(ucret)                                             AS toplam,
        ROUND(100 * SUM(ucret) / SUM(SUM(ucret)) OVER (), 1)   AS yuzde
 FROM   gonderi
 GROUP  BY gonderen_id', NULL);
   yanlis('17.3', 1, '100 ile çarpılmamış, yüzde değil oran çıkmış.', 'SELECT gonderen_id, SUM(ucret) AS toplam, ROUND(SUM(ucret) / SUM(SUM(ucret)) OVER (), 1) AS yuzde FROM gonderi GROUP BY gonderen_id');
-  soru('17.4', 'İlk kargosu neydi?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderen_id, gonderi_id, kabul_tarihi, toplam
+  soru('17.4', 'İlk kargosu neydi?', 'SORGU', 'H', NULL, 'E', 'SELECT gonderen_id, gonderi_id, kabul_tarihi, toplam
 FROM  (SELECT gonderen_id, gonderi_id, kabul_tarihi,
               ROW_NUMBER() OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi) AS sira,
               COUNT(*)     OVER (PARTITION BY gonderen_id)                       AS toplam
        FROM   gonderi)
 WHERE  sira = 1', NULL);
-  yanlis('17.4', 1, '`COUNT(*) OVER` içine `ORDER BY` yazınca sayı o satıra **kadar** olanları verir, bu yüzden hepsi 1 çıktı. Bir sonraki bölümün konusu.', 'SELECT gonderen_id, gonderi_id, kabul_tarihi, toplam FROM (SELECT gonderen_id, gonderi_id, kabul_tarihi, ROW_NUMBER() OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi) AS sira, COUNT(*) OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi) AS toplam FROM gonderi) WHERE sira = 1');
+  yanlis('17.4', 1, 'COUNT(*) OVER içine ORDER BY yazınca sayı o satıra kadar olanları verir, bu yüzden hepsi 1 çıktı. Bir sonraki bölümün konusu.', 'SELECT gonderen_id, gonderi_id, kabul_tarihi, toplam FROM (SELECT gonderen_id, gonderi_id, kabul_tarihi, ROW_NUMBER() OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi) AS sira, COUNT(*) OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi) AS toplam FROM gonderi) WHERE sira = 1');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 18, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 18, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('18.1', 'Kargolar arası gün', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, kabul_tarihi,
+  soru('18.1', 'Kargolar arası gün', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, kabul_tarihi,
        TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara
 FROM   gonderi
 WHERE  gonderen_id = 4', NULL);
-  yanlis('18.1', 1, 'Bir **sonraki** kargoya bakmışsın. `LEAD` değil `LAG`.', 'SELECT gonderi_id, kabul_tarihi, TRUNC(LEAD(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) - TRUNC(kabul_tarihi) AS ara FROM gonderi WHERE gonderen_id = 4');
+  ek('18.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-28 23:30:00'', DATE ''2026-03-27'', 140)');
+  ek('18.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-29 00:30:00'', DATE ''2026-03-27'', 140)');
+  ek('18.1', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-29 23:00:00'', DATE ''2026-03-27'', 140)');
+  yanlis('18.1', 1, 'Bir sonraki kargoya bakmışsın. LEAD değil LAG.', 'SELECT gonderi_id, kabul_tarihi, TRUNC(LEAD(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) - TRUNC(kabul_tarihi) AS ara FROM gonderi WHERE gonderen_id = 4');
   yanlis('18.1', 2, 'Bütün müşterilerin kargoları üzerinden hesaplanmış: önceki kargo başka müşterinin olabilir.', 'SELECT gonderi_id, kabul_tarihi, ara FROM (SELECT gonderen_id, gonderi_id, kabul_tarihi, TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara FROM gonderi) WHERE gonderen_id = 4');
-  soru('18.2', 'Birikmiş ödeme', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT odeme_id, odeme_tarihi, tutar,
+  yanlis('18.1', 3, 'Önce çıkarıp sonra kesmişsin, saatler işe karışmış. Akşam 23.30 ile ertesi gün 00.30 arası 0 çıkıyor. İki tarihi de ayrı ayrı TRUNC ile güne indir.', 'SELECT gonderi_id, kabul_tarihi, TRUNC(kabul_tarihi - LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara FROM gonderi WHERE gonderen_id = 4');
+  soru('18.2', 'Birikmiş ödeme', 'SORGU', 'H', NULL, 'E', 'SELECT odeme_id, odeme_tarihi, tutar,
        SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis
 FROM   odeme
 WHERE  odeme_tarihi >= DATE ''2026-03-01''
 AND    odeme_tarihi <  DATE ''2026-04-01''', NULL);
-  yanlis('18.2', 1, 'Her satırda ayın genel toplamı var. Birikmesi için pencereye `ORDER BY` gerekir.', 'SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER () AS birikmis FROM odeme WHERE odeme_tarihi >= DATE ''2026-03-01'' AND odeme_tarihi < DATE ''2026-04-01''');
-  soru('18.3', 'Geçen aya göre', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT cikis_sube_id, ay, ciro,
+  ek('18.2', 1, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 1002, ''KART'', 50, TIMESTAMP ''2026-03-01 00:00:00'')');
+  ek('18.2', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 1002, ''KART'', 50, TIMESTAMP ''2026-04-01 00:00:00'')');
+  ek('18.2', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9503, 1002, ''KART'', 50, TIMESTAMP ''2026-04-05 10:00:00'')');
+  ek('18.2', 4, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9504, 1002, ''KART'', 50, TIMESTAMP ''2026-03-31 14:00:00'')');
+  ek('18.2', 5, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9505, 1002, ''KART'', 50, TIMESTAMP ''2026-03-31 14:00:00'')');
+  yanlis('18.2', 1, 'Her satırda ayın genel toplamı var. Birikmesi için pencereye ORDER BY gerekir.', 'SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER () AS birikmis FROM odeme WHERE odeme_tarihi >= DATE ''2026-03-01'' AND odeme_tarihi < DATE ''2026-04-01''');
+  yanlis('18.2', 2, 'Üst sınır yok: Nisan''ın ödemeleri de listeye girer. Bugünkü tabloda Nisan olmadığı için fark etmedin.', 'SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis FROM odeme WHERE odeme_tarihi >= DATE ''2026-03-01''');
+  yanlis('18.2', 3, 'Aynı anda yapılmış iki ödemede ikisine de aynı toplam yazılıyor. Sıranın sonuna odeme_id ekle.', 'SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi) AS birikmis FROM odeme WHERE odeme_tarihi >= DATE ''2026-03-01'' AND odeme_tarihi < DATE ''2026-04-01''');
+  yanlis('18.2', 4, 'Biriken tutar Ocak''tan başlıyor. Önce Mart''ı süz, pencere yalnızca kalan satırları görsün.', 'SELECT * FROM (SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis FROM odeme) WHERE odeme_tarihi >= DATE ''2026-03-01'' AND odeme_tarihi < DATE ''2026-04-01''');
+  soru('18.3', 'Geçen aya göre', 'SORGU', 'H', NULL, 'E', 'SELECT cikis_sube_id, ay, ciro,
        LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)        AS onceki,
        ciro - LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay) AS fark
 FROM  (SELECT cikis_sube_id, TRUNC(kabul_tarihi, ''MM'') AS ay, SUM(ucret) AS ciro
        FROM   gonderi
        GROUP  BY cikis_sube_id, TRUNC(kabul_tarihi, ''MM''))', NULL);
-  yanlis('18.3', 1, 'Şubeler birbirine karışmış: bir şubenin ilk ayı, başka şubenin son ayıyla karşılaştırılıyor. `PARTITION BY` ekle.', 'SELECT cikis_sube_id, ay, ciro, LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS onceki, ciro - LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS fark FROM (SELECT cikis_sube_id, TRUNC(kabul_tarihi, ''MM'') AS ay, SUM(ucret) AS ciro FROM gonderi GROUP BY cikis_sube_id, TRUNC(kabul_tarihi, ''MM''))');
-  soru('18.4', 'En uzun bekleyiş', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT gonderi_id, islem, saat
+  yanlis('18.3', 1, 'Şubeler birbirine karışmış: bir şubenin ilk ayı, başka şubenin son ayıyla karşılaştırılıyor. PARTITION BY ekle.', 'SELECT cikis_sube_id, ay, ciro, LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS onceki, ciro - LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS fark FROM (SELECT cikis_sube_id, TRUNC(kabul_tarihi, ''MM'') AS ay, SUM(ucret) AS ciro FROM gonderi GROUP BY cikis_sube_id, TRUNC(kabul_tarihi, ''MM''))');
+  soru('18.4', 'En uzun bekleyiş', 'SORGU', 'E', NULL, 'E', 'SELECT gonderi_id, islem, saat
 FROM  (SELECT gonderi_id, islem,
               ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat
        FROM   hareket)
 WHERE  saat IS NOT NULL
 ORDER  BY saat DESC, gonderi_id
 FETCH  FIRST 5 ROWS ONLY', NULL);
-  yanlis('18.4', 1, 'Boş değerler başa gelmiş. `WHERE saat IS NOT NULL` ya da `NULLS LAST` ekle.', 'SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY');
-  soru('18.5', 'Aralıksız teslim günleri', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
+  ek('18.4', 1, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 9006, 4, ''VARIS'', TIMESTAMP ''2026-04-20 00:00:00'')');
+  ek('18.4', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 9002, 4, ''IADE'', TIMESTAMP ''2026-02-27 09:00:00'')');
+  yanlis('18.4', 1, 'Boş değerler başa gelmiş. WHERE saat IS NOT NULL ya da NULLS LAST ekle.', 'SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY');
+  yanlis('18.4', 2, 'Fark gün olarak kalmış. Saat için 24 ile çarp.', 'SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND(zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman), 1) AS saat FROM hareket) WHERE saat IS NOT NULL ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY');
+  soru('18.5', 'Aralıksız teslim günleri', 'SORGU', 'E', NULL, 'E', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
 FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
        FROM  (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun
               FROM   gonderi
@@ -1881,40 +2460,50 @@ FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada
 GROUP  BY ada
 HAVING COUNT(*) >= 3
 ORDER  BY baslangic', NULL);
-  yanlis('18.5', 1, 'Aynı gün iki teslimat varsa o gün iki kez sayılıyor ve seri bölünüyor. Önce `DISTINCT` ile günleri tekille.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada HAVING COUNT(*) >= 3 ORDER BY baslangic');
-  yanlis('18.5', 2, 'Üç günden kısa seriler de gelmiş. `HAVING COUNT(*) >= 3` ekle.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada ORDER BY baslangic');
+  yanlis('18.5', 1, 'Aynı gün iki teslimat varsa o gün iki kez sayılıyor ve seri bölünüyor. Önce DISTINCT ile günleri tekille.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada HAVING COUNT(*) >= 3 ORDER BY baslangic');
+  yanlis('18.5', 2, 'Üç günden kısa seriler de gelmiş. HAVING COUNT(*) >= 3 ekle.', 'SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun FROM (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada FROM (SELECT DISTINCT TRUNC(teslim_tarihi) AS gun FROM gonderi WHERE teslim_tarihi IS NOT NULL)) GROUP BY ada ORDER BY baslangic');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 19, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 19, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('19.1', 'Yönteme göre ödeme raporu', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam
+  soru('19.1', 'Yönteme göre ödeme raporu', 'SORGU', 'H', NULL, 'E', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam
 FROM   odeme
 GROUP  BY ROLLUP (TO_CHAR(odeme_tarihi, ''YYYY-MM''), yontem)', NULL);
-  yanlis('19.1', 1, 'Ara toplamlar yok. `ROLLUP` eklemeyi unutmuşsun.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY TO_CHAR(odeme_tarihi, ''YYYY-MM''), yontem');
-  yanlis('19.1', 2, 'Ay toplamları yerine **yöntem** toplamları gelmiş. `ROLLUP` sağdan düşürür, sütunların yerini değiştir.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY ROLLUP (yontem, TO_CHAR(odeme_tarihi, ''YYYY-MM''))');
-  yanlis('19.1', 3, 'Fazladan yöntem toplamları var. `CUBE` değil `ROLLUP`.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY CUBE (TO_CHAR(odeme_tarihi, ''YYYY-MM''), yontem)');
-  soru('19.2', 'Durumlar yan yana', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT *
+  yanlis('19.1', 1, 'Ara toplamlar yok. ROLLUP eklemeyi unutmuşsun.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY TO_CHAR(odeme_tarihi, ''YYYY-MM''), yontem');
+  yanlis('19.1', 2, 'Ay toplamları yerine yöntem toplamları gelmiş. ROLLUP sağdan düşürür, sütunların yerini değiştir.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY ROLLUP (yontem, TO_CHAR(odeme_tarihi, ''YYYY-MM''))');
+  yanlis('19.1', 3, 'Fazladan yöntem toplamları var. CUBE değil ROLLUP.', 'SELECT TO_CHAR(odeme_tarihi, ''YYYY-MM'') AS ay, yontem, SUM(tutar) AS toplam FROM odeme GROUP BY CUBE (TO_CHAR(odeme_tarihi, ''YYYY-MM''), yontem)');
+  soru('19.2', 'Durumlar yan yana', 'SORGU', 'H', NULL, 'E', 'SELECT *
 FROM  (SELECT hizmet, durum FROM gonderi)
 PIVOT (COUNT(*) FOR durum IN (''TESLIM'' AS teslim, ''IADE'' AS iade, ''YOLDA'' AS yolda))', NULL);
-  yanlis('19.2', 1, 'Olmayanlarda 0 yerine `NULL` var. `SUM(CASE ... END)` yerine `COUNT(CASE ... END)` yaz ya da `ELSE 0` ekle.', 'SELECT hizmet, SUM(CASE durum WHEN ''TESLIM'' THEN 1 END) AS teslim, SUM(CASE durum WHEN ''IADE'' THEN 1 END) AS iade, SUM(CASE durum WHEN ''YOLDA'' THEN 1 END) AS yolda FROM gonderi GROUP BY hizmet');
-  soru('19.3', 'Kargonun izi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id,
+  yanlis('19.2', 1, 'Olmayanlarda 0 yerine NULL var. SUM(CASE ... END) yerine COUNT(CASE ... END) yaz ya da ELSE 0 ekle.', 'SELECT hizmet, SUM(CASE durum WHEN ''TESLIM'' THEN 1 END) AS teslim, SUM(CASE durum WHEN ''IADE'' THEN 1 END) AS iade, SUM(CASE durum WHEN ''YOLDA'' THEN 1 END) AS yolda FROM gonderi GROUP BY hizmet');
+  soru('19.3', 'Kargonun izi', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id,
        LISTAGG(islem, '' > '') WITHIN GROUP (ORDER BY zaman) AS iz
 FROM   hareket
 WHERE  gonderi_id <= 1010
 GROUP  BY gonderi_id', NULL);
-  yanlis('19.3', 1, 'Adımlar zamana göre değil alfabeye göre dizilmiş. `WITHIN GROUP (ORDER BY zaman)` olmalı.', 'SELECT gonderi_id, LISTAGG(islem, '' > '') WITHIN GROUP (ORDER BY islem) AS iz FROM hareket WHERE gonderi_id <= 1010 GROUP BY gonderi_id');
-  soru('19.4', 'Bölge karnesi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.bolge,
+  ek('19.3', 1, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 1005, 4, ''ARAMA'', TIMESTAMP ''2026-03-25 10:00:00'')');
+  ek('19.3', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 1005, 4, ''NOT'', TIMESTAMP ''2026-03-24 10:00:00'')');
+  yanlis('19.3', 1, 'Adımlar zamana göre değil alfabeye göre dizilmiş. WITHIN GROUP (ORDER BY zaman) olmalı.', 'SELECT gonderi_id, LISTAGG(islem, '' > '') WITHIN GROUP (ORDER BY islem) AS iz FROM hareket WHERE gonderi_id <= 1010 GROUP BY gonderi_id');
+  soru('19.4', 'Bölge karnesi', 'SORGU', 'H', NULL, 'E', 'SELECT s.bolge,
        COUNT(*)                                      AS kargo,
        COUNT(CASE WHEN g.durum = ''IADE'' THEN 1 END)  AS iade,
        LISTAGG(DISTINCT m.sehir, '', '') WITHIN GROUP (ORDER BY m.sehir) AS sehirler
@@ -1922,37 +2511,58 @@ FROM   gonderi g
 JOIN   sube s    ON s.sube_id    = g.cikis_sube_id
 JOIN   musteri m ON m.musteri_id = g.gonderen_id
 GROUP  BY s.bolge', NULL);
-  yanlis('19.4', 1, 'Şehirler tekrar ediyor, `DISTINCT` ekle.', 'SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = ''IADE'' THEN 1 END) AS iade, LISTAGG(m.sehir, '', '') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge');
-  yanlis('19.4', 2, 'İade sayısı kargo sayısıyla aynı. `COUNT(CASE ... ELSE 0 END)` sıfırları da sayar, `ELSE` kısmını sil.', 'SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = ''IADE'' THEN 1 ELSE 0 END) AS iade, LISTAGG(DISTINCT m.sehir, '', '') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge');
+  yanlis('19.4', 1, 'Şehirler tekrar ediyor, DISTINCT ekle.', 'SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = ''IADE'' THEN 1 END) AS iade, LISTAGG(m.sehir, '', '') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge');
+  yanlis('19.4', 2, 'İade sayısı kargo sayısıyla aynı. COUNT(CASE ... ELSE 0 END) sıfırları da sayar, ELSE kısmını sil.', 'SELECT s.bolge, COUNT(*) AS kargo, COUNT(CASE WHEN g.durum = ''IADE'' THEN 1 ELSE 0 END) AS iade, LISTAGG(DISTINCT m.sehir, '', '') WITHIN GROUP (ORDER BY m.sehir) AS sehirler FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN musteri m ON m.musteri_id = g.gonderen_id GROUP BY s.bolge');
+  soru('19.5', 'Son hareketi', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id,
+       COUNT(*)   AS adet,
+       MAX(zaman) AS son_zaman,
+       MAX(islem) KEEP (DENSE_RANK LAST ORDER BY zaman) AS son_islem
+FROM   hareket
+WHERE  gonderi_id >= 1040
+GROUP  BY gonderi_id', NULL);
+  yanlis('19.5', 1, 'son_islem alfabede sonda olan işlem. Sıralamayı zamana göre yapmak için KEEP gerekiyor.', 'SELECT gonderi_id, COUNT(*) AS adet, MAX(zaman) AS son_zaman, MAX(islem) AS son_islem FROM hareket WHERE gonderi_id >= 1040 GROUP BY gonderi_id');
+  yanlis('19.5', 2, 'Bu, ilk hareketin işlemi. FIRST değil LAST.', 'SELECT gonderi_id, COUNT(*) AS adet, MAX(zaman) AS son_zaman, MAX(islem) KEEP (DENSE_RANK FIRST ORDER BY zaman) AS son_islem FROM hareket WHERE gonderi_id >= 1040 GROUP BY gonderi_id');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 20, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 20, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('20.1', 'Şube ağacı', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, LEVEL AS kat
+  soru('20.1', 'Şube ağacı', 'SORGU', 'H', NULL, 'E', 'SELECT ad, LEVEL AS kat
 FROM   sube
 START  WITH ust_sube_id IS NULL
 CONNECT BY PRIOR sube_id = ust_sube_id', NULL);
-  yanlis('20.1', 1, '`START WITH` yazmayınca **her** şube kök sayılır ve satırlar katlanır.', 'SELECT ad, LEVEL AS kat FROM sube CONNECT BY PRIOR sube_id = ust_sube_id');
-  yanlis('20.1', 2, 'Yalnızca merkez geldi. `PRIOR` yanlış tarafta: yukarı çıkmaya çalışıyorsun ama en tepedesin.', 'SELECT ad, LEVEL AS kat FROM sube START WITH ust_sube_id IS NULL CONNECT BY sube_id = PRIOR ust_sube_id');
-  soru('20.2', 'Oya''nın patronları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, soyad, gorev
+  ek('20.1', 1, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis, ust_sube_id) VALUES (951, ''Alt şube'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'', 10)');
+  ek('20.1', 2, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis, ust_sube_id) VALUES (952, ''Altın altı'', ''Konya'', ''İç Anadolu'', DATE ''2021-06-07'', 951)');
+  yanlis('20.1', 1, 'START WITH yazmayınca her şube kök sayılır ve satırlar katlanır.', 'SELECT ad, LEVEL AS kat FROM sube CONNECT BY PRIOR sube_id = ust_sube_id');
+  yanlis('20.1', 2, 'Yalnızca merkez geldi. PRIOR yanlış tarafta: yukarı çıkmaya çalışıyorsun ama en tepedesin.', 'SELECT ad, LEVEL AS kat FROM sube START WITH ust_sube_id IS NULL CONNECT BY sube_id = PRIOR ust_sube_id');
+  soru('20.2', 'Oya''nın patronları', 'SORGU', 'H', NULL, 'E', 'SELECT ad, soyad, gorev
 FROM   calisan
 WHERE  LEVEL > 1
 START  WITH calisan_id = 112
 CONNECT BY calisan_id = PRIOR yonetici_id', NULL);
-  yanlis('20.2', 1, 'Oya''nın kendisi de listede. `WHERE LEVEL > 1` ekle.', 'SELECT ad, soyad, gorev FROM calisan START WITH calisan_id = 112 CONNECT BY calisan_id = PRIOR yonetici_id');
+  ek('20.2', 1, 'UPDATE calisan SET yonetici_id = 106 WHERE calisan_id IN (111, 113)');
+  ek('20.2', 2, 'UPDATE calisan SET yonetici_id = 104 WHERE calisan_id = 105');
+  yanlis('20.2', 1, 'Oya''nın kendisi de listede. WHERE LEVEL > 1 ekle.', 'SELECT ad, soyad, gorev FROM calisan START WITH calisan_id = 112 CONNECT BY calisan_id = PRIOR yonetici_id');
   yanlis('20.2', 2, 'Yalnızca bir üstü gelmiş, sonuna kadar çıkman gerekiyor.', 'SELECT ad, soyad, gorev FROM calisan WHERE calisan_id = (SELECT yonetici_id FROM calisan WHERE calisan_id = 112)');
-  soru('20.3', 'Kimin altında kaç kişi?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT kok AS ad, COUNT(*) AS ekip
+  soru('20.3', 'Kimin altında kaç kişi?', 'SORGU', 'H', NULL, 'E', 'SELECT kok AS ad, COUNT(*) AS ekip
 FROM  (SELECT CONNECT_BY_ROOT ad AS kok, LEVEL AS kat
        FROM   calisan
        START  WITH gorev = ''Bölge Müdürü''
@@ -1960,96 +2570,133 @@ FROM  (SELECT CONNECT_BY_ROOT ad AS kok, LEVEL AS kat
 WHERE  kat > 1
 GROUP  BY kok', NULL);
   yanlis('20.3', 1, 'Müdürlerin kendisi de sayılmış, sayılar birer fazla.', 'SELECT kok AS ad, COUNT(*) AS ekip FROM (SELECT CONNECT_BY_ROOT ad AS kok FROM calisan START WITH gorev = ''Bölge Müdürü'' CONNECT BY PRIOR calisan_id = yonetici_id) GROUP BY kok');
-  yanlis('20.3', 2, 'Yalnızca doğrudan bağlı olanlar sayılmış. Alt katlar için `CONNECT BY` gerekir.', 'SELECT y.ad, COUNT(*) AS ekip FROM calisan y JOIN calisan c ON c.yonetici_id = y.calisan_id WHERE y.gorev = ''Bölge Müdürü'' GROUP BY y.ad');
-  soru('20.4', 'Boş günler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gun
+  yanlis('20.3', 2, 'Yalnızca doğrudan bağlı olanlar sayılmış. Alt katlar için CONNECT BY gerekir.', 'SELECT y.ad, COUNT(*) AS ekip FROM calisan y JOIN calisan c ON c.yonetici_id = y.calisan_id WHERE y.gorev = ''Bölge Müdürü'' GROUP BY y.ad');
+  soru('20.4', 'Boş günler', 'SORGU', 'H', NULL, 'E', 'SELECT gun
 FROM  (SELECT DATE ''2026-03-01'' + LEVEL - 1 AS gun
        FROM   dual
        CONNECT BY LEVEL <= 26) t
 WHERE  NOT EXISTS (SELECT 1 FROM gonderi g WHERE TRUNC(g.kabul_tarihi) = t.gun)', NULL);
-  yanlis('20.4', 1, 'Saatler yüzünden hiçbir gün eşleşmemiş, bütün günler boş görünüyor. `TRUNC(g.kabul_tarihi)` kullan.', 'SELECT gun FROM (SELECT DATE ''2026-03-01'' + LEVEL - 1 AS gun FROM dual CONNECT BY LEVEL <= 26) t WHERE NOT EXISTS (SELECT 1 FROM gonderi g WHERE g.kabul_tarihi = t.gun)');
-  yanlis('20.4', 2, 'Tam tersi: kargo **olan** günler.', 'SELECT gun FROM (SELECT DATE ''2026-03-01'' + LEVEL - 1 AS gun FROM dual CONNECT BY LEVEL <= 26) t WHERE EXISTS (SELECT 1 FROM gonderi g WHERE TRUNC(g.kabul_tarihi) = t.gun)');
+  yanlis('20.4', 1, 'Saatler yüzünden hiçbir gün eşleşmemiş, bütün günler boş görünüyor. TRUNC(g.kabul_tarihi) kullan.', 'SELECT gun FROM (SELECT DATE ''2026-03-01'' + LEVEL - 1 AS gun FROM dual CONNECT BY LEVEL <= 26) t WHERE NOT EXISTS (SELECT 1 FROM gonderi g WHERE g.kabul_tarihi = t.gun)');
+  yanlis('20.4', 2, 'Tam tersi: kargo olan günler.', 'SELECT gun FROM (SELECT DATE ''2026-03-01'' + LEVEL - 1 AS gun FROM dual CONNECT BY LEVEL <= 26) t WHERE EXISTS (SELECT 1 FROM gonderi g WHERE TRUNC(g.kabul_tarihi) = t.gun)');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 21, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 21, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('21.1', 'Cep telefonu olanlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, telefon
+  soru('21.1', 'Cep telefonu olanlar', 'SORGU', 'H', NULL, 'E', 'SELECT ad, telefon
 FROM   musteri
 WHERE  REGEXP_REPLACE(REGEXP_REPLACE(telefon, ''[^0-9]'', ''''), ''^(90|0)'', '''') LIKE ''5%''', NULL);
+  ek('21.1', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (951, ''Parantezli'', ''BIREYSEL'', ''Konya'', ''+90 (555) 000 00 00'', DATE ''2023-05-08'')');
+  ek('21.1', 2, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (952, ''Sabit hat'', ''BIREYSEL'', ''Konya'', ''0312 555 00 00'', DATE ''2023-05-08'')');
+  ek('21.1', 3, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (953, ''Bitişik'', ''BIREYSEL'', ''Konya'', ''905420000000'', DATE ''2023-05-08'')');
   yanlis('21.1', 1, 'Başında 0 ya da +90 olanları kaçırmışsın. Önce temizle.', 'SELECT ad, telefon FROM musteri WHERE telefon LIKE ''5%''');
-  yanlis('21.1', 2, 'İçinde 5 geçen bütün numaralar gelmiş, sabit hatlar da var. Desenin **başa** bağlı olmalı.', 'SELECT ad, telefon FROM musteri WHERE REGEXP_LIKE(telefon, ''5'')');
-  soru('21.2', 'Bozuk e-postalar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, eposta
+  yanlis('21.1', 2, 'İçinde 5 geçen bütün numaralar gelmiş, sabit hatlar da var. Desenin başa bağlı olmalı.', 'SELECT ad, telefon FROM musteri WHERE REGEXP_LIKE(telefon, ''5'')');
+  yanlis('21.1', 3, '0 ile başlayanları yakalamışsın ama +90 ile yazılanlar eksik.', 'SELECT ad, telefon FROM musteri WHERE REGEXP_LIKE(telefon, ''^0?5'')');
+  soru('21.2', 'Bozuk e-postalar', 'SORGU', 'H', NULL, 'E', 'SELECT ad, eposta
 FROM   musteri
 WHERE  NOT REGEXP_LIKE(eposta, ''^[^@ ]+@[^@ ]+\.[^@ ]+$'')', NULL);
-  yanlis('21.2', 1, 'Bunlar düzgün olanlar. Başa `NOT` koy.', 'SELECT ad, eposta FROM musteri WHERE REGEXP_LIKE(eposta, ''^[^@ ]+@[^@ ]+\.[^@ ]+$'')');
+  ek('21.2', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi, eposta) VALUES (951, ''İki kuyruklu'', ''BIREYSEL'', ''Konya'', ''0533 000 95 01'', DATE ''2023-05-08'', ''iki@@posta.example'')');
+  ek('21.2', 2, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi, eposta) VALUES (952, ''Boşluklu'', ''BIREYSEL'', ''Konya'', ''0533 000 95 02'', DATE ''2023-05-08'', ''bos luk@posta.example'')');
+  ek('21.2', 3, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi, eposta) VALUES (953, ''Adsız'', ''BIREYSEL'', ''Konya'', ''0533 000 95 03'', DATE ''2023-05-08'', ''@posta.example'')');
+  ek('21.2', 4, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi, eposta) VALUES (954, ''Düzgün'', ''BIREYSEL'', ''Konya'', ''0533 000 95 04'', DATE ''2023-05-08'', ''duz.gun@alt.posta.example'')');
+  yanlis('21.2', 1, 'Bunlar düzgün olanlar. Başa NOT koy.', 'SELECT ad, eposta FROM musteri WHERE REGEXP_LIKE(eposta, ''^[^@ ]+@[^@ ]+\.[^@ ]+$'')');
   yanlis('21.2', 2, 'E-postası hiç olmayanlar da gelmiş. İstenen yalnızca yazılmış ama bozuk olanlar.', 'SELECT ad, eposta FROM musteri WHERE eposta IS NULL OR NOT REGEXP_LIKE(eposta, ''^[^@ ]+@[^@ ]+\.[^@ ]+$'')');
-  soru('21.3', 'Alan adları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT REGEXP_SUBSTR(eposta, ''[^@]+$'') AS alan, COUNT(*) AS kac
+  yanlis('21.2', 3, 'Desenin başını ^, sonunu $ ile bağlamamışsın. İçinde doğru bir parça bulunan bozuk adresler de düzgün sayılıyor.', 'SELECT ad, eposta FROM musteri WHERE NOT REGEXP_LIKE(eposta, ''[^@ ]+@[^@ ]+\.[^@ ]+'')');
+  yanlis('21.2', 4, 'Yalnızca @ ve noktaya bakmak yetmez: iki@@posta.example ya da boşluklu bir adres de geçer. Parçaların içinde @ ve boşluk olmasın: [^@ ]+.', 'SELECT ad, eposta FROM musteri WHERE eposta NOT LIKE ''%@%.%''');
+  soru('21.3', 'Alan adları', 'SORGU', 'H', NULL, 'E', 'SELECT REGEXP_SUBSTR(eposta, ''[^@]+$'') AS alan, COUNT(*) AS kac
 FROM   musteri
 WHERE  eposta IS NOT NULL
 GROUP  BY REGEXP_SUBSTR(eposta, ''[^@]+$'')', NULL);
-  yanlis('21.3', 1, '`@` işareti de gelmiş. Desene onu koyma.', 'SELECT REGEXP_SUBSTR(eposta, ''@.+$'') AS alan, COUNT(*) AS kac FROM musteri WHERE eposta IS NOT NULL GROUP BY REGEXP_SUBSTR(eposta, ''@.+$'')');
+  yanlis('21.3', 1, '@ işareti de gelmiş. Desene onu koyma.', 'SELECT REGEXP_SUBSTR(eposta, ''@.+$'') AS alan, COUNT(*) AS kac FROM musteri WHERE eposta IS NOT NULL GROUP BY REGEXP_SUBSTR(eposta, ''@.+$'')');
   yanlis('21.3', 2, 'E-postası olmayanlar da bir satır olmuş.', 'SELECT REGEXP_SUBSTR(eposta, ''[^@]+$'') AS alan, COUNT(*) AS kac FROM musteri GROUP BY REGEXP_SUBSTR(eposta, ''[^@]+$'')');
-  soru('21.4', 'Mesajdaki kargolar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT g.takip_no, g.durum
+  soru('21.4', 'Mesajdaki kargolar', 'SORGU', 'H', NULL, 'E', 'SELECT g.takip_no, g.durum
 FROM  (SELECT REGEXP_SUBSTR(''LK2600418, LK2600455 ve LK2600492 nerede kaldı?'', ''LK\d{7}'', 1, LEVEL) AS no
        FROM   dual
        CONNECT BY LEVEL <= 3) t
 JOIN   gonderi g ON g.takip_no = t.no', NULL);
-  yanlis('21.4', 1, 'Yalnızca ilk numara bulunmuş. Dördüncü değere `LEVEL` yaz.', 'SELECT takip_no, durum FROM gonderi WHERE takip_no = REGEXP_SUBSTR(''LK2600418, LK2600455 ve LK2600492 nerede kaldı?'', ''LK\d{7}'')');
+  yanlis('21.4', 1, 'Yalnızca ilk numara bulunmuş. Dördüncü değere LEVEL yaz.', 'SELECT takip_no, durum FROM gonderi WHERE takip_no = REGEXP_SUBSTR(''LK2600418, LK2600455 ve LK2600492 nerede kaldı?'', ''LK\d{7}'')');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 22, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 22, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('22.1', 'Notu olan siparişler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT siparis_id, JSON_VALUE(belge, ''$.musteri'') AS musteri
+  soru('22.1', 'Notu olan siparişler', 'SORGU', 'H', NULL, 'E', 'SELECT siparis_id, JSON_VALUE(belge, ''$.musteri'') AS musteri
 FROM   web_siparis
 WHERE  JSON_EXISTS(belge, ''$.not'')', NULL);
-  yanlis('22.1', 1, 'Bunlar notu **olmayan** siparişler.', 'SELECT siparis_id, JSON_VALUE(belge, ''$.musteri'') AS musteri FROM web_siparis WHERE NOT JSON_EXISTS(belge, ''$.not'')');
-  soru('22.2', 'Paketleri say', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi
+  ek('22.1', 1, 'INSERT INTO web_siparis VALUES (4, JSON(''{"musteri": "Mavi Fincan", "sehir": "İzmir", "paketler": [{"desi": 1, "hizmet": "HIZLI", "not": "kırılır"}]}''))');
+  ek('22.1', 2, 'INSERT INTO web_siparis VALUES (5, JSON(''{"musteri": "Burak Keskin", "sehir": "Ankara", "not": "Zile basmayın", "paketler": []}''))');
+  yanlis('22.1', 1, 'Bunlar notu olmayan siparişler.', 'SELECT siparis_id, JSON_VALUE(belge, ''$.musteri'') AS musteri FROM web_siparis WHERE NOT JSON_EXISTS(belge, ''$.not'')');
+  yanlis('22.1', 2, 'İki nokta ($..not) belgenin her yerinde arar, paketin üstündeki not da sayılır. Siparişin kendi alanı için $.not yaz.', 'SELECT siparis_id, JSON_VALUE(belge, ''$.musteri'') AS musteri FROM web_siparis WHERE JSON_EXISTS(belge, ''$..not'')');
+  soru('22.2', 'Paketleri say', 'SORGU', 'H', NULL, 'E', 'SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi
 FROM   web_siparis s,
        JSON_TABLE(s.belge, ''$.paketler[*]'' COLUMNS (desi NUMBER PATH ''$.desi'')) p
 GROUP  BY s.siparis_id', NULL);
-  yanlis('22.2', 1, 'Yalnızca ilk paketler sayılmış. Yolda `[*]` olmalı, `[0]` değil.', 'SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi FROM web_siparis s, JSON_TABLE(s.belge, ''$.paketler[0]'' COLUMNS (desi NUMBER PATH ''$.desi'')) p GROUP BY s.siparis_id');
-  soru('22.3', 'Şube belgesi', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT JSON_OBJECT(''ad'' VALUE ad, ''sehir'' VALUE sehir) AS belge
+  yanlis('22.2', 1, 'Yalnızca ilk paketler sayılmış. Yolda [*] olmalı, [0] değil.', 'SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi FROM web_siparis s, JSON_TABLE(s.belge, ''$.paketler[0]'' COLUMNS (desi NUMBER PATH ''$.desi'')) p GROUP BY s.siparis_id');
+  soru('22.3', 'Şube belgesi', 'SORGU', 'H', NULL, 'E', 'SELECT JSON_OBJECT(''ad'' VALUE ad, ''sehir'' VALUE sehir) AS belge
 FROM   sube
 WHERE  bolge = ''Marmara''', NULL);
-  yanlis('22.3', 1, 'Bu bir liste (`[...]`), nesne değil. `JSON_ARRAY` yerine `JSON_OBJECT`.', 'SELECT JSON_ARRAY(ad, sehir) AS belge FROM sube WHERE bolge = ''Marmara''');
-  yanlis('22.3', 2, 'Alan adları büyük harfle çıkmış. JSON''da `"AD"` ile `"ad"` farklıdır.', 'SELECT JSON_OBJECT(''AD'' VALUE ad, ''SEHIR'' VALUE sehir) AS belge FROM sube WHERE bolge = ''Marmara''');
+  yanlis('22.3', 1, 'Bu bir liste ([...]), nesne değil. JSON_ARRAY yerine JSON_OBJECT.', 'SELECT JSON_ARRAY(ad, sehir) AS belge FROM sube WHERE bolge = ''Marmara''');
+  yanlis('22.3', 2, 'Alan adları büyük harfle çıkmış. JSON''da "AD" ile "ad" farklıdır.', 'SELECT JSON_OBJECT(''AD'' VALUE ad, ''SEHIR'' VALUE sehir) AS belge FROM sube WHERE bolge = ''Marmara''');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 23, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 23, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('23.1', 'Artışlar, bütün müşteriler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderen_id, ilk_ucret, son_ucret
+  soru('23.1', 'Artışlar, bütün müşteriler', 'SORGU', 'H', NULL, 'E', 'SELECT gonderen_id, ilk_ucret, son_ucret
 FROM  (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi)
 MATCH_RECOGNIZE (
   PARTITION BY gonderen_id
@@ -2057,9 +2704,9 @@ MATCH_RECOGNIZE (
   MEASURES FIRST(ucret) AS ilk_ucret, LAST(ucret) AS son_ucret
   PATTERN (basla artis{2,})
   DEFINE artis AS ucret > PREV(ucret))', NULL);
-  yanlis('23.1', 1, 'Tek artış da sayılmış. `+` yerine `{2,}` yaz.', 'SELECT gonderen_id, ilk_ucret, son_ucret FROM (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi) MATCH_RECOGNIZE (PARTITION BY gonderen_id ORDER BY kabul_tarihi MEASURES FIRST(ucret) AS ilk_ucret, LAST(ucret) AS son_ucret PATTERN (basla artis+) DEFINE artis AS ucret > PREV(ucret))');
-  yanlis('23.1', 2, 'Eşit kalanlar da artış sayılmış. `>=` değil `>`.', 'SELECT gonderen_id, ilk_ucret, son_ucret FROM (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi) MATCH_RECOGNIZE (PARTITION BY gonderen_id ORDER BY kabul_tarihi MEASURES FIRST(ucret) AS ilk_ucret, LAST(ucret) AS son_ucret PATTERN (basla artis{2,}) DEFINE artis AS ucret >= PREV(ucret))');
-  soru('23.2', 'Varış şubesinde takılanlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT gonderi_id, geldi, cikti
+  yanlis('23.1', 1, 'Tek artış da sayılmış. + yerine {2,} yaz.', 'SELECT gonderen_id, ilk_ucret, son_ucret FROM (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi) MATCH_RECOGNIZE (PARTITION BY gonderen_id ORDER BY kabul_tarihi MEASURES FIRST(ucret) AS ilk_ucret, LAST(ucret) AS son_ucret PATTERN (basla artis+) DEFINE artis AS ucret > PREV(ucret))');
+  yanlis('23.1', 2, 'Eşit kalanlar da artış sayılmış. >= değil >.', 'SELECT gonderen_id, ilk_ucret, son_ucret FROM (SELECT gonderen_id, kabul_tarihi, ucret FROM gonderi) MATCH_RECOGNIZE (PARTITION BY gonderen_id ORDER BY kabul_tarihi MEASURES FIRST(ucret) AS ilk_ucret, LAST(ucret) AS son_ucret PATTERN (basla artis{2,}) DEFINE artis AS ucret >= PREV(ucret))');
+  soru('23.2', 'Varış şubesinde takılanlar', 'SORGU', 'H', NULL, 'E', 'SELECT gonderi_id, geldi, cikti
 FROM   hareket
 MATCH_RECOGNIZE (
   PARTITION BY gonderi_id
@@ -2068,52 +2715,75 @@ MATCH_RECOGNIZE (
   PATTERN (v d)
   DEFINE v AS islem = ''VARIS'',
          d AS islem = ''DAGITIM'' AND d.zaman - v.zaman > 4)', NULL);
+  ek('23.2', 1, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 9001, 4, ''VARIS'', TIMESTAMP ''2026-02-01 10:00:00'')');
+  ek('23.2', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 9001, 4, ''DAGITIM'', TIMESTAMP ''2026-02-05 10:00:00'')');
+  ek('23.2', 3, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9503, 9003, 4, ''VARIS'', TIMESTAMP ''2026-02-02 10:00:00'')');
+  ek('23.2', 4, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9504, 9003, 4, ''AKTARMA'', TIMESTAMP ''2026-02-05 10:00:00'')');
+  ek('23.2', 5, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9505, 9003, 4, ''DAGITIM'', TIMESTAMP ''2026-02-12 10:00:00'')');
   yanlis('23.2', 1, 'Süre koşulu yok, bütün kargolar gelmiş.', 'SELECT gonderi_id, geldi, cikti FROM hareket MATCH_RECOGNIZE (PARTITION BY gonderi_id ORDER BY zaman MEASURES v.zaman AS geldi, d.zaman AS cikti PATTERN (v d) DEFINE v AS islem = ''VARIS'', d AS islem = ''DAGITIM'')');
-  yanlis('23.2', 2, '96 gün beklemişsin: tarih farkı **gün** verir, 96''yı 24''e böl.', 'SELECT gonderi_id, geldi, cikti FROM hareket MATCH_RECOGNIZE (PARTITION BY gonderi_id ORDER BY zaman MEASURES v.zaman AS geldi, d.zaman AS cikti PATTERN (v d) DEFINE v AS islem = ''VARIS'', d AS islem = ''DAGITIM'' AND d.zaman - v.zaman > 96)');
+  yanlis('23.2', 2, '96 gün beklemişsin: tarih farkı gün verir, 96''yı 24''e böl.', 'SELECT gonderi_id, geldi, cikti FROM hareket MATCH_RECOGNIZE (PARTITION BY gonderi_id ORDER BY zaman MEASURES v.zaman AS geldi, d.zaman AS cikti PATTERN (v d) DEFINE v AS islem = ''VARIS'', d AS islem = ''DAGITIM'' AND d.zaman - v.zaman > 96)');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 24, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 24, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('24.1', 'Yeni şube', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Tablodaki satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_sube''), 11);
+  soru('24.1', 'Yeni şube', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Tablodaki satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_sube''), 11);
 kontrol_motor.esit(''20 numaralı şube'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_sube WHERE sube_id = 20''), 1);
 kontrol_motor.dogru(''Şubenin bilgileri tam tutmuyor: ad, şehir, bölge, açılış ya da bağlı olduğu şube farklı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_sube WHERE sube_id = 20 AND ad = ''Kaleiçi'' AND sehir = ''Antalya'' AND bolge = ''Akdeniz'' AND acilis = DATE ''2026-06-01'' AND ust_sube_id = 3]'') = 1);');
-  soru('24.2', 'Az kazanana zam', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Zam alan kişi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_calisan d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas <> c.maas''), kontrol_motor.say(''SELECT COUNT(*) FROM calisan WHERE ayrilis IS NULL AND maas < 50000''));
+  soru('24.2', 'Az kazanana zam', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Zam alan kişi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_calisan d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas <> c.maas''), kontrol_motor.say(''SELECT COUNT(*) FROM calisan WHERE ayrilis IS NULL AND maas < 50000''));
 kontrol_motor.esit(''Ayrılmış çalışanın maaşı değişmemeli'', kontrol_motor.say(''SELECT maas FROM deneme_calisan WHERE calisan_id = 122''), kontrol_motor.say(''SELECT maas FROM calisan WHERE calisan_id = 122''));
 kontrol_motor.esit(''Kaan''''ın yeni maaşı'', kontrol_motor.say(''SELECT maas FROM deneme_calisan WHERE calisan_id = 113''), 52920);');
-  soru('24.3', 'Hiç göndermeyenleri sil', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Kalan müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri''), 14);
+  soru('24.3', 'Hiç göndermeyenleri sil', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Kalan müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri''), 14);
 kontrol_motor.esit(''Kargosu olup silinen müşteri'', kontrol_motor.say(''SELECT COUNT(DISTINCT g.gonderen_id) FROM gonderi g WHERE NOT EXISTS (SELECT 1 FROM deneme_musteri m WHERE m.musteri_id = g.gonderen_id)''), 0);');
-  soru('24.4', 'Ücreti tarifeden al', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Kurumsal kargoların ücreti değişmemeli (hepsi 1 kalmalı)'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id WHERE m.tip = ''''KURUMSAL'''' AND NVL(g.ucret, 0) <> 1''), 0);
+  soru('24.4', 'Ücreti tarifeden al', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Kurumsal kargoların ücreti değişmemeli (hepsi 1 kalmalı)'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id WHERE m.tip = ''''KURUMSAL'''' AND NVL(g.ucret, 0) <> 1''), 0);
 kontrol_motor.esit(''Tarifeye uymayan bireysel kargo sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = ''''BIREYSEL'''' AND NVL(g.ucret, 0) <> t.fiyat''), 0);');
+  soru('24.5', 'Gelen listeyi yükle', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Yüklenen satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM yeni_ucret''), 4);
+kontrol_motor.esit(''Kenara yazılan bozuk satır sayısı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM err$_yeni_ucret WHERE ora_err_tag$ = ''ilk yukleme'']''), 3);');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 25, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 25, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('25.1', 'Müşteri listesini işle', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri''), 19);
+  soru('25.1', 'Müşteri listesini işle', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri''), 19);
 kontrol_motor.esit(''Telefonu güncellenen müşteri'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri d JOIN gelen_musteri g ON g.musteri_id = d.musteri_id AND g.telefon = d.telefon''), 3);
 kontrol_motor.esit(''Listede olmayan müşterilerin değişen telefonu'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_musteri d JOIN musteri m ON m.musteri_id = d.musteri_id WHERE d.musteri_id NOT IN (3, 6) AND NVL(d.telefon, ''''-'''') <> NVL(m.telefon, ''''-'''')''), 0);');
-  soru('25.2', 'Özet tablo', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_ozet''), 14);
+  soru('25.2', 'Özet tablo', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_ozet''), 14);
 kontrol_motor.esit(''Kargo sayılarının toplamı'', kontrol_motor.say(''SELECT SUM(kargo) FROM musteri_ozet''), 60);
 kontrol_motor.esit(''Toplamı tutmayan müşteri'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_ozet o JOIN (SELECT gonderen_id, SUM(ucret) t FROM gonderi GROUP BY gonderen_id) g ON g.gonderen_id = o.musteri_id WHERE o.toplam <> g.t''), 0);');
   COMMIT;
@@ -2122,19 +2792,27 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 26, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 26, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('26.1', 'Yalnızca silmeyi geri al', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''AYNI_GUN satırları duruyor mu'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_tarife WHERE hizmet = ''''AYNI_GUN''''''), 2);
+  soru('26.1', 'Yalnızca silmeyi geri al', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''AYNI_GUN satırları duruyor mu'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_tarife WHERE hizmet = ''''AYNI_GUN''''''), 2);
 kontrol_motor.esit(''Fiyatı 20 artmış HIZLI satır'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_tarife d JOIN tarife t ON t.hizmet = d.hizmet AND t.desi_alt = d.desi_alt WHERE d.fiyat = t.fiyat + 20''), 4);
 kontrol_motor.dogru(''Değişiklik COMMIT edilmemiş'', DBMS_TRANSACTION.LOCAL_TRANSACTION_ID IS NULL);');
-  soru('26.2', 'Kaybolanı bul', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM silinen_deneme''), 10);
+  soru('26.2', 'Kaybolanı bul', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM silinen_deneme''), 10);
 kontrol_motor.esit(''Farklı şube sayısı'', kontrol_motor.say(''SELECT COUNT(DISTINCT sube_id) FROM silinen_deneme''), 10);');
   COMMIT;
 END;
@@ -2142,16 +2820,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 27, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 27, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('27.1', 'İndirim kuponu tablosu', 'NESNE', 'H', 'KUPON', NULL, NULL, NULL, 'EXECUTE IMMEDIATE q''[INSERT INTO kupon (kupon_id, kod, musteri_id, yuzde, bitis) VALUES (1, ''BAHAR10'', 1, 10, DATE ''2026-04-30'')]'';
+  soru('27.1', 'İndirim kuponu tablosu', 'NESNE', 'H', 'KUPON', 'E', NULL, 'EXECUTE IMMEDIATE q''[INSERT INTO kupon (kupon_id, kod, musteri_id, yuzde, bitis) VALUES (1, ''BAHAR10'', 1, 10, DATE ''2026-04-30'')]'';
 kontrol_motor.esit(''Doğru bir satır eklenebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM kupon''), 1);
 ---
 EXECUTE IMMEDIATE q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (2, ''GENEL5'', 5, DATE ''2026-04-30'')]'';
@@ -2167,8 +2853,20 @@ kontrol_motor.hata_bekle(''Yüzde 50''''den büyük olamaz'', q''[INSERT INTO ku
 ---
 kontrol_motor.hata_bekle(''Yüzde 1''''den küçük olamaz'', q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (6, ''C'', 0, DATE ''2026-04-30'')]'', -2290);
 ---
+EXECUTE IMMEDIATE q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (11, ''ŞÜKRÜGÜNÜÇİĞÖŞÜÇĞIÖ1'', 1, DATE ''2026-04-30'')]'';
+EXECUTE IMMEDIATE q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (12, ''SINIR'', 50, DATE ''2026-04-30'')]'';
+kontrol_motor.esit(''20 Türkçe harflik kod, yüzde 1 ve yüzde 50 girebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM kupon WHERE kupon_id IN (11, 12)''), 2);
+---
+kontrol_motor.hata_bekle(''21 harflik kod girememeli'', q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (13, ''ABCDEFGHIJKLMNOPQRSTU'', 5, DATE ''2026-04-30'')]'', -12899);
+---
+kontrol_motor.hata_bekle(''Yüzde 51 olamaz'', q''[INSERT INTO kupon (kupon_id, kod, yuzde, bitis) VALUES (14, ''E'', 51, DATE ''2026-04-30'')]'', -2290);
+---
+kontrol_motor.hata_bekle(''Kod boş olamaz'', q''[INSERT INTO kupon (kupon_id, yuzde, bitis) VALUES (8, 5, DATE ''2026-04-30'')]'', -1400);
+---
+kontrol_motor.hata_bekle(''Bitiş boş olamaz'', q''[INSERT INTO kupon (kupon_id, kod, yuzde) VALUES (9, ''F'', 5)]'', -1400);
+---
 kontrol_motor.hata_bekle(''Yüzde boş olamaz'', q''[INSERT INTO kupon (kupon_id, kod, bitis) VALUES (7, ''D'', DATE ''2026-04-30'')]'', -1400);');
-  soru('27.2', 'Bozuk tabloyu onar', 'NESNE', 'H', 'SERVIS_KAYDI', NULL, NULL, NULL, 'EXECUTE IMMEDIATE q''[INSERT INTO servis_kaydi (plaka, tutar) VALUES (''34 LYK 01'', 1250.75)]'';
+  soru('27.2', 'Bozuk tabloyu onar', 'NESNE', 'H', 'SERVIS_KAYDI', 'E', NULL, 'EXECUTE IMMEDIATE q''[INSERT INTO servis_kaydi (plaka, tutar) VALUES (''34 LYK 01'', 1250.75)]'';
 kontrol_motor.esit(''Numara kendiliğinden verilmeli'', kontrol_motor.say(''SELECT COUNT(servis_id) FROM servis_kaydi''), 1);
 kontrol_motor.esit(''Tarih kendiliğinden bugün olmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM servis_kaydi WHERE tarih >= TRUNC(SYSDATE)''), 1);
 kontrol_motor.esit(''Kuruşlar korunmalı'', kontrol_motor.say(''SELECT tutar FROM servis_kaydi''), 1250.75);
@@ -2179,40 +2877,82 @@ kontrol_motor.hata_bekle(''Eksi tutar girememeli'', q''[INSERT INTO servis_kaydi
 ---
 kontrol_motor.hata_bekle(''Plaka boş olamaz'', q''[INSERT INTO servis_kaydi (tutar) VALUES (5)]'', -1400);
 ---
+EXECUTE IMMEDIATE q''[INSERT INTO servis_kaydi (plaka, tutar) VALUES (''34 LYK 01'', 0)]'';
+kontrol_motor.esit(''0 liralık kayıt girebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM servis_kaydi WHERE tutar = 0''), 1);
+---
+EXECUTE IMMEDIATE q''[INSERT INTO servis_kaydi (plaka, tutar) VALUES (''34 LYK 01'', 10.129)]'';
+kontrol_motor.esit(''Tutar iki ondalık tutmalı: 10,129 yazınca'', kontrol_motor.say(''SELECT MAX(tutar) FROM servis_kaydi WHERE tutar BETWEEN 1 AND 20''), 10.13);
+---
 kontrol_motor.esit(''Birincil anahtar olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_constraints WHERE table_name = ''SERVIS_KAYDI'' AND constraint_type = ''P'']''), 1);');
-  soru('27.3', 'Hangisi sığmaz?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt
+  soru('27.3', 'Hangisi sığmaz?', 'SORGU', 'H', NULL, 'E', 'SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt
 FROM   musteri
 WHERE  LENGTH(ad) <= 14
 AND    LENGTHB(ad) > LENGTH(ad)', NULL);
+  ek('27.3', 1, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (951, ''Gülşen Şentürk'', ''BIREYSEL'', ''Konya'', ''0533 000 95 01'', DATE ''2023-05-08'')');
+  ek('27.3', 2, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (952, ''Gülizar Şentürk'', ''BIREYSEL'', ''Konya'', ''0533 000 95 02'', DATE ''2023-05-08'')');
+  ek('27.3', 3, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (953, ''Kemal Soylular'', ''BIREYSEL'', ''Konya'', ''0533 000 95 03'', DATE ''2023-05-08'')');
+  ek('27.3', 4, 'INSERT INTO musteri (musteri_id, ad, tip, sehir, telefon, kayit_tarihi) VALUES (954, ''Gökçe Şentürk'', ''BIREYSEL'', ''Konya'', ''0533 000 95 04'', DATE ''2023-05-08'')');
   yanlis('27.3', 1, 'Yalnızca harf sayısına bakılmış, içinde Türkçe harf olmayanlar da gelmiş.', 'SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTH(ad) <= 14');
+  yanlis('27.3', 2, 'Tam 14 harfli adlar kaybolmuş. "14 ve altı" için <=.', 'SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTH(ad) < 14 AND LENGTHB(ad) > LENGTH(ad)');
+  yanlis('27.3', 3, 'Sınırı bayta uygulamışsın. Soru harf sayısı 14 ve altında olanları istiyor.', 'SELECT ad, LENGTH(ad) AS harf, LENGTHB(ad) AS bayt FROM musteri WHERE LENGTHB(ad) <= 14 AND LENGTHB(ad) > LENGTH(ad)');
+  soru('27.4', 'Durakların yerini değiştir', 'NESNE', 'H', 'ROTA', 'E', NULL, 'kontrol_motor.esit(''rota_sira_uk adlı benzersizlik kısıtı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_constraints WHERE table_name = ''ROTA'' AND constraint_name = ''ROTA_SIRA_UK'' AND constraint_type = ''U'']''), 1);
+kontrol_motor.hata_bekle(''Boş sıra numarası'', ''INSERT INTO rota (durak_id, sira) VALUES (1, NULL)'', -1400);
+---
+EXECUTE IMMEDIATE ''INSERT INTO rota (durak_id, sira) VALUES (1, 1)'';
+EXECUTE IMMEDIATE ''INSERT INTO rota (durak_id, sira) VALUES (2, 2)'';
+BEGIN
+  EXECUTE IMMEDIATE ''UPDATE rota SET sira = 2 WHERE durak_id = 1'';
+  EXECUTE IMMEDIATE ''UPDATE rota SET sira = 1 WHERE durak_id = 2'';
+  EXECUTE IMMEDIATE ''SET CONSTRAINTS ALL IMMEDIATE'';
+EXCEPTION WHEN DUP_VAL_ON_INDEX THEN
+  kontrol_motor.dogru(''İki durağın yerini değiştirirken kısıt hemen itiraz etti. COMMIT''''e kadar beklemesi gerekiyor'', FALSE);
+END;
+---
+kontrol_motor.hata_bekle(''Denetim anında iki durak aynı sırada'', q''[BEGIN
+  EXECUTE IMMEDIATE ''SET CONSTRAINTS ALL DEFERRED'';
+  INSERT INTO rota (durak_id, sira) VALUES (3, 3);
+  INSERT INTO rota (durak_id, sira) VALUES (4, 3);
+  EXECUTE IMMEDIATE ''SET CONSTRAINTS ALL IMMEDIATE'';
+END;]'', -1);');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 28, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 28, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('28.1', 'Tabloyu büyüt', 'NESNE', 'H', 'DENEME_ARAC', NULL, NULL, NULL, 'kontrol_motor.esit(''Eski satırın aktif değeri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_arac WHERE aktif = ''E'']''), 1);
+  soru('28.1', 'Tabloyu büyüt', 'NESNE', 'H', 'DENEME_ARAC', 'E', NULL, 'kontrol_motor.esit(''Eski satırın aktif değeri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_arac WHERE aktif = ''E'']''), 1);
 ---
 EXECUTE IMMEDIATE q''[INSERT INTO deneme_arac (arac_id, plaka) VALUES (2, ''34 LYK 000 1234'')]'';
 kontrol_motor.esit(''15 harflik plaka eklenebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_arac''), 2);
+kontrol_motor.esit(''Yazılmayan aktif E olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_arac WHERE aktif = ''E'']''), 2);
+---
+kontrol_motor.esit(''aktif sütunu kaç harflik'', kontrol_motor.say(q''[SELECT char_length FROM user_tab_columns WHERE table_name = ''DENEME_ARAC'' AND column_name = ''AKTIF'']''), 1);
 ---
 kontrol_motor.hata_bekle(''aktif yalnızca E ya da H olabilir'', q''[INSERT INTO deneme_arac (arac_id, plaka, aktif) VALUES (2, ''A'', ''X'')]'', -2290);
 ---
 kontrol_motor.hata_bekle(''aktif boş olamaz'', q''[INSERT INTO deneme_arac (arac_id, plaka, aktif) VALUES (2, ''A'', NULL)]'', -1400);');
-  soru('28.2', 'Tam ad kendiliğinden', 'NESNE', 'H', 'DENEME_KISI', NULL, NULL, NULL, 'kontrol_motor.esit(''Murat''''ın tam adı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_kisi WHERE calisan_id = 111 AND tam_ad = ''Murat Tez'']''), 1);
+  soru('28.2', 'Tam ad kendiliğinden', 'NESNE', 'H', 'DENEME_KISI', 'E', NULL, 'kontrol_motor.esit(''Murat''''ın tam adı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_kisi WHERE calisan_id = 111 AND tam_ad = ''Murat Tez'']''), 1);
 ---
 EXECUTE IMMEDIATE q''[UPDATE deneme_kisi SET soyad = ''Teztepe'' WHERE calisan_id = 111]'';
 kontrol_motor.esit(''Soyad değişince tam_ad da değişmeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_kisi WHERE calisan_id = 111 AND tam_ad = ''Murat Teztepe'']''), 1);');
-  soru('28.3', 'Kendi sıran', 'NESNE', 'H', 'IADE_NO', NULL, NULL, NULL, 'kontrol_motor.esit(''Artış miktarı'', kontrol_motor.say(q''[SELECT increment_by FROM user_sequences WHERE sequence_name = ''IADE_NO'']''), 10);
+  soru('28.3', 'Kendi sıran', 'NESNE', 'H', 'IADE_NO', 'E', NULL, 'kontrol_motor.esit(''Artış miktarı'', kontrol_motor.say(q''[SELECT increment_by FROM user_sequences WHERE sequence_name = ''IADE_NO'']''), 10);
 kontrol_motor.dogru(''Sequence 1000''''den başlamıyor. (NEXTVAL ile numara aldıysan silip yeniden kur.)'', kontrol_motor.say(q''[SELECT last_number FROM user_sequences WHERE sequence_name = ''IADE_NO'']'') = 1000);');
   COMMIT;
 END;
@@ -2220,21 +2960,37 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 29, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 29, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('29.1', 'Borçlu müşteriler', 'NESNE', 'H', 'V_BORCLU', NULL, NULL, NULL, 'kontrol_motor.esit(''Toplam borç'', kontrol_motor.say(''SELECT SUM(borc) FROM v_borclu''), kontrol_motor.say(''SELECT (SELECT SUM(ucret) FROM gonderi) - (SELECT SUM(tutar) FROM odeme) FROM dual''));
+  soru('29.1', 'Borçlu müşteriler', 'NESNE', 'H', 'V_BORCLU', 'E', NULL, 'kontrol_motor.esit(''Toplam borç'', kontrol_motor.say(''SELECT SUM(borc) FROM v_borclu''), kontrol_motor.say(''SELECT (SELECT SUM(ucret) FROM gonderi) - (SELECT SUM(tutar) FROM odeme) FROM dual''));
 ---
 kontrol_motor.esit(''Borcu 0 olan müşteri gelmemeli'', kontrol_motor.say(''SELECT COUNT(*) FROM v_borclu WHERE borc <= 0''), 0);
 ---
+INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret)
+  SELECT 9400 + LEVEL, ''LK269400'' || LEVEL, m.musteri_id, ''Deneme'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', DATE ''2026-03-20'', DATE ''2026-03-27'', 140
+  FROM   (SELECT musteri_id FROM musteri WHERE musteri_id NOT IN (SELECT gonderen_id FROM gonderi) ORDER BY musteri_id FETCH FIRST 1 ROW ONLY) m CONNECT BY LEVEL <= 2;
+INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9400, 9401, ''KART'', 279.5, DATE ''2026-03-20'');
+kontrol_motor.esit(''Borcu 50 kuruş kalan müşteri de gelmeli'', kontrol_motor.say(''SELECT borc FROM v_borclu v WHERE v.musteri_id = (SELECT gonderen_id FROM gonderi WHERE gonderi_id = 9401)''), 0.5);
+UPDATE odeme SET tutar = 280 WHERE odeme_id = 9400;
+kontrol_motor.esit(''Borcu tam kapanan müşteri gelmemeli'', kontrol_motor.say(''SELECT COUNT(*) FROM v_borclu v WHERE v.musteri_id = (SELECT gonderen_id FROM gonderi WHERE gonderi_id = 9401)''), 0);
+---
 kontrol_motor.esit(''Bir müşteri bir kere gelmeli'', kontrol_motor.say(''SELECT COUNT(*) - COUNT(DISTINCT musteri_id) FROM v_borclu''), 0);');
-  soru('29.2', 'Maaşı gizle', 'NESNE', 'H', 'V_REHBER', NULL, NULL, NULL, 'kontrol_motor.esit(''Kişi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM v_rehber''), 25);
+  soru('29.2', 'Maaşı gizle', 'NESNE', 'H', 'V_REHBER', 'E', NULL, 'kontrol_motor.esit(''Kişi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM v_rehber''), 25);
 ---
 kontrol_motor.esit(''Murat Tez satırı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM v_rehber WHERE ad_soyad = ''Murat Tez'' AND gorev = ''Kurye'' AND sube = ''Kadıköy'']''), 1);
 ---
@@ -2247,27 +3003,35 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 30, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 30, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('30.1', 'Tarih sütunları', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT table_name, column_name, data_type
+  soru('30.1', 'Tarih sütunları', 'SORGU', 'H', NULL, 'E', 'SELECT table_name, column_name, data_type
 FROM   user_tab_columns
 WHERE  table_name IN (''SUBE'', ''CALISAN'', ''MUSTERI'', ''GONDERI'', ''HAREKET'', ''ODEME'', ''SIKAYET'')
 AND    (data_type = ''DATE'' OR data_type LIKE ''TIMESTAMP%'')', NULL);
-  yanlis('30.1', 1, 'Koşuldaki `OR` ayraç içinde değil, başka tabloların sütunları da gelmiş.', 'SELECT table_name, column_name, data_type FROM user_tab_columns WHERE table_name IN (''SUBE'', ''CALISAN'', ''MUSTERI'', ''GONDERI'', ''HAREKET'', ''ODEME'', ''SIKAYET'') AND data_type LIKE ''TIMESTAMP%'' OR data_type = ''DATE''');
-  soru('30.2', 'Birincil anahtarlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT k.table_name AS tablo, s.column_name AS sutun, s.position AS sira
+  yanlis('30.1', 1, 'Koşuldaki OR ayraç içinde değil, başka tabloların sütunları da gelmiş.', 'SELECT table_name, column_name, data_type FROM user_tab_columns WHERE table_name IN (''SUBE'', ''CALISAN'', ''MUSTERI'', ''GONDERI'', ''HAREKET'', ''ODEME'', ''SIKAYET'') AND data_type LIKE ''TIMESTAMP%'' OR data_type = ''DATE''');
+  soru('30.2', 'Birincil anahtarlar', 'SORGU', 'H', NULL, 'E', 'SELECT k.table_name AS tablo, s.column_name AS sutun, s.position AS sira
 FROM   user_constraints k
 JOIN   user_cons_columns s ON s.constraint_name = k.constraint_name
 WHERE  k.constraint_type = ''P''
 AND    k.table_name IN (''SUBE'', ''CALISAN'', ''MUSTERI'', ''GONDERI'', ''HAREKET'', ''ODEME'', ''SIKAYET'', ''TARIFE'')', NULL);
   yanlis('30.2', 1, 'Yabancı anahtarlar ve öteki kurallar da gelmiş.', 'SELECT k.table_name AS tablo, s.column_name AS sutun, s.position AS sira FROM user_constraints k JOIN user_cons_columns s ON s.constraint_name = k.constraint_name WHERE k.table_name IN (''SUBE'', ''CALISAN'', ''MUSTERI'', ''GONDERI'', ''HAREKET'', ''ODEME'', ''SIKAYET'', ''TARIFE'')');
-  soru('30.3', 'Boş olabilen sütunlar', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT column_name
+  soru('30.3', 'Boş olabilen sütunlar', 'SORGU', 'E', NULL, 'E', 'SELECT column_name
 FROM   user_tab_columns
 WHERE  table_name = ''GONDERI''
 AND    nullable = ''Y''
@@ -2279,16 +3043,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 31, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 31, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('31.1', 'Şube tanıtımı', 'CIKTI', 'H', 'ODEV_31_1', NULL, NULL, 'DECLARE
+  soru('31.1', 'Şube tanıtımı', 'CIKTI', 'H', 'ODEV_31_1', 'E', 'DECLARE
   v_ad     sube.ad%TYPE;
   v_sehir  sube.sehir%TYPE;
   v_yil    VARCHAR2(4);
@@ -2300,7 +3072,7 @@ BEGIN
 
   DBMS_OUTPUT.PUT_LINE(v_ad || '', '' || v_sehir || '', '' || v_yil || '' yılından beri'');
 END;', NULL);
-  soru('31.2', 'Üç satırlık özet', 'CIKTI', 'H', 'ODEV_31_2', NULL, NULL, 'DECLARE
+  soru('31.2', 'Üç satırlık özet', 'CIKTI', 'H', 'ODEV_31_2', 'E', 'DECLARE
   v_toplam NUMBER;
   v_teslim NUMBER;
   v_ucret  NUMBER;
@@ -2315,7 +3087,7 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE(''Teslim: '' || v_teslim);
   DBMS_OUTPUT.PUT_LINE(''Ücret: ''  || v_ucret);
 END;', NULL);
-  soru('31.3', 'Yüzde hesabı', 'CIKTI', 'H', 'ODEV_31_3', NULL, NULL, 'DECLARE
+  soru('31.3', 'Yüzde hesabı', 'CIKTI', 'H', 'ODEV_31_3', 'E', 'DECLARE
   v_oran NUMBER;
 BEGIN
   SELECT ROUND(100 * COUNT(CASE WHEN durum = ''TESLIM'' THEN 1 END) / COUNT(*), 1)
@@ -2331,16 +3103,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 32, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 32, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('32.1', 'Fiyat cetveli', 'CIKTI', 'H', 'ODEV_32_1', NULL, NULL, 'DECLARE
+  soru('32.1', 'Fiyat cetveli', 'CIKTI', 'H', 'ODEV_32_1', 'E', 'DECLARE
   v_desi  NUMBER;
   v_fiyat NUMBER;
 BEGIN
@@ -2356,7 +3136,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE(v_desi || '' desi: '' || v_fiyat || '' TL'');
   END LOOP;
 END;', NULL);
-  soru('32.2', 'Yöneticiler zinciri', 'CIKTI', 'H', 'ODEV_32_2', NULL, NULL, 'DECLARE
+  soru('32.2', 'Yöneticiler zinciri', 'CIKTI', 'H', 'ODEV_32_2', 'E', 'DECLARE
   r    calisan%ROWTYPE;
   v_id calisan.calisan_id%TYPE := 111;
 BEGIN
@@ -2367,7 +3147,7 @@ BEGIN
     v_id := r.yonetici_id;
   END LOOP;
 END;', NULL);
-  soru('32.3', 'Kaç ayda kapanır?', 'CIKTI', 'H', 'ODEV_32_3', NULL, NULL, 'DECLARE
+  soru('32.3', 'Kaç ayda kapanır?', 'CIKTI', 'H', 'ODEV_32_3', 'E', 'DECLARE
   v_kalan  NUMBER := 40000;
   v_taksit NUMBER := 5000;
   v_odenen NUMBER;
@@ -2387,44 +3167,70 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 33, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 33, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('33.1', 'Şubeye zam', 'NESNE', 'H', 'ZAM_YAP', NULL, NULL, NULL, 'zam_yap;
+  soru('33.1', 'Şubeye zam', 'NESNE', 'H', 'ZAM_YAP', 'E', NULL, 'DECLARE v_satir VARCHAR2(400); v_durum INTEGER;
+BEGIN
+  DBMS_OUTPUT.DISABLE; DBMS_OUTPUT.ENABLE(20000);
+  zam_yap;
+  DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
+  kontrol_motor.esit(''Yazılan satır'', v_satir, ''5 kişiye zam yapıldı'');
+END;
+---
 kontrol_motor.esit(''Maaşı yüzde 10 artan kişi'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_personel d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas = c.maas * 1.1''), 5);
 kontrol_motor.esit(''Maaşı değişmeyen kişi'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_personel d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas = c.maas''), 21);
 ---
 ROLLBACK;
 kontrol_motor.esit(''Prosedür COMMIT yapmamalı: ROLLBACK sonrası maaşı farklı kalan kişi'', kontrol_motor.say(''SELECT COUNT(*) FROM deneme_personel d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas <> c.maas''), 0);');
-  soru('33.2', 'Varsa artır, yoksa ekle', 'NESNE', 'H', 'SAYAC_ARTIR', NULL, NULL, NULL, 'DELETE FROM sayac;
+  soru('33.2', 'Varsa artır, yoksa ekle', 'NESNE', 'H', 'SAYAC_ARTIR', 'E', NULL, 'DELETE FROM sayac;
+INSERT INTO sayac VALUES (TRUNC(SYSDATE) - 1, 40);
 sayac_artir;
-kontrol_motor.esit(''İlk çağrıdan sonra adet'', kontrol_motor.say(''SELECT SUM(adet) FROM sayac''), 1);
+kontrol_motor.esit(''İlk çağrıdan sonra bugünün adedi'', kontrol_motor.say(''SELECT SUM(adet) FROM sayac WHERE gun = TRUNC(SYSDATE)''), 1);
 sayac_artir;
 sayac_artir;
-kontrol_motor.esit(''Üç çağrıdan sonra adet'', kontrol_motor.say(''SELECT SUM(adet) FROM sayac''), 3);
-kontrol_motor.esit(''Satır sayısı 1 kalmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM sayac''), 1);');
+kontrol_motor.esit(''Üç çağrıdan sonra bugünün adedi'', kontrol_motor.say(''SELECT SUM(adet) FROM sayac WHERE gun = TRUNC(SYSDATE)''), 3);
+kontrol_motor.esit(''Bugün için tek satır olmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM sayac WHERE gun >= TRUNC(SYSDATE)''), 1);
+kontrol_motor.esit(''Dünün adedi değişmemeli'', kontrol_motor.say(''SELECT adet FROM sayac WHERE gun = TRUNC(SYSDATE) - 1''), 40);');
+  kosul('33.2', 1, 'H', '(^|\W)MERGE(\W|$)', 'Bu soruda MERGE kullanma. UPDATE dene, SQL%ROWCOUNT ya da SQL%NOTFOUND ile sonucuna bak.');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 34, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 34, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('34.1', 'Geciken teslimatlar', 'CIKTI', 'H', 'ODEV_34_1', NULL, NULL, 'DECLARE
+  soru('34.1', 'Geciken teslimatlar', 'CIKTI', 'H', 'ODEV_34_1', 'E', 'DECLARE
   v_adet PLS_INTEGER := 0;
 BEGIN
   FOR r IN (SELECT takip_no, TRUNC(teslim_tarihi) - soz_tarihi AS gun
@@ -2438,7 +3244,9 @@ BEGIN
   END LOOP;
   DBMS_OUTPUT.PUT_LINE(''Toplam: '' || v_adet || '' kargo'');
 END;', NULL);
-  soru('34.2', 'Şube başlıklı liste', 'CIKTI', 'H', 'ODEV_34_2', NULL, NULL, 'DECLARE
+  ek('34.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 8, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, TIMESTAMP ''2026-03-10 19:00:00'')');
+  ek('34.1', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 8, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-10'', 140, TIMESTAMP ''2026-03-11 00:00:00'')');
+  soru('34.2', 'Şube başlıklı liste', 'CIKTI', 'H', 'ODEV_34_2', 'E', 'DECLARE
   v_adet PLS_INTEGER;
 BEGIN
   FOR s IN (SELECT sube_id, ad FROM sube
@@ -2458,7 +3266,11 @@ BEGIN
     END IF;
   END LOOP;
 END;', NULL);
-  soru('34.3', 'Listeyi geri ver', 'NESNE', 'H', 'MUSTERI_KARGOLARI', NULL, NULL, NULL, 'DECLARE
+  ek('34.2', 1, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (951, ''Deneme 1'', ''Konya'', ''İç Anadolu'', DATE ''2017-01-01'')');
+  ek('34.2', 2, 'INSERT INTO sube (sube_id, ad, sehir, bolge, acilis) VALUES (952, ''Deneme 2'', ''Konya'', ''İç Anadolu'', DATE ''2016-12-31'')');
+  ek('34.2', 3, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris, ayrilis) VALUES (951, ''Eski'', ''Kişi 1'', ''Kurye'', 952, 105, 51000, DATE ''2023-05-08'', DATE ''2025-06-30'')');
+  ek('34.2', 4, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (952, ''Yeni'', ''Kişi 2'', ''Kurye'', 951, 105, 51000, DATE ''2023-05-08'')');
+  soru('34.3', 'Listeyi geri ver', 'NESNE', 'H', 'MUSTERI_KARGOLARI', 'E', NULL, 'DECLARE
   c SYS_REFCURSOR; t gonderi.takip_no%TYPE; d gonderi.durum%TYPE; u gonderi.ucret%TYPE;
   v_ilk gonderi.takip_no%TYPE; v_bek gonderi.takip_no%TYPE; n NUMBER := 0;
 BEGIN
@@ -2480,16 +3292,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 35, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 35, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('35.1', 'Güvenli arama', 'NESNE', 'H', 'SUBE_ADI_YAZ', NULL, NULL, NULL, 'DECLARE
+  soru('35.1', 'Güvenli arama', 'NESNE', 'H', 'SUBE_ADI_YAZ', 'E', NULL, 'DECLARE
   v_satir VARCHAR2(400); v_durum INTEGER;
 BEGIN
   DBMS_OUTPUT.DISABLE; DBMS_OUTPUT.ENABLE(20000);
@@ -2499,8 +3319,11 @@ BEGIN
   sube_adi_yaz(99);
   DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
   kontrol_motor.esit(''99 için yazılan'', v_satir, ''99 numaralı şube yok'');
+  sube_adi_yaz(42);
+  DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
+  kontrol_motor.esit(''42 için yazılan'', v_satir, ''42 numaralı şube yok'');
 END;');
-  soru('35.2', 'Kuralı koru', 'NESNE', 'H', 'UCRET_DEGISTIR', NULL, NULL, NULL, 'kontrol_motor.hata_bekle(''0 ücret'', ''BEGIN ucret_degistir(1060, 0); END;'', -20010);
+  soru('35.2', 'Kuralı koru', 'NESNE', 'H', 'UCRET_DEGISTIR', 'E', NULL, 'kontrol_motor.hata_bekle(''0 ücret'', ''BEGIN ucret_degistir(1060, 0); END;'', -20010);
 ---
 kontrol_motor.hata_bekle(''Boş ücret'', ''BEGIN ucret_degistir(1060, NULL); END;'', -20010);
 ---
@@ -2509,39 +3332,64 @@ kontrol_motor.hata_bekle(''Teslim edilmiş kargo'', ''BEGIN ucret_degistir(1001,
 kontrol_motor.hata_bekle(''Olmayan kargo'', ''BEGIN ucret_degistir(9999, 500); END;'', -20012);
 ---
 ucret_degistir(1060, 512);
-kontrol_motor.esit(''1060 numaralı kargonun yeni ücreti'', kontrol_motor.say(''SELECT ucret FROM gonderi WHERE gonderi_id = 1060''), 512);');
+kontrol_motor.esit(''1060 numaralı kargonun yeni ücreti'', kontrol_motor.say(''SELECT ucret FROM gonderi WHERE gonderi_id = 1060''), 512);
+kontrol_motor.esit(''Aynı ücrete geçen başka kargo'', kontrol_motor.say(''SELECT COUNT(*) FROM gonderi WHERE ucret = 512 AND gonderi_id <> 1060''), 0);
+---
+ucret_degistir(1060, 0.5);
+kontrol_motor.esit(''50 kuruşluk ücret geçerli olmalı'', kontrol_motor.say(''SELECT ucret FROM gonderi WHERE gonderi_id = 1060''), 0.5);');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 36, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 36, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('36.1', 'Yaş hesaplayan fonksiyon', 'NESNE', 'H', 'KIDEM_YIL', NULL, NULL, NULL, 'kontrol_motor.esit(''5 yıl dolmuş'', kidem_yil(DATE ''2021-03-26'', DATE ''2026-03-26''), 5);
+  soru('36.1', 'Yaş hesaplayan fonksiyon', 'NESNE', 'H', 'KIDEM_YIL', 'E', NULL, 'kontrol_motor.esit(''5 yıl dolmuş'', kidem_yil(DATE ''2021-03-26'', DATE ''2026-03-26''), 5);
 kontrol_motor.esit(''5 yıl dolmasına bir gün var'', kidem_yil(DATE ''2021-03-27'', DATE ''2026-03-26''), 4);
 kontrol_motor.esit(''Giriş boşsa sonuç boş olmalı'', kidem_yil(NULL, DATE ''2026-03-26''), TO_NUMBER(NULL));
 kontrol_motor.esit(''Bugün verilmeden çağrılabilmeli'', kidem_yil(ADD_MONTHS(SYSDATE, -30)), 2);');
-  soru('36.2', 'Kargoyu teslim et', 'NESNE', 'H', 'TESLIM_ET', NULL, NULL, NULL, 'teslim_et(1050, DATE ''2026-03-27'');
+  soru('36.2', 'Kargoyu teslim et', 'NESNE', 'H', 'TESLIM_ET', 'E', NULL, 'teslim_et(1050, DATE ''2026-03-27'');
 kontrol_motor.esit(''1050 teslim oldu mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM gonderi WHERE gonderi_id = 1050 AND durum = ''TESLIM'' AND teslim_tarihi = DATE ''2026-03-27'']''), 1);
 kontrol_motor.esit(''Teslim hareketi eklendi mi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM hareket h JOIN gonderi g ON g.gonderi_id = h.gonderi_id WHERE h.gonderi_id = 1050 AND h.islem = ''TESLIM'' AND h.sube_id = g.varis_sube_id]''), 1);
+---
+DECLARE
+  v_en NUMBER;
+BEGIN
+  ROLLBACK;
+  SELECT MAX(hareket_id) INTO v_en FROM hareket;
+  teslim_et(1050, DATE ''2026-03-27'');
+  kontrol_motor.esit(''Yeni hareket numarası en büyükten 1 fazla olmalı'', kontrol_motor.say(''SELECT MAX(hareket_id) FROM hareket'') - v_en, 1);
+  kontrol_motor.esit(''Hareketin zamanı p_zaman olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM hareket WHERE gonderi_id = 1050 AND islem = ''TESLIM'' AND zaman = DATE ''2026-03-27'']''), 1);
+END;
+---
+kontrol_motor.hata_bekle(''İade edilmiş kargo teslim edilemez'', q''[DECLARE n NUMBER; BEGIN SELECT MIN(gonderi_id) INTO n FROM gonderi WHERE durum = ''IADE''; teslim_et(n); END;]'', -20030);
 ---
 kontrol_motor.hata_bekle(''Teslim edilmiş kargo ikinci kez teslim edilemez'', ''BEGIN teslim_et(1001); END;'', -20030);
 ---
 kontrol_motor.esit(''Başka kargolar değişmemeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM gonderi WHERE durum = ''TESLIM'']''), 44);');
-  soru('36.3', 'İki değer birden', 'NESNE', 'H', 'FIYAT_ARALIGI', NULL, NULL, NULL, 'DECLARE a NUMBER; b NUMBER;
+  soru('36.3', 'İki değer birden', 'NESNE', 'H', 'FIYAT_ARALIGI', 'E', NULL, 'DECLARE a NUMBER; b NUMBER;
 BEGIN
   fiyat_araligi(p_hizmet => ''HIZLI'', p_en_az => a, p_en_cok => b);
   kontrol_motor.esit(''HIZLI en düşük'', a, 140);
   kontrol_motor.esit(''HIZLI en yüksek'', b, 480);
   fiyat_araligi(p_hizmet => ''AYNI_GUN'', p_en_az => a, p_en_cok => b);
+  kontrol_motor.esit(''AYNI_GUN en düşük'', a, 220);
   kontrol_motor.esit(''AYNI_GUN en yüksek'', b, 320);
 END;');
   COMMIT;
@@ -2550,24 +3398,44 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 37, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 37, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('37.1', 'İlk paketin', 'NESNE', 'H', 'SUBE_ARACI', NULL, NULL, NULL, 'kontrol_motor.esit(''Karşıyaka ekibi'', sube_araci.ekip_sayisi(7), 3);
+  soru('37.1', 'İlk paketin', 'NESNE', 'H', 'SUBE_ARACI', 'E', NULL, 'kontrol_motor.esit(''Karşıyaka ekibi'', sube_araci.ekip_sayisi(7), 3);
+kontrol_motor.esit(''Bütün şubelerin ekipleri toplamı'', kontrol_motor.say(''SELECT SUM(sube_araci.ekip_sayisi(sube_id)) FROM sube''), kontrol_motor.say(''SELECT COUNT(*) FROM calisan WHERE ayrilis IS NULL''));
 kontrol_motor.esit(''Tepebaşı ekibi'', sube_araci.ekip_sayisi(10), 0);
 kontrol_motor.esit(''Çankaya cirosu'', sube_araci.ciro(6), 2031);
 kontrol_motor.esit(''Hiç kargosu olmayan Tepebaşı'', sube_araci.ciro(10), 0);');
-  soru('37.2', 'Kapı bekçisi', 'NESNE', 'H', 'TARIFE_YONET', NULL, NULL, NULL, 'tarife_yonet.fiyat_degistir(''HIZLI'', 0, 150);
+  soru('37.2', 'Kapı bekçisi', 'NESNE', 'H', 'TARIFE_YONET', 'E', NULL, 'tarife_yonet.fiyat_degistir(''HIZLI'', 0, 150);
 kontrol_motor.esit(''HIZLI 0-5 yeni fiyatı'', kontrol_motor.say(q''[SELECT fiyat FROM tarife WHERE hizmet = ''HIZLI'' AND desi_alt = 0]''), 150);
 kontrol_motor.esit(''Başka satır değişmemeli'', kontrol_motor.say(''SELECT SUM(fiyat) FROM tarife''), 2470);
 ---
 kontrol_motor.hata_bekle(''Boş fiyat'', q''[BEGIN tarife_yonet.fiyat_degistir(''HIZLI'', 0, NULL); END;]'', -20200);
+---
+kontrol_motor.hata_bekle(''0 lira'', q''[BEGIN tarife_yonet.fiyat_degistir(''HIZLI'', 0, 0); END;]'', -20200);
+---
+kontrol_motor.hata_bekle(''Eksi fiyat'', q''[BEGIN tarife_yonet.fiyat_degistir(''HIZLI'', 0, -5); END;]'', -20200);
+---
+kontrol_motor.hata_bekle(''1001 lira'', q''[BEGIN tarife_yonet.fiyat_degistir(''HIZLI'', 0, 1001); END;]'', -20200);
+---
+tarife_yonet.fiyat_degistir(''HIZLI'', 0, 1000);
+kontrol_motor.esit(''1000 lira geçerli olmalı'', kontrol_motor.say(q''[SELECT fiyat FROM tarife WHERE hizmet = ''HIZLI'' AND desi_alt = 0]''), 1000);
+tarife_yonet.fiyat_degistir(''HIZLI'', 0, 1);
+kontrol_motor.esit(''1 lira geçerli olmalı'', kontrol_motor.say(q''[SELECT fiyat FROM tarife WHERE hizmet = ''HIZLI'' AND desi_alt = 0]''), 1);
 ---
 kontrol_motor.hata_bekle(''1500 lira'', q''[BEGIN tarife_yonet.fiyat_degistir(''HIZLI'', 0, 1500); END;]'', -20200);
 ---
@@ -2580,26 +3448,35 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 38, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 38, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('38.1', 'Durum değişikliğinin izi', 'NESNE', 'H', 'TRG_DURUM_IZI', NULL, NULL, NULL, 'UPDATE deneme_kargo SET durum = ''TESLIM'' WHERE gonderi_id = 1050;
+  soru('38.1', 'Durum değişikliğinin izi', 'NESNE', 'H', 'TRG_DURUM_IZI', 'E', NULL, 'UPDATE deneme_kargo SET durum = ''TESLIM'' WHERE gonderi_id = 1050;
 kontrol_motor.esit(''Bir değişiklik, bir iz'', kontrol_motor.say(q''[SELECT COUNT(*) FROM durum_izi WHERE gonderi_id = 1050 AND yeni = ''TESLIM'' AND eski <> ''TESLIM'']''), 1);
 ---
 DELETE FROM durum_izi;
 UPDATE deneme_kargo SET durum = ''IADE'' WHERE gonderi_id IN (1001, 1002, 1003);
 kontrol_motor.esit(''Üç satır, üç iz'', kontrol_motor.say(''SELECT COUNT(*) FROM durum_izi''), 3);
+kontrol_motor.esit(''Her izde kargonun kendi eski durumu yazmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM durum_izi i JOIN gonderi g ON g.gonderi_id = i.gonderi_id WHERE i.eski = g.durum AND i.yeni = ''IADE'']''), 3);
 ---
 DELETE FROM durum_izi;
 UPDATE deneme_kargo SET durum = durum;
 kontrol_motor.esit(''Değer değişmeden yazılırsa iz olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM durum_izi''), 0);');
-  soru('38.2', 'Yazılırken düzelt', 'NESNE', 'H', 'TRG_TELEFON', NULL, NULL, NULL, 'INSERT INTO deneme_telefon VALUES (1, ''0 (532) 111-22 33'');
+  soru('38.2', 'Yazılırken düzelt', 'NESNE', 'H', 'TRG_TELEFON', 'E', NULL, 'INSERT INTO deneme_telefon VALUES (1, ''0 (532) 111-22 33'');
 kontrol_motor.esit(''Eklerken'', kontrol_motor.say(''SELECT TO_NUMBER(telefon) FROM deneme_telefon WHERE no = 1''), 5321112233);
 UPDATE deneme_telefon SET telefon = ''0212-444 0 444'' WHERE no = 1;
 kontrol_motor.esit(''Güncellerken'', kontrol_motor.say(''SELECT TO_NUMBER(telefon) FROM deneme_telefon WHERE no = 1''), 2124440444);
@@ -2610,16 +3487,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 39, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 39, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('39.1', 'Şehir şehir müşteri', 'CIKTI', 'H', 'ODEV_39_1', 'INDEX\s+BY', 'Bir associative array (`INDEX BY`) kullanmalısın.', 'DECLARE
+  soru('39.1', 'Şehir şehir müşteri', 'CIKTI', 'H', 'ODEV_39_1', 'E', 'DECLARE
   TYPE t_say IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(60);
   v_say   t_say;
   v_sehir VARCHAR2(60);
@@ -2638,7 +3523,10 @@ BEGIN
     v_sehir := v_say.NEXT(v_sehir);
   END LOOP;
 END;', NULL);
-  soru('39.2', 'Listeyle ara', 'NESNE', 'H', 'LISTE_CIROSU', NULL, NULL, NULL, 'kontrol_motor.esit(''Seyhan ve Ortahisar'', kontrol_motor.say(''SELECT liste_cirosu(t_sube_listesi(8, 9)) FROM dual''), 2157);
+  kosul('39.1', 1, 'E', 'INDEX\s+BY', 'Bir associative array (INDEX BY) kullanmalısın.');
+  kosul('39.1', 2, 'H', 'GROUP\s+BY', 'Bu soruda GROUP BY kullanma, sayımı dizide kendin yap.');
+  soru('39.2', 'Listeyle ara', 'NESNE', 'H', 'LISTE_CIROSU', 'E', NULL, 'kontrol_motor.esit(''Seyhan ve Ortahisar'', kontrol_motor.say(''SELECT liste_cirosu(t_sube_listesi(8, 9)) FROM dual''), 2157);
+kontrol_motor.esit(''Aynı şube listede iki kere yazılırsa ciro iki kere sayılmamalı'', kontrol_motor.say(''SELECT liste_cirosu(t_sube_listesi(5, 5)) FROM dual''), 1279);
 kontrol_motor.esit(''Tek şube'', kontrol_motor.say(''SELECT liste_cirosu(t_sube_listesi(5)) FROM dual''), 1279);
 kontrol_motor.esit(''Boş liste'', kontrol_motor.say(''SELECT liste_cirosu(t_sube_listesi()) FROM dual''), 0);');
   COMMIT;
@@ -2647,16 +3535,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 40, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 40, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('40.1', 'Toplu ücret indirimi', 'NESNE', 'H', 'TOPLU_INDIRIM', 'BULK\s+COLLECT', '`BULK COLLECT` kullanmalısın.', NULL, 'DECLARE v_satir VARCHAR2(400); v_durum INTEGER;
+  soru('40.1', 'Toplu ücret indirimi', 'NESNE', 'H', 'TOPLU_INDIRIM', 'E', NULL, 'DECLARE v_satir VARCHAR2(400); v_durum INTEGER;
 BEGIN
   DBMS_OUTPUT.DISABLE; DBMS_OUTPUT.ENABLE(20000);
   toplu_indirim;
@@ -2665,7 +3561,9 @@ BEGIN
   kontrol_motor.esit(''İndirimli HIZLI kargo'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_gonderi d JOIN gonderi g ON g.gonderi_id = d.gonderi_id WHERE d.hizmet = ''HIZLI'' AND d.ucret = ROUND(g.ucret * 0.95, 2)]''), 18);
   kontrol_motor.esit(''Diğerleri değişmemeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM deneme_gonderi d JOIN gonderi g ON g.gonderi_id = d.gonderi_id WHERE d.hizmet <> ''HIZLI'' AND d.ucret = g.ucret]''), 42);
 END;');
-  soru('40.2', 'Paket paket gez', 'CIKTI', 'H', 'ODEV_40_2', 'LIMIT', '`LIMIT` ile paket paket çekmelisin.', 'DECLARE
+  kosul('40.1', 1, 'E', 'FORALL', 'FORALL kullanmalısın.');
+  kosul('40.1', 2, 'E', 'BULK\s+COLLECT', 'BULK COLLECT kullanmalısın.');
+  soru('40.2', 'Paket paket gez', 'CIKTI', 'H', 'ODEV_40_2', 'E', 'DECLARE
   CURSOR c IS SELECT hareket_id FROM hareket ORDER BY hareket_id;
   TYPE t_no IS TABLE OF hareket.hareket_id%TYPE;
   v_no     t_no;
@@ -2683,25 +3581,36 @@ BEGIN
   CLOSE c;
   DBMS_OUTPUT.PUT_LINE(''Toplam: '' || v_toplam);
 END;', NULL);
+  kosul('40.2', 1, 'E', 'LIMIT', 'LIMIT ile paket paket çekmelisin.');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 41, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 41, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('41.1', 'Güvenli hale getir', 'NESNE', 'H', 'KARGO_SAY', 'USING', 'Değeri `USING` ile vermelisin.', NULL, 'kontrol_motor.esit(''IADE sayısı'', kargo_say(''IADE''), 5);
+  soru('41.1', 'Güvenli hale getir', 'NESNE', 'H', 'KARGO_SAY', 'E', NULL, 'kontrol_motor.esit(''IADE sayısı'', kargo_say(''IADE''), 5);
 kontrol_motor.esit(''Saldırı metni 0 dönmeli'', kargo_say(''x'''' OR ''''1''''=''''1''), 0);
 kontrol_motor.esit(''Tek tırnaklı masum metin de çalışmalı'', kargo_say(''İzmir''''den''), 0);');
-  soru('41.2', 'Güvenli sıralama', 'NESNE', 'H', 'MUSTERI_LISTESI', NULL, NULL, NULL, 'DECLARE
+  kosul('41.1', 1, 'E', 'EXECUTE\s+IMMEDIATE', 'EXECUTE IMMEDIATE kalmalı.');
+  kosul('41.1', 2, 'E', 'USING', 'Değeri USING ile vermelisin.');
+  soru('41.2', 'Güvenli sıralama', 'NESNE', 'H', 'MUSTERI_LISTESI', 'E', NULL, 'DECLARE
   c SYS_REFCURSOR; v_id NUMBER; v_ad VARCHAR2(100); v_bek NUMBER;
 BEGIN
   c := musteri_listesi(''kayit_tarihi''); FETCH c INTO v_id, v_ad; CLOSE c;
@@ -2721,20 +3630,32 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 42, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 42, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('42.1', 'Parametreli liste', 'NESNE', 'H', 'MUSTERI_GECMISI', 'SQL_MACRO', 'SQL macro olmalı.', NULL, 'kontrol_motor.esit(''1 numaralı müşterinin kargo sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_gecmisi(1)''), 9);
+  soru('42.1', 'Parametreli liste', 'NESNE', 'H', 'MUSTERI_GECMISI', 'E', NULL, 'kontrol_motor.esit(''1 numaralı müşterinin kargo sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_gecmisi(1)''), 9);
 kontrol_motor.esit(''Hiç kargosu olmayan müşteri'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_gecmisi(13)''), 0);
-kontrol_motor.esit(''Ücret sütunu gelmeli'', kontrol_motor.say(''SELECT COUNT(ucret) FROM musteri_gecmisi(3)''), 5);');
-  soru('42.2', 'Metni satırlara böl', 'NESNE', 'H', 'PARCALA', NULL, NULL, NULL, 'kontrol_motor.esit(''Üç parça'', kontrol_motor.say(q''[SELECT COUNT(*) FROM TABLE(parcala(''Ankara, İzmir,Bursa''))]''), 3);
+kontrol_motor.esit(''Ücret sütunu gelmeli'', kontrol_motor.say(''SELECT COUNT(ucret) FROM musteri_gecmisi(3)''), 5);
+kontrol_motor.esit(''Bütün sütunları gerçek kargoyla aynı olan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM musteri_gecmisi(3) m JOIN gonderi g ON g.takip_no = m.takip_no AND g.durum = m.durum AND g.ucret = m.ucret AND g.kabul_tarihi = m.kabul_tarihi AND g.gonderen_id = 3''), 5);');
+  kosul('42.1', 1, 'E', 'SQL_MACRO', 'SQL macro olmalı.');
+  soru('42.2', 'Metni satırlara böl', 'NESNE', 'H', 'PARCALA', 'E', NULL, 'kontrol_motor.esit(''Üç parça'', kontrol_motor.say(q''[SELECT COUNT(*) FROM TABLE(parcala(''Ankara, İzmir,Bursa''))]''), 3);
 kontrol_motor.esit(''Boşluklar silinmeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM TABLE(parcala(''Ankara, İzmir,Bursa'')) WHERE column_value = ''İzmir'']''), 1);
+kontrol_motor.esit(''Virgülsüz tek parça'', kontrol_motor.say(q''[SELECT COUNT(*) FROM TABLE(parcala(''Van'')) WHERE column_value = ''Van'']''), 1);
+kontrol_motor.esit(''Parçanın içindeki boşluk durmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM TABLE(parcala(''Afyon Merkez , Van'')) WHERE column_value = ''Afyon Merkez'']''), 1);
 kontrol_motor.esit(''Boş metin'', kontrol_motor.say(''SELECT COUNT(*) FROM TABLE(parcala(NULL))''), 0);');
   COMMIT;
 END;
@@ -2742,20 +3663,29 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 43, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 43, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('43.1', 'Rastgele kod', 'NESNE', 'H', 'RASTGELE_KOD', NULL, NULL, NULL, 'kontrol_motor.esit(''Varsayılan uzunluk'', LENGTH(rastgele_kod), 10);
+  soru('43.1', 'Rastgele kod', 'NESNE', 'H', 'RASTGELE_KOD', 'E', NULL, 'kontrol_motor.esit(''Varsayılan uzunluk'', LENGTH(rastgele_kod), 10);
 kontrol_motor.esit(''İstenen uzunluk'', LENGTH(rastgele_kod(25)), 25);
-kontrol_motor.dogru(''Yalnızca büyük harf ve rakam'', REGEXP_LIKE(rastgele_kod(200), ''^[A-Z0-9]+$''));
+kontrol_motor.dogru(''Yalnızca büyük harf ve rakam'', REGEXP_LIKE(rastgele_kod(200), ''^[[:upper:][:digit:]]+$''));
+kontrol_motor.dogru(''200 karakterde hem harf hem rakam görünmeli'', REGEXP_LIKE(rastgele_kod(200), ''[[:upper:]]'') AND REGEXP_LIKE(rastgele_kod(200), ''[[:digit:]]''));
 kontrol_motor.dogru(''Her çağrıda başka kod'', rastgele_kod(20) <> rastgele_kod(20));');
-  soru('43.2', 'Haftalık iş kur', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''İş kurulmuş ve açık mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''HAFTALIK_TEMIZLIK'' AND enabled = ''TRUE'']''), 1);
+  soru('43.2', 'Haftalık iş kur', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''İş kurulmuş ve açık mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''HAFTALIK_TEMIZLIK'' AND enabled = ''TRUE'']''), 1);
 ---
 DECLARE
   v_kural VARCHAR2(4000); v_ilk TIMESTAMP WITH TIME ZONE; v_iki TIMESTAMP WITH TIME ZONE;
@@ -2765,6 +3695,14 @@ BEGIN
   DBMS_SCHEDULER.EVALUATE_CALENDAR_STRING(v_kural, TIMESTAMP ''2026-03-26 12:00:00 +03:00'', v_ilk, v_iki);
   kontrol_motor.esit(''26 Mart 2026 perşembeden sonraki ilk çalışma'', TO_CHAR(v_ilk, ''YYYY-MM-DD HH24:MI''), ''2026-03-29 04:00'');
   kontrol_motor.esit(''Ondan sonraki'', TO_CHAR(v_iki, ''YYYY-MM-DD HH24:MI''), ''2026-04-05 04:00'');
+END;
+---
+DECLARE
+  v_saat VARCHAR2(10);
+BEGIN
+  SELECT MAX(TO_CHAR(next_run_date AT TIME ZONE ''Europe/Istanbul'', ''HH24:MI'')) INTO v_saat
+  FROM   user_scheduler_jobs WHERE job_name = ''HAFTALIK_TEMIZLIK'';
+  kontrol_motor.esit(''Türkiye saatiyle kaçta çalışacak (start_date''''in saat dilimine bak)'', v_saat, ''04:00'');
 END;');
   COMMIT;
 END;
@@ -2772,31 +3710,43 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 44, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 44, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('44.1', 'Geri alınmayan iz', 'NESNE', 'H', 'IZ_BIRAK', NULL, NULL, NULL, 'DECLARE
+  soru('44.1', 'Geri alınmayan iz', 'NESNE', 'H', 'IZ_BIRAK', 'E', NULL, 'DECLARE
   v_once NUMBER;
 BEGIN
   v_once := kontrol_motor.say(''SELECT COUNT(*) FROM iz_defteri'');
   iz_birak(''deneme'');
   ROLLBACK;
   kontrol_motor.esit(''ROLLBACK sonrası kalan yeni kayıt'', kontrol_motor.say(''SELECT COUNT(*) FROM iz_defteri'') - v_once, 1);
+  kontrol_motor.dogru(''Kaydın mesajı da yazılmış olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM iz_defteri WHERE mesaj = ''deneme'']'') > 0);
 END;');
-  soru('44.2', 'Kenarda yaşayan hata', 'NESNE', 'H', 'FIYAT_GRUBU', NULL, NULL, NULL, 'kontrol_motor.esit(''desi 0'', fiyat_grubu(0), ''GECERSIZ'');
+  soru('44.2', 'Kenarda yaşayan hata', 'NESNE', 'H', 'FIYAT_GRUBU', 'E', NULL, 'kontrol_motor.esit(''desi 0'', fiyat_grubu(0), ''GECERSIZ'');
 kontrol_motor.esit(''desi -3'', fiyat_grubu(-3), ''GECERSIZ'');
 kontrol_motor.esit(''desi boş'', fiyat_grubu(NULL), ''GECERSIZ'');
 kontrol_motor.esit(''desi 0,5'', fiyat_grubu(0.5), ''KUCUK'');
 kontrol_motor.esit(''desi 5'', fiyat_grubu(5), ''KUCUK'');
+kontrol_motor.esit(''desi 5,5'', fiyat_grubu(5.5), ''ORTA'');
 kontrol_motor.esit(''desi 6'', fiyat_grubu(6), ''ORTA'');
 kontrol_motor.esit(''desi 15'', fiyat_grubu(15), ''ORTA'');
+kontrol_motor.esit(''desi 15,5'', fiyat_grubu(15.5), ''BUYUK'');
 kontrol_motor.esit(''desi 30'', fiyat_grubu(30), ''BUYUK'');
+kontrol_motor.esit(''desi 30,5'', fiyat_grubu(30.5), ''OZEL'');
 kontrol_motor.esit(''desi 31'', fiyat_grubu(31), ''OZEL'');');
   COMMIT;
 END;
@@ -2804,24 +3754,39 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 45, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 45, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('45.1', 'Doğru sütun sırası', 'NESNE', 'H', 'ODEV_45_IX', NULL, NULL, NULL, 'kontrol_motor.esit(''Index üç sütunlu olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'']''), 3);
+  soru('45.1', 'Doğru sütun sırası', 'NESNE', 'H', 'ODEV_45_IX', 'E', NULL, 'kontrol_motor.esit(''Index üç sütunlu olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'']''), 3);
 kontrol_motor.esit(''KABUL_TARIHI en sonda olmalı'', kontrol_motor.say(q''[SELECT MAX(column_position) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'' AND column_name = ''KABUL_TARIHI'']''), 3);
 kontrol_motor.esit(''MUSTERI_ID ve DURUM başta olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_45_IX'' AND column_name IN (''MUSTERI_ID'',''DURUM'') AND column_position <= 2]''), 2);
 kontrol_motor.dogru(''Sorgu bu index''''i kullanmalı'', kontrol_motor.plan_metni(q''[SELECT takip_no, ucret FROM arsiv WHERE durum = ''IADE'' AND musteri_id = 42 AND kabul_tarihi >= DATE ''2023-01-01'']'') LIKE ''%INDEX RANGE SCAN ODEV_45_IX%'');');
-  soru('45.2', 'Fonksiyonu sütundan kurtar', 'NESNE', 'H', 'HAFTA_ARSIVI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE TRUNC(kabul_tarihi, ''IW'') = DATE ''2024-03-04'']''));
+  soru('45.2', 'Fonksiyonu sütundan kurtar', 'NESNE', 'H', 'HAFTA_ARSIVI', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE TRUNC(kabul_tarihi, ''IW'') = DATE ''2024-03-04'']''));
 kontrol_motor.esit(''Ücret toplamı'', kontrol_motor.say(''SELECT SUM(ucret) FROM hafta_arsivi''), kontrol_motor.say(q''[SELECT SUM(ucret) FROM arsiv WHERE TRUNC(kabul_tarihi, ''IW'') = DATE ''2024-03-04'']''));
-kontrol_motor.dogru(''Tarih index''''i aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT * FROM hafta_arsivi'') LIKE ''%INDEX RANGE SCAN ODEV_45_TARIH_IX%'');');
-  soru('45.3', 'Son dört hane', 'NESNE', 'H', 'ODEV_45_SON4_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Sorgu bu index''''i kullanmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE SUBSTR(takip_no, -4) = ''3456'']'') LIKE ''%INDEX RANGE SCAN ODEV_45_SON4_IX%'');');
-  soru('45.4', 'Tabloya hiç gitmeden', 'NESNE', 'H', 'ODEV_45_KAPSAYAN_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Index aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42'') LIKE ''%INDEX RANGE SCAN ODEV_45_KAPSAYAN_IX%'');
+kontrol_motor.dogru(''Tarih index''''i aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT * FROM hafta_arsivi'') LIKE ''%INDEX RANGE SCAN ODEV_45_TARIH_IX%'');
+---
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-1, ''X1'', 1, TO_DATE(''2024-03-04 00:00:00'', ''YYYY-MM-DD HH24:MI:SS''));
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-2, ''X2'', 1, TO_DATE(''2024-03-10 23:59:59'', ''YYYY-MM-DD HH24:MI:SS''));
+INSERT INTO arsiv (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-3, ''X3'', 1, TO_DATE(''2024-03-11 00:00:00'', ''YYYY-MM-DD HH24:MI:SS''));
+kontrol_motor.esit(''4 Mart 00:00''''da gelen kargo haftaya girmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -1''), 1);
+kontrol_motor.esit(''10 Mart 23:59:59''''da gelen kargo haftaya girmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -2''), 1);
+kontrol_motor.esit(''11 Mart 00:00''''da gelen kargo haftaya girmemeli'', kontrol_motor.say(''SELECT COUNT(*) FROM hafta_arsivi WHERE arsiv_id = -3''), 0);');
+  soru('45.3', 'Son dört hane', 'NESNE', 'H', 'ODEV_45_SON4_IX', 'E', NULL, 'kontrol_motor.dogru(''Sorgu bu index''''i kullanmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE SUBSTR(takip_no, -4) = ''3456'']'') LIKE ''%INDEX RANGE SCAN ODEV_45_SON4_IX%'');');
+  soru('45.4', 'Tabloya hiç gitmeden', 'NESNE', 'H', 'ODEV_45_KAPSAYAN_IX', 'E', NULL, 'kontrol_motor.dogru(''Index aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42'') LIKE ''%INDEX RANGE SCAN ODEV_45_KAPSAYAN_IX%'');
 kontrol_motor.dogru(''Planda tabloya erişim olmamalı'', kontrol_motor.plan_metni(''SELECT SUM(ucret) FROM arsiv WHERE musteri_id = 42'') NOT LIKE ''%TABLE ACCESS%'');');
   COMMIT;
 END;
@@ -2829,23 +3794,32 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 46, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 46, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('46.1', 'Üç tarama yerine bir', 'NESNE', 'H', 'SUBE_OZETI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı (her şube bir satır)'', kontrol_motor.say(''SELECT COUNT(*) FROM sube_ozeti''), kontrol_motor.say(''SELECT COUNT(*) FROM sube''));
+  soru('46.1', 'Üç tarama yerine bir', 'NESNE', 'H', 'SUBE_OZETI', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı (her şube bir satır)'', kontrol_motor.say(''SELECT COUNT(*) FROM sube_ozeti''), kontrol_motor.say(''SELECT COUNT(*) FROM sube''));
 kontrol_motor.esit(''Toplam kayıp'', kontrol_motor.say(''SELECT SUM(kayip) FROM sube_ozeti''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE durum = ''KAYIP'']''));
 kontrol_motor.esit(''Toplam iade'', kontrol_motor.say(''SELECT SUM(iade) FROM sube_ozeti''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv WHERE durum = ''IADE'']''));
-kontrol_motor.esit(''Şube 5''''in cirosu'', kontrol_motor.say(''SELECT ciro FROM sube_ozeti WHERE sube_id = 5''), kontrol_motor.say(''SELECT SUM(ucret) FROM arsiv WHERE sube_id = 5''));
+kontrol_motor.esit(''Kaydı olmayan şubelerde kayip ve iade 0 olmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM sube_ozeti o WHERE o.kayip = 0 AND o.iade = 0 AND NOT EXISTS (SELECT 1 FROM arsiv a WHERE a.sube_id = o.sube_id)''), kontrol_motor.say(''SELECT COUNT(*) FROM sube s WHERE NOT EXISTS (SELECT 1 FROM arsiv a WHERE a.sube_id = s.sube_id)''));
+kontrol_motor.esit(''Üç sayısı da doğru olan şube'', kontrol_motor.say(q''[SELECT COUNT(*) FROM sube_ozeti o JOIN (SELECT s.sube_id, COUNT(CASE WHEN a.durum = ''KAYIP'' THEN 1 END) k, COUNT(CASE WHEN a.durum = ''IADE'' THEN 1 END) i, NVL(SUM(a.ucret), 0) c FROM sube s LEFT JOIN arsiv a ON a.sube_id = s.sube_id GROUP BY s.sube_id) d ON d.sube_id = o.sube_id AND d.k = o.kayip AND d.i = o.iade AND d.c = NVL(o.ciro, 0)]''), kontrol_motor.say(''SELECT COUNT(*) FROM sube''));
 kontrol_motor.esit(''ARSIV kaç kez taranıyor'', REGEXP_COUNT(kontrol_motor.plan_metni(''SELECT * FROM sube_ozeti''), ''TABLE ACCESS FULL ARSIV''), 1);');
-  soru('46.2', 'Sıralamadan kurtul', 'NESNE', 'H', 'ODEV_46_SON_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Index tersten taranmalı'', kontrol_motor.plan_metni(''SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY'') LIKE ''%INDEX RANGE SCAN DESCENDING ODEV_46_SON_IX%'');
+  soru('46.2', 'Sıralamadan kurtul', 'NESNE', 'H', 'ODEV_46_SON_IX', 'E', NULL, 'kontrol_motor.dogru(''Bu index aralık olarak taranmalı'', kontrol_motor.plan_metni(''SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY'') LIKE ''%INDEX RANGE SCAN%ODEV_46_SON_IX%'');
 kontrol_motor.dogru(''Planda sıralama olmamalı'', kontrol_motor.plan_metni(''SELECT arsiv_id, takip_no, kabul_tarihi FROM arsiv WHERE sube_id = 5 ORDER BY kabul_tarihi DESC FETCH FIRST 5 ROWS ONLY'') NOT LIKE ''%SORT%'');');
-  soru('46.3', 'OR''un eksik ayağı', 'NESNE', 'H', 'ODEV_46_OR_IX', NULL, NULL, NULL, 'kontrol_motor.dogru(''Tablo da index de baştan sona okunmamalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') NOT LIKE ''%FULL%'');
+  soru('46.3', 'OR''un eksik ayağı', 'NESNE', 'H', 'ODEV_46_OR_IX', 'E', NULL, 'kontrol_motor.dogru(''Tablo da index de baştan sona okunmamalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') NOT LIKE ''%FULL%'');
 kontrol_motor.dogru(''Index atlanarak da taranmamalı (SKIP SCAN)'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') NOT LIKE ''%SKIP%'');
 kontrol_motor.dogru(''Yeni index kullanılmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM arsiv WHERE musteri_id = 42 OR fis_no = ''623456'']'') LIKE ''%ODEV_46_OR_IX%'');');
   COMMIT;
@@ -2854,19 +3828,27 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 47, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 47, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('47.1', 'Yüklemeden sonra', 'NESNE', 'H', 'ODEV_47_YUKLEME', NULL, NULL, NULL, 'kontrol_motor.esit(''Oracle''''ın bildiği satır sayısı'', kontrol_motor.say(q''[SELECT num_rows FROM user_tab_statistics WHERE table_name = ''ODEV_47_YUKLEME'']''), 25000);');
-  soru('47.2', 'Dengesiz sütun', 'NESNE', 'H', 'ODEV_47_TALEP', NULL, NULL, NULL, 'kontrol_motor.dogru(''oncelik sütununda histogram olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_col_statistics WHERE table_name = ''ODEV_47_TALEP'' AND column_name = ''ONCELIK'' AND histogram <> ''NONE'']'') = 1);
+  soru('47.1', 'Yüklemeden sonra', 'NESNE', 'H', 'ODEV_47_YUKLEME', 'E', NULL, 'kontrol_motor.esit(''Oracle''''ın bildiği satır sayısı'', kontrol_motor.say(q''[SELECT num_rows FROM user_tab_statistics WHERE table_name = ''ODEV_47_YUKLEME'']''), 25000);');
+  soru('47.2', 'Dengesiz sütun', 'NESNE', 'H', 'ODEV_47_TALEP', 'E', NULL, 'kontrol_motor.dogru(''oncelik sütununda histogram olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_col_statistics WHERE table_name = ''ODEV_47_TALEP'' AND column_name = ''ONCELIK'' AND histogram <> ''NONE'']'') = 1);
 kontrol_motor.dogru(''Index kullanılmalı'', kontrol_motor.plan_metni(q''[SELECT * FROM odev_47_talep WHERE oncelik = ''ACIL'']'') LIKE ''%INDEX RANGE SCAN ODEV_47_TALEP_IX%'');');
-  soru('47.3', 'Dinlenmeyen hint', 'NESNE', 'H', 'YENI_TALEPLER', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM yeni_talepler''), 10000);
+  soru('47.3', 'Dinlenmeyen hint', 'NESNE', 'H', 'YENI_TALEPLER', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM yeni_talepler''), 10000);
 kontrol_motor.dogru(''Index kullanılmalı'', kontrol_motor.plan_metni(''SELECT * FROM yeni_talepler'') LIKE ''%INDEX RANGE SCAN ODEV_47_IS_IX%'');');
   COMMIT;
 END;
@@ -2874,21 +3856,37 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 48, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 48, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('48.1', 'Kargoları aylara böl', 'NESNE', 'H', 'ODEV_48_GONDERI', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_gonderi''), 60);
+  soru('48.1', 'Kargoları aylara böl', 'NESNE', 'H', 'ODEV_48_GONDERI', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_gonderi''), kontrol_motor.say(''SELECT COUNT(*) FROM gonderi''));
+kontrol_motor.esit(''Dört sütunu da gonderi ile aynı olan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_gonderi o JOIN gonderi g ON g.gonderi_id = o.gonderi_id AND g.takip_no = o.takip_no AND g.kabul_tarihi = o.kabul_tarihi AND g.ucret = o.ucret''), kontrol_motor.say(''SELECT COUNT(*) FROM gonderi''));
 kontrol_motor.esit(''Bölünmüş mü'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_part_tables WHERE table_name = ''ODEV_48_GONDERI'' AND interval IS NOT NULL]''), 1);
+kontrol_motor.esit(''İlk parçanın sınırı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_partitions WHERE table_name = ''ODEV_48_GONDERI'' AND partition_position = 1 AND high_value_clob LIKE ''% 2026-02-01 %'']''), 1);
 kontrol_motor.esit(''Mart 2026 parçasındaki kargolar'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_48_gonderi PARTITION FOR (DATE ''2026-03-15'')]''), kontrol_motor.say(q''[SELECT COUNT(*) FROM gonderi WHERE kabul_tarihi >= DATE ''2026-03-01'' AND kabul_tarihi < DATE ''2026-04-01'']''));');
-  soru('48.2', 'Tek parça oku', 'NESNE', 'H', 'AGUSTOS_2024', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM agustos_2024''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv_aylik PARTITION FOR (DATE ''2024-08-15'')]''));
-kontrol_motor.dogru(''Tek parça okunmalı'', kontrol_motor.plan_metni(''SELECT * FROM agustos_2024'') LIKE ''%PARTITION RANGE SINGLE%'');');
-  soru('48.3', 'Eski yılı at, index''i koru', 'NESNE', 'H', 'ODEV_48_LOG', NULL, NULL, NULL, 'kontrol_motor.esit(''2023''''ten kalan satır'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_48_log WHERE zaman >= DATE ''2023-01-01'' AND zaman < DATE ''2024-01-01'']''), 0);
+  soru('48.2', 'Tek parça oku', 'NESNE', 'H', 'AGUSTOS_2024', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM agustos_2024''), kontrol_motor.say(q''[SELECT COUNT(*) FROM arsiv_aylik PARTITION FOR (DATE ''2024-08-15'')]''));
+kontrol_motor.dogru(''Tek parça okunmalı'', kontrol_motor.plan_metni(''SELECT * FROM agustos_2024'') LIKE ''%PARTITION RANGE SINGLE%'');
+---
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-1, ''X1'', 1, TO_DATE(''2024-08-01 00:00:00'', ''YYYY-MM-DD HH24:MI:SS''));
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-2, ''X2'', 1, TO_DATE(''2024-08-31 23:59:59'', ''YYYY-MM-DD HH24:MI:SS''));
+INSERT INTO arsiv_aylik (arsiv_id, takip_no, ucret, kabul_tarihi) VALUES (-3, ''X3'', 1, TO_DATE(''2024-09-01 00:00:00'', ''YYYY-MM-DD HH24:MI:SS''));
+kontrol_motor.esit(''1 Ağustos 00:00 ve 31 Ağustos 23:59:59 girmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM agustos_2024 WHERE arsiv_id IN (-1, -2)''), 2);
+kontrol_motor.esit(''1 Eylül 00:00 girmemeli'', kontrol_motor.say(''SELECT COUNT(*) FROM agustos_2024 WHERE arsiv_id = -3''), 0);');
+  soru('48.3', 'Eski yılı at, index''i koru', 'NESNE', 'H', 'ODEV_48_LOG', 'E', NULL, 'kontrol_motor.esit(''2023''''ten kalan satır'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_48_log WHERE zaman >= DATE ''2023-01-01'' AND zaman < DATE ''2024-01-01'']''), 0);
 kontrol_motor.esit(''Kalan toplam satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_48_log''), 10350);
 kontrol_motor.esit(''Index kullanılabilir mi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE index_name = ''ODEV_48_LOG_IX'' AND status = ''VALID'']''), 1);');
   COMMIT;
@@ -2897,21 +3895,30 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 49, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 49, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('49.1', 'Listenin başı', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sql_id,
+  soru('49.1', 'Listenin başı', 'SORGU', 'E', NULL, 'E', 'SELECT sql_id,
        ROUND(toplam_ms / calisma, 1) AS tek_ms,
        ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
 FROM   odev_49_sql
 ORDER  BY toplam_ms DESC
 FETCH  FIRST 3 ROWS ONLY', NULL);
+  ek('49.1', 1, 'INSERT INTO odev_49_sql VALUES (''aaaaaaaaaaaaa'', ''yeni iş'', 700, 990000)');
   yanlis('49.1', 1, 'Tek çalışmaya göre sıralamak', 'SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
 FROM   odev_49_sql
 ORDER  BY toplam_ms / calisma DESC
@@ -2919,7 +3926,7 @@ FETCH  FIRST 3 ROWS ONLY');
   yanlis('49.1', 2, 'Payı ilk üçün toplamına bölmek', 'SELECT sql_id, ROUND(toplam_ms / calisma, 1) AS tek_ms, ROUND(100 * RATIO_TO_REPORT(toplam_ms) OVER (), 1) AS pay
 FROM  (SELECT * FROM odev_49_sql ORDER BY toplam_ms DESC FETCH FIRST 3 ROWS ONLY)
 ORDER  BY toplam_ms DESC');
-  soru('49.2', 'Zincirin başı', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT kok AS sid, kok_kim AS kim, COUNT(*) AS bekleyen
+  soru('49.2', 'Zincirin başı', 'SORGU', 'E', NULL, 'E', 'SELECT kok AS sid, kok_kim AS kim, COUNT(*) AS bekleyen
 FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim, LEVEL AS derinlik
        FROM   odev_49_oturum
        START  WITH engelleyen IS NULL
@@ -2927,6 +3934,9 @@ FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim, LEVEL 
 WHERE  derinlik > 1
 GROUP  BY kok, kok_kim
 ORDER  BY bekleyen DESC', NULL);
+  ek('49.2', 1, 'INSERT INTO odev_49_oturum VALUES (81, ''Depo ekranı'', 64)');
+  ek('49.2', 2, 'INSERT INTO odev_49_oturum VALUES (82, ''El terminali'', 81)');
+  ek('49.2', 3, 'INSERT INTO odev_49_oturum VALUES (83, ''İade masası'', 82)');
   yanlis('49.2', 1, 'Yalnızca bir üst basamağa bakmak', 'SELECT o.sid, o.kim, COUNT(*) AS bekleyen
 FROM   odev_49_oturum o JOIN odev_49_oturum b ON b.engelleyen = o.sid
 GROUP  BY o.sid, o.kim
@@ -2937,7 +3947,7 @@ FROM  (SELECT CONNECT_BY_ROOT sid AS kok, CONNECT_BY_ROOT kim AS kok_kim
 GROUP  BY kok, kok_kim
 HAVING COUNT(*) > 1
 ORDER  BY bekleyen DESC');
-  soru('49.3', 'Her cümle en çok neyi beklemiş?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sql_id, nerede, saniye, pay
+  soru('49.3', 'Her cümle en çok neyi beklemiş?', 'SORGU', 'E', NULL, 'E', 'SELECT sql_id, nerede, saniye, pay
 FROM  (SELECT sql_id,
               NVL(olay, ''işlemci'') AS nerede,
               COUNT(*)             AS saniye,
@@ -2947,6 +3957,7 @@ FROM  (SELECT sql_id,
        GROUP  BY sql_id, olay)
 WHERE  sira = 1
 ORDER  BY sql_id', NULL);
+  ek('49.3', 1, 'INSERT INTO odev_49_ornek SELECT ''c5yy71kfe3d2m'', CASE WHEN level <= 2 THEN ''log file sync'' END FROM dual CONNECT BY level <= 7');
   yanlis('49.3', 1, 'COUNT(olay) boşları saymaz', 'SELECT sql_id, nerede, saniye, pay
 FROM  (SELECT sql_id, NVL(olay, ''işlemci'') AS nerede, COUNT(olay) AS saniye,
               ROUND(100 * COUNT(olay) / SUM(COUNT(olay)) OVER (PARTITION BY sql_id)) AS pay,
@@ -2959,7 +3970,7 @@ FROM  (SELECT sql_id, NVL(olay, ''işlemci'') AS nerede, COUNT(*) AS saniye,
               ROW_NUMBER() OVER (PARTITION BY sql_id ORDER BY COUNT(*) DESC) AS sira
        FROM odev_49_ornek GROUP BY sql_id, olay)
 WHERE sira = 1 ORDER BY sql_id');
-  soru('49.4', 'İşine ad ver', 'NESNE', 'H', 'ODEV_49_IS', NULL, NULL, NULL, 'odev_49_is(''fatura'', ''kdv'');
+  soru('49.4', 'İşine ad ver', 'NESNE', 'H', 'ODEV_49_IS', 'E', NULL, 'odev_49_is(''fatura'', ''kdv'');
 kontrol_motor.esit(''Modül'', SYS_CONTEXT(''USERENV'', ''MODULE''), ''LEYLEK:FATURA'');
 kontrol_motor.esit(''Action'', SYS_CONTEXT(''USERENV'', ''ACTION''), ''kdv'');
 ---
@@ -2973,23 +3984,31 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 50, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 50, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('50.1', 'Elle değiştirilmiş ayarlar', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT name, value
+  soru('50.1', 'Elle değiştirilmiş ayarlar', 'SORGU', 'E', NULL, 'E', 'SELECT name, value
 FROM   v$parameter
 WHERE  isdefault = ''FALSE''
 AND    name NOT LIKE ''\_%'' ESCAPE ''\''
 ORDER  BY name', NULL);
   yanlis('50.1', 1, 'Alt çizgi joker kaldı', 'SELECT name, value FROM v$parameter WHERE isdefault = ''FALSE'' AND name NOT LIKE ''_%'' ORDER BY name');
   yanlis('50.1', 2, 'Gizli ayarları da almak', 'SELECT name, value FROM v$parameter WHERE isdefault = ''FALSE'' ORDER BY name');
-  soru('50.2', 'Bellek kime gitmiş?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT name,
+  soru('50.2', 'Bellek kime gitmiş?', 'SORGU', 'E', NULL, 'E', 'SELECT name,
        ROUND(bytes / 1048576) AS mb,
        ROUND(100 * RATIO_TO_REPORT(bytes) OVER ()) AS pay
 FROM   v$sgainfo
@@ -2999,7 +4018,9 @@ ORDER  BY bytes DESC, name', NULL);
   yanlis('50.2', 1, 'Bütün satırlara bölmek', 'SELECT name, ROUND(bytes / 1048576) AS mb,
        ROUND(100 * bytes / (SELECT SUM(bytes) FROM v$sgainfo)) AS pay
 FROM   v$sgainfo WHERE resizeable = ''Yes'' AND bytes > 0 ORDER BY bytes DESC, name');
-  soru('50.3', 'Doğru yerde miyim?', 'NESNE', 'H', 'ODEV_50_NEREDEYIM', NULL, NULL, NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_50_neredeyim''), 1);
+  yanlis('50.2', 2, 'Boyutu sıfır olanlar da listede', 'SELECT name, ROUND(bytes / 1048576) AS mb, ROUND(100 * RATIO_TO_REPORT(bytes) OVER ()) AS pay
+FROM   v$sgainfo WHERE resizeable = ''Yes'' ORDER BY bytes DESC, name');
+  soru('50.3', 'Doğru yerde miyim?', 'NESNE', 'H', 'ODEV_50_NEREDEYIM', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_50_neredeyim''), 1);
 kontrol_motor.esit(''Kullanıcı ve PDB'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_50_neredeyim WHERE kullanici = USER AND pdb = SYS_CONTEXT(''USERENV'', ''CON_NAME'')]''), 1);
 kontrol_motor.esit(''Servis küçük harf'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_50_neredeyim WHERE servis = LOWER(SYS_CONTEXT(''USERENV'', ''SERVICE_NAME''))]''), 1);
 kontrol_motor.esit(''Gün sayısı'', kontrol_motor.say(''SELECT acik_kalma FROM odev_50_neredeyim''), kontrol_motor.say(''SELECT TRUNC(SYSDATE - startup_time) FROM v$instance''));');
@@ -3009,31 +4030,43 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 51, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 51, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('51.1', 'Gişe rolü', 'NESNE', 'H', 'GONDERI', NULL, NULL, NULL, 'kontrol_motor.esit(''Tabloya verilen yetkiler'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_GISE'' AND table_name = ''GONDERI'' AND privilege IN (''READ'', ''INSERT'')]''), 2);
+  soru('51.1', 'Gişe rolü', 'NESNE', 'H', 'GONDERI', 'E', NULL, 'kontrol_motor.esit(''Tabloya verilen yetkiler'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_GISE'' AND table_name = ''GONDERI'' AND privilege IN (''READ'', ''INSERT'')]''), 2);
 kontrol_motor.esit(''Fazladan yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege NOT IN (''READ'', ''INSERT'')]''), 0);
 kontrol_motor.esit(''Güncellenebilen sütun'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_col_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege = ''UPDATE'']''), 1);
 kontrol_motor.esit(''O sütun durum mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_col_privs_made WHERE grantee = ''ODEV_51_GISE'' AND privilege = ''UPDATE'' AND column_name = ''DURUM'']''), 1);');
-  soru('51.2', 'Telefonu göstermeden rehber', 'NESNE', 'H', 'ODEV_51_REHBER', NULL, NULL, NULL, 'kontrol_motor.esit(''Müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri''));
+  soru('51.2', 'Telefonu göstermeden rehber', 'NESNE', 'H', 'ODEV_51_REHBER', 'E', NULL, 'kontrol_motor.esit(''Müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri''));
 kontrol_motor.esit(''Doğru maskelenen telefon'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_51_rehber r JOIN musteri m ON m.musteri_id = r.musteri_id WHERE LENGTH(r.telefon) = LENGTH(m.telefon) AND SUBSTR(r.telefon, -2) = SUBSTR(m.telefon, -2) AND LTRIM(SUBSTR(r.telefon, 1, LENGTH(r.telefon) - 2), ''*'') IS NULL]''), kontrol_motor.say(''SELECT COUNT(telefon) FROM musteri''));
+kontrol_motor.esit(''Adı ve şehri doğru olan'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber r JOIN musteri m ON m.musteri_id = r.musteri_id AND m.ad = r.ad AND NVL(m.sehir, CHR(45)) = NVL(r.sehir, CHR(45))''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri''));
 kontrol_motor.esit(''Telefonu boş olan'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_51_rehber WHERE telefon IS NULL''), kontrol_motor.say(''SELECT COUNT(*) FROM musteri WHERE telefon IS NULL''));
 kontrol_motor.esit(''Rolün view yetkisi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_KURYE'' AND table_name = ''ODEV_51_REHBER'' AND privilege = ''READ'']''), 1);
 kontrol_motor.esit(''musteri tablosunda yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''ODEV_51_KURYE'' AND table_name = ''MUSTERI'']''), 0);');
-  soru('51.3', 'İç içe roller', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT i.yetki, v.yol
+  soru('51.3', 'İç içe roller', 'SORGU', 'E', NULL, 'E', 'SELECT i.yetki, v.yol
 FROM  (SELECT rol, LTRIM(SYS_CONNECT_BY_PATH(rol, ''>''), ''>'') AS yol
        FROM   odev_51_verilen
        START  WITH alan = ''BURAK''
        CONNECT BY PRIOR rol = alan) v
 JOIN   odev_51_icerik i ON i.rol = v.rol
 ORDER  BY i.yetki, v.yol', NULL);
+  ek('51.3', 1, 'INSERT INTO odev_51_verilen VALUES (''BURAK'', ''BOS_ROL'')');
+  ek('51.3', 2, 'INSERT INTO odev_51_verilen VALUES (''BOS_ROL'', ''YONETIM_EKI'')');
+  ek('51.3', 3, 'INSERT INTO odev_51_icerik VALUES (''YONETIM_EKI'', ''READ ON GONDERI'')');
   yanlis('51.3', 1, 'Yalnızca ilk basamak', 'SELECT i.yetki, v.rol AS yol FROM odev_51_verilen v JOIN odev_51_icerik i ON i.rol = v.rol WHERE v.alan = ''BURAK'' ORDER BY i.yetki, yol');
   yanlis('51.3', 2, 'İki yoldan geleni teke indirmek', 'SELECT i.yetki, MIN(v.yol) AS yol
 FROM  (SELECT rol, LTRIM(SYS_CONNECT_BY_PATH(rol, ''>''), ''>'') AS yol
@@ -3045,16 +4078,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 52, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 52, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('52.1', 'Tablo mu büyük, index''leri mi?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT t.table_name,
+  soru('52.1', 'Tablo mu büyük, index''leri mi?', 'SORGU', 'E', NULL, 'E', 'SELECT t.table_name,
        (SELECT SUM(s.bytes) / 1024 FROM user_segments s WHERE s.segment_name = t.table_name) AS tablo_kb,
        (SELECT SUM(s.bytes) / 1024
         FROM   user_indexes i JOIN user_segments s ON s.segment_name = i.index_name
@@ -3073,52 +4114,75 @@ GROUP  BY i.table_name ORDER BY i.table_name');
        (SELECT SUM(s.blocks) FROM user_indexes i JOIN user_segments s ON s.segment_name = i.index_name
         WHERE  i.table_name = t.table_name) AS index_kb
 FROM   user_tables t WHERE  t.table_name IN (''GONDERI'', ''HAREKET'', ''ODEME'', ''MUSTERI'', ''CALISAN'') ORDER  BY t.table_name');
-  soru('52.2', 'Tabloyu küçült', 'NESNE', 'H', 'ODEV_52_LOG', NULL, NULL, NULL, 'kontrol_motor.esit(''Kalan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_52_log''), 100);
+  soru('52.2', 'Tabloyu küçült', 'NESNE', 'H', 'ODEV_52_LOG', 'E', NULL, 'kontrol_motor.esit(''Kalan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_52_log''), 100);
 kontrol_motor.dogru(''Tablo 16 bloğun altında'', kontrol_motor.say(q''[SELECT blocks FROM user_segments WHERE segment_name = ''ODEV_52_LOG'']'') < 16);');
-  soru('52.3', 'Hangi depo gerçekten dolu?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT depo,
+  soru('52.3', 'Hangi depo gerçekten dolu?', 'SORGU', 'E', NULL, 'E', 'SELECT depo,
        ROUND(100 * kullanilan_mb /
              CASE WHEN buyur = ''E'' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END, 1) AS yuzde
 FROM   odev_52_depo
 WHERE  kullanilan_mb >= 0.85 * CASE WHEN buyur = ''E'' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END
 ORDER  BY yuzde DESC', NULL);
+  ek('52.3', 1, 'INSERT INTO odev_52_depo VALUES (''ARALIK'', 3000, 2550, ''H'', NULL)');
+  ek('52.3', 2, 'INSERT INTO odev_52_depo VALUES (''SINIRDA'', 100000, 84980, ''H'', NULL)');
+  ek('52.3', 3, 'INSERT INTO odev_52_depo VALUES (''BUYUR'', 4000, 3900, ''E'', 4500)');
   yanlis('52.3', 1, 'Şimdiki boya bakmak', 'SELECT depo, ROUND(100 * kullanilan_mb / dosya_mb, 1) AS yuzde FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * dosya_mb ORDER BY yuzde DESC');
   yanlis('52.3', 2, 'Üst sınırını aşan dosyayı unutmak', 'SELECT depo, ROUND(100 * kullanilan_mb / COALESCE(ust_sinir_mb, dosya_mb), 1) AS yuzde
 FROM odev_52_depo WHERE kullanilan_mb >= 0.85 * COALESCE(ust_sinir_mb, dosya_mb) ORDER BY yuzde DESC');
+  yanlis('52.3', 3, 'Önce yuvarlayıp sonra süzmek, yüzde 84,98''i 85 sayar', 'SELECT depo, yuzde FROM (
+  SELECT depo, ROUND(100 * kullanilan_mb / CASE WHEN buyur = ''E'' THEN GREATEST(ust_sinir_mb, dosya_mb) ELSE dosya_mb END, 1) AS yuzde
+  FROM   odev_52_depo)
+WHERE yuzde >= 85 ORDER BY yuzde DESC');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 53, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 53, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('53.1', 'Kim zam almış?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
+  soru('53.1', 'Kim zam almış?', 'SORGU', 'E', NULL, 'E', 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
 FROM   odev_53_tarife AS OF SCN odev_53_scn e
 JOIN   odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
 WHERE  y.fiyat <> e.fiyat
 ORDER  BY e.hizmet, e.desi_alt', NULL);
+  ek('53.1', 1, 'UPDATE odev_53_tarife SET fiyat = fiyat + 5 WHERE hizmet = ''STANDART'' AND desi_alt = 0');
+  ek('53.1', 2, 'UPDATE odev_53_tarife SET fiyat = fiyat - 20 WHERE hizmet = ''HIZLI'' AND desi_alt = 0');
   yanlis('53.1', 1, 'Değişmeyenler de gelmiş', 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
 FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
 ORDER BY e.hizmet, e.desi_alt');
   yanlis('53.1', 2, 'Eski ile yeni yer değiştirmiş', 'SELECT e.hizmet, e.desi_alt, y.fiyat AS eski, e.fiyat AS yeni
 FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
 WHERE y.fiyat <> e.fiyat ORDER BY e.hizmet, e.desi_alt');
-  soru('53.2', 'Kazayı düzelt, sonrasını koru', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Şube sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_53_sube''), 11);
+  yanlis('53.1', 3, 'Yalnızca artanlara bakmak', 'SELECT e.hizmet, e.desi_alt, e.fiyat AS eski, y.fiyat AS yeni
+FROM odev_53_tarife AS OF SCN odev_53_scn e JOIN odev_53_tarife y ON y.hizmet = e.hizmet AND y.desi_alt = e.desi_alt
+WHERE y.fiyat > e.fiyat ORDER BY e.hizmet, e.desi_alt');
+  soru('53.2', 'Kazayı düzelt, sonrasını koru', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Şube sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_53_sube''), 11);
 kontrol_motor.esit(''Bölgesi doğru eski şube'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_53_sube o JOIN sube s ON s.sube_id = o.sube_id AND s.bolge = o.bolge''), 10);
 kontrol_motor.esit(''Yeni şubenin bölgesi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_53_sube WHERE sube_id = 11 AND bolge = ''Marmara'']''), 1);');
-  soru('53.3', 'Hangi yedekler lazım?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT yedek_no, tur, bitis
+  soru('53.3', 'Hangi yedekler lazım?', 'SORGU', 'E', NULL, 'E', 'SELECT yedek_no, tur, bitis
 FROM   odev_53_yedek
 WHERE  bitis <= TO_DATE(''2026-03-26 14:30'', ''YYYY-MM-DD HH24:MI'')
 AND    bitis >= (SELECT MAX(bitis) FROM odev_53_yedek
                  WHERE  tur = ''TAM'' AND bitis <= TO_DATE(''2026-03-26 14:30'', ''YYYY-MM-DD HH24:MI''))
 ORDER  BY bitis', NULL);
+  ek('53.3', 1, 'INSERT INTO odev_53_yedek VALUES (11, ''ARTIMLI'', TO_DATE(''2026-03-26 14:29'', ''YYYY-MM-DD HH24:MI''))');
+  ek('53.3', 2, 'INSERT INTO odev_53_yedek VALUES (12, ''ARTIMLI'', TO_DATE(''2026-03-22 03:44'', ''YYYY-MM-DD HH24:MI''))');
+  ek('53.3', 3, 'INSERT INTO odev_53_yedek VALUES (13, ''ARTIMLI'', TO_DATE(''2026-03-26 14:31'', ''YYYY-MM-DD HH24:MI''))');
   yanlis('53.3', 1, 'Tam yedeği hedeften sonra aramak', 'SELECT yedek_no, tur, bitis FROM odev_53_yedek
 WHERE bitis >= (SELECT MAX(bitis) FROM odev_53_yedek WHERE tur = ''TAM'') ORDER BY bitis');
   yanlis('53.3', 2, 'Hedeften sonraki artımlı da gelmiş', 'SELECT yedek_no, tur, bitis FROM odev_53_yedek
@@ -3129,16 +4193,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 54, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 54, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('54.1', 'Banka dosyasındaki temiz satırlar', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT dekont,
+  soru('54.1', 'Banka dosyasındaki temiz satırlar', 'SORGU', 'H', NULL, 'E', 'SELECT dekont,
        TO_NUMBER(tutar, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') AS tutar,
        TO_DATE(tarih, ''DD/MM/YYYY'') AS tarih
 FROM   odev_54_banka
@@ -3154,10 +4226,18 @@ AND VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1');
 FROM odev_54_banka
 WHERE tutar IS NOT NULL AND VALIDATE_CONVERSION(REPLACE(tutar, '','', '''') AS NUMBER, ''999999999D99'', q''[NLS_NUMERIC_CHARACTERS=''.,'']'') = 1
 AND VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1');
-  soru('54.2', 'Dosyanın tarifini sen yaz', 'NESNE', 'H', 'ODEV_54_KUR', NULL, NULL, NULL, 'kontrol_motor.esit(''External table mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_external_tables WHERE table_name = ''ODEV_54_KUR'']''), 1);
+  yanlis('54.1', 3, 'Boş tarihi temiz saymak', 'SELECT dekont, TO_NUMBER(tutar, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') AS tutar, TO_DATE(tarih, ''DD/MM/YYYY'') AS tarih
+FROM odev_54_banka
+WHERE tutar IS NOT NULL
+AND VALIDATE_CONVERSION(tutar AS NUMBER, ''999G999G999D99'', q''[NLS_NUMERIC_CHARACTERS='',.'']'') = 1
+AND VALIDATE_CONVERSION(tarih AS DATE, ''FXDD/MM/YYYY'') = 1');
+  soru('54.2', 'Dosyanın tarifini sen yaz', 'NESNE', 'H', 'ODEV_54_KUR', 'E', NULL, 'kontrol_motor.esit(''External table mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_external_tables WHERE table_name = ''ODEV_54_KUR'']''), 1);
+kontrol_motor.esit(''Doğru tarif edilen sütun'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_columns WHERE table_name = ''ODEV_54_KUR'' AND data_type = ''VARCHAR2'' AND (column_name, data_length) IN ((''KOD'', 3), (''AD'', 40), (''DEGER'', 20))]''), 3);
 kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_54_kur''), 3);
+kontrol_motor.esit(''Kuru doğru okunan satır'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_kur WHERE (kod, deger) IN ((''USD'', ''41,20''), (''EUR'', ''47,85''), (''GBP'', ''55,10''))]''), 3);
 kontrol_motor.esit(''Türkçe harfler yerinde'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_kur WHERE ad IN (''Amerikan Doları'', ''İngiliz Sterlini'')]''), 2);');
-  soru('54.3', 'Tekrar gelen dosya', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Bayi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_54_bayi''), 4);
+  soru('54.3', 'Tekrar gelen dosya', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Bayi sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_54_bayi''), 4);
+kontrol_motor.esit(''B1 yeni unvan'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = ''B1'' AND unvan = ''Ada Kırtasiye Ltd.'']''), 1);
 kontrol_motor.esit(''B1 yeni limit'', kontrol_motor.say(q''[SELECT limit_tl FROM odev_54_bayi WHERE kod = ''B1'']''), 6500);
 kontrol_motor.esit(''B2 olduğu gibi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = ''B2'' AND unvan = ''Boran Market'' AND limit_tl = 7500]''), 1);
 kontrol_motor.esit(''B3 duruyor'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_54_bayi WHERE kod = ''B3'']''), 1);
@@ -3168,19 +4248,30 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 55, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 55, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('55.1', 'Şikayetler kendi şubesine', 'NESNE', 'H', 'ODEV_55_KURAL', NULL, NULL, NULL, 'kontrol_motor.esit(''Şikayet sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet WHERE '' || odev_55_kural(''OGREN'', ''SIKAYET'')), 3);
-kontrol_motor.esit(''Başka şube sızmıyor'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet s JOIN gonderi g USING (gonderi_id) WHERE g.cikis_sube_id NOT IN (4, 7) AND '' || odev_55_kural(''OGREN'', ''SIKAYET'')), 0);
-kontrol_motor.dogru(''Kullanıcı adı metnin içinde sabit değil'', INSTR(UPPER(odev_55_kural(''OGREN'', ''SIKAYET'')), ''SESSION_USER'') > 0);');
-  soru('55.2', 'Parola denemesi yapan kim?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT adres, MAX(pencerede) AS en_cok
+  soru('55.1', 'Şikayetler kendi şubesine', 'NESNE', 'H', 'ODEV_55_KURAL', 'E', NULL, 'kontrol_motor.esit(''Şikayet sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet WHERE '' || odev_55_kural(''OGREN'', ''SIKAYET'')), 3);
+kontrol_motor.esit(''Başka şube sızmıyor'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT * FROM sikayet WHERE '' || odev_55_kural(''OGREN'', ''SIKAYET'') || '') s JOIN gonderi g ON g.gonderi_id = s.gonderi_id WHERE g.cikis_sube_id NOT IN (4, 7)''), 0);
+kontrol_motor.dogru(''Kullanıcı adı metnin içinde sabit değil'', INSTR(UPPER(odev_55_kural(''OGREN'', ''SIKAYET'')), ''SESSION_USER'') > 0);
+---
+INSERT INTO odev_55_yetki VALUES (''OGREN'', 6);
+kontrol_motor.esit(''Yetki tablosuna Çankaya da eklenince şikayet sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM sikayet WHERE '' || odev_55_kural(''OGREN'', ''SIKAYET'')), kontrol_motor.say(''SELECT COUNT(*) FROM sikayet s JOIN gonderi g ON g.gonderi_id = s.gonderi_id WHERE g.cikis_sube_id IN (4, 6, 7)''));');
+  soru('55.2', 'Parola denemesi yapan kim?', 'SORGU', 'H', NULL, 'E', 'SELECT adres, MAX(pencerede) AS en_cok
 FROM   (SELECT adres,
                COUNT(*) OVER (PARTITION BY adres ORDER BY zaman
                               RANGE BETWEEN INTERVAL ''10'' MINUTE PRECEDING AND CURRENT ROW) AS pencerede
@@ -3188,13 +4279,17 @@ FROM   (SELECT adres,
         WHERE  kod = 1017)
 GROUP  BY adres
 HAVING MAX(pencerede) >= 5', NULL);
+  ek('55.2', 1, 'INSERT INTO odev_55_giris VALUES (DATE ''2026-03-26'' + 9/24 + 9/1440, ''HAKAN'', ''10.0.0.15'', 1017)');
+  ek('55.2', 2, 'INSERT INTO odev_55_giris SELECT DATE ''2026-03-27'' + 12/24 + LEVEL * 3 / 1440, ''NIL'', ''10.0.0.90'', 1017 FROM dual CONNECT BY LEVEL <= 12');
   yanlis('55.2', 1, 'Günün toplamına bakmak', 'SELECT adres, COUNT(*) AS en_cok FROM odev_55_giris WHERE kod = 1017 GROUP BY adres HAVING COUNT(*) >= 5');
   yanlis('55.2', 2, 'Saat başlarına bölmek', 'SELECT adres, MAX(n) AS en_cok FROM (SELECT adres, TRUNC(zaman, ''HH24'') s, COUNT(*) n FROM odev_55_giris WHERE kod = 1017 GROUP BY adres, TRUNC(zaman, ''HH24'')) GROUP BY adres HAVING MAX(n) >= 5');
   yanlis('55.2', 3, 'Başarılı girişleri de saymak', 'SELECT adres, MAX(p) AS en_cok FROM (SELECT adres, COUNT(*) OVER (PARTITION BY adres ORDER BY zaman RANGE BETWEEN INTERVAL ''10'' MINUTE PRECEDING AND CURRENT ROW) p FROM odev_55_giris) GROUP BY adres HAVING MAX(p) >= 5');
-  soru('55.3', 'Aynı kişi, her yerde aynı takma ad', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Takma adlar'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT tc) FROM odev_55_hasta WHERE tc IN (''K0001'', ''K0002'', ''K0003'')]''), 3);
-kontrol_motor.esit(''Gerçek ad kalmadı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_hasta WHERE ad <> tc]''), 0);
-kontrol_motor.esit(''Zuhal iki tabloda da aynı kişi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0003'']''), 2);
-kontrol_motor.esit(''Randevular yerinde'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc''), 4);
+  soru('55.3', 'Aynı kişi, her yerde aynı takma ad', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Takma adlar'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT tc) FROM odev_55_hasta WHERE tc IN (''K0001'', ''K0002'', ''K0003'', ''K0004'')]''), 4);
+kontrol_motor.esit(''Gerçek ad kalmadı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_hasta WHERE ad = tc]''), 4);
+kontrol_motor.esit(''Zuhal iki randevuda da aynı kişi'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0004'']''), 2);
+kontrol_motor.esit(''Zuhal''''in randevu günleri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0004'' AND gun IN (DATE ''2026-03-02'', DATE ''2026-03-09'')]''), 2);
+kontrol_motor.esit(''Adem''''in randevusu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_55_randevu WHERE tc = ''K0001'' AND gun = DATE ''2026-03-03'']''), 1);
+kontrol_motor.esit(''Randevular yerinde'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_55_randevu r JOIN odev_55_hasta h ON h.tc = r.tc''), 5);
 kontrol_motor.esit(''Eşleme tablosu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE table_name = ''ODEV_55_ESLEME'']''), 0);');
   COMMIT;
 END;
@@ -3202,34 +4297,51 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 56, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 56, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('56.1', 'Kesintiler ne kadar sürdü?', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure
+  soru('56.1', 'Kesintiler ne kadar sürdü?', 'SORGU', 'E', NULL, 'E', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure
 FROM   (SELECT dakika,
                ROUND((dakika - DATE ''2026-03-26'') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika) AS ada
         FROM   odev_56_yoklama
         WHERE  durum = ''YOK'')
 GROUP  BY ada
 ORDER  BY baslangic', NULL);
+  ek('56.1', 1, 'UPDATE odev_56_yoklama SET durum = ''YOK'' WHERE dakika >= TO_DATE(''2026-03-26 23:58'', ''YYYY-MM-DD HH24:MI'')');
+  ek('56.1', 2, 'INSERT INTO odev_56_yoklama SELECT DATE ''2026-03-27'' + NUMTODSINTERVAL(LEVEL - 1, ''MINUTE''), CASE WHEN LEVEL <= 2 THEN ''YOK'' ELSE ''VAR'' END FROM dual CONNECT BY LEVEL <= 60');
   yanlis('56.1', 1, '10:01''de bir dakika düzelmişti', 'SELECT TO_DATE(''2026-03-26 02:14'', ''YYYY-MM-DD HH24:MI'') AS baslangic, TO_DATE(''2026-03-26 02:21'', ''YYYY-MM-DD HH24:MI'') AS bitis, 8 AS sure
 UNION ALL SELECT TO_DATE(''2026-03-26 10:00'', ''YYYY-MM-DD HH24:MI''), TO_DATE(''2026-03-26 10:04'', ''YYYY-MM-DD HH24:MI''), 5 ORDER BY 1');
   yanlis('56.1', 2, 'Saat başına gruplamak', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure FROM odev_56_yoklama WHERE durum = ''YOK'' GROUP BY TRUNC(dakika, ''HH24'') ORDER BY 1');
   yanlis('56.1', 3, 'Süreyi bir eksik bulmak', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, ROUND((MAX(dakika) - MIN(dakika)) * 1440) AS sure FROM (SELECT dakika, ROUND((dakika - DATE ''2026-03-26'') * 1440) - ROW_NUMBER() OVER (ORDER BY dakika) AS ada FROM odev_56_yoklama WHERE durum = ''YOK'') GROUP BY ada ORDER BY 1');
-  soru('56.2', 'Bina yandı, ne kaybettik?', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT COUNT(*) AS kayip_islem,
+  yanlis('56.1', 4, 'Günleri ayrı ayrı ele almak, gece yarısını geçen kesinti ikiye bölünür', 'SELECT MIN(dakika) AS baslangic, MAX(dakika) AS bitis, COUNT(*) AS sure
+FROM   (SELECT dakika, ROUND((dakika - TRUNC(dakika)) * 1440) - ROW_NUMBER() OVER (PARTITION BY TRUNC(dakika) ORDER BY dakika) AS ada, TRUNC(dakika) AS gun
+        FROM odev_56_yoklama WHERE durum = ''YOK'')
+GROUP  BY gun, ada ORDER BY baslangic');
+  soru('56.2', 'Bina yandı, ne kaybettik?', 'SORGU', 'H', NULL, 'E', 'SELECT COUNT(*) AS kayip_islem,
        ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye
 FROM   odev_56_redo
 WHERE  commit_zamani <= TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'')
 AND    (standby_zamani IS NULL OR standby_zamani > TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS''))', NULL);
+  ek('56.2', 1, 'INSERT INTO odev_56_redo VALUES (100, TO_DATE(''2026-03-26 14:29:05'', ''YYYY-MM-DD HH24:MI:SS''), NULL)');
+  ek('56.2', 2, 'INSERT INTO odev_56_redo VALUES (101, TO_DATE(''2026-03-26 14:29:50'', ''YYYY-MM-DD HH24:MI:SS''), TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS''))');
   yanlis('56.2', 1, 'Yalnızca NULL olanlara bakmak', 'SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE standby_zamani IS NULL');
   yanlis('56.2', 2, 'Parantezi unutmak', 'SELECT COUNT(*) AS kayip_islem, ROUND((TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') - MIN(commit_zamani)) * 86400) AS kayip_saniye FROM odev_56_redo WHERE commit_zamani <= TO_DATE(''2026-03-26 14:30:00'', ''YYYY-MM-DD HH24:MI:SS'') AND standby_zamani IS NULL OR standby_zamani > TO_DATE(''2026-03-26 14:20:00'', ''YYYY-MM-DD HH24:MI:SS'')');
-  soru('56.3', 'Dördüncü makine geldi', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''Dört makine'', kontrol_motor.say(''SELECT COUNT(DISTINCT shard) FROM odev_56_parca''), 4);
+  soru('56.3', 'Dördüncü makine geldi', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''Toplam parça'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_56_parca''), 24);
+kontrol_motor.esit(''Dördüncü makinedeki parça'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_56_parca WHERE shard = 4''), 6);
 kontrol_motor.esit(''Altı parçası olan makine'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT shard FROM odev_56_parca GROUP BY shard HAVING COUNT(*) = 6)''), 4);
 kontrol_motor.esit(''Yer değiştiren parça'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_56_parca p JOIN odev_56_eski e ON e.parca_no = p.parca_no WHERE e.shard <> p.shard''), 6);');
   COMMIT;
@@ -3238,32 +4350,46 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 57, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 57, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('57.1', 'Şube belgesi', 'NESNE', 'H', 'ODEV_57_SUBE', NULL, NULL, NULL, 'kontrol_motor.esit(''Belge sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_sube''), 2);
+  soru('57.1', 'Şube belgesi', 'NESNE', 'H', 'ODEV_57_SUBE', 'E', NULL, 'kontrol_motor.esit(''Belge sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_sube''), 2);
 kontrol_motor.esit(''Kadıköy çalışanları'', kontrol_motor.say(q''~SELECT COUNT(*) FROM odev_57_sube v, JSON_TABLE(v.data, ''$.calisanlar[*]'' COLUMNS (no NUMBER, ad, maas NUMBER)) WHERE v.data."_id" = 4 AND no IS NOT NULL AND ad IS NOT NULL AND maas IS NOT NULL~''), kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_c WHERE sube_id = 4''));
 ---
 EXECUTE IMMEDIATE q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.calisanlar[0].maas'' = 77777) WHERE v.data."_id" = 4~'';
+kontrol_motor.esit(''Belgedeki şube adı ve şehri'', kontrol_motor.say(q''~SELECT COUNT(*) FROM odev_57_sube v JOIN odev_57_s s ON s.sube_id = v.data."_id".number() AND s.ad = v.data.ad.string() AND s.sehir = v.data.sehir.string()~''), 2);
 kontrol_motor.esit(''Maaş tabloya yazıldı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_57_c WHERE maas = 77777''), 1);
 ---
 kontrol_motor.hata_bekle(''Çalışan adı değişmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.calisanlar[0].ad'' = ''X'') WHERE v.data."_id" = 4~'', -40940);
 kontrol_motor.hata_bekle(''Şube adı değişmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.ad'' = ''X'') WHERE v.data."_id" = 4~'', -40939);
-kontrol_motor.hata_bekle(''Çalışan silinmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, REMOVE ''$.calisanlar[0]'') WHERE v.data."_id" = 4~'', -40938);');
-  soru('57.2', 'Belgeden rapor', 'SORGU', 'H', NULL, 'odev_57_musteri', 'Yalnızca odev_57_musteri view''ını kullan.', 'SELECT v.data.ad.string() AS ad,
+kontrol_motor.hata_bekle(''Şehir değişmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, SET ''$.sehir'' = ''X'') WHERE v.data."_id" = 4~'', -40939);
+kontrol_motor.hata_bekle(''Çalışan silinmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, REMOVE ''$.calisanlar[0]'') WHERE v.data."_id" = 4~'', -40938);
+kontrol_motor.hata_bekle(''Çalışan eklenmemeli'', q''~UPDATE odev_57_sube v SET v.data = JSON_TRANSFORM(v.data, APPEND ''$.calisanlar'' = JSON(''{"no" : 9999, "ad" : "Yeni", "maas" : 1}'')) WHERE v.data."_id" = 4~'', -40937);
+kontrol_motor.hata_bekle(''Şube belgesi silinmemeli'', q''~DELETE FROM odev_57_sube v WHERE v.data."_id" = 4~'', -40938);
+kontrol_motor.hata_bekle(''Yeni şube belgesi eklenmemeli'', q''~INSERT INTO odev_57_sube VALUES (''{"_id" : 77, "ad" : "X", "sehir" : "Y", "calisanlar" : []}'')~'', -40937);');
+  soru('57.2', 'Belgeden rapor', 'SORGU', 'H', NULL, 'E', 'SELECT v.data.ad.string() AS ad,
        COUNT(*) AS adet,
        COUNT(CASE WHEN k.durum = ''IADE'' THEN 1 END) AS iade
 FROM   odev_57_musteri v,
        JSON_TABLE(v.data, ''$.kargolar[*]'' COLUMNS (no NUMBER, durum VARCHAR2(10))) k
 GROUP  BY v.data."_id".number(), v.data.ad.string()', NULL);
+  kosul('57.2', 1, 'E', 'odev_57_musteri', 'Yalnızca odev_57_musteri view''ını kullan.');
   yanlis('57.2', 1, 'Kargosu olmayan müşterileri de saymak', 'SELECT v.data.ad.string() AS ad, COUNT(*) AS adet, COUNT(CASE WHEN k.durum = ''IADE'' THEN 1 END) AS iade FROM odev_57_musteri v LEFT JOIN JSON_TABLE(v.data, ''$.kargolar[*]'' COLUMNS (no NUMBER, durum VARCHAR2(10))) k ON 1 = 1 GROUP BY v.data."_id".number(), v.data.ad.string()');
-  soru('57.3', 'Eskimiş belgeyi reddet', 'NESNE', 'H', 'ODEV_57_KAYDET', NULL, NULL, NULL, 'DECLARE
+  soru('57.3', 'Eskimiş belgeyi reddet', 'NESNE', 'H', 'ODEV_57_KAYDET', 'E', NULL, 'DECLARE
   d JSON; r VARCHAR2(40);
 BEGIN
   SELECT data INTO d FROM odev_57_kart v WHERE v.data."_id" = 1;
@@ -3289,67 +4415,102 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 58, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 58, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('58.1', 'Kırık fincana benzeyenler', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT yorum_id, metin
+  soru('58.1', 'Kırık fincana benzeyenler', 'SORGU', 'E', NULL, 'E', 'SELECT yorum_id, metin
 FROM   odev_58_yorum
 WHERE  yorum_id <> 4
 ORDER  BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE)
 FETCH  FIRST 3 ROWS ONLY', NULL);
+  ek('58.1', 1, 'INSERT INTO odev_58_yorum VALUES (10, ''Bardak çatlamış geldi.'', ''[0.12,0.9,0]'')');
+  ek('58.1', 2, 'INSERT INTO odev_58_yorum VALUES (11, ''Tabaklar tuzla buz, vazo da kırık.'', ''[0.3,2.7,0]'')');
   yanlis('58.1', 1, 'Yorumun kendisini de getirmek', 'SELECT yorum_id, metin FROM odev_58_yorum ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) FETCH FIRST 3 ROWS ONLY');
   yanlis('58.1', 2, 'En uzakları getirmek', 'SELECT yorum_id, metin FROM odev_58_yorum WHERE yorum_id <> 4 ORDER BY VECTOR_DISTANCE(anlam, (SELECT anlam FROM odev_58_yorum WHERE yorum_id = 4), COSINE) DESC FETCH FIRST 3 ROWS ONLY');
-  soru('58.2', 'Yorumları etiketle', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT y.yorum_id, k.konu
+  soru('58.2', 'Yorumları etiketle', 'SORGU', 'H', NULL, 'E', 'SELECT y.yorum_id, k.konu
 FROM   odev_58_y y
 CROSS  APPLY (SELECT konu
               FROM   odev_58_konu
               ORDER  BY VECTOR_DISTANCE(merkez, y.anlam, COSINE)
               FETCH  FIRST 1 ROW ONLY) k', NULL);
+  ek('58.2', 1, 'INSERT INTO odev_58_konu VALUES (''İade'', ''[1,1,0]'')');
+  ek('58.2', 2, 'INSERT INTO odev_58_y VALUES (10, ''[0.1,0.2,0.9]'')');
+  ek('58.2', 3, 'INSERT INTO odev_58_y VALUES (11, ''[0.5,0.5,0.1]'')');
   yanlis('58.2', 1, 'Bütün yorumlara aynı konuyu yazmak', 'SELECT yorum_id, (SELECT konu FROM odev_58_konu FETCH FIRST 1 ROW ONLY) AS konu FROM odev_58_y');
   yanlis('58.2', 2, 'Yorum başına bütün konuları getirmek', 'SELECT y.yorum_id, k.konu FROM odev_58_y y CROSS JOIN odev_58_konu k');
-  soru('58.3', 'Yalnızca gerçekten benzeyenler', 'SORGU', 'H', NULL, NULL, NULL, 'SELECT a.ad AS ad1, b.ad AS ad2
+  soru('58.3', 'Yalnızca gerçekten benzeyenler', 'SORGU', 'H', NULL, 'E', 'SELECT a.ad AS ad1, b.ad AS ad2
 FROM   odev_58_m a
 JOIN   odev_58_m b ON a.musteri_id < b.musteri_id
 WHERE  VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15', NULL);
+  ek('58.3', 1, 'INSERT INTO odev_58_m VALUES (951, ''Zeynep Ak'', ''[0.5,0.1,0.4]'')');
+  ek('58.3', 2, 'INSERT INTO odev_58_m VALUES (952, ''Ali Zor'', ''[0.52,0.08,0.4]'')');
   yanlis('58.3', 1, 'Her çifti iki kez yazmak', 'SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id <> b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15');
   yanlis('58.3', 2, 'COSINE ile ölçmek', 'SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.musteri_id < b.musteri_id WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, COSINE) < 0.15');
+  yanlis('58.3', 3, 'Çiftleri numaraya değil ada göre dizmek', 'SELECT a.ad AS ad1, b.ad AS ad2 FROM odev_58_m a JOIN odev_58_m b ON a.ad < b.ad WHERE VECTOR_DISTANCE(a.oranlar, b.oranlar, EUCLIDEAN) < 0.15');
   COMMIT;
 END;
 /
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 59, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 59, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('59.1', 'En az kaç adım?', 'SORGU', 'H', NULL, 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.', 'SELECT ad, MIN(adim) AS adim
+  soru('59.1', 'En az kaç adım?', 'SORGU', 'H', NULL, 'E', 'SELECT ad, MIN(adim) AS adim
 FROM   GRAPH_TABLE (odev_59_ag
          MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube)
          WHERE a.ad = ''Nilüfer'' AND b.sube_id <> a.sube_id
          COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim))
 GROUP  BY ad', NULL);
+  kosul('59.1', 1, 'E', 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.');
+  ek('59.1', 1, 'INSERT INTO odev_59_h VALUES (17, 10, 91)');
+  ek('59.1', 2, 'INSERT INTO odev_59_h VALUES (18, 91, 92)');
+  ek('59.1', 3, 'INSERT INTO odev_59_h VALUES (19, 92, 1)');
   yanlis('59.1', 1, 'En uzun yolu almak', 'SELECT ad, MAX(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = ''Nilüfer'' AND b.sube_id <> a.sube_id COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad');
   yanlis('59.1', 2, 'Nilüfer''e geri dönmek', 'SELECT ad, MIN(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = ''Nilüfer'' COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad');
-  soru('59.2', 'Para halkası', 'SORGU', 'H', NULL, 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.', 'SELECT h1, h2, h3
+  yanlis('59.1', 3, 'Üç adımda durmak', 'SELECT ad, MIN(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,3} (b IS sube) WHERE a.ad = ''Nilüfer'' AND b.sube_id <> a.sube_id COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad');
+  soru('59.2', 'Para halkası', 'SORGU', 'H', NULL, 'E', 'SELECT h1, h2, h3
 FROM   GRAPH_TABLE (odev_59_para
          MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a)
          WHERE a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id
          COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))', NULL);
+  kosul('59.2', 1, 'E', 'GRAPH_TABLE', 'Bu alıştırmada GRAPH_TABLE kullan.');
+  ek('59.2', 1, 'INSERT INTO odev_59_t VALUES (12, 3, 2, 60)');
+  ek('59.2', 2, 'INSERT INTO odev_59_t VALUES (13, 2, 1, 55)');
+  ek('59.2', 3, 'INSERT INTO odev_59_t VALUES (14, 1, 3, 50)');
+  ek('59.2', 4, 'INSERT INTO odev_59_t VALUES (15, 4, 4, 90)');
   yanlis('59.2', 1, 'Aynı halkayı üç kez yazmak', 'SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a) COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))');
   yanlis('59.2', 2, 'Halkayı kapatmamak', 'SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (d IS hesap) WHERE a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))');
-  soru('59.3', 'Kendi grafın', 'NESNE', 'H', 'ODEV_59_DAVET', NULL, NULL, NULL, 'kontrol_motor.esit(''Ayşe''''nin doğrudan getirdikleri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE a.ad = ''Ayşe'' COLUMNS (b.ad AS ad, d.davet_id AS no))]''), 2);
+  yanlis('59.2', 3, 'Numaraları baştan sona sıralı istemek, 5 → 7 → 6 → 5 halkası kaybolur', 'SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a) WHERE a.hesap_id < b.hesap_id AND b.hesap_id < c.hesap_id COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))');
+  soru('59.3', 'Kendi grafın', 'NESNE', 'H', 'ODEV_59_DAVET', 'E', NULL, 'kontrol_motor.esit(''Ayşe''''nin doğrudan getirdikleri'', kontrol_motor.say(q''[SELECT COUNT(*) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE a.ad = ''Ayşe'' COLUMNS (b.ad AS ad, d.davet_id AS no))]''), 2);
 kontrol_motor.esit(''Zincirdeki herkes'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT ad) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]->{1,5} (b IS uye) WHERE a.uye_id = 1 COLUMNS (b.ad AS ad))]''), 4);
 ---
 kontrol_motor.esit(''Esra''''yı kim getirdi?'', kontrol_motor.say(q''[SELECT uye_id FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE b.ad = ''Esra'' COLUMNS (a.uye_id AS uye_id))]''), 4);');
@@ -3359,16 +4520,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 60, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 60, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('60.1', 'Geç kaldığını söyleyenler', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT g.takip_no, c.ad AS kurye, y.metin
+  soru('60.1', 'Geç kaldığını söyleyenler', 'SORGU', 'E', NULL, 'E', 'SELECT g.takip_no, c.ad AS kurye, y.metin
 FROM   yorum y
 JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
 JOIN   calisan c ON c.calisan_id = g.kurye_id
@@ -3380,20 +4549,20 @@ JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
 JOIN   calisan c ON c.calisan_id = g.kurye_id
 WHERE  CONTAINS(y.metin, ''geç%'') > 0
 ORDER BY g.takip_no');
-  yanlis('60.1', 2, '`LIKE` hem fazlasını hem eksiğini getirir', 'SELECT g.takip_no, c.ad AS kurye, y.metin
+  yanlis('60.1', 2, 'LIKE hem fazlasını hem eksiğini getirir', 'SELECT g.takip_no, c.ad AS kurye, y.metin
 FROM   yorum y
 JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
 JOIN   calisan c ON c.calisan_id = g.kurye_id
 WHERE  y.metin LIKE ''%geç%''
 ORDER BY g.takip_no');
-  soru('60.2', 'Müşteri arama kutusu', 'NESNE', 'H', 'ODEV_60_ARA', NULL, NULL, NULL, 'kontrol_motor.esit(''isil araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''isil'') > 0]''), 1);
+  soru('60.2', 'Müşteri arama kutusu', 'NESNE', 'H', 'ODEV_60_ARA', 'E', NULL, 'kontrol_motor.esit(''isil araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''isil'') > 0]''), 1);
 ---
 kontrol_motor.esit(''ayse tunali araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''ayse tunali'') > 0]''), 1);
 ---
 kontrol_motor.esit(''FINDIK araması'', kontrol_motor.say(q''[SELECT COUNT(*) FROM musteri WHERE CONTAINS(ad, ''FINDIK'') > 0]''), 1);
 ---
 kontrol_motor.esit(''COMMIT ile güncellenme'', kontrol_motor.say(q''[SELECT COUNT(*) FROM ctx_user_indexes WHERE idx_name = ''ODEV_60_ARA'' AND idx_sync_type = ''ON COMMIT'']''), 1);');
-  soru('60.3', 'Samsun''a en yakın iki şube', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
+  soru('60.3', 'Samsun''a en yakın iki şube', 'SORGU', 'E', NULL, 'E', 'SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
 FROM   sube_konum k
 JOIN   sube s ON s.sube_id = k.sube_id
 WHERE  SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29),
@@ -3411,7 +4580,7 @@ JOIN   sube s ON s.sube_id = k.sube_id
 WHERE  SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29),
               ''sdo_num_res=2'', 1) = ''TRUE''
 ORDER BY km');
-  soru('60.4', 'Her şubenin en yakın komşusu', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT sube, komsu, km
+  soru('60.4', 'Her şubenin en yakın komşusu', 'SORGU', 'E', NULL, 'E', 'SELECT sube, komsu, km
 FROM  (SELECT s1.ad AS sube, s2.ad AS komsu,
               ROUND(SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05, ''unit=KM'')) AS km,
               ROW_NUMBER() OVER (PARTITION BY k1.sube_id
@@ -3439,16 +4608,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 61, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 61, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('61.1', 'Döngüyü tek sorguya çevir', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT m.ad                AS musteri,
+  soru('61.1', 'Döngüyü tek sorguya çevir', 'SORGU', 'E', NULL, 'E', 'SELECT m.ad                AS musteri,
        COUNT(g.gonderi_id) AS kargo_sayisi,
        MAX(g.kabul_tarihi) AS son_kabul
 FROM   musteri m
@@ -3456,19 +4633,20 @@ LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
 WHERE  m.tip = ''KURUMSAL''
 GROUP BY m.musteri_id, m.ad
 ORDER BY m.musteri_id', NULL);
-  yanlis('61.1', 1, 'Hiç kargosu olmayan müşteri kaybolmuş. `JOIN` yalnızca eşleşenleri tutar, burada `LEFT JOIN` gerekiyor.', 'SELECT m.ad, COUNT(g.gonderi_id), MAX(g.kabul_tarihi)
+  yanlis('61.1', 1, 'Hiç kargosu olmayan müşteri kaybolmuş. JOIN yalnızca eşleşenleri tutar, burada LEFT JOIN gerekiyor.', 'SELECT m.ad, COUNT(g.gonderi_id), MAX(g.kabul_tarihi)
 FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id
 WHERE m.tip = ''KURUMSAL'' GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
-  yanlis('61.1', 2, 'Kargosu olmayan müşteride 0 yerine 1 çıkıyor. `COUNT(*)` satırı sayar, LEFT JOIN o müşteri için boş bir satır üretir. `COUNT(g.gonderi_id)` yaz.', 'SELECT m.ad, COUNT(*), MAX(g.kabul_tarihi)
+  yanlis('61.1', 2, 'Kargosu olmayan müşteride 0 yerine 1 çıkıyor. COUNT(*) satırı sayar, LEFT JOIN o müşteri için boş bir satır üretir. COUNT(g.gonderi_id) yaz.', 'SELECT m.ad, COUNT(*), MAX(g.kabul_tarihi)
 FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
 WHERE m.tip = ''KURUMSAL'' GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
   yanlis('61.1', 3, 'Bireysel müşteriler de gelmiş.', 'SELECT m.ad, COUNT(g.gonderi_id), MAX(g.kabul_tarihi)
 FROM musteri m LEFT JOIN gonderi g ON g.gonderen_id = m.musteri_id
 GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
-  soru('61.2', 'Arama ekranının prosedürü', 'NESNE', 'H', 'MUSTERI_ARA', NULL, NULL, NULL, 'DECLARE
+  soru('61.2', 'Arama ekranının prosedürü', 'NESNE', 'H', 'MUSTERI_ARA', 'E', NULL, 'DECLARE
   PROCEDURE sina(p_ne VARCHAR2, p_s VARCHAR2, p_t VARCHAR2) IS
     c SYS_REFCURSOR; v_adet NUMBER; v_satir NUMBER := 0; v_bek NUMBER;
     a musteri.ad%TYPE; s musteri.sehir%TYPE; t musteri.tip%TYPE;
+    v_onceki musteri.ad%TYPE; v_uymayan NUMBER := 0; v_sirasiz NUMBER := 0;
   BEGIN
     SELECT COUNT(*) INTO v_bek FROM musteri WHERE sehir = NVL(p_s, sehir) AND tip = NVL(p_t, tip);
     musteri_ara(p_s, p_t, v_adet, c);
@@ -3476,9 +4654,14 @@ GROUP BY m.musteri_id, m.ad ORDER BY m.musteri_id');
       FETCH c INTO a, s, t;
       EXIT WHEN c%NOTFOUND;
       v_satir := v_satir + 1;
+      IF s <> NVL(p_s, s) OR t <> NVL(p_t, t) THEN v_uymayan := v_uymayan + 1; END IF;
+      IF NLSSORT(a) < NLSSORT(v_onceki) THEN v_sirasiz := v_sirasiz + 1; END IF;
+      v_onceki := a;
     END LOOP;
     CLOSE c;
     kontrol_motor.esit(p_ne || '': listedeki satır'', v_satir, v_bek);
+    kontrol_motor.esit(p_ne || '': kutulara uymayan satır'', v_uymayan, 0);
+    kontrol_motor.esit(p_ne || '': ada göre sırası bozuk satır'', v_sirasiz, 0);
     kontrol_motor.esit(p_ne || '': p_adet'', v_adet, v_bek);
   END;
 BEGIN
@@ -3488,7 +4671,7 @@ BEGIN
   sina(''Ankara ve kurumsal'', ''Ankara'', ''KURUMSAL'');
   sina(''Olmayan şehir'', ''Atlantis'', NULL);
 END;');
-  soru('61.3', 'Barkod okuyucu', 'NESNE', 'H', 'ODEV_61_OKUTMA', NULL, NULL, NULL, 'BEGIN
+  soru('61.3', 'Barkod okuyucu', 'NESNE', 'H', 'ODEV_61_OKUTMA', 'E', NULL, 'BEGIN
   kontrol_motor.esit(''Tablodaki satır (0 ise program COMMIT etmemiş olabilir)'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma''), 4);
   kontrol_motor.esit(''Doğru kargoya bağlanan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma o JOIN gonderi g ON g.gonderi_id = o.gonderi_id AND g.takip_no = o.takip_no''), 3);
   kontrol_motor.esit(''gonderi_id boş kalan satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_61_okutma WHERE gonderi_id IS NULL''), 1);
@@ -3500,16 +4683,24 @@ END;
 
 DECLARE
   PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
-                 p_sart VARCHAR2, p_msj VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
   BEGIN
-    INSERT INTO kontrol_soru VALUES (p_no, 62, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_sart, p_msj);
+    INSERT INTO kontrol_soru VALUES (p_no, 62, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
   END;
   PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
   BEGIN
     INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
   END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
 BEGIN
-  soru('62.1', 'Kural tablosu', 'NESNE', 'H', 'TAZMINAT_KURAL', NULL, NULL, NULL, 'kontrol_motor.esit(''Kural sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat_kural''), 7);
+  soru('62.1', 'Kural tablosu', 'NESNE', 'H', 'TAZMINAT_KURAL', 'E', NULL, 'kontrol_motor.esit(''Kural sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat_kural''), 7);
 ---
 DECLARE
   PROCEDURE sina(p_h VARCHAR2, p_gun NUMBER, p_bek NUMBER) IS
@@ -3517,15 +4708,15 @@ DECLARE
     kontrol_motor.esit(p_h || '', '' || p_gun || '' gün'', kontrol_motor.say(''SELECT SUM(oran) FROM tazminat_kural WHERE hizmet = '''''' || p_h || '''''' AND '' || p_gun || '' BETWEEN gun_alt AND NVL(gun_ust, 999)''), p_bek);
   END;
 BEGIN
-  sina(''STANDART'', 1, 10); sina(''STANDART'', 3, 25); sina(''STANDART'', 30, 50);
-  sina(''HIZLI'', 1, 25); sina(''HIZLI'', 2, 50); sina(''HIZLI'', 4, 100); sina(''AYNI_GUN'', 1, 100);
+  sina(''STANDART'', 1, 10); sina(''STANDART'', 2, 25); sina(''STANDART'', 3, 25); sina(''STANDART'', 4, 50); sina(''STANDART'', 30, 50);
+  sina(''HIZLI'', 1, 25); sina(''HIZLI'', 2, 50); sina(''HIZLI'', 3, 50); sina(''HIZLI'', 4, 100); sina(''HIZLI'', 9, 100); sina(''AYNI_GUN'', 1, 100);
 END;
 ---
 kontrol_motor.hata_bekle(''Aynı basamak ikinci kez girememeli'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 2, 5, 60)]'', -1);
 ---
 kontrol_motor.hata_bekle(''Olmayan hizmet girememeli'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''GECE'', 1, NULL, 50)]'', -2290);
 ---
-kontrol_motor.hata_bekle(''Oran 100''''den büyük olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, NULL, 120)]'', -2290);
+kontrol_motor.hata_bekle(''Oran 100''''den büyük olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, NULL, 101)]'', -2290);
 ---
 kontrol_motor.hata_bekle(''Oran 0 olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 9, NULL, 0)]'', -2290);
 ---
@@ -3533,8 +4724,16 @@ kontrol_motor.hata_bekle(''gun_ust, gun_alt''''tan küçük olamaz'', q''[INSERT
 ---
 kontrol_motor.hata_bekle(''gun_alt 0 olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''HIZLI'', 0, 0, 50)]'', -2290);
 ---
-kontrol_motor.hata_bekle(''Oran boş olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust) VALUES (''HIZLI'', 9, NULL)]'', -1400);');
-  soru('62.2', 'Geciken kargolar', 'NESNE', 'H', 'GECIKEN_KARGO', NULL, NULL, NULL, 'kontrol_motor.esit(''Geciken kargo'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo''), 17);
+kontrol_motor.hata_bekle(''Oran boş olamaz'', q''[INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust) VALUES (''HIZLI'', 9, NULL)]'', -1400);
+---
+kontrol_motor.hata_bekle(''Hizmet boş olamaz'', q''[INSERT INTO tazminat_kural (gun_alt, gun_ust, oran) VALUES (9, NULL, 50)]'', -1400);
+---
+INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''AYNI_GUN'', 20, 20, 1);
+INSERT INTO tazminat_kural (hizmet, gun_alt, gun_ust, oran) VALUES (''AYNI_GUN'', 21, NULL, 100);
+kontrol_motor.esit(''Oran 1 ve 100 girilebilmeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat_kural WHERE hizmet = ''AYNI_GUN'' AND gun_alt >= 20]''), 2);');
+  soru('62.2', 'Geciken kargolar', 'NESNE', 'H', 'GECIKEN_KARGO', 'E', NULL, 'kontrol_motor.dogru(''Önce 62.1 adımı gerekiyor: tazminat_kural tablosu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE table_name = ''TAZMINAT_KURAL'']'') = 1);
+---
+kontrol_motor.esit(''Geciken kargo'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo''), 17);
 ---
 kontrol_motor.esit(''LK2600418: 2 gün geç, 140 liranın yüzde 25''''i'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1001''), 35);
 kontrol_motor.esit(''LK2601158: kuruşa yuvarlama'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1021''), 21.38);
@@ -3553,8 +4752,15 @@ INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (99
 kontrol_motor.esit(''Kalan 40 lira da gelince tek satır, GERI_ODE'', kontrol_motor.say(q''[SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1001 AND sekil = ''GERI_ODE'']''), 1);
 ---
 UPDATE tazminat_kural SET oran = 20 WHERE hizmet = ''STANDART'' AND gun_alt = 1;
-kontrol_motor.esit(''Kural değişince tutar da değişmeli'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1002''), 19);');
-  soru('62.3', 'Tazminat tablosu', 'NESNE', 'H', 'TAZMINAT', NULL, NULL, NULL, 'INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1005, 1, 10, 12.5, ''MAHSUP'');
+kontrol_motor.esit(''Kural değişince tutar da değişmeli'', kontrol_motor.say(''SELECT tutar FROM geciken_kargo WHERE gonderi_id = 1002''), 19);
+---
+UPDATE gonderi SET durum = ''IADE'' WHERE gonderi_id = 1021;
+kontrol_motor.esit(''İade edilen kargo listede olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1021''), 0);
+UPDATE gonderi SET teslim_tarihi = soz_tarihi + 23/24 WHERE gonderi_id = 1036;
+kontrol_motor.esit(''Söz verilen günün akşamı teslim edilen geç sayılmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM geciken_kargo WHERE gonderi_id = 1036''), 0);
+UPDATE gonderi SET teslim_tarihi = soz_tarihi + 1 + 22/24 WHERE gonderi_id = 1036;
+kontrol_motor.esit(''Ertesi gün akşamı teslim edilen 1 gün gecikmiştir'', kontrol_motor.say(''SELECT gun FROM geciken_kargo WHERE gonderi_id = 1036''), 1);');
+  soru('62.3', 'Tazminat tablosu', 'NESNE', 'H', 'TAZMINAT', 'E', NULL, 'INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1005, 1, 10, 12.5, ''MAHSUP'');
 kontrol_motor.esit(''Varsayılan durum BEKLIYOR'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1005 AND durum = ''BEKLIYOR'']''), 1);
 kontrol_motor.esit(''Tarih kendiliğinden dolmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1005 AND kayit_tarihi > SYSDATE - 1''), 1);
 kontrol_motor.esit(''Numara kendiliğinden gelmeli'', kontrol_motor.say(''SELECT COUNT(tazminat_id) FROM tazminat WHERE gonderi_id = 1005''), 1);
@@ -3562,7 +4768,7 @@ kontrol_motor.hata_bekle(''Aynı kargo ikinci kez girememeli'', q''[INSERT INTO 
 ---
 kontrol_motor.hata_bekle(''Olmayan kargo girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (99, 1, 10, 10, ''MAHSUP'')]'', -2291);
 ---
-kontrol_motor.hata_bekle(''151 lira girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 151, ''MAHSUP'')]'', -2290);
+kontrol_motor.hata_bekle(''150 lira 1 kuruş girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 150.01, ''MAHSUP'')]'', -2290);
 ---
 kontrol_motor.hata_bekle(''0 lira girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil) VALUES (1006, 1, 10, 0, ''MAHSUP'')]'', -2290);
 ---
@@ -3570,8 +4776,19 @@ kontrol_motor.hata_bekle(''Bilinmeyen şekil girememeli'', q''[INSERT INTO tazmi
 ---
 kontrol_motor.hata_bekle(''Bilinmeyen durum girememeli'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 10, ''MAHSUP'', ''BELKI'')]'', -2290);
 ---
-kontrol_motor.hata_bekle(''Tutar boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, sekil) VALUES (1006, 1, 10, ''MAHSUP'')]'', -1400);');
-  soru('62.4', 'tazminat_pkg', 'NESNE', 'H', 'TAZMINAT_PKG', NULL, NULL, NULL, 'DECLARE
+kontrol_motor.hata_bekle(''Tutar boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, sekil) VALUES (1006, 1, 10, ''MAHSUP'')]'', -1400);
+kontrol_motor.hata_bekle(''Kargo boş olamaz'', q''[INSERT INTO tazminat (gun, oran, tutar, sekil) VALUES (1, 10, 10, ''MAHSUP'')]'', -1400);
+kontrol_motor.hata_bekle(''Gün boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, oran, tutar, sekil) VALUES (1006, 10, 10, ''MAHSUP'')]'', -1400);
+kontrol_motor.hata_bekle(''Oran boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, tutar, sekil) VALUES (1006, 1, 10, ''MAHSUP'')]'', -1400);
+kontrol_motor.hata_bekle(''Şekil boş olamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar) VALUES (1006, 1, 10, 10)]'', -1400);
+kontrol_motor.hata_bekle(''Durum boş bırakılamaz'', q''[INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 10, ''MAHSUP'', NULL)]'', -1400);
+---
+INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1006, 1, 10, 150, ''BEKLE'', ''ONAYLANDI'');
+INSERT INTO tazminat (gonderi_id, gun, oran, tutar, sekil, durum) VALUES (1007, 1, 10, 0.01, ''GERI_ODE'', ''ODENDI'');
+kontrol_motor.esit(''150 lira da 1 kuruş da girilebilmeli'', kontrol_motor.say(''SELECT SUM(tutar) FROM tazminat WHERE gonderi_id IN (1006, 1007)''), 150.01);');
+  soru('62.4', 'tazminat_pkg', 'NESNE', 'H', 'TAZMINAT_PKG', 'E', NULL, 'kontrol_motor.dogru(''Önce 62.2 ve 62.3 adımları gerekiyor: geciken_kargo ve tazminat'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_objects WHERE object_name IN (''GECIKEN_KARGO'', ''TAZMINAT'') AND object_type IN (''VIEW'', ''TABLE'')]'') = 2);
+---
+DECLARE
   n NUMBER; v_once NUMBER := kontrol_motor.say(''SELECT COUNT(*) FROM tazminat'');
 BEGIN
   tazminat_pkg.olustur(n);
@@ -3594,13 +4811,27 @@ BEGIN
 END;
 ---
 DECLARE
-  n NUMBER; v_id NUMBER; v_bekle NUMBER;
+  n NUMBER; v_kalan NUMBER;
+BEGIN
+  tazminat_pkg.olustur(n);
+  DELETE FROM tazminat WHERE durum <> ''ODENDI'' AND gonderi_id <> 1002;
+  UPDATE tazminat SET sekil = CASE sekil WHEN ''MAHSUP'' THEN ''GERI_ODE'' ELSE ''MAHSUP'' END WHERE gonderi_id = 1002 AND durum <> ''ODENDI'';
+  v_kalan := kontrol_motor.say(''SELECT COUNT(*) FROM tazminat'');
+  tazminat_pkg.olustur(n);
+  kontrol_motor.esit(''Bir kısmı zaten varken yalnızca eksikler eklenmeli'', n, 17 - v_kalan);
+  kontrol_motor.esit(''BEKLE olmayan kaydın şekline dokunulmamalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat t JOIN geciken_kargo k ON k.gonderi_id = t.gonderi_id WHERE t.gonderi_id = 1002 AND (t.sekil <> k.sekil OR t.durum = ''ODENDI'')]''), 1);
+END;
+---
+DECLARE
+  n NUMBER; v_id NUMBER; v_bekle NUMBER; v_onayli NUMBER;
 BEGIN
   tazminat_pkg.olustur(n);
   UPDATE tazminat SET durum = ''BEKLIYOR'' WHERE gonderi_id IN (1001, 1010) AND durum <> ''BEKLIYOR'';
   UPDATE tazminat SET sekil = ''BEKLE'' WHERE gonderi_id = 1010;
   SELECT MAX(CASE WHEN gonderi_id = 1001 THEN tazminat_id END), MAX(CASE WHEN gonderi_id = 1010 THEN tazminat_id END) INTO v_id, v_bekle FROM tazminat;
+  v_onayli := kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE durum = ''ONAYLANDI'']'');
   tazminat_pkg.onayla(v_id);
+  kontrol_motor.esit(''Yalnızca bir kayıt onaylanmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE durum = ''ONAYLANDI'']''), v_onayli + 1);
   kontrol_motor.esit(''Onaylanan kayıt'', kontrol_motor.say(q''[SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1001 AND durum = ''ONAYLANDI'']''), 1);
   kontrol_motor.hata_bekle(''İkinci kez onaylanamaz'', ''BEGIN tazminat_pkg.onayla('' || v_id || ''); END;'', -20620);
   kontrol_motor.hata_bekle(''Ödemesi gelmemiş olan onaylanamaz'', ''BEGIN tazminat_pkg.onayla('' || v_bekle || ''); END;'', -20620);
@@ -3616,7 +4847,9 @@ BEGIN
   UPDATE tazminat SET durum = ''ODENDI'' WHERE gonderi_id = 1001;
   kontrol_motor.esit(''Ödenen sayılmamalı (Cansu Erol)'', tazminat_pkg.bekleyen(10), 0);
 END;');
-  soru('62.5', 'İz bırakan trigger', 'NESNE', 'H', 'TRG_TAZMINAT', NULL, NULL, NULL, 'DECLARE
+  soru('62.5', 'İz bırakan trigger', 'NESNE', 'H', 'TRG_TAZMINAT', 'E', NULL, 'kontrol_motor.dogru(''Önce 62.3 ve 62.4 adımları gerekiyor: tazminat ve tazminat_pkg'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_objects WHERE object_name IN (''TAZMINAT'', ''TAZMINAT_PKG'') AND object_type IN (''TABLE'', ''PACKAGE'')]'') = 2);
+---
+DECLARE
   n NUMBER;
 BEGIN
   tazminat_pkg.olustur(n);
@@ -3640,7 +4873,7 @@ BEGIN
   DELETE FROM tazminat WHERE gonderi_id = 1002;
   kontrol_motor.esit(''Ödenmemiş olan silinebilmeli'', kontrol_motor.say(''SELECT COUNT(*) FROM tazminat WHERE gonderi_id = 1002''), 0);
 END;');
-  soru('62.6', 'Şube raporu', 'SORGU', 'E', NULL, NULL, NULL, 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube,
+  soru('62.6', 'Şube raporu', 'SORGU', 'E', NULL, 'E', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube,
        COUNT(*)                                       AS teslim,
        COUNT(k.gonderi_id)                            AS geciken,
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde,
@@ -3651,19 +4884,26 @@ LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 WHERE  g.durum = ''TESLIM''
 GROUP BY ROLLUP (s.ad)
 ORDER BY GROUPING(s.ad), tazminat DESC, sube', NULL);
-  yanlis('62.6', 1, '`LEFT JOIN` yerine `JOIN` kullanılmış: yalnızca geciken kargolar sayılıyor, yüzde hep 100.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+  ek('62.6', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 10, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-21 10:00:00'', DATE ''2026-03-24'', 140, TIMESTAMP ''2026-03-24 11:00:00'')');
+  ek('62.6', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 91, 6, ''STANDART'', 10, 10, ''TESLIM'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 333.33, TIMESTAMP ''2026-03-28 11:00:00'')');
+  ek('62.6', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9503, ''LK26953'', 4, ''Deneme 3'', 92, 6, ''STANDART'', 10, 10, ''IADE'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-03-28 11:00:00'')');
+  yanlis('62.6', 1, 'LEFT JOIN yerine JOIN kullanılmış: yalnızca geciken kargolar sayılıyor, yüzde hep 100.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
 FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 WHERE g.durum = ''TESLIM'' GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC, sube');
-  yanlis('62.6', 2, 'Teslim edilmemiş kargolar da sayılmış. Payda yalnızca `TESLIM` olanlar olmalı.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+  yanlis('62.6', 2, 'Teslim edilmemiş kargolar da sayılmış. Payda yalnızca TESLIM olanlar olmalı.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
 FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC, sube');
-  yanlis('62.6', 3, '`TOPLAM` satırı en altta değil. Sıralamaya önce `GROUPING(s.ad)` yaz.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+  yanlis('62.6', 3, 'TOPLAM satırı en altta değil. Sıralamaya önce GROUPING(s.ad) yaz.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
        ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, NVL(SUM(k.tutar), 0) AS tazminat
 FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
 WHERE g.durum = ''TESLIM'' GROUP BY ROLLUP (s.ad) ORDER BY tazminat DESC, sube');
-  soru('62.7', 'Gece işi', 'VERI', 'H', NULL, NULL, NULL, NULL, 'kontrol_motor.esit(''İş kurulmuş ve açık mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND enabled = ''TRUE'']''), 1);
+  yanlis('62.6', 4, 'Gecikmesi olmayan şubede tazminat 0 değil, boş görünüyor.', 'SELECT CASE WHEN GROUPING(s.ad) = 1 THEN ''TOPLAM'' ELSE s.ad END AS sube, COUNT(*) AS teslim, COUNT(k.gonderi_id) AS geciken,
+       ROUND(100 * COUNT(k.gonderi_id) / COUNT(*), 1) AS yuzde, SUM(k.tutar) AS tazminat
+FROM gonderi g JOIN sube s ON s.sube_id = g.cikis_sube_id LEFT JOIN geciken_kargo k ON k.gonderi_id = g.gonderi_id
+WHERE g.durum = ''TESLIM'' GROUP BY ROLLUP (s.ad) ORDER BY GROUPING(s.ad), tazminat DESC NULLS LAST, sube');
+  soru('62.7', 'Gece işi', 'VERI', 'H', NULL, 'E', NULL, 'kontrol_motor.esit(''İş kurulmuş ve açık mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND enabled = ''TRUE'']''), 1);
 kontrol_motor.esit(''olustur çağrılıyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND UPPER(job_action) LIKE ''%OLUSTUR%'']''), 1);
 kontrol_motor.esit(''COMMIT var mı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'' AND UPPER(job_action) LIKE ''%COMMIT%'']''), 1);
 ---
@@ -3675,8 +4915,16 @@ BEGIN
   DBMS_SCHEDULER.EVALUATE_CALENDAR_STRING(v_kural, TIMESTAMP ''2026-03-26 12:00:00 +03:00'', v_ilk, v_iki);
   kontrol_motor.esit(''26 Mart öğleden sonraki ilk çalışma'', TO_CHAR(v_ilk, ''YYYY-MM-DD HH24:MI''), ''2026-03-27 02:30'');
   kontrol_motor.esit(''Ondan sonraki'', TO_CHAR(v_iki, ''YYYY-MM-DD HH24:MI''), ''2026-03-28 02:30'');
+END;
+---
+DECLARE
+  v_saat VARCHAR2(10);
+BEGIN
+  SELECT MAX(TO_CHAR(next_run_date AT TIME ZONE ''Europe/Istanbul'', ''HH24:MI'')) INTO v_saat
+  FROM   user_scheduler_jobs WHERE job_name = ''TAZMINAT_GECE'';
+  kontrol_motor.esit(''Türkiye saatiyle kaçta çalışacak (start_date''''in saat dilimine bak)'', v_saat, ''02:30'');
 END;');
-  soru('62.8', 'Muhasebenin rolü', 'NESNE', 'H', 'TAZMINAT_PKG', NULL, NULL, NULL, 'kontrol_motor.esit(''tazminat ve geciken_kargo okunuyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege = ''READ'' AND table_name IN (''TAZMINAT'', ''GECIKEN_KARGO'')]''), 2);
+  soru('62.8', 'Muhasebenin rolü', 'NESNE', 'H', 'TAZMINAT_PKG', 'E', NULL, 'kontrol_motor.esit(''tazminat ve geciken_kargo okunuyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege = ''READ'' AND table_name IN (''TAZMINAT'', ''GECIKEN_KARGO'')]''), 2);
 kontrol_motor.esit(''Paket çalıştırılabiliyor mu'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege = ''EXECUTE'' AND table_name = ''TAZMINAT_PKG'']''), 1);
 kontrol_motor.esit(''Fazladan yetki'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_privs_made WHERE grantee = ''TAZMINAT_MUHASEBE'' AND privilege NOT IN (''READ'', ''EXECUTE'')]''), 0);');
   COMMIT;

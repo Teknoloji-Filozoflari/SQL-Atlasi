@@ -22,6 +22,7 @@ BEGIN
   UTL_FILE.PUT_LINE(f, 'B-05;;26/03/2026');
   UTL_FILE.PUT_LINE(f, 'B-06;1.480,75;26/03/2026');
   UTL_FILE.PUT_LINE(f, 'B-07;210;31/04/2026');
+  UTL_FILE.PUT_LINE(f, 'B-08;400,00;');
   UTL_FILE.FCLOSE(f);
 END;
 /
@@ -81,7 +82,7 @@ DROP TABLE IF EXISTS odev_54_bayi PURGE;
 CREATE TABLE odev_54_bayi (kod VARCHAR2(5) PRIMARY KEY, unvan VARCHAR2(40), limit_tl NUMBER);
 CREATE TABLE odev_54_gelen (kod VARCHAR2(50), unvan VARCHAR2(100), limit_tl VARCHAR2(50));
 INSERT INTO odev_54_bayi VALUES ('B1', 'Ada Kırtasiye', 5000), ('B2', 'Boran Market', 7500), ('B3', 'Ceviz Kitap', 3000);
-INSERT INTO odev_54_gelen VALUES ('B1', 'Ada Kırtasiye', '6.500'), ('B2', 'Boran Market AŞ', 'sorulacak'), ('B4', 'Defne Büfe', '2.250,50');
+INSERT INTO odev_54_gelen VALUES ('B1', 'Ada Kırtasiye Ltd.', '6.500'), ('B2', 'Boran Market AŞ', 'sorulacak'), ('B4', 'Defne Büfe', '2.250,50');
 COMMIT;
 
 -- Komutunu buraya yaz:

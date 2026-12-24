@@ -144,13 +144,17 @@ FROM   musteri
 ORDER  BY NLSSORT(sehir, 'NLS_SORT = XTURKISH');
 ```
 
-`NLSSORT`'u her yere yazmak yerine bağlantının ayarını değiştirebilirsin: `ALTER SESSION SET NLS_SORT = XTURKISH`. Bilgisayarının dili Türkçeyse DBeaver bağlantıyı zaten böyle açar.
+`NLSSORT`'u her yere yazmak yerine bağlantının ayarını değiştirebilirsin: `ALTER SESSION SET NLS_SORT = XTURKISH`. Bilgisayarının dili Türkçeyse DBeaver bağlantıyı zaten Türkçe sırayla açar.
+
+> [!bilgi] `TURKISH` mi, `XTURKISH` mi?
+> Kendiliğinden açılan ayarın adı `TURKISH`. Sıralarken ikisi aynı sonucu verir. Fark harf çevirirken çıkar: i'yi İ yapan yalnızca `XTURKISH`, onu [[6]]. bölümde göreceksin.
 
 Oracle 12.2'den beri kısa bir yazımı da var: `ORDER BY sehir COLLATE XTURKISH`.
 
 ```alistirma 5.1 En yeni müşteriler
 En son kaydolan **beş** müşterinin `ad` ve `kayit_tarihi` değerlerini, en yeniden eskiye getir.
 sirali: evet
+ipucu: Önce tarihe göre yeniden eskiye sırala, sonra ilk beşini al.
 ipucu: `ORDER BY kayit_tarihi DESC`, ardından `FETCH FIRST 5 ROWS ONLY`.
 cozum:
 SELECT ad, kayit_tarihi
@@ -164,12 +168,16 @@ SELECT ad, kayit_tarihi FROM musteri ORDER BY kayit_tarihi FETCH FIRST 5 ROWS ON
 ```alistirma 5.2 Prim sıralaması
 Kuryeleri primi çok olandan az olana sırala. Primi boş olanlar en sonda dursun. Primi aynı ya da boş olanları ada göre diz. Sütunlar: `ad`, `prim`.
 sirali: evet
+ipucu: İki sıralama ölçütü var, virgülle ayrılır. Boşların yerini söyleyen `NULLS` ile başlayan iki kelimelik bir ek var.
 ipucu: `ORDER BY prim DESC NULLS LAST, ad`
 cozum:
 SELECT ad, prim
 FROM   calisan
 WHERE  gorev = 'Kurye'
 ORDER  BY prim DESC NULLS LAST, ad;
+ek:
+calisan ad='Ali' prim=5000
+calisan ad='Zeki' prim=5000
 yanlis: Primi boş olanlar en başta. Oracle boşu en büyük sayar, `NULLS LAST` ekle.
 SELECT ad, prim FROM calisan WHERE gorev = 'Kurye' ORDER BY prim DESC, ad
 ```
@@ -177,24 +185,37 @@ SELECT ad, prim FROM calisan WHERE gorev = 'Kurye' ORDER BY prim DESC, ad
 ```alistirma 5.3 İkinci sayfa
 Şikâyetler sayfa sayfa, 4'er 4'er gösteriliyor. En yeni açılandan eskiye doğru sıralanınca **ikinci** sayfada görünecek şikâyetlerin `sikayet_id`, `konu`, `acilis` değerlerini getir. Aynı gün açılanlarda numarası büyük olan önce gelsin.
 sirali: evet
-ipucu: İlk sayfayı atla: `OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY`
+ipucu: İki sıralama ölçütü yaz. İlk sayfadaki satırları atlamak için `OFFSET` var.
+ipucu: `OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY`
 cozum:
 SELECT sikayet_id, konu, acilis
 FROM   sikayet
 ORDER  BY acilis DESC, sikayet_id DESC
 OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY;
+ek:
+sikayet sikayet_id=9510 acilis=DATE '2026-02-08'
+sikayet sikayet_id=9511 acilis=DATE '2026-02-08'
 yanlis: Bu ilk sayfa. İlk 4 satırı atlaman gerekiyor.
 SELECT sikayet_id, konu, acilis FROM sikayet ORDER BY acilis DESC, sikayet_id DESC FETCH FIRST 4 ROWS ONLY
+yanlis: Aynı gün açılanlarda küçük numara önce gelmiş. `sikayet_id` için de `DESC` yaz.
+SELECT sikayet_id, konu, acilis FROM sikayet ORDER BY acilis DESC, sikayet_id OFFSET 4 ROWS FETCH NEXT 4 ROWS ONLY
 ```
 
 ```alistirma 5.4 Eşitleri de al
 Desisi en büyük üç kargonun `gonderi_id` ve `desi` değerlerini getir. Üçüncüyle aynı desiye sahip başka kargo varsa o da listede olsun.
+ipucu: `FETCH FIRST 3 ROWS`'un sonuna eşitlikleri de getiren iki kelime yazılır.
 ipucu: `ONLY` yerine `WITH TIES`.
 cozum:
 SELECT gonderi_id, desi
 FROM   gonderi
 ORDER  BY desi DESC
 FETCH  FIRST 3 ROWS WITH TIES;
+ek:
+gonderi desi=90
+gonderi desi=88
+gonderi desi=85
+gonderi desi=85
+gonderi desi=80
 yanlis: Tam üç satır gelmiş, ama üçüncüyle eşit bir kargo dışarıda kalmış.
 SELECT gonderi_id, desi FROM gonderi ORDER BY desi DESC, gonderi_id FETCH FIRST 3 ROWS ONLY
 ```

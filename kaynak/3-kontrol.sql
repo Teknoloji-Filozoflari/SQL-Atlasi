@@ -15,8 +15,25 @@ CREATE TABLE kontrol_soru (
   cozum     CLOB,
   nesne     VARCHAR2(128),
   testler   CLOB,
-  sart      VARCHAR2(400 CHAR),
-  sart_msj  VARCHAR2(400 CHAR)
+  ek        VARCHAR2(1)          DEFAULT 'E' NOT NULL
+);
+
+-- Cevabın metninde bulunması ya da bulunmaması gereken yazılışlar (soru "EXISTS ile çöz" diyorsa).
+CREATE TABLE kontrol_sart (
+  soru      VARCHAR2(10)         NOT NULL,
+  sira      NUMBER(2)            NOT NULL,
+  gerekli   VARCHAR2(1)          NOT NULL,
+  desen     VARCHAR2(400 CHAR)   NOT NULL,
+  mesaj     VARCHAR2(400 CHAR)   NOT NULL,
+  CONSTRAINT kontrol_sart_pk PRIMARY KEY (soru, sira)
+);
+
+-- İkinci denemede tablolara geçici olarak eklenen satırlar. soru '*' ise her soruda eklenir.
+CREATE TABLE kontrol_ek (
+  soru      VARCHAR2(10)         NOT NULL,
+  sira      NUMBER(3)            NOT NULL,
+  komut     CLOB                 NOT NULL,
+  CONSTRAINT kontrol_ek_pk PRIMARY KEY (soru, sira)
 );
 
 CREATE TABLE kontrol_yanlis (
@@ -242,17 +259,154 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     s(s.LAST) := kontrol_satir(p_durum, SUBSTR(p_metin, 1, 1300));
   END;
 
+  ------------------------------------------------- yazılış koşulları
+  -- Cevabın metni: görünümse sorgusu, PL/SQL ise kaynak kodu. Yorumlar atılır, "-- JOIN yok" yazan ceza yemesin.
+  FUNCTION cevap_metni(p_nesne VARCHAR2) RETURN VARCHAR2 IS
+    v VARCHAR2(32767);
+  BEGIN
+    SELECT MAX(text_vc) INTO v FROM user_views WHERE view_name = UPPER(p_nesne);
+    IF v IS NULL THEN
+      FOR k IN (SELECT text FROM user_source WHERE name = UPPER(p_nesne) ORDER BY type, line) LOOP
+        v := SUBSTRB(v || k.text, 1, 32767);
+      END LOOP;
+    END IF;
+    RETURN REGEXP_REPLACE(REGEXP_REPLACE(v, '/\*.*?\*/', ' ', 1, 0, 'n'), '--[^' || CHR(10) || ']*', ' ');
+  END;
+
+  FUNCTION yazilis_uygun(p_soru VARCHAR2, p_nesne VARCHAR2, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    v_metin VARCHAR2(32767);
+  BEGIN
+    FOR k IN (SELECT gerekli, desen, mesaj FROM kontrol_sart WHERE soru = p_soru ORDER BY sira) LOOP
+      v_metin := NVL(v_metin, cevap_metni(p_nesne));
+      IF v_metin IS NOT NULL AND REGEXP_LIKE(v_metin, k.desen, 'in') <> (k.gerekli = 'E') THEN
+        ekle(s, 'SONUÇ DOĞRU, AMA', k.mesaj);
+        RETURN FALSE;
+      END IF;
+    END LOOP;
+    RETURN TRUE;
+  END;
+
   -------------------------------------------------------------- SORGU
+  FUNCTION tutuyor(p_sirali VARCHAR2, a metinler, b metinler) RETURN BOOLEAN IS
+  BEGIN
+    RETURN CASE WHEN p_sirali = 'E' THEN ayni_sira(a, b) ELSE ayni_kume(a, b) END;
+  END;
+
+  -- Aynı sonucu veren bilinen bir yanlış varsa açıklaması
+  FUNCTION neden(p_soru VARCHAR2, p_sirali VARCHAR2, p_satir metinler) RETURN VARCHAR2 IS
+    y_sut metinler;
+    y_sat metinler;
+  BEGIN
+    FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = p_soru ORDER BY sira) LOOP
+      BEGIN
+        y_sut.DELETE;  y_sat.DELETE;
+        oku(y.sorgu, y_sut, y_sat);
+        IF tutuyor(p_sirali, p_satir, y_sat) THEN
+          RETURN y.aciklama;
+        END IF;
+      EXCEPTION
+        WHEN OTHERS THEN NULL;   -- örnek yanlış sorgu çalışmadıysa atla
+      END;
+    END LOOP;
+    RETURN NULL;
+  END;
+
+  -- Tutmayan bir sonucu anlatır. p_ek: karşılaştırma eklenen deneme satırlarıyla yapıldı
+  PROCEDURE farki_anlat(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_ek BOOLEAN,
+                        s_sut metinler, s_sat metinler, b_sut metinler, b_sat metinler) IS
+    eksik     metinler;
+    fazla     metinler;
+    v_neden   VARCHAR2(4000);
+    v_sirada  BOOLEAN := q.sirali = 'E' AND ayni_kume(s_sat, b_sat);
+  BEGIN
+    eksik := fark(b_sat, s_sat);
+    fazla := fark(s_sat, b_sat);
+    IF p_ek THEN
+      ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla sonuç tutuyor. Kontrol birkaç deneme satırı ekleyip sorgunu bir kere daha çalıştırdı, '
+              || CASE WHEN v_sirada THEN 'bu sefer sıralama ayrıldı.' ELSE 'bu sefer sonuç ayrıldı.' END || ' Eklenen satırlar geri alındı.');
+    ELSIF v_sirada THEN
+      ekle(s, 'AZ KALDI', 'Satırların hepsi doğru, sıralaması farklı. ORDER BY kısmına bak.');
+    ELSE
+      ekle(s, 'HENÜZ DEĞİL', CASE
+             WHEN s_sat.COUNT <> b_sat.COUNT
+               THEN 'Satır sayısı farklı: sende ' || s_sat.COUNT || ', beklenen ' || b_sat.COUNT || '.'
+             ELSE 'Satır sayısı doğru (' || b_sat.COUNT || '), ama ' || eksik.COUNT || ' satırın içeriği farklı.' END);
+    END IF;
+
+    v_neden := neden(q.soru, CASE WHEN v_sirada THEN 'E' ELSE 'H' END, s_sat);
+    IF v_neden IS NOT NULL THEN
+      ekle(s, 'NEDEN', v_neden);
+    ELSIF fark(b_sut, s_sut).COUNT = 0 AND NOT ayni_sira(b_sut, s_sut) THEN
+      ekle(s, 'NEDEN', 'Sütunların sırası farklı. Beklenen sıra: ' || birlestir(b_sut));
+      RETURN;
+    END IF;
+    IF v_sirada THEN
+      FOR i IN 1 .. b_sat.COUNT LOOP
+        IF p_ek AND s_sat(i) <> b_sat(i) THEN
+          ekle(s, 'BEKLENEN ' || i || '. SATIR', b_sat(i));
+          ekle(s, 'SENDEKİ ' || i || '. SATIR', s_sat(i));
+          EXIT;
+        END IF;
+      END LOOP;
+      RETURN;
+    END IF;
+    IF eksik.COUNT > 0 THEN
+      ekle(s, 'SENDE OLMAYAN SATIR', eksik(1));
+    END IF;
+    IF fazla.COUNT > 0 THEN
+      ekle(s, 'SENDE FAZLA OLAN SATIR', fazla(1));
+    END IF;
+  END;
+
+  PROCEDURE deneme_satirlarini_ekle(p_soru VARCHAR2) IS
+  BEGIN
+    FOR e IN (SELECT komut FROM kontrol_ek WHERE soru IN ('*', p_soru) ORDER BY soru, sira) LOOP
+      EXECUTE IMMEDIATE e.komut;
+    END LOOP;
+  END;
+
+  -- Eldeki veride rastlantıyla tutan cevabı yakalar: tablolara sınırda duran, boş ya da tekrar eden
+  -- satırlar ekler, iki sorguyu yeniden karşılaştırır, sonra eklediği her şeyi geri alır.
+  FUNCTION ek_satirlarda_tutuyor(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+    s_sut metinler;  s_sat metinler;
+    b_sut metinler;  b_sat metinler;
+    v_tuttu BOOLEAN;
+  BEGIN
+    IF q.ek = 'H' THEN
+      RETURN TRUE;
+    END IF;
+    BEGIN
+      deneme_satirlarini_ekle(q.soru);
+      oku(q.cozum, b_sut, b_sat);
+    EXCEPTION
+      WHEN OTHERS THEN      -- tablolar değiştirilmiş ya da kilitli olabilir: ikinci deneme yapılmaz
+        ROLLBACK;
+        RETURN TRUE;
+    END;
+    BEGIN
+      oku('SELECT * FROM cevap', s_sut, s_sat);
+      v_tuttu := tutuyor(q.sirali, s_sat, b_sat);
+      IF NOT v_tuttu THEN
+        farki_anlat(q, s, TRUE, s_sut, s_sat, b_sut, b_sat);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        v_tuttu := FALSE;
+        ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla sonuç tutuyor. Kontrol birkaç deneme satırı ekleyince sorgun hata verdi. Eklenen satırlar geri alındı.');
+        ekle(s, 'ORACLE HATASI', SQLERRM);
+    END;
+    ROLLBACK;
+    RETURN v_tuttu;
+  END;
+
   PROCEDURE sorgu_denetle(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_gecti OUT BOOLEAN) IS
     v_an      DATE;
     v_durum   VARCHAR2(10);
-    v_metin   VARCHAR2(4000);
     v_onceki  VARCHAR2(10);
+    v_neden   VARCHAR2(4000);
     s_sut metinler;  s_sat metinler;
     b_sut metinler;  b_sat metinler;
-    y_sut metinler;  y_sat metinler;
-    eksik metinler;  fazla metinler;
-    v_buldu   BOOLEAN := FALSE;
   BEGIN
     p_gecti := FALSE;
     BEGIN
@@ -281,81 +435,21 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     END;
     oku(q.cozum, b_sut, b_sat);
 
-    SELECT text_vc INTO v_metin FROM user_views WHERE view_name = 'CEVAP';
-
     IF s_sut.COUNT <> b_sut.COUNT THEN
       ekle(s, 'HENÜZ DEĞİL', 'Sütun sayısı farklı: sende ' || s_sut.COUNT || ', beklenen ' || b_sut.COUNT || '.');
+      v_neden := neden(q.soru, 'H', s_sat);
+      IF v_neden IS NOT NULL THEN
+        ekle(s, 'NEDEN', v_neden);
+      END IF;
       ekle(s, 'BEKLENEN SÜTUNLAR', birlestir(b_sut));
-      kaydet(q.soru, 'H', v_an);
-      RETURN;
-    END IF;
-
-    p_gecti := CASE WHEN q.sirali = 'E' THEN ayni_sira(s_sat, b_sat) ELSE ayni_kume(s_sat, b_sat) END;
-
-    IF p_gecti AND q.sart IS NOT NULL AND NOT REGEXP_LIKE(v_metin, q.sart, 'in') THEN
-      p_gecti := FALSE;
-      ekle(s, 'SONUÇ DOĞRU, AMA', q.sart_msj);
-      kaydet(q.soru, 'H', v_an);
-      RETURN;
-    END IF;
-
-    IF p_gecti THEN
+    ELSIF NOT tutuyor(q.sirali, s_sat, b_sat) THEN
+      farki_anlat(q, s, FALSE, s_sut, s_sat, b_sut, b_sat);
+    ELSIF yazilis_uygun(q.soru, 'CEVAP', s) AND ek_satirlarda_tutuyor(q, s) THEN
+      p_gecti := TRUE;
       ekle(s, 'DOĞRU', CASE WHEN s_sat.COUNT = 1 THEN 'Tek satırlık sonuç tutuyor.'
                             ELSE s_sat.COUNT || ' satırın hepsi tutuyor.' END);
-      kaydet(q.soru, 'E', v_an);
-      RETURN;
     END IF;
-
-    kaydet(q.soru, 'H', v_an);
-
-    IF q.sirali = 'E' AND ayni_kume(s_sat, b_sat) THEN
-      ekle(s, 'AZ KALDI', 'Satırların hepsi doğru, sıralaması farklı. ORDER BY kısmına bak.');
-      FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = q.soru ORDER BY sira) LOOP
-        BEGIN
-          y_sut.DELETE;  y_sat.DELETE;
-          oku(y.sorgu, y_sut, y_sat);
-          IF ayni_sira(s_sat, y_sat) THEN
-            ekle(s, 'NEDEN', y.aciklama);
-            EXIT;
-          END IF;
-        EXCEPTION
-          WHEN OTHERS THEN NULL;
-        END;
-      END LOOP;
-      RETURN;
-    END IF;
-
-    eksik := fark(b_sat, s_sat);
-    fazla := fark(s_sat, b_sat);
-    ekle(s, 'HENÜZ DEĞİL', CASE
-           WHEN s_sat.COUNT <> b_sat.COUNT
-             THEN 'Satır sayısı farklı: sende ' || s_sat.COUNT || ', beklenen ' || b_sat.COUNT || '.'
-           ELSE 'Satır sayısı doğru (' || b_sat.COUNT || '), ama ' || eksik.COUNT || ' satırın içeriği farklı.' END);
-
-    FOR y IN (SELECT sorgu, aciklama FROM kontrol_yanlis WHERE soru = q.soru ORDER BY sira) LOOP
-      BEGIN
-        y_sut.DELETE;  y_sat.DELETE;
-        oku(y.sorgu, y_sut, y_sat);
-        IF ayni_kume(s_sat, y_sat) THEN
-          ekle(s, 'NEDEN', y.aciklama);
-          v_buldu := TRUE;
-          EXIT;
-        END IF;
-      EXCEPTION
-        WHEN OTHERS THEN NULL;   -- örnek yanlış sorgu çalışmadıysa atla
-      END;
-    END LOOP;
-
-    IF NOT v_buldu AND fark(b_sut, s_sut).COUNT = 0 AND NOT ayni_sira(b_sut, s_sut) THEN
-      ekle(s, 'NEDEN', 'Sütunların sırası farklı. Beklenen sıra: ' || birlestir(b_sut));
-      RETURN;
-    END IF;
-    IF eksik.COUNT > 0 THEN
-      ekle(s, 'SENDE OLMAYAN SATIR', eksik(1));
-    END IF;
-    IF fazla.COUNT > 0 THEN
-      ekle(s, 'SENDE FAZLA OLAN SATIR', fazla(1));
-    END IF;
+    kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, v_an);
   END;
 
   ------------------------------------------------------ NESNE, VERI, CIKTI
@@ -425,9 +519,11 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     ELSE
       testleri_kos_ayri(q.testler);   -- testlerin değiştirdiği her şey geri alınır
     END IF;
-    p_gecti := g_kalan.COUNT = 0 AND g_tamam > 0;
-    IF p_gecti THEN
-      ekle(s, 'DOĞRU', g_tamam || ' testin hepsi geçti.');
+    IF g_kalan.COUNT = 0 AND g_tamam > 0 THEN
+      p_gecti := yazilis_uygun(q.soru, q.nesne, s);
+      IF p_gecti THEN
+        ekle(s, 'DOĞRU', g_tamam || ' testin hepsi geçti.');
+      END IF;
     ELSE
       ekle(s, 'HENÜZ DEĞİL', (g_kalan.COUNT + g_tamam) || ' testten ' || g_tamam || ' tanesi geçti.');
       FOR i IN 1 .. LEAST(g_kalan.COUNT, 5) LOOP
@@ -437,19 +533,72 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
     kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, NULL);
   END;
 
-  PROCEDURE ciktiyi_al(p_blok CLOB, p_satir OUT metinler) IS
+  -- p_soru verilirse blok, deneme satırları eklenmiş tablolarda çalışır
+  PROCEDURE ciktiyi_al(p_blok CLOB, p_satir OUT metinler, p_soru VARCHAR2 DEFAULT NULL) IS
     PRAGMA AUTONOMOUS_TRANSACTION;
     v_satir DBMS_OUTPUT.CHARARR;
     n       INTEGER := 5000;
   BEGIN
     DBMS_OUTPUT.DISABLE;
     DBMS_OUTPUT.ENABLE(1000000);
-    EXECUTE IMMEDIATE p_blok;
+    IF p_soru IS NOT NULL THEN
+      deneme_satirlarini_ekle(p_soru);
+      EXECUTE IMMEDIATE 'ALTER SESSION DISABLE COMMIT IN PROCEDURE';   -- deneme satırları kalıcı olmasın
+    END IF;
+    BEGIN
+      EXECUTE IMMEDIATE p_blok;
+    EXCEPTION
+      WHEN OTHERS THEN
+        EXECUTE IMMEDIATE 'ALTER SESSION ENABLE COMMIT IN PROCEDURE';
+        ROLLBACK;
+        RAISE;
+    END;
+    EXECUTE IMMEDIATE 'ALTER SESSION ENABLE COMMIT IN PROCEDURE';
     DBMS_OUTPUT.GET_LINES(v_satir, n);
     FOR i IN 1 .. n LOOP
       p_satir(i) := NVL(RTRIM(SUBSTR(v_satir(i), 1, 1300)), ' ');
     END LOOP;
     ROLLBACK;
+  END;
+
+  PROCEDURE cikti_farki(s IN OUT NOCOPY kontrol_sonuc, s_sat metinler, b_sat metinler) IS
+  BEGIN
+    FOR i IN 1 .. GREATEST(s_sat.COUNT, b_sat.COUNT) LOOP
+      IF NOT s_sat.EXISTS(i) OR NOT b_sat.EXISTS(i) OR s_sat(i) <> b_sat(i) THEN
+        ekle(s, 'BEKLENEN ' || i || '. SATIR', CASE WHEN b_sat.EXISTS(i) THEN b_sat(i) ELSE '(burada bitmeliydi)' END);
+        ekle(s, 'SENDEKİ ' || i || '. SATIR',  CASE WHEN s_sat.EXISTS(i) THEN s_sat(i) ELSE '(çıktın burada bitti)' END);
+        EXIT;
+      END IF;
+    END LOOP;
+  END;
+
+  FUNCTION ek_satirlarda_yaziyor(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc) RETURN BOOLEAN IS
+    s_sat metinler;
+    b_sat metinler;
+  BEGIN
+    IF q.ek = 'H' THEN
+      RETURN TRUE;
+    END IF;
+    BEGIN
+      ciktiyi_al(q.cozum, b_sat, q.soru);
+    EXCEPTION
+      WHEN OTHERS THEN RETURN TRUE;
+    END;
+    BEGIN
+      ciktiyi_al('BEGIN ' || q.nesne || '; END;', s_sat, q.soru);
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE = -34 THEN RETURN TRUE; END IF;      -- içinde COMMIT var, ikinci deneme yapılamaz
+        ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla çıktı tutuyor. Kontrol birkaç deneme satırı ekleyince kodun hata verdi. Eklenen satırlar geri alındı.');
+        ekle(s, 'ORACLE HATASI', SQLERRM);
+        RETURN FALSE;
+    END;
+    IF ayni_sira(s_sat, b_sat) THEN
+      RETURN TRUE;
+    END IF;
+    ekle(s, 'BU VERİDE DOĞRU, AMA', 'Tablolardaki satırlarla çıktı tutuyor. Kontrol birkaç deneme satırı ekleyip kodunu bir kere daha çalıştırdı, bu sefer çıktı ayrıldı. Eklenen satırlar geri alındı.');
+    cikti_farki(s, s_sat, b_sat);
+    RETURN FALSE;
   END;
 
   PROCEDURE cikti_denetle(q kontrol_soru%ROWTYPE, s IN OUT NOCOPY kontrol_sonuc, p_gecti OUT BOOLEAN) IS
@@ -469,21 +618,17 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
         kaydet(q.soru, 'H', NULL);
         RETURN;
     END;
-    p_gecti := ayni_sira(s_sat, b_sat);
-    IF p_gecti THEN
-      ekle(s, 'DOĞRU', 'Çıktının ' || b_sat.COUNT || ' satırı da tutuyor.');
+    IF ayni_sira(s_sat, b_sat) THEN
+      p_gecti := yazilis_uygun(q.soru, q.nesne, s) AND ek_satirlarda_yaziyor(q, s);
+      IF p_gecti THEN
+        ekle(s, 'DOĞRU', 'Çıktının ' || b_sat.COUNT || ' satırı da tutuyor.');
+      END IF;
     ELSIF s_sat.COUNT = 0 THEN
       ekle(s, 'HENÜZ DEĞİL', 'Ekrana hiçbir şey yazılmadı. DBMS_OUTPUT.PUT_LINE kullandın mı?');
       ekle(s, 'BEKLENEN İLK SATIR', b_sat(1));
     ELSE
-      FOR i IN 1 .. GREATEST(s_sat.COUNT, b_sat.COUNT) LOOP
-        IF NOT s_sat.EXISTS(i) OR NOT b_sat.EXISTS(i) OR s_sat(i) <> b_sat(i) THEN
-          ekle(s, 'HENÜZ DEĞİL', 'Çıktı ' || i || '. satırda ayrılıyor.');
-          ekle(s, 'BEKLENEN', CASE WHEN b_sat.EXISTS(i) THEN b_sat(i) ELSE '(burada bitmeliydi)' END);
-          ekle(s, 'SENDEKİ',  CASE WHEN s_sat.EXISTS(i) THEN s_sat(i) ELSE '(çıktın burada bitti)' END);
-          EXIT;
-        END IF;
-      END LOOP;
+      ekle(s, 'HENÜZ DEĞİL', 'Çıktın beklenenden ayrılıyor.');
+      cikti_farki(s, s_sat, b_sat);
     END IF;
     kaydet(q.soru, CASE WHEN p_gecti THEN 'E' ELSE 'H' END, NULL);
   END;

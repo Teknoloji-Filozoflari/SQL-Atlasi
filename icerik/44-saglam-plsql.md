@@ -223,6 +223,8 @@ Hata kaydeden prosedürde `PRAGMA AUTONOMOUS_TRANSACTION` var ama `COMMIT` unutu
 `iz_birak` adında bir prosedür yaz: `p_mesaj` alsın, `iz_defteri` tablosuna yazsın. Çağıran taraf `ROLLBACK` yapsa da kayıt kalsın.
 tur: NESNE
 nesne: iz_birak
+ipucu: Bu INSERT'in çağıranın transaction'ından ayrı, kendi transaction'ı olmalı.
+ipucu: Bildirim bölümüne `PRAGMA AUTONOMOUS_TRANSACTION;`, INSERT'ten sonra `COMMIT;`
 hazirlik:
 DROP TABLE IF EXISTS iz_defteri PURGE;
 CREATE TABLE iz_defteri (ne_zaman TIMESTAMP DEFAULT SYSTIMESTAMP, mesaj VARCHAR2(200));
@@ -248,6 +250,7 @@ BEGIN
   iz_birak('deneme');
   ROLLBACK;
   esit('ROLLBACK sonrası kalan yeni kayıt', say('SELECT COUNT(*) FROM iz_defteri') - v_once, 1);
+  dogru('Kaydın mesajı da yazılmış olmalı', say(q'[SELECT COUNT(*) FROM iz_defteri WHERE mesaj = 'deneme']') > 0);
 END;
 yanlis: Kayıt çağıranın transaction'ında, ROLLBACK ile gidiyor.
 CREATE OR REPLACE PROCEDURE iz_birak(p_mesaj IN VARCHAR2) IS
@@ -261,6 +264,8 @@ END;
 Şu fonksiyon desiye göre fiyat grubu buluyor ama kenarlarda yanlış: 0 ve altı ile boş değer için `GECERSIZ`, 5'e kadar (5 dahil) `KUCUK`, 15'e kadar (15 dahil) `ORTA`, 30'a kadar (30 dahil) `BUYUK`, üstü `OZEL` olmalı. Düzelt.
 tur: NESNE
 nesne: fiyat_grubu
+ipucu: Önce bozuk değerleri ayır: boş, 0 ve altı. Sonra sınırların hangi tarafa ait olduğuna bak.
+ipucu: İlk şart `p_desi IS NULL OR p_desi <= 0`, ötekiler `<` yerine `<=`.
 baslangic:
 CREATE OR REPLACE FUNCTION fiyat_grubu(p_desi IN NUMBER) RETURN VARCHAR2 IS
 BEGIN
@@ -295,9 +300,12 @@ esit('desi -3', fiyat_grubu(-3), 'GECERSIZ');
 esit('desi boş', fiyat_grubu(NULL), 'GECERSIZ');
 esit('desi 0,5', fiyat_grubu(0.5), 'KUCUK');
 esit('desi 5', fiyat_grubu(5), 'KUCUK');
+esit('desi 5,5', fiyat_grubu(5.5), 'ORTA');
 esit('desi 6', fiyat_grubu(6), 'ORTA');
 esit('desi 15', fiyat_grubu(15), 'ORTA');
+esit('desi 15,5', fiyat_grubu(15.5), 'BUYUK');
 esit('desi 30', fiyat_grubu(30), 'BUYUK');
+esit('desi 30,5', fiyat_grubu(30.5), 'OZEL');
 esit('desi 31', fiyat_grubu(31), 'OZEL');
 yanlis: Boş değer unutulmuş: `NULL` hiçbir şarta girmeyip en alta düşüyor.
 CREATE OR REPLACE FUNCTION fiyat_grubu(p_desi IN NUMBER) RETURN VARCHAR2 IS
@@ -308,6 +316,26 @@ BEGIN
   ELSIF p_desi <= 30 THEN RETURN 'BUYUK';
   END IF;
   RETURN 'OZEL';
+END;
+/
+yanlis: Ondalık desiler arada kalıyor: 5,5 ne 5'e kadar ne 6'dan sonra.
+CREATE OR REPLACE FUNCTION fiyat_grubu(p_desi IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  RETURN CASE WHEN p_desi IS NULL OR p_desi <= 0 THEN 'GECERSIZ'
+              WHEN p_desi <= 5 THEN 'KUCUK'
+              WHEN p_desi BETWEEN 6 AND 15 THEN 'ORTA'
+              WHEN p_desi BETWEEN 16 AND 30 THEN 'BUYUK'
+              ELSE 'OZEL' END;
+END;
+/
+dogru: CASE ile
+CREATE OR REPLACE FUNCTION fiyat_grubu(p_desi IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  RETURN CASE WHEN p_desi > 30 THEN 'OZEL'
+              WHEN p_desi > 15 THEN 'BUYUK'
+              WHEN p_desi > 5  THEN 'ORTA'
+              WHEN p_desi > 0  THEN 'KUCUK'
+              ELSE 'GECERSIZ' END;
 END;
 /
 ```

@@ -158,7 +158,8 @@ SELECT COUNT(*) AS adet FROM kargolar;
 `v_borclu` adında bir view kur: `musteri_id`, `ad` ve `borc`. Borç, müşterinin kargolarının toplam ücretinden ödenen toplamı çıkarınca kalandır. Yalnızca borcu 0'dan büyük olanlar gelsin.
 tur: NESNE
 nesne: v_borclu
-ipucu: `odeme` ile `gonderi`'yi doğrudan birleştirip `SUM(ucret)` alma: bir kargonun iki ödemesi varsa ücreti iki kere sayılır. Önce ödemeleri kargo başına topla.
+ipucu: Bir kargonun iki ödemesi olabilir. Doğrudan birleştirirsen ücreti iki kere sayılır, o yüzden önce ödemeleri kargo başına tek satıra indir.
+ipucu: `LEFT JOIN (SELECT gonderi_id, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id) o`, borç `SUM(g.ucret - NVL(o.odenen, 0))`, sonda `HAVING ... > 0`.
 baslangic:
 CREATE OR REPLACE VIEW v_borclu AS
 SELECT 
@@ -178,16 +179,27 @@ esit('Toplam borç', say('SELECT SUM(borc) FROM v_borclu'), say('SELECT (SELECT 
 ---
 esit('Borcu 0 olan müşteri gelmemeli', say('SELECT COUNT(*) FROM v_borclu WHERE borc <= 0'), 0);
 ---
+INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret)
+  SELECT 9400 + LEVEL, 'LK269400' || LEVEL, m.musteri_id, 'Deneme', 4, 6, 'STANDART', 10, 10, 'YOLDA', DATE '2026-03-20', DATE '2026-03-27', 140
+  FROM   (SELECT musteri_id FROM musteri WHERE musteri_id NOT IN (SELECT gonderen_id FROM gonderi) ORDER BY musteri_id FETCH FIRST 1 ROW ONLY) m CONNECT BY LEVEL <= 2;
+INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9400, 9401, 'KART', 279.5, DATE '2026-03-20');
+esit('Borcu 50 kuruş kalan müşteri de gelmeli', say('SELECT borc FROM v_borclu v WHERE v.musteri_id = (SELECT gonderen_id FROM gonderi WHERE gonderi_id = 9401)'), 0.5);
+UPDATE odeme SET tutar = 280 WHERE odeme_id = 9400;
+esit('Borcu tam kapanan müşteri gelmemeli', say('SELECT COUNT(*) FROM v_borclu v WHERE v.musteri_id = (SELECT gonderen_id FROM gonderi WHERE gonderi_id = 9401)'), 0);
+---
 esit('Bir müşteri bir kere gelmeli', say('SELECT COUNT(*) - COUNT(DISTINCT musteri_id) FROM v_borclu'), 0);
 yanlis: Ödemeler doğrudan birleştirilmiş, iki ödemesi olan kargonun ücreti iki kere sayılmış.
 CREATE OR REPLACE VIEW v_borclu AS SELECT m.musteri_id, m.ad, SUM(g.ucret) - NVL(SUM(o.tutar), 0) AS borc FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad HAVING SUM(g.ucret) - NVL(SUM(o.tutar), 0) > 0;
+yanlis: Hiç ödeme yapılmamış kargolar hesaba girmiyor. `NULL` ile çıkarma `NULL` verir, `NVL(..., 0)` gerekir.
+CREATE OR REPLACE VIEW v_borclu AS SELECT m.musteri_id, m.ad, SUM(g.ucret - o.odenen) AS borc FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN (SELECT gonderi_id, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id) o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad HAVING SUM(g.ucret - o.odenen) > 0;
 ```
 
 ```alistirma 29.2 Maaşı gizle
 İnsan kaynakları dışındakiler için `v_rehber` adında bir view kur: `ad_soyad` (ad, boşluk, soyad), `gorev`, `sube` (şubenin adı). Ayrılmış çalışanlar görünmesin, view üzerinden değişiklik yapılamasın.
 tur: NESNE
 nesne: v_rehber
-ipucu: En sona `WITH READ ONLY`.
+ipucu: Sorguyu önce tek başına yaz: iki tablo, bir koşul. Değişikliği kapatan söz view'ın en sonuna gelir.
+ipucu: Başı `CREATE OR REPLACE VIEW v_rehber AS`, koşul `WHERE c.ayrilis IS NULL`, sonu `WITH READ ONLY`.
 cozum:
 CREATE OR REPLACE VIEW v_rehber AS
 SELECT c.ad || ' ' || c.soyad AS ad_soyad,
@@ -207,4 +219,6 @@ esit('Sütun sayısı', say(q'[SELECT COUNT(*) FROM user_tab_columns WHERE table
 hata_bekle('View üzerinden değişiklik yapılamamalı', q'[UPDATE v_rehber SET gorev = 'X']', -42399);
 yanlis: Ayrılmış çalışan da görünüyor.
 CREATE OR REPLACE VIEW v_rehber AS SELECT c.ad || ' ' || c.soyad AS ad_soyad, c.gorev, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.sube_id WITH READ ONLY;
+yanlis: View üzerinden değişiklik yapılabiliyor. Sona `WITH READ ONLY` ekle.
+CREATE OR REPLACE VIEW v_rehber AS SELECT c.ad || ' ' || c.soyad AS ad_soyad, c.gorev, s.ad AS sube FROM calisan c JOIN sube s ON s.sube_id = c.sube_id WHERE c.ayrilis IS NULL;
 ```

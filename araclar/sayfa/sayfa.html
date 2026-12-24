@@ -19,7 +19,7 @@
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust">
   <button type="button" class="dugme sade menu-ac" aria-expanded="false" aria-controls="menu">Konular</button>
-  <a class="ad" href="#ana"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="y0"/><rect x="5" y="6" width="22" height="21" rx="7" class="y1"/><rect x="10" y="9" width="14" height="14" rx="5" class="y2"/><rect x="14" y="12" width="7" height="7" rx="3" class="y3"/></svg><span>{{AD}}</span></a>
+  <a class="ad" href="#ana" aria-label="{{AD}}, ana sayfa"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="y0"/><rect x="5" y="6" width="22" height="21" rx="7" class="y1"/><rect x="10" y="9" width="14" height="14" rx="5" class="y2"/><rect x="14" y="12" width="7" height="7" rx="3" class="y3"/></svg><span>{{AD}}</span></a>
   <div class="ara"><input type="search" placeholder="Konu ara: left join, trigger, index" aria-label="Konu ara" autocomplete="off"><div class="ara-sonuc" hidden></div></div>
   <button type="button" class="dugme sade tema" aria-label="Açık ve koyu tema arasında geç">Koyu tema</button>
 </header>
@@ -28,6 +28,7 @@
 {{MENU}}
 </nav>
 <main id="icerik" tabindex="-1">
+<noscript><p class="not dikkat">Bu sayfa JavaScript ile çalışıyor, tarayıcında kapalı görünüyor. Açınca bölümler gelir. Açamıyorsan aynı metinler repodaki <code>icerik</code> klasöründe duruyor.</p></noscript>
 <div id="ana" hidden>
   <section class="giris">
     <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
@@ -44,12 +45,21 @@
     </ol>
   </section>
   <section id="harita" class="harita"><h2>Konu haritası</h2><p>{{SAYI}}. Sırayla gidebilir ya da ihtiyacın olan konudan girebilirsin.</p>
+  <details class="ilerleme"><summary>İlerlemeni başka bilgisayara taşı</summary>
+    <p>"Çözdüm" işaretlerin yalnızca bu tarayıcıda durur. Dosyaya kaydet, öbür bilgisayarda yükle. Yüklemek buradaki işaretleri silmez, eksikleri ekler.</p>
+    <p class="eylem"><button type="button" class="dugme kaydet">Dosyaya kaydet</button><button type="button" class="dugme yukle">Dosyadan yükle</button><input type="file" accept=".txt,text/plain" aria-label="İlerleme dosyası" hidden></p>
+    <p><label for="ilerleme-liste">Dosya inmiyorsa bu listeyi kopyala, öbür bilgisayarda aynı kutuya yapıştır:</label></p>
+    <textarea id="ilerleme-liste" rows="3" spellcheck="false" autocomplete="off" placeholder="Henüz işaretli soru yok"></textarea>
+    <p class="eylem"><button type="button" class="dugme isaretle">Listedekileri işaretle</button></p>
+    <p class="ilerleme-durum" role="status"></p>
+  </details>
   {{HARITA}}
   </section>
 </div>
 {{BOLUMLER}}
 </main>
 </div>
+<p class="gizli duyuru" role="status"></p>
 <script>
 {{KOD}}
 </script>

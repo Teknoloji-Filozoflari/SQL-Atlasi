@@ -182,7 +182,8 @@ WHERE  s.bolge = 'Ege';
 
 ```alistirma 22.1 Notu olan siparişler
 `web_siparis` tablosunda, belgesinde `not` alanı **olan** siparişlerin `siparis_id` ve müşteri adını (`musteri`) getir.
-ipucu: `JSON_EXISTS(belge, '$.not')`
+ipucu: Belgede bir alanın **var olup olmadığını** soran fonksiyon başka, değerini getiren başka.
+ipucu: Süzmede `JSON_EXISTS(belge, '$.not')`, ad için `JSON_VALUE(belge, '$.musteri')`.
 hazirlik:
 DROP TABLE IF EXISTS web_siparis PURGE;
 CREATE TABLE web_siparis (siparis_id NUMBER PRIMARY KEY, belge JSON);
@@ -195,13 +196,19 @@ cozum:
 SELECT siparis_id, JSON_VALUE(belge, '$.musteri') AS musteri
 FROM   web_siparis
 WHERE  JSON_EXISTS(belge, '$.not');
+ek:
+INSERT INTO web_siparis VALUES (4, JSON('{"musteri": "Mavi Fincan", "sehir": "İzmir", "paketler": [{"desi": 1, "hizmet": "HIZLI", "not": "kırılır"}]}'));
+INSERT INTO web_siparis VALUES (5, JSON('{"musteri": "Burak Keskin", "sehir": "Ankara", "not": "Zile basmayın", "paketler": []}'))
 yanlis: Bunlar notu **olmayan** siparişler.
 SELECT siparis_id, JSON_VALUE(belge, '$.musteri') AS musteri FROM web_siparis WHERE NOT JSON_EXISTS(belge, '$.not')
+yanlis: İki nokta (`$..not`) belgenin **her yerinde** arar, paketin üstündeki not da sayılır. Siparişin kendi alanı için `$.not` yaz.
+SELECT siparis_id, JSON_VALUE(belge, '$.musteri') AS musteri FROM web_siparis WHERE JSON_EXISTS(belge, '$..not')
 ```
 
 ```alistirma 22.2 Paketleri say
 Her siparişin `siparis_id` değerini, paket sayısını (`paket`) ve toplam desisini (`toplam_desi`) getir. Tablo 22.1'deki hazırlıkta kuruldu.
-ipucu: `JSON_TABLE(belge, '$.paketler[*]' COLUMNS (desi NUMBER PATH '$.desi'))` ile aç, sonra `GROUP BY`.
+ipucu: Paketler belgenin içinde bir liste. Önce listeyi satırlara aç, sonra sipariş başına say ve topla.
+ipucu: `JSON_TABLE(s.belge, '$.paketler[*]' COLUMNS (desi NUMBER PATH '$.desi')) p`, sonda `GROUP BY s.siparis_id`.
 cozum:
 SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi
 FROM   web_siparis s,
@@ -213,7 +220,8 @@ SELECT s.siparis_id, COUNT(*) AS paket, SUM(p.desi) AS toplam_desi FROM web_sipa
 
 ```alistirma 22.3 Şube belgesi
 Marmara'daki her şube için `{"ad": ..., "sehir": ...}` biçiminde bir JSON metni (`belge`) üret.
-ipucu: `JSON_OBJECT('ad' VALUE ad, 'sehir' VALUE sehir)`
+ipucu: Liste değil, adı ve değeri olan bir nesne istiyorsun. Alan adlarını küçük harfle, tırnak içinde ver.
+ipucu: `JSON_OBJECT('ad' VALUE ad, ...) AS belge`
 cozum:
 SELECT JSON_OBJECT('ad' VALUE ad, 'sehir' VALUE sehir) AS belge
 FROM   sube

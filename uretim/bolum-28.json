@@ -239,17 +239,17 @@ null
 "ozut": "f7e4abe6fb04",
 "sonuc": [
 {
-"hata": "ORA-11534: OGREN.SYS_C0014321 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
+"hata": "ORA-11534: OGREN.SYS_C0025898 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
 }
 ]
 },
 "28": {
-"mesaj": "4 testin hepsi geçti.",
-"ozut": "fd208f04cde3"
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "50d4eae1b3cf"
 },
 "29": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "ec1c6ad83495"
+"ozut": "105501cbaf80"
 },
 "3": {
 "ozut": "2249b0591d1b",
@@ -315,7 +315,7 @@ null
 },
 "30": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "036bf85cb926"
+"ozut": "75cfd023bc63"
 },
 "5": {
 "ozut": "532494ca8050",

@@ -121,12 +121,16 @@ Kargo gelmeyen günler de 0 ile listede. `gonderi` tablosundan başlasaydın o g
 
 ```alistirma 20.1 Şube ağacı
 Genel Merkez'den (üstü olmayan şube) başlayarak bütün şubelerin `ad` değerini ve kaçıncı katta olduğunu (`kat`) getir.
-ipucu: `START WITH ust_sube_id IS NULL`
+ipucu: Ağacın kökünü söyle, sonra her adımda aşağı in. Kök, üstü olmayan şubedir.
+ipucu: `START WITH ust_sube_id IS NULL CONNECT BY PRIOR sube_id = ust_sube_id`, kat için `LEVEL`.
 cozum:
 SELECT ad, LEVEL AS kat
 FROM   sube
 START  WITH ust_sube_id IS NULL
 CONNECT BY PRIOR sube_id = ust_sube_id;
+ek:
+sube sube_id=951 ad='Alt şube' ust_sube_id=10
+sube sube_id=952 ad='Altın altı' ust_sube_id=951
 yanlis: `START WITH` yazmayınca **her** şube kök sayılır ve satırlar katlanır.
 SELECT ad, LEVEL AS kat FROM sube CONNECT BY PRIOR sube_id = ust_sube_id
 yanlis: Yalnızca merkez geldi. `PRIOR` yanlış tarafta: yukarı çıkmaya çalışıyorsun ama en tepedesin.
@@ -135,13 +139,17 @@ SELECT ad, LEVEL AS kat FROM sube START WITH ust_sube_id IS NULL CONNECT BY sube
 
 ```alistirma 20.2 Oya'nın patronları
 112 numaralı çalışanın **üstlerini** getir (kendisi hariç): `ad`, `soyad`, `gorev`.
-ipucu: Yukarı çık, `LEVEL > 1` ile kendisini at.
+ipucu: Bu sefer aşağı değil **yukarı** çıkıyorsun: `PRIOR` öbür tarafa geçer. Kendisi birinci katta.
+ipucu: `START WITH calisan_id = 112 CONNECT BY calisan_id = PRIOR yonetici_id`, kendisini atmak için `LEVEL > 1`.
 cozum:
 SELECT ad, soyad, gorev
 FROM   calisan
 WHERE  LEVEL > 1
 START  WITH calisan_id = 112
 CONNECT BY calisan_id = PRIOR yonetici_id;
+ek:
+UPDATE calisan SET yonetici_id = 106 WHERE calisan_id IN (111, 113);
+UPDATE calisan SET yonetici_id = 104 WHERE calisan_id = 105
 yanlis: Oya'nın kendisi de listede. `WHERE LEVEL > 1` ekle.
 SELECT ad, soyad, gorev FROM calisan START WITH calisan_id = 112 CONNECT BY calisan_id = PRIOR yonetici_id
 yanlis: Yalnızca bir üstü gelmiş, sonuna kadar çıkman gerekiyor.
@@ -150,7 +158,8 @@ SELECT ad, soyad, gorev FROM calisan WHERE calisan_id = (SELECT yonetici_id FROM
 
 ```alistirma 20.3 Kimin altında kaç kişi?
 İki bölge müdürünün (`gorev = 'Bölge Müdürü'`) `ad` değerini ve altlarında, bütün katlar dahil, kaç kişi çalıştığını (`ekip`) getir. Müdürün kendisi sayılmasın.
-ipucu: Köke iki müdürü koy, `CONNECT_BY_ROOT ad` ile grupla.
+ipucu: İki müdürü kök yap, iki ağaç kurulsun. Her satırın hangi kökten geldiğini bilirsen kök başına sayabilirsin.
+ipucu: `CONNECT_BY_ROOT ad AS kok` ve `LEVEL AS kat`, dışarıda `WHERE kat > 1 GROUP BY kok`.
 cozum:
 SELECT kok AS ad, COUNT(*) AS ekip
 FROM  (SELECT CONNECT_BY_ROOT ad AS kok, LEVEL AS kat
@@ -167,7 +176,8 @@ SELECT y.ad, COUNT(*) AS ekip FROM calisan y JOIN calisan c ON c.yonetici_id = y
 
 ```alistirma 20.4 Boş günler
 Mart 2026'nın 1'inden 26'sına kadar, **hiç kargo kabul edilmemiş** günleri (`gun`) getir.
-ipucu: Önce 26 günü üret, sonra `NOT EXISTS` ya da `LEFT JOIN ... IS NULL`.
+ipucu: Önce 26 günü üret, sonra her gün için sor: o gün kabul edilmiş kargo var mı?
+ipucu: Günler: `SELECT DATE '2026-03-01' + LEVEL - 1 AS gun FROM dual CONNECT BY LEVEL <= 26`. Karşılaştırırken `TRUNC(g.kabul_tarihi)`.
 cozum:
 SELECT gun
 FROM  (SELECT DATE '2026-03-01' + LEVEL - 1 AS gun

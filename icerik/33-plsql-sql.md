@@ -163,6 +163,8 @@ Bir blokta `UPDATE personel SET prim = 100 WHERE sube_id = 77` çalıştı. 77 n
 `zam_yap` adında bir prosedür yaz. Çalışınca `deneme_personel` tablosunda 4 numaralı şubedeki herkesin maaşını yüzde 10 artırsın ve kaç kişiye zam yaptığını `5 kişiye zam yapıldı` biçiminde yazsın. `COMMIT` yazma.
 tur: NESNE
 nesne: zam_yap
+ipucu: Gövdede tek bir `UPDATE` var. Kaç satırın değiştiğini Oracle hemen ardından sana söyler.
+ipucu: `UPDATE`'ten sonra `DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' kişiye zam yapıldı');`
 hazirlik:
 DROP TABLE IF EXISTS deneme_personel PURGE;
 CREATE TABLE deneme_personel AS SELECT calisan_id, ad, sube_id, maas FROM calisan;
@@ -183,7 +185,14 @@ BEGIN
 END;
 /
 test:
-zam_yap;
+DECLARE v_satir VARCHAR2(400); v_durum INTEGER;
+BEGIN
+  DBMS_OUTPUT.DISABLE; DBMS_OUTPUT.ENABLE(20000);
+  zam_yap;
+  DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
+  esit('Yazılan satır', v_satir, '5 kişiye zam yapıldı');
+END;
+---
 esit('Maaşı yüzde 10 artan kişi', say('SELECT COUNT(*) FROM deneme_personel d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas = c.maas * 1.1'), 5);
 esit('Maaşı değişmeyen kişi', say('SELECT COUNT(*) FROM deneme_personel d JOIN calisan c ON c.calisan_id = d.calisan_id WHERE d.maas = c.maas'), 21);
 ---
@@ -195,16 +204,24 @@ BEGIN
   UPDATE deneme_personel SET maas = maas * 1.10;
 END;
 /
+yanlis: Kaç kişi olduğu elle yazılmış ya da hiç yazılmamış. `SQL%ROWCOUNT` kullan.
+CREATE OR REPLACE PROCEDURE zam_yap IS
+BEGIN
+  UPDATE deneme_personel SET maas = maas * 1.10 WHERE sube_id = 4;
+END;
+/
 ```
 
 ```alistirma 33.2 Varsa artır, yoksa ekle
 `sayac_artir` adında bir prosedür yaz. `sayac` tablosunda bugünün satırı (`gun = TRUNC(SYSDATE)`) varsa `adet`'i 1 artırsın, yoksa `adet = 1` ile yeni satır eklesin. `MERGE` kullanmadan, `SQL%ROWCOUNT` ya da `SQL%NOTFOUND` ile çöz.
 tur: NESNE
 nesne: sayac_artir
+yasak: (^|\W)MERGE(\W|$) => Bu soruda `MERGE` kullanma. `UPDATE` dene, `SQL%ROWCOUNT` ya da `SQL%NOTFOUND` ile sonucuna bak.
 hazirlik:
 DROP TABLE IF EXISTS sayac PURGE;
 CREATE TABLE sayac (gun DATE PRIMARY KEY, adet NUMBER NOT NULL);
-ipucu: Önce `UPDATE` dene. Hiçbir satır etkilenmediyse `INSERT` yap.
+ipucu: Önce artırmayı dene. Hiçbir satır değişmediyse o günün satırı henüz yok demektir.
+ipucu: `UPDATE ... WHERE gun = TRUNC(SYSDATE);` ardından `IF SQL%NOTFOUND THEN INSERT ...`.
 cozum:
 CREATE OR REPLACE PROCEDURE sayac_artir IS
 BEGIN
@@ -219,16 +236,33 @@ END;
 /
 test:
 DELETE FROM sayac;
+INSERT INTO sayac VALUES (TRUNC(SYSDATE) - 1, 40);
 sayac_artir;
-esit('İlk çağrıdan sonra adet', say('SELECT SUM(adet) FROM sayac'), 1);
+esit('İlk çağrıdan sonra bugünün adedi', say('SELECT SUM(adet) FROM sayac WHERE gun = TRUNC(SYSDATE)'), 1);
 sayac_artir;
 sayac_artir;
-esit('Üç çağrıdan sonra adet', say('SELECT SUM(adet) FROM sayac'), 3);
-esit('Satır sayısı 1 kalmalı', say('SELECT COUNT(*) FROM sayac'), 1);
+esit('Üç çağrıdan sonra bugünün adedi', say('SELECT SUM(adet) FROM sayac WHERE gun = TRUNC(SYSDATE)'), 3);
+esit('Bugün için tek satır olmalı', say('SELECT COUNT(*) FROM sayac WHERE gun >= TRUNC(SYSDATE)'), 1);
+esit('Dünün adedi değişmemeli', say('SELECT adet FROM sayac WHERE gun = TRUNC(SYSDATE) - 1'), 40);
 yanlis: Yalnızca artırıyor, satır yoksa hiçbir şey olmuyor.
 CREATE OR REPLACE PROCEDURE sayac_artir IS
 BEGIN
   UPDATE sayac SET adet = adet + 1 WHERE gun = TRUNC(SYSDATE);
+END;
+/
+yanlis: Doğru çalışıyor ama soru `MERGE` kullanmadan istiyor.
+CREATE OR REPLACE PROCEDURE sayac_artir IS
+BEGIN
+  MERGE INTO sayac s USING (SELECT TRUNC(SYSDATE) AS gun FROM dual) b ON (s.gun = b.gun)
+  WHEN MATCHED THEN UPDATE SET s.adet = s.adet + 1
+  WHEN NOT MATCHED THEN INSERT (gun, adet) VALUES (b.gun, 1);
+END;
+/
+yanlis: `WHERE` yok: geçmiş günlerin sayacı da artıyor, bugünün satırı hiç eklenmiyor.
+CREATE OR REPLACE PROCEDURE sayac_artir IS
+BEGIN
+  UPDATE sayac SET adet = adet + 1;
+  IF SQL%NOTFOUND THEN INSERT INTO sayac (gun, adet) VALUES (TRUNC(SYSDATE), 1); END IF;
 END;
 /
 ```

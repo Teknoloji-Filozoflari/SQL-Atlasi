@@ -158,6 +158,49 @@ ROLLBACK;
 
 Zamlar, yeni ücretler, silinen satırlar: `COMMIT` etmediğin her şey geri alındı. `iade_listesi` tablosu ise duruyor, çünkü `CREATE TABLE` geri alınmaz.
 
+## Bozuk satır yüzünden hepsi dönmesin: LOG ERRORS
+
+Bir komut ya bütünüyle olur ya hiç olmaz. Altmış satır eklerken biri kurala takılırsa altmışı da girmez. Kargolara 90 lira indirim yapılmış bir liste çıkaralım, ama ücret sıfırın altına inmesin:
+
+```sql
+CREATE TABLE indirimli (
+  gonderi_id NUMBER PRIMARY KEY,
+  ucret      NUMBER CONSTRAINT indirimli_ucret_ck CHECK (ucret > 0)
+);
+```
+
+```sql hata
+INSERT INTO indirimli
+SELECT gonderi_id, ucret - 90
+FROM   gonderi;
+```
+
+Hangi kargo takıldı, belli değil. `LOG ERRORS` takılan satırları kenara yazar, kalanları ekler. Önce o kenar tablosunu kurdurursun, adı `ERR$_` ile başlar:
+
+```plsql
+BEGIN
+  DBMS_ERRLOG.CREATE_ERROR_LOG('INDIRIMLI');
+END;
+```
+
+```sql satir=10
+INSERT INTO indirimli
+SELECT gonderi_id, ucret - 90
+FROM   gonderi
+LOG ERRORS INTO err$_indirimli ('90 TL indirim') REJECT LIMIT UNLIMITED;
+
+SELECT COUNT(*) AS giren FROM indirimli;
+
+SELECT ora_err_number$ AS hata, gonderi_id, ucret, ora_err_tag$ AS etiket
+FROM   err$_indirimli
+ORDER  BY gonderi_id;
+```
+
+- `REJECT LIMIT UNLIMITED`: kaç satır takılırsa takılsın devam et. Yazmazsan sınır 0'dır, yani ilk hatada yine durur.
+- Kenar tablosuna yazılanlar `ROLLBACK` ile silinmez.
+
+`UPDATE`, `DELETE` ve `MERGE` ile de çalışır. Dışarıdan gelen, içinde ne olduğunu bilmediğin veriyi yüklerken çok işe yarar. PL/SQL'deki karşılığı `SAVE EXCEPTIONS`, [[40]]. bölümde.
+
 ```tahmin
 `UPDATE calisan SET maas = maas + 1000, prim = maas * 0.1 WHERE calisan_id = 111` çalıştı. Murat'ın maaşı 52000 idi. Primi ne oldu?
 * 5200
@@ -169,6 +212,8 @@ Zamlar, yeni ücretler, silinen satırlar: `COMMIT` etmediğin her şey geri al�
 ```alistirma 24.1 Yeni şube
 Aşağıdaki şubeyi `deneme_sube` tablosuna ekle: numarası 20, adı `Kaleiçi`, şehri `Antalya`, bölgesi `Akdeniz`, açılışı 1 Haziran 2026, bağlı olduğu şube 3.
 tur: VERI
+ipucu: Önce hangi sütunlara değer vereceğini yaz, sonra değerleri aynı sırayla diz. Metin tek tırnakta, tarih `DATE` ile.
+ipucu: `INSERT INTO deneme_sube (sube_id, ad, sehir, bolge, acilis, ust_sube_id) VALUES (20, ...)`, tarih `DATE '2026-06-01'`.
 hazirlik:
 DROP TABLE IF EXISTS deneme_sube PURGE;
 CREATE TABLE deneme_sube AS SELECT * FROM sube WHERE sube_id <= 10;
@@ -192,7 +237,8 @@ tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS deneme_calisan PURGE;
 CREATE TABLE deneme_calisan AS SELECT * FROM calisan;
-ipucu: `WHERE` içinde iki koşul: `ayrilis IS NULL` ve `maas < 50000`.
+ipucu: Kimlerin değişeceğini önce `SELECT` ile gör: iki koşul var. Koşul doğruysa aynı `WHERE`'i `UPDATE`'e taşı.
+ipucu: Yüzde 8 zam `maas * 1.08`. Koşullar `ayrilis IS NULL` ve `maas < 50000`.
 baslangic:
 UPDATE deneme_calisan
 SET    maas = 
@@ -218,7 +264,8 @@ tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS deneme_musteri PURGE;
 CREATE TABLE deneme_musteri AS SELECT * FROM musteri;
-ipucu: `WHERE NOT EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = ...)`
+ipucu: "Hiç göndermemiş" sorusunu [[13]]. bölümde sormuştun. Aynı koşul `DELETE`'in `WHERE`'ine de yazılır.
+ipucu: `DELETE FROM deneme_musteri m WHERE NOT EXISTS (SELECT 1 FROM gonderi g WHERE ...)`
 cozum:
 DELETE FROM deneme_musteri m
 WHERE  NOT EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id);
@@ -235,7 +282,13 @@ tur: VERI
 hazirlik:
 DROP TABLE IF EXISTS deneme_gonderi PURGE;
 CREATE TABLE deneme_gonderi AS SELECT g.gonderi_id, g.gonderen_id, g.hizmet, g.desi, 1 AS ucret FROM gonderi g;
-ipucu: Alt sorgu ile `tarife.fiyat`, `WHERE gonderen_id IN (SELECT musteri_id ...)` ile bireyseller.
+INSERT INTO deneme_gonderi VALUES (2001, 4, 'STANDART', 6, 1);
+INSERT INTO deneme_gonderi VALUES (2002, 4, 'HIZLI', 30, 1);
+INSERT INTO deneme_gonderi VALUES (2003, 10, 'STANDART', 6, 1);
+INSERT INTO deneme_gonderi VALUES (2004, 10, 'HIZLI', 30, 1);
+COMMIT;
+ipucu: Yeni ücret her satır için ayrı hesaplanacak: `SET` içinde o satırın hizmetine ve desisine bakan bir alt sorgu. Kimlere dokunacağını ayrıca `WHERE` söyler.
+ipucu: `SET ucret = (SELECT t.fiyat FROM tarife t WHERE t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust)`, sonra `WHERE gonderen_id IN (SELECT musteri_id ...)`.
 cozum:
 UPDATE deneme_gonderi g
 SET    ucret = (SELECT t.fiyat
@@ -248,4 +301,38 @@ esit('Kurumsal kargoların ücreti değişmemeli (hepsi 1 kalmalı)', say('SELEC
 esit('Tarifeye uymayan bireysel kargo sayısı', say('SELECT COUNT(*) FROM deneme_gonderi g JOIN musteri m ON m.musteri_id = g.gonderen_id JOIN tarife t ON t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust WHERE m.tip = ''BIREYSEL'' AND NVL(g.ucret, 0) <> t.fiyat'), 0);
 yanlis: `WHERE` olmadığı için kurumsallar da değişmiş.
 UPDATE deneme_gonderi g SET ucret = (SELECT t.fiyat FROM tarife t WHERE t.hizmet = g.hizmet AND g.desi BETWEEN t.desi_alt AND t.desi_ust);
+```
+
+```alistirma 24.5 Gelen listeyi yükle
+Bir müşteri ücret listesini `gelen_ucret` tablosuna koydu. İçinde bozuk satırlar var. Listeyi `yeni_ucret` tablosuna yükle: sağlam satırlar girsin, bozuklar `err$_yeni_ucret` tablosuna `ilk yukleme` etiketiyle yazılsın. Üç tablo da hazır. Kopyalamadan önce bozukları kendin ayıklama, o işi Oracle yapsın.
+tur: VERI
+ipucu: Komutun ilk yarısı bildiğin `INSERT ... SELECT`. Hata yazdırma kısmı en sona gelir.
+ipucu: `LOG ERRORS INTO err$_yeni_ucret ('ilk yukleme') REJECT LIMIT UNLIMITED`
+hazirlik:
+DROP TABLE IF EXISTS yeni_ucret PURGE;
+DROP TABLE IF EXISTS gelen_ucret PURGE;
+DROP TABLE IF EXISTS err$_yeni_ucret PURGE;
+CREATE TABLE gelen_ucret (musteri_id NUMBER, ucret NUMBER);
+INSERT INTO gelen_ucret VALUES (1, 120), (2, -5), (3, 95), (3, 97), (4, 150), (NULL, 80), (6, 60);
+CREATE TABLE yeni_ucret (musteri_id NUMBER NOT NULL CONSTRAINT yeni_ucret_uk UNIQUE, ucret NUMBER CONSTRAINT yeni_ucret_ck CHECK (ucret > 0));
+BEGIN DBMS_ERRLOG.CREATE_ERROR_LOG('YENI_UCRET'); END;
+/
+baslangic:
+INSERT INTO yeni_ucret (musteri_id, ucret)
+SELECT musteri_id, ucret
+FROM   gelen_ucret
+;
+cozum:
+INSERT INTO yeni_ucret (musteri_id, ucret)
+SELECT musteri_id, ucret
+FROM   gelen_ucret
+LOG ERRORS INTO err$_yeni_ucret ('ilk yukleme') REJECT LIMIT UNLIMITED;
+aciklama: Üç satır takıldı: eksi ücret, müşterisi boş olan ve 3 numaralı müşterinin ikinci satırı. Aynı müşterinin iki satırından hangisinin gireceğini Oracle seçer. Bu önemliyse listeyi önceden tekilleştir.
+test:
+esit('Yüklenen satır sayısı', say('SELECT COUNT(*) FROM yeni_ucret'), 4);
+esit('Kenara yazılan bozuk satır sayısı', say(q'[SELECT COUNT(*) FROM err$_yeni_ucret WHERE ora_err_tag$ = 'ilk yukleme']'), 3);
+yanlis: `REJECT LIMIT` yazılmamış, ilk bozuk satırda bütün komut durdu.
+INSERT INTO yeni_ucret (musteri_id, ucret) SELECT musteri_id, ucret FROM gelen_ucret LOG ERRORS INTO err$_yeni_ucret ('ilk yukleme');
+yanlis: Bozuk satırları kendin ayıklamışsın, kenara bir şey yazılmadı.
+INSERT INTO yeni_ucret (musteri_id, ucret) SELECT musteri_id, MIN(ucret) FROM gelen_ucret WHERE ucret > 0 AND musteri_id IS NOT NULL GROUP BY musteri_id;
 ```

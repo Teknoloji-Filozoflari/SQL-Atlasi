@@ -176,35 +176,56 @@ Aynı yöntem saat, dakika ya da numara için de çalışır. Yeter ki sıra num
 > `NTILE(4) OVER (ORDER BY ucret DESC)` satırları eşit büyüklükte dört gruba böler. "En çok kazandıran yüzde 25'lik müşteri dilimi" raporları böyle hazırlanır.
 
 ```alistirma 18.1 Kargolar arası gün
-4 numaralı müşterinin (`gonderen_id = 4`) kargolarını kabul sırasıyla getir. Yanına bir önceki kargosundan bu yana geçen **tam gün** sayısını (`ara`) yaz. İlk kargoda `ara` boş kalsın. Sütunlar: `gonderi_id`, `kabul_tarihi`, `ara`.
-ipucu: Saatlerin karışmaması için iki tarafı da `TRUNC` ile güne indir.
+4 numaralı müşterinin (`gonderen_id = 4`) kargolarını kabul sırasıyla getir. Yanına bir önceki kargosuyla arasında takvimde kaç gün olduğunu (`ara`) yaz. Saate bakma: salı akşamı ile çarşamba sabahı arası 1 gündür. İlk kargoda `ara` boş kalsın. Sütunlar: `gonderi_id`, `kabul_tarihi`, `ara`.
+ipucu: Bir önceki satırın değerini `LAG` getirir. Çıkarmadan önce iki tarihin de saatini at.
+ipucu: `TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara`
 cozum:
 SELECT gonderi_id, kabul_tarihi,
        TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara
 FROM   gonderi
 WHERE  gonderen_id = 4;
+ek:
+gonderi gonderen_id=4 kabul_tarihi=TIMESTAMP '2026-03-28 23:30:00'
+gonderi gonderen_id=4 kabul_tarihi=TIMESTAMP '2026-03-29 00:30:00'
+gonderi gonderen_id=4 kabul_tarihi=TIMESTAMP '2026-03-29 23:00:00'
 yanlis: Bir **sonraki** kargoya bakmışsın. `LEAD` değil `LAG`.
 SELECT gonderi_id, kabul_tarihi, TRUNC(LEAD(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) - TRUNC(kabul_tarihi) AS ara FROM gonderi WHERE gonderen_id = 4
 yanlis: Bütün müşterilerin kargoları üzerinden hesaplanmış: önceki kargo başka müşterinin olabilir.
 SELECT gonderi_id, kabul_tarihi, ara FROM (SELECT gonderen_id, gonderi_id, kabul_tarihi, TRUNC(kabul_tarihi) - TRUNC(LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara FROM gonderi) WHERE gonderen_id = 4
+yanlis: Önce çıkarıp sonra kesmişsin, saatler işe karışmış. Akşam 23.30 ile ertesi gün 00.30 arası 0 çıkıyor. İki tarihi de ayrı ayrı `TRUNC` ile güne indir.
+SELECT gonderi_id, kabul_tarihi, TRUNC(kabul_tarihi - LAG(kabul_tarihi) OVER (ORDER BY kabul_tarihi)) AS ara FROM gonderi WHERE gonderen_id = 4
 ```
 
 ```alistirma 18.2 Birikmiş ödeme
 Mart 2026'daki ödemeleri `odeme_tarihi` sırasıyla listele ve o ana kadar biriken tutarı `birikmis` adıyla yaz. Aynı anda yapılmış iki ödeme varsa `odeme_id` küçük olan önce sayılsın. Sütunlar: `odeme_id`, `odeme_tarihi`, `tutar`, `birikmis`.
-ipucu: `SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id)`
+ipucu: Pencereye `ORDER BY` yazınca toplam o satıra **kadar** olanları sayar. Aynı andaki iki ödeme için sıraya bir sütun daha gerek.
+ipucu: `SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id)`, Mart için de iki uçlu bir tarih aralığı.
 cozum:
 SELECT odeme_id, odeme_tarihi, tutar,
        SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis
 FROM   odeme
 WHERE  odeme_tarihi >= DATE '2026-03-01'
 AND    odeme_tarihi <  DATE '2026-04-01';
+ek:
+odeme odeme_tarihi=TIMESTAMP '2026-03-01 00:00:00'
+odeme odeme_tarihi=TIMESTAMP '2026-04-01 00:00:00'
+odeme odeme_tarihi=TIMESTAMP '2026-04-05 10:00:00'
+odeme odeme_tarihi=TIMESTAMP '2026-03-31 14:00:00'
+odeme odeme_tarihi=TIMESTAMP '2026-03-31 14:00:00'
 yanlis: Her satırda ayın genel toplamı var. Birikmesi için pencereye `ORDER BY` gerekir.
 SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER () AS birikmis FROM odeme WHERE odeme_tarihi >= DATE '2026-03-01' AND odeme_tarihi < DATE '2026-04-01'
+yanlis: Üst sınır yok: Nisan'ın ödemeleri de listeye girer. Bugünkü tabloda Nisan olmadığı için fark etmedin.
+SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis FROM odeme WHERE odeme_tarihi >= DATE '2026-03-01'
+yanlis: Aynı anda yapılmış iki ödemede ikisine de aynı toplam yazılıyor. Sıranın sonuna `odeme_id` ekle.
+SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi) AS birikmis FROM odeme WHERE odeme_tarihi >= DATE '2026-03-01' AND odeme_tarihi < DATE '2026-04-01'
+yanlis: Biriken tutar Ocak'tan başlıyor. Önce Mart'ı süz, pencere yalnızca kalan satırları görsün.
+SELECT * FROM (SELECT odeme_id, odeme_tarihi, tutar, SUM(tutar) OVER (ORDER BY odeme_tarihi, odeme_id) AS birikmis FROM odeme) WHERE odeme_tarihi >= DATE '2026-03-01' AND odeme_tarihi < DATE '2026-04-01'
 ```
 
 ```alistirma 18.3 Geçen aya göre
-Her çıkış şubesi ve ay için ciroyu (`ciro`), o şubenin bir **önceki ayki** cirosunu (`onceki`) ve farkı (`fark`) getir. Ay, ayın ilk günü olsun. Sütunlar: `cikis_sube_id`, `ay`, `ciro`, `onceki`, `fark`.
-ipucu: Önce `GROUP BY` ile şube ve ay başına ciroyu bul, dışarıda `LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)`.
+Her çıkış şubesi ve ay için ciroyu (`ciro`), o şubenin kargo çıkardığı bir **önceki ayın** cirosunu (`onceki`) ve farkı (`fark`) getir. Ay, ayın ilk günü olsun. Sütunlar: `cikis_sube_id`, `ay`, `ciro`, `onceki`, `fark`.
+ipucu: Önce şube ve ay başına ciroyu bulan kutuyu yaz. Önceki ayı dışarıda, her şubeyi kendi içinde sıralayarak ara.
+ipucu: `LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)`, içeride `GROUP BY cikis_sube_id, TRUNC(kabul_tarihi, 'MM')`.
 cozum:
 SELECT cikis_sube_id, ay, ciro,
        LAG(ciro) OVER (PARTITION BY cikis_sube_id ORDER BY ay)        AS onceki,
@@ -219,7 +240,8 @@ SELECT cikis_sube_id, ay, ciro, LAG(ciro) OVER (ORDER BY cikis_sube_id, ay) AS o
 ```alistirma 18.4 En uzun bekleyiş
 Bütün kargolar içinde, iki hareket arasında **en uzun** bekleyen beş adımı getir: `gonderi_id`, `islem` (bekleyişin bittiği adım) ve `saat` (bir basamağa yuvarlanmış). Uzundan kısaya sırala, eşitlikte numarası küçük olan önce gelsin.
 sirali: evet
-ipucu: `LAG` içinde `PARTITION BY gonderi_id` olmalı. İlk hareketlerde fark boştur, onları `WHERE saat IS NOT NULL` ile çıkar.
+ipucu: Her hareketin yanına aynı kargonun bir önceki hareketini getir ve farkı saate çevir. İlk hareketlerin öncesi yok, onları listeden çıkar.
+ipucu: `ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat`, dışarıda `WHERE saat IS NOT NULL`.
 cozum:
 SELECT gonderi_id, islem, saat
 FROM  (SELECT gonderi_id, islem,
@@ -228,14 +250,20 @@ FROM  (SELECT gonderi_id, islem,
 WHERE  saat IS NOT NULL
 ORDER  BY saat DESC, gonderi_id
 FETCH  FIRST 5 ROWS ONLY;
+ek:
+hareket gonderi_id=9006 islem='VARIS' zaman=TIMESTAMP '2026-04-20 00:00:00'
+hareket gonderi_id=9002 islem='IADE' zaman=TIMESTAMP '2026-02-27 09:00:00'
 yanlis: Boş değerler başa gelmiş. `WHERE saat IS NOT NULL` ya da `NULLS LAST` ekle.
 SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND((zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman)) * 24, 1) AS saat FROM hareket) ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY
+yanlis: Fark gün olarak kalmış. Saat için 24 ile çarp.
+SELECT gonderi_id, islem, saat FROM (SELECT gonderi_id, islem, ROUND(zaman - LAG(zaman) OVER (PARTITION BY gonderi_id ORDER BY zaman), 1) AS saat FROM hareket) WHERE saat IS NOT NULL ORDER BY saat DESC, gonderi_id FETCH FIRST 5 ROWS ONLY
 ```
 
 ```alistirma 18.5 Aralıksız teslim günleri
 En az **üç gün** üst üste teslimat yapılan dönemleri bul: `baslangic`, `bitis`, `kac_gun`. Başlangıca göre sırala.
 sirali: evet
-ipucu: Önce `SELECT DISTINCT TRUNC(teslim_tarihi)`, sonra günden `ROW_NUMBER()` çıkar, en dışta grupla. "En az üç gün" koşulu `HAVING` ile yazılır.
+ipucu: Bölümdeki "ada" hesabı: üst üste günlerde, günden sıra numarasını çıkarınca hep aynı tarih kalır. Önce günleri tekille.
+ipucu: İçten dışa: `SELECT DISTINCT TRUNC(teslim_tarihi)`, sonra `gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada`, en dışta `GROUP BY ada HAVING ...`.
 cozum:
 SELECT MIN(gun) AS baslangic, MAX(gun) AS bitis, COUNT(*) AS kac_gun
 FROM  (SELECT gun, gun - ROW_NUMBER() OVER (ORDER BY gun) AS ada

@@ -1,11 +1,11 @@
 {
 "11": {
-"mesaj": "6 testin hepsi geçti.",
-"ozut": "107c3b5b5e56"
+"mesaj": "7 testin hepsi geçti.",
+"ozut": "9e316cc4db8a"
 },
 "13": {
 "mesaj": "7 satırın hepsi tutuyor.",
-"ozut": "af26127a89e4",
+"ozut": "d71be931c01f",
 "sonuc": {
 "kolon": [
 "SUBE",
@@ -76,12 +76,12 @@
 }
 },
 "15": {
-"mesaj": "5 testin hepsi geçti.",
-"ozut": "67b48e8904c8"
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "a0e20bd101c5"
 },
 "17": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "7f854d48cb6d"
+"ozut": "adbbd46a1337"
 },
 "19": {
 "ozut": "64d2e11c04b2",
@@ -96,7 +96,7 @@
 ]
 },
 "21": {
-"ozut": "31acd4f8537b",
+"ozut": "dd43219214df",
 "sonuc": [
 {
 "kolon": [
@@ -218,19 +218,19 @@
 ]
 },
 "3": {
-"mesaj": "15 testin hepsi geçti.",
-"ozut": "8431a1f72f0a"
+"mesaj": "21 testin hepsi geçti.",
+"ozut": "02d192aa7500"
 },
 "5": {
-"mesaj": "13 testin hepsi geçti.",
-"ozut": "6f90dfe48fdb"
+"mesaj": "17 testin hepsi geçti.",
+"ozut": "9cdad371aeb5"
 },
 "7": {
-"mesaj": "10 testin hepsi geçti.",
-"ozut": "a60188c322a2"
+"mesaj": "16 testin hepsi geçti.",
+"ozut": "319599e5d517"
 },
 "9": {
-"mesaj": "14 testin hepsi geçti.",
-"ozut": "1f890b0ba812"
+"mesaj": "18 testin hepsi geçti.",
+"ozut": "48edf0f9ad81"
 }
 }

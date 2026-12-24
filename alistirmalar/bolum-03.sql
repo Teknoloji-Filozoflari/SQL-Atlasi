@@ -41,8 +41,7 @@ SELECT * FROM kontrol('3.3');
 -- 3.4  İki ayrı grup
 --
 -- Şu iki gruptan birine giren kargoların gonderi_id, hizmet, desi, durum değerlerini getir: hizmeti
--- AYNI_GUN olup ücreti 300'ün üstünde olanlar ya da hizmeti STANDART olup desisi 30'un üstünde
--- olanlar.
+-- AYNI_GUN olup ücreti 300'den fazla olanlar ya da hizmeti STANDART olup desisi 30'dan büyük olanlar.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...

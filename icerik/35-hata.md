@@ -105,7 +105,7 @@ END;
 
 ## Hata olunca yarım kalan iş
 
-Blok hatayla biterse Oracle o bloğun yaptığı değişiklikleri geri alır. Ama hatayı **yakalarsan** geri almaz, sen "hallettim" demiş olursun:
+Çalıştırdığın blok hatayla biterse, yani hatayı hiçbir `EXCEPTION` yakalamazsa, Oracle o bloğun yaptığı her şeyi geri alır. Ama hatayı **yakalarsan** geri almaz, sen "hallettim" demiş olursun:
 
 ```plsql
 BEGIN
@@ -126,7 +126,30 @@ SELECT sube_id, ad FROM sube WHERE sube_id = 50;
 ROLLBACK;
 ```
 
-İlk `INSERT` duruyor. İkisi birlikte olmalıysa `EXCEPTION` kısmında `ROLLBACK` (ya da baştaki bir `SAVEPOINT`'e dönüş) yazman gerekir.
+İlk `INSERT` duruyor. Hatayı içteki blok değil de onu saran blok yakalasa da sonuç değişmez. İçteki blok yarıda kalır, ama o ana kadar eklediği satır yerinde durur:
+
+```plsql
+BEGIN
+  BEGIN
+    INSERT INTO sube (sube_id, ad, sehir, bolge, acilis)
+    VALUES (51, 'Deneme 2', 'Düzce', 'Karadeniz', SYSDATE);
+
+    INSERT INTO sube (sube_id, ad, sehir, bolge, acilis)
+    VALUES (4, 'Moda', 'İstanbul', 'Marmara', SYSDATE);
+  END;
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN
+    DBMS_OUTPUT.PUT_LINE('Dıştaki blok yakaladı');
+END;
+```
+
+```sql
+SELECT sube_id, ad FROM sube WHERE sube_id = 51;
+
+ROLLBACK;
+```
+
+Yani bakılacak yer blokların iç içe oluşu değil, hatanın sana kadar gelip gelmediğidir. İki `INSERT` birlikte olmalıysa `EXCEPTION` kısmında `ROLLBACK` (ya da baştaki bir `SAVEPOINT`'e dönüş) yazman gerekir.
 
 ## Hata nereye kadar çıkar?
 
@@ -160,6 +183,8 @@ END;
 `sube_adi_yaz` adında bir prosedür yaz: `p_sube` numarasını alsın, şubenin adını yazsın. Böyle bir şube yoksa hata vermek yerine `99 numaralı şube yok` yazsın.
 tur: NESNE
 nesne: sube_adi_yaz
+ipucu: `SELECT INTO` satır bulamazsa hata fırlatır. O hatanın hazır bir adı var, onu yakala.
+ipucu: `EXCEPTION WHEN NO_DATA_FOUND THEN` altında `p_sube || ' numaralı şube yok'` yaz.
 baslangic:
 CREATE OR REPLACE PROCEDURE sube_adi_yaz(p_sube IN NUMBER) IS
   v_ad sube.ad%TYPE;
@@ -189,6 +214,9 @@ BEGIN
   sube_adi_yaz(99);
   DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
   esit('99 için yazılan', v_satir, '99 numaralı şube yok');
+  sube_adi_yaz(42);
+  DBMS_OUTPUT.GET_LINE(v_satir, v_durum);
+  esit('42 için yazılan', v_satir, '42 numaralı şube yok');
 END;
 yanlis: Şube yokken hata çıkıyor.
 CREATE OR REPLACE PROCEDURE sube_adi_yaz(p_sube IN NUMBER) IS
@@ -196,6 +224,16 @@ CREATE OR REPLACE PROCEDURE sube_adi_yaz(p_sube IN NUMBER) IS
 BEGIN
   SELECT ad INTO v_ad FROM sube WHERE sube_id = p_sube;
   DBMS_OUTPUT.PUT_LINE(v_ad);
+END;
+/
+yanlis: Mesajda numara sabit yazılmış. Gelen numarayı (`p_sube`) kullan.
+CREATE OR REPLACE PROCEDURE sube_adi_yaz(p_sube IN NUMBER) IS
+  v_ad sube.ad%TYPE;
+BEGIN
+  SELECT ad INTO v_ad FROM sube WHERE sube_id = p_sube;
+  DBMS_OUTPUT.PUT_LINE(v_ad);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('99 numaralı şube yok');
 END;
 /
 ```
@@ -208,7 +246,8 @@ END;
 - Yoksa `gonderi.ucret`'i değiştirsin. `COMMIT` yazma.
 tur: NESNE
 nesne: ucret_degistir
-ipucu: `p_ucret` boşsa `p_ucret <= 0` "bilinmiyor" çıkar. `IF p_ucret IS NULL OR p_ucret <= 0`.
+ipucu: Önce ücreti denetle, sonra kargoyu oku, sonra durumuna bak, en son güncelle. Kargo yoksa `SELECT INTO` kendiliğinden hata verir.
+ipucu: `p_ucret` boşsa `p_ucret <= 0` "bilinmiyor" çıkar: `IF p_ucret IS NULL OR p_ucret <= 0 THEN RAISE_APPLICATION_ERROR(-20010, ...)`. Kargo yoksa `WHEN NO_DATA_FOUND`.
 cozum:
 CREATE OR REPLACE PROCEDURE ucret_degistir(p_gonderi IN NUMBER, p_ucret IN NUMBER) IS
   v_durum gonderi.durum%TYPE;
@@ -240,6 +279,10 @@ hata_bekle('Olmayan kargo', 'BEGIN ucret_degistir(9999, 500); END;', -20012);
 ---
 ucret_degistir(1060, 512);
 esit('1060 numaralı kargonun yeni ücreti', say('SELECT ucret FROM gonderi WHERE gonderi_id = 1060'), 512);
+esit('Aynı ücrete geçen başka kargo', say('SELECT COUNT(*) FROM gonderi WHERE ucret = 512 AND gonderi_id <> 1060'), 0);
+---
+ucret_degistir(1060, 0.5);
+esit('50 kuruşluk ücret geçerli olmalı', say('SELECT ucret FROM gonderi WHERE gonderi_id = 1060'), 0.5);
 yanlis: Boş ücret kontrolden kaçıyor: `NULL <= 0` doğru çıkmaz.
 CREATE OR REPLACE PROCEDURE ucret_degistir(p_gonderi IN NUMBER, p_ucret IN NUMBER) IS
   v_durum gonderi.durum%TYPE;
@@ -248,6 +291,17 @@ BEGIN
   SELECT durum INTO v_durum FROM gonderi WHERE gonderi_id = p_gonderi;
   IF v_durum = 'TESLIM' THEN RAISE_APPLICATION_ERROR(-20011, 'x'); END IF;
   UPDATE gonderi SET ucret = p_ucret WHERE gonderi_id = p_gonderi;
+EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20012, 'x');
+END;
+/
+yanlis: `WHERE` yok, bütün kargoların ücreti değişiyor.
+CREATE OR REPLACE PROCEDURE ucret_degistir(p_gonderi IN NUMBER, p_ucret IN NUMBER) IS
+  v_durum gonderi.durum%TYPE;
+BEGIN
+  IF NVL(p_ucret, 0) <= 0 THEN RAISE_APPLICATION_ERROR(-20010, 'x'); END IF;
+  SELECT durum INTO v_durum FROM gonderi WHERE gonderi_id = p_gonderi;
+  IF v_durum = 'TESLIM' THEN RAISE_APPLICATION_ERROR(-20011, 'x'); END IF;
+  UPDATE gonderi SET ucret = p_ucret;
 EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20012, 'x');
 END;
 /

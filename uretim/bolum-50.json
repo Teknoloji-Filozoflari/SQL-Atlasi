@@ -87,8 +87,8 @@
 "",
 "Total System Global Area 1603452272 bytes",
 "Fixed Size                  5086576 bytes",
-"Variable Size             620756992 bytes",
-"Database Buffers          973078528 bytes",
+"Variable Size             738197504 bytes",
+"Database Buffers          855638016 bytes",
 "Redo Buffers                4530176 bytes",
 "Database mounted.",
 "Database opened.",
@@ -201,7 +201,7 @@
 },
 "27": {
 "cikti": [
-"Instance shutdown (abort)  complete (OS id: 520)",
+"Instance shutdown (abort)  complete (OS id: 400)",
 "[kcv.c:24922] kcvcrv: Beginning crash recovery of 1 threads",
 "Completed crash recovery at",
 "Completed: ALTER DATABASE OPEN"
@@ -210,7 +210,7 @@
 },
 "29": {
 "mesaj": "25 satırın hepsi tutuyor.",
-"ozut": "bc18b31c7b91",
+"ozut": "1b8b700b5687",
 "sonuc": {
 "kolon": [
 "NAME",
@@ -272,11 +272,11 @@ null
 ],
 [
 "Buffer Cache Size",
-"928"
+"816"
 ],
 [
 "Shared Pool Size",
-"432"
+"480"
 ],
 [
 "Maximum SGA Size",
@@ -292,8 +292,8 @@ null
 ]
 },
 "30": {
-"mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "1eb67802f8e7",
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "d88e185a9378",
 "sonuc": {
 "kolon": [
 "NAME",
@@ -303,13 +303,13 @@ null
 "satir": [
 [
 "Buffer Cache Size",
-"928",
-"59"
+"816",
+"52"
 ],
 [
 "Shared Pool Size",
-"432",
-"27"
+"480",
+"30"
 ],
 [
 "Java Pool Size",
@@ -323,8 +323,13 @@ null
 ],
 [
 "Large Pool Size",
-"16",
-"1"
+"48",
+"3"
+],
+[
+"Streams Pool Size",
+"32",
+"2"
 ]
 ],
 "tip": [
@@ -332,12 +337,12 @@ null
 "s",
 "s"
 ],
-"toplam": 5
+"toplam": 6
 }
 },
 "31": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "34433d770ed0"
+"ozut": "fdd50a6366ae"
 },
 "5": {
 "ozut": "8c0d28f6e525",

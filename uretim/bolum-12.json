@@ -802,8 +802,94 @@
 ]
 },
 "17": {
+"ozut": "f5e95c8cd9fd",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"SOYAD",
+"GOREV",
+"MAAS"
+],
+"satir": [
+[
+"Nermin",
+"Aksoy",
+"Genel Müdür",
+"185000"
+],
+[
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü",
+"128000"
+],
+[
+"Selin",
+"Karaca",
+"Bölge Müdürü",
+"126000"
+],
+[
+"Hakan",
+"Yalın",
+"Şube Müdürü",
+"92000"
+],
+[
+"Aylin",
+"Korkmaz",
+"Şube Müdürü",
+"91000"
+],
+[
+"Emre",
+"Güven",
+"Şube Müdürü",
+"90000"
+],
+[
+"Pınar",
+"Toksöz",
+"Şube Müdürü",
+"88000"
+],
+[
+"Cemil",
+"Duru",
+"Şube Müdürü",
+"86000"
+],
+[
+"İpek",
+"Sarıhan",
+"Şube Müdürü",
+"85000"
+],
+[
+"Levent",
+"Uysal",
+"Operasyon Uzmanı",
+"68000"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 11
+}
+]
+},
+"19": {
+"kanit": "26",
+"ozut": "21ff3cb6a6ff"
+},
+"21": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "cb3ed9d2c24d",
+"ozut": "04537fa7f18c",
 "sonuc": {
 "kolon": [
 "AD",
@@ -825,9 +911,9 @@
 "toplam": 1
 }
 },
-"18": {
+"22": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "fd2ef5ab1b70",
+"ozut": "a6041aab25ca",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -884,9 +970,9 @@
 "toplam": 8
 }
 },
-"19": {
+"23": {
 "mesaj": "14 satırın hepsi tutuyor.",
-"ozut": "ce2f3e4e676b",
+"ozut": "59da0f7750f9",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -933,9 +1019,9 @@
 "toplam": 14
 }
 },
-"20": {
+"24": {
 "mesaj": "6 satırın hepsi tutuyor.",
-"ozut": "f7877efba346",
+"ozut": "45635fd8bd60",
 "sonuc": {
 "kolon": [
 "AD"
@@ -966,9 +1052,9 @@
 "toplam": 6
 }
 },
-"21": {
+"25": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "23b30458fd93",
+"ozut": "7cd122533d08",
 "sonuc": {
 "kolon": [
 "AD",

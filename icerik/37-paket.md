@@ -213,6 +213,8 @@ Paketin gövdesinde bir fonksiyon yazdın ama başlığa eklemedin. Ne olur?
 - `ciro(p_sube)`: o şubeden çıkan kargoların toplam ücreti. Hiç kargo yoksa `NULL` değil 0.
 tur: NESNE
 nesne: sube_araci
+ipucu: Paketin iki parçası var: tanımda yalnızca başlıklar, gövdede iki fonksiyonun içi. Kargosu olmayan şubede `SUM` boş döner.
+ipucu: Gövdede `COUNT(*)` için `ayrilis IS NULL` koşulu, ciro için `NVL(SUM(ucret), 0)`.
 baslangic:
 CREATE OR REPLACE PACKAGE sube_araci AS
   FUNCTION ekip_sayisi(p_sube IN NUMBER) RETURN NUMBER;
@@ -253,6 +255,7 @@ END sube_araci;
 /
 test:
 esit('Karşıyaka ekibi', sube_araci.ekip_sayisi(7), 3);
+esit('Bütün şubelerin ekipleri toplamı', say('SELECT SUM(sube_araci.ekip_sayisi(sube_id)) FROM sube'), say('SELECT COUNT(*) FROM calisan WHERE ayrilis IS NULL'));
 esit('Tepebaşı ekibi', sube_araci.ekip_sayisi(10), 0);
 esit('Çankaya cirosu', sube_araci.ciro(6), 2031);
 esit('Hiç kargosu olmayan Tepebaşı', sube_araci.ciro(10), 0);
@@ -283,6 +286,8 @@ END sube_araci;
 `tarife_yonet` adında bir paket yaz. Dışarıya tek bir prosedür açık olsun: `fiyat_degistir(p_hizmet, p_desi_alt, p_fiyat)`. İçeride `kontrol_et(p_fiyat)` adlı **özel** bir prosedür olsun: fiyat boşsa, 0 ya da daha küçükse ya da 1000'den büyükse `-20200` hatası versin. `fiyat_degistir` önce onu çağırsın, sonra `tarife`'yi güncellesin. Güncellenen satır yoksa `-20201` hatası versin.
 tur: NESNE
 nesne: tarife_yonet
+ipucu: Tanıma yalnızca `fiyat_degistir` yazılır. `kontrol_et` gövdede kalırsa dışarıdan görünmez. Gövdede, kendisini çağırandan **önce** dursun.
+ipucu: `IF p_fiyat IS NULL OR p_fiyat <= 0 OR p_fiyat > 1000 THEN RAISE_APPLICATION_ERROR(-20200, ...)`. Güncellemeden sonra `IF SQL%NOTFOUND`.
 cozum:
 CREATE OR REPLACE PACKAGE tarife_yonet AS
   PROCEDURE fiyat_degistir(p_hizmet IN VARCHAR2, p_desi_alt IN NUMBER, p_fiyat IN NUMBER);
@@ -319,9 +324,57 @@ esit('Başka satır değişmemeli', say('SELECT SUM(fiyat) FROM tarife'), 2470);
 ---
 hata_bekle('Boş fiyat', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 0, NULL); END;]', -20200);
 ---
+hata_bekle('0 lira', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 0, 0); END;]', -20200);
+---
+hata_bekle('Eksi fiyat', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 0, -5); END;]', -20200);
+---
+hata_bekle('1001 lira', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 0, 1001); END;]', -20200);
+---
+tarife_yonet.fiyat_degistir('HIZLI', 0, 1000);
+esit('1000 lira geçerli olmalı', say(q'[SELECT fiyat FROM tarife WHERE hizmet = 'HIZLI' AND desi_alt = 0]'), 1000);
+tarife_yonet.fiyat_degistir('HIZLI', 0, 1);
+esit('1 lira geçerli olmalı', say(q'[SELECT fiyat FROM tarife WHERE hizmet = 'HIZLI' AND desi_alt = 0]'), 1);
+---
 hata_bekle('1500 lira', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 0, 1500); END;]', -20200);
 ---
 hata_bekle('Olmayan tarife satırı', q'[BEGIN tarife_yonet.fiyat_degistir('HIZLI', 99, 150); END;]', -20201);
 ---
 esit('kontrol_et dışarıya kapalı olmalı', say(q'[SELECT COUNT(*) FROM user_procedures WHERE object_name = 'TARIFE_YONET' AND procedure_name = 'KONTROL_ET']'), 0);
+yanlis: `kontrol_et` tanıma da yazılmış, artık herkes çağırabiliyor. Yalnızca gövdede dursun.
+CREATE OR REPLACE PACKAGE tarife_yonet AS
+  PROCEDURE kontrol_et(p_fiyat IN NUMBER);
+  PROCEDURE fiyat_degistir(p_hizmet IN VARCHAR2, p_desi_alt IN NUMBER, p_fiyat IN NUMBER);
+END tarife_yonet;
+/
+CREATE OR REPLACE PACKAGE BODY tarife_yonet AS
+  PROCEDURE kontrol_et(p_fiyat IN NUMBER) IS
+  BEGIN
+    IF p_fiyat IS NULL OR p_fiyat <= 0 OR p_fiyat > 1000 THEN RAISE_APPLICATION_ERROR(-20200, 'x'); END IF;
+  END;
+  PROCEDURE fiyat_degistir(p_hizmet IN VARCHAR2, p_desi_alt IN NUMBER, p_fiyat IN NUMBER) IS
+  BEGIN
+    kontrol_et(p_fiyat);
+    UPDATE tarife SET fiyat = p_fiyat WHERE hizmet = p_hizmet AND desi_alt = p_desi_alt;
+    IF SQL%NOTFOUND THEN RAISE_APPLICATION_ERROR(-20201, 'x'); END IF;
+  END;
+END tarife_yonet;
+/
+yanlis: Boş fiyat kontrolden geçiyor: `NULL <= 0` ne doğru ne yanlış, "bilinmiyor". `IS NULL` ayrıca sorulmalı.
+CREATE OR REPLACE PACKAGE tarife_yonet AS
+  PROCEDURE fiyat_degistir(p_hizmet IN VARCHAR2, p_desi_alt IN NUMBER, p_fiyat IN NUMBER);
+END tarife_yonet;
+/
+CREATE OR REPLACE PACKAGE BODY tarife_yonet AS
+  PROCEDURE kontrol_et(p_fiyat IN NUMBER) IS
+  BEGIN
+    IF p_fiyat <= 0 OR p_fiyat > 1000 THEN RAISE_APPLICATION_ERROR(-20200, 'x'); END IF;
+  END;
+  PROCEDURE fiyat_degistir(p_hizmet IN VARCHAR2, p_desi_alt IN NUMBER, p_fiyat IN NUMBER) IS
+  BEGIN
+    kontrol_et(p_fiyat);
+    UPDATE tarife SET fiyat = p_fiyat WHERE hizmet = p_hizmet AND desi_alt = p_desi_alt;
+    IF SQL%NOTFOUND THEN RAISE_APPLICATION_ERROR(-20201, 'x'); END IF;
+  END;
+END tarife_yonet;
+/
 ```

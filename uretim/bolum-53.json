@@ -104,9 +104,9 @@ null,
 ],
 "satir": [
 [
-"BIN$Y1SjzFSbAz7gYwIAE6yakg==$0",
+"BIN$Y2A9dPNDAsPgYwIAE6xX6Q==$0",
 "P",
-"BIN$Y1SjzFScAz7gYwIAE6yakg==$0"
+"BIN$Y2A9dPNEAsPgYwIAE6xX6Q==$0"
 ]
 ],
 "tip": [
@@ -139,7 +139,12 @@ null,
 "ORACLE instance started.",
 "Database mounted.",
 "Database altered.",
-"Database altered.",
+"ALTER DATABASE FLASHBACK ON",
+"*",
+"ERROR at line 1:",
+"ORA-38706: Cannot turn on FLASHBACK DATABASE logging.",
+"ORA-38713: Flashback Database logging is already turned on.",
+"Help: https://docs.oracle.com/error-help/db/ora-38706/",
 "Database altered.",
 "LOG_MODE     FLASHBACK_ON",
 "------------ ------------------",
@@ -151,8 +156,8 @@ null,
 "cikti": [
 "connected to target database: FREE (DBID=1521642697)",
 "RMAN> BACKUP AS COMPRESSED BACKUPSET PLUGGABLE DATABASE freepdb1;",
-"Starting backup at 23-DEC-26",
-"Finished backup at 23-DEC-26"
+"Starting backup at 24-DEC-26",
+"Finished backup at 24-DEC-26"
 ],
 "ozut": "c149d41e4868"
 },
@@ -190,16 +195,16 @@ null,
 "cikti": [
 "connected to target database: FREE (DBID=1521642697)",
 "RMAN> RESTORE TABLESPACE freepdb1:users;",
-"Starting restore at 23-DEC-26",
+"Starting restore at 24-DEC-26",
 "channel ORA_DISK_1: starting datafile backup set restore",
 "channel ORA_DISK_1: restoring datafile 00019 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf",
 "channel ORA_DISK_1: restore complete, elapsed time: 00:00:01",
-"Finished restore at 23-DEC-26",
+"Finished restore at 24-DEC-26",
 "RMAN> RECOVER TABLESPACE freepdb1:users;",
-"Starting recover at 23-DEC-26",
+"Starting recover at 24-DEC-26",
 "starting media recovery",
 "media recovery complete, elapsed time: 00:00:00",
-"Finished recover at 23-DEC-26",
+"Finished recover at 24-DEC-26",
 "RMAN> ALTER PLUGGABLE DATABASE freepdb1 OPEN;",
 "Statement processed"
 ],
@@ -238,10 +243,10 @@ null,
 "cikti": [
 "connected to target database: FREE (DBID=1521642697)",
 "RMAN> RESTORE PLUGGABLE DATABASE freepdb1 VALIDATE;",
-"Starting restore at 23-DEC-26",
+"Starting restore at 24-DEC-26",
 "channel ORA_DISK_1: starting validation of datafile backup set",
-"channel ORA_DISK_1: validation complete, elapsed time: 00:00:15",
-"Finished restore at 23-DEC-26",
+"channel ORA_DISK_1: validation complete, elapsed time: 00:00:25",
+"Finished restore at 24-DEC-26",
 "RMAN> LIST BACKUP SUMMARY;",
 "List of Backups",
 "===============",
@@ -249,13 +254,19 @@ null,
 "------- -- -- - ----------- --------------- ------- ------- ---------- ---",
 "1       B  F  A DISK        23-DEC-26       1       1       YES        TAG20261223T211909",
 "2       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211924",
-"3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211936"
+"3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211936",
+"4       B  F  A DISK        24-DEC-26       1       1       YES        TAG20261224T103018",
+"5       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T103033",
+"6       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T103047",
+"7       B  F  A DISK        24-DEC-26       1       1       YES        TAG20261224T140938",
+"8       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T140953",
+"9       B  F  A DISK        24-DEC-26       1       1       NO         TAG20261224T141008"
 ],
 "ozut": "f41359b16710"
 },
 "41": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "6b38f0d452b0",
+"ozut": "098b74636cfa",
 "sonuc": {
 "kolon": [
 "HIZMET",
@@ -300,11 +311,11 @@ null,
 },
 "42": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "6a4e49c7462a"
+"ozut": "117d3a665ed1"
 },
 "43": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "f3220ef63c57",
+"ozut": "014cee135e28",
 "sonuc": {
 "kolon": [
 "YEDEK_NO",

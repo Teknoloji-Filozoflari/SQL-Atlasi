@@ -395,7 +395,8 @@ WHERE  sube_id IN (4, 7);
 
 ```alistirma 60.1 Geç kaldığını söyleyenler
 soru: Yorumunda "geç geldi" ya da "geç kaldı" diyenlerin kargolarını bul. Harf yazımı fark etmesin. `takip_no`, `kurye` (kuryenin adı) ve `metin` gelsin, takip numarasına göre sıralı olsun.
-ipucu: İki aramayı tek `CONTAINS` içinde `OR` ile yaz. `yorum`dan `gonderi`ye, oradan `calisan`a JOIN.
+ipucu: Harf yazımı fark etmeyen aramayı metin index'i yapar. İki kelimeyi yan yana yazarsan yan yana arar, iki aramayı `OR` ile bağlayabilirsin.
+ipucu: `CONTAINS(y.metin, 'geç geldi OR geç kaldı') > 0`. `yorum`dan `gonderi`ye, oradan `calisan`a JOIN.
 sirali: evet
 cozum:
 SELECT g.takip_no, c.ad AS kurye, y.metin
@@ -419,11 +420,19 @@ JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
 JOIN   calisan c ON c.calisan_id = g.kurye_id
 WHERE  y.metin LIKE '%geç%'
 ORDER BY g.takip_no
+dogru: İki ayrı CONTAINS
+SELECT g.takip_no, c.ad AS kurye, y.metin
+FROM   yorum y
+JOIN   gonderi g ON g.gonderi_id = y.gonderi_id
+JOIN   calisan c ON c.calisan_id = g.kurye_id
+WHERE  CONTAINS(y.metin, 'geç geldi', 1) > 0 OR CONTAINS(y.metin, 'geç kaldı', 2) > 0
+ORDER BY g.takip_no
 ```
 
 ```alistirma 60.2 Müşteri arama kutusu
 soru: Gişedekiler müşteriyi adının bir kelimesiyle arıyor ve Türkçe harf kullanmıyor: "isil" yazınca Işıl Tekin çıkmalı. `musteri` tablosunun `ad` sütununa, bölümde kurduğumuz `harf_ayari` ile `odev_60_ara` adında bir metin index'i kur. Yeni müşteri `COMMIT` ile birlikte aranabilsin.
 ipucu: Bölümdeki ikinci `CREATE SEARCH INDEX` komutunun aynısı, tablo ve sütun değişik.
+ipucu: `PARAMETERS ('LEXER harf_ayari STOPLIST CTXSYS.EMPTY_STOPLIST SYNC (ON COMMIT)')`
 tur: NESNE
 nesne: ODEV_60_ARA
 hazirlik:
@@ -448,7 +457,8 @@ CREATE SEARCH INDEX odev_60_ara ON musteri (ad) PARAMETERS ('SYNC (ON COMMIT)');
 
 ```alistirma 60.3 Samsun'a en yakın iki şube
 soru: Samsun'da (boylam 36.33, enlem 41.29) yeni bir müşteri var. Ona en yakın iki şubenin adını (`ad`) ve kilometre olarak yuvarlanmış uzaklığını (`km`) getir, yakın olan üstte olsun.
-ipucu: `SDO_NN` ve `sdo_num_res=2`. Ya da `SDO_GEOM.SDO_DISTANCE` ile hesaplayıp ilk iki satırı al, bu kadar az satırda ikisi de olur.
+ipucu: "En yakın şu kadar tane" sorusunun kendi operatörü var. Noktayı yazarken önce boylam, sonra enlem.
+ipucu: `SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29), 'sdo_num_res=2 unit=KM', 1) = 'TRUE'` ve `SDO_NN_DISTANCE(1)`. `SDO_GEOM.SDO_DISTANCE` ile hesaplayıp ilk iki satırı almak da olur.
 sirali: evet
 cozum:
 SELECT s.ad, ROUND(SDO_NN_DISTANCE(1)) AS km
@@ -472,11 +482,17 @@ JOIN   sube s ON s.sube_id = k.sube_id
 WHERE  SDO_NN(k.yer, SDO_GEOMETRY(36.33, 41.29),
               'sdo_num_res=2', 1) = 'TRUE'
 ORDER BY km
+dogru: Uzaklığı hesaplayıp ilk ikiyi almak
+SELECT s.ad, ROUND(SDO_GEOM.SDO_DISTANCE(k.yer, SDO_GEOMETRY(36.33, 41.29), 0.05, 'unit=KM')) AS km
+FROM   sube_konum k JOIN sube s ON s.sube_id = k.sube_id
+ORDER BY SDO_GEOM.SDO_DISTANCE(k.yer, SDO_GEOMETRY(36.33, 41.29), 0.05)
+FETCH FIRST 2 ROWS ONLY
 ```
 
 ```alistirma 60.4 Her şubenin en yakın komşusu
 soru: Bir şube kapandığında yükünü en yakın şube alacak. Her şube için en yakın başka şubeyi bul: `sube`, `komsu`, `km` (yuvarlanmış). Şube adına göre sırala.
-ipucu: `sube_konum`u kendisiyle birleştir, kendisiyle eşleşmesini engelle. Sonra her şube için en küçük mesafeyi seç, [[17]]. bölümdeki `ROW_NUMBER` tam bunun için.
+ipucu: `sube_konum`u kendisiyle birleştir, bir şubenin kendisiyle eşleşmesini engelle. Sonra her şube için en küçük mesafeyi seç.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY k1.sube_id ORDER BY SDO_GEOM.SDO_DISTANCE(k1.yer, k2.yer, 0.05))` ([[17]]. bölüm), dışarıda 1 numaralı olanlar
 sirali: evet
 cozum:
 SELECT sube, komsu, km

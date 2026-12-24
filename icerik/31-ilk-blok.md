@@ -173,6 +173,8 @@ Adsız bir blok çalışır ve biter, geriye kontrol edilecek bir şey kalmaz. O
 6 numaralı şubenin adını, şehrini ve açılış yılını okuyup tek satır yaz: `Çankaya, Ankara, 2016 yılından beri` gibi. (Yılı `TO_CHAR(acilis, 'YYYY')` verir.)
 tur: CIKTI
 nesne: odev_31_1
+ipucu: Üç değer için üç değişken tanımla. Hepsini tek `SELECT ... INTO` ile doldur, sonra `||` ile tek satırda yaz.
+ipucu: `SELECT ad, sehir, TO_CHAR(acilis, 'YYYY') INTO v_ad, v_sehir, v_yil FROM sube WHERE sube_id = 6;`
 baslangic:
 CREATE OR REPLACE PROCEDURE odev_31_1 IS
   v_ad  sube.ad%TYPE;
@@ -197,6 +199,14 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE(v_ad || ', ' || v_sehir || ', ' || v_yil || ' yılından beri');
 END;
 /
+yanlis: Yıl yerine tarihin tamamı yazılıyor.
+CREATE OR REPLACE PROCEDURE odev_31_1 IS
+  v_ad sube.ad%TYPE; v_sehir sube.sehir%TYPE; v_acilis sube.acilis%TYPE;
+BEGIN
+  SELECT ad, sehir, acilis INTO v_ad, v_sehir, v_acilis FROM sube WHERE sube_id = 6;
+  DBMS_OUTPUT.PUT_LINE(v_ad || ', ' || v_sehir || ', ' || v_acilis || ' yılından beri');
+END;
+/
 ```
 
 ```alistirma 31.2 Üç satırlık özet
@@ -204,7 +214,8 @@ END;
 `Toplam: 60`
 `Teslim: ...`
 `Ücret: ...`
-ipucu: Üçünü tek `SELECT INTO` ile okuyabilirsin: `COUNT(*)`, `COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END)`, `SUM(ucret)`.
+ipucu: Üç sayıyı tek sorguda okuyabilirsin. Teslim edilenleri `COUNT` içinde `CASE` ile say.
+ipucu: `SELECT COUNT(*), COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END), SUM(ucret) INTO ...`
 tur: CIKTI
 nesne: odev_31_2
 cozum:
@@ -224,12 +235,34 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Ücret: '  || v_ucret);
 END;
 /
+yanlis: Sayılar elle yazılmış. Tabloya bir kargo eklenince yanlış kalır, tablodan oku.
+CREATE OR REPLACE PROCEDURE odev_31_2 IS
+  v_ucret NUMBER;
+BEGIN
+  SELECT SUM(ucret) INTO v_ucret FROM gonderi;
+  DBMS_OUTPUT.PUT_LINE('Toplam: 60');
+  DBMS_OUTPUT.PUT_LINE('Teslim: 43');
+  DBMS_OUTPUT.PUT_LINE('Ücret: ' || v_ucret);
+END;
+/
+yanlis: `COUNT(durum)` durumu dolu olan **bütün** kargoları sayar. Teslim edilenler için `CASE` gerekir.
+CREATE OR REPLACE PROCEDURE odev_31_2 IS
+  v_toplam NUMBER; v_teslim NUMBER; v_ucret NUMBER;
+BEGIN
+  SELECT COUNT(*), COUNT(durum), SUM(ucret) INTO v_toplam, v_teslim, v_ucret FROM gonderi;
+  DBMS_OUTPUT.PUT_LINE('Toplam: ' || v_toplam);
+  DBMS_OUTPUT.PUT_LINE('Teslim: ' || v_teslim);
+  DBMS_OUTPUT.PUT_LINE('Ücret: ' || v_ucret);
+END;
+/
 ```
 
 ```alistirma 31.3 Yüzde hesabı
 Kadıköy şubesinden (4) çıkan kargoların kaçta kaçı teslim edilmiş? Yüzdeyi virgülden sonra bir basamağa yuvarla ve `Kadıköy teslim oranı: %81,3` biçiminde yaz. (Virgül ya da nokta olması oturum ayarına bağlı, ikisi de olur.)
 tur: CIKTI
 nesne: odev_31_3
+ipucu: Yüzde = teslim edilen / hepsi × 100. İkisini de aynı `SELECT` içinde sayabilir, yuvarlamayı da orada yapabilirsin.
+ipucu: `ROUND(100 * COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END) / COUNT(*), 1)`, koşul `cikis_sube_id = 4`.
 cozum:
 CREATE OR REPLACE PROCEDURE odev_31_3 IS
   v_oran NUMBER;
@@ -239,6 +272,22 @@ BEGIN
   FROM   gonderi
   WHERE  cikis_sube_id = 4;
 
+  DBMS_OUTPUT.PUT_LINE('Kadıköy teslim oranı: %' || v_oran);
+END;
+/
+yanlis: Yuvarlanmamış, virgülden sonra bir sürü basamak var.
+CREATE OR REPLACE PROCEDURE odev_31_3 IS
+  v_oran NUMBER;
+BEGIN
+  SELECT 100 * COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END) / COUNT(*) INTO v_oran FROM gonderi WHERE cikis_sube_id = 4;
+  DBMS_OUTPUT.PUT_LINE('Kadıköy teslim oranı: %' || v_oran);
+END;
+/
+yanlis: Bütün şubelerin oranı çıkmış, Kadıköy koşulu eksik.
+CREATE OR REPLACE PROCEDURE odev_31_3 IS
+  v_oran NUMBER;
+BEGIN
+  SELECT ROUND(100 * COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END) / COUNT(*), 1) INTO v_oran FROM gonderi;
   DBMS_OUTPUT.PUT_LINE('Kadıköy teslim oranı: %' || v_oran);
 END;
 /

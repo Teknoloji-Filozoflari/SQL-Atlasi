@@ -220,7 +220,8 @@ ORDER  BY gonderi_id;
 ```alistirma 8.1 Maaş bandı
 Her kuryenin adını, soyadını, maaşını ve maaş bandını getir. Band sütununun adı `band` olsun: 50000'in altı `Başlangıç`, 50000 ile 52000 arası (iki uç dahil) `Orta`, daha fazlası `Kıdemli`.
 Tablo `calisan`, kurye olanların `gorev` değeri `Kurye`.
-ipucu: Dar koşulu üste koy. İlk `WHEN` 50000'in altını ayırırsa ikincide sadece üst sınırı yazman yeter.
+ipucu: Koşullar yukarıdan aşağı sorulur, ilk tutan kazanır. En dar olanı en üste koy.
+ipucu: `CASE WHEN maas < 50000 THEN 'Başlangıç' WHEN maas <= ... THEN 'Orta' ELSE ... END AS band`
 cozum:
 SELECT ad, soyad, maas,
        CASE
@@ -230,17 +231,25 @@ SELECT ad, soyad, maas,
        END AS band
 FROM   calisan
 WHERE  gorev = 'Kurye';
+ek:
+calisan ad='Alt' maas=49999.5
+calisan ad='Üst' maas=52000.5
+calisan ad='Aynı' soyad='Kişi' maas=51000
+calisan ad='Aynı' soyad='Kişi' maas=51000
 yanlis: 52000 alan kuryeler yanlış banda düştü. "İki uç dahil" dediği için ikinci koşul <= olmalı.
 SELECT ad, soyad, maas, CASE WHEN maas < 50000 THEN 'Başlangıç' WHEN maas < 52000 THEN 'Orta' ELSE 'Kıdemli' END FROM calisan WHERE gorev = 'Kurye'
 yanlis: Koşulların sırasına bak: 52000'e kadar olan koşul en üstteyse 50000'in altındakiler de ona takılır.
 SELECT ad, soyad, maas, CASE WHEN maas <= 52000 THEN 'Orta' WHEN maas < 50000 THEN 'Başlangıç' ELSE 'Kıdemli' END FROM calisan WHERE gorev = 'Kurye'
 yanlis: Bütün çalışanları almışsın, sadece kuryeler istendi.
 SELECT ad, soyad, maas, CASE WHEN maas < 50000 THEN 'Başlangıç' WHEN maas <= 52000 THEN 'Orta' ELSE 'Kıdemli' END FROM calisan
+dogru: BETWEEN iki ucu da alır, o da doğru.
+SELECT ad, soyad, maas, CASE WHEN maas < 50000 THEN 'Başlangıç' WHEN maas BETWEEN 50000 AND 52000 THEN 'Orta' ELSE 'Kıdemli' END AS band FROM calisan WHERE gorev = 'Kurye'
 ```
 
 ```alistirma 8.2 Prim durumu
 Kuryelerin adını ve `prim_durumu` sütununu getir. Primi boş olana `Yok`, 5000 ve üzeri olana `Yüksek`, diğerlerine `Normal` yaz.
-ipucu: Boş değeri `=` ile yakalayamazsın, `IS NULL` gerekir. Onu en üste koy.
+ipucu: Boş değeri `=` ile yakalayamazsın. Boş olanı ilk koşulda ayır, kalanlara sayıyla bak.
+ipucu: `CASE WHEN prim IS NULL THEN 'Yok' WHEN ... THEN 'Yüksek' ELSE 'Normal' END AS prim_durumu`
 cozum:
 SELECT ad,
        CASE
@@ -250,13 +259,24 @@ SELECT ad,
        END AS prim_durumu
 FROM   calisan
 WHERE  gorev = 'Kurye';
+ek:
+calisan ad='Tam' prim=5000
+calisan ad='Alt' prim=4999.5
+calisan ad='Sıfır' prim=0
 yanlis: Primi boş olanlar Normal çıkmış. NULL ile yapılan karşılaştırma tutmaz, satır ELSE'e düşer. IS NULL ile yakala.
 SELECT ad, CASE prim WHEN NULL THEN 'Yok' ELSE CASE WHEN prim >= 5000 THEN 'Yüksek' ELSE 'Normal' END END FROM calisan WHERE gorev = 'Kurye'
+yanlis: 5000 alan kurye `Normal` çıkıyor. "5000 ve üzeri" dediği için `>= 5000` olmalı.
+SELECT ad, CASE WHEN prim IS NULL THEN 'Yok' WHEN prim > 5000 THEN 'Yüksek' ELSE 'Normal' END AS prim_durumu FROM calisan WHERE gorev = 'Kurye'
+yanlis: Primi 0 olan da `Yok` sayılmış. 0 bir değerdir, boş değildir.
+SELECT ad, CASE WHEN NVL(prim, 0) = 0 THEN 'Yok' WHEN prim >= 5000 THEN 'Yüksek' ELSE 'Normal' END AS prim_durumu FROM calisan WHERE gorev = 'Kurye'
+dogru: Koşulların yeri değişse de olur, çünkü boş değer hiçbir karşılaştırmada tutmaz.
+SELECT ad, CASE WHEN prim >= 5000 THEN 'Yüksek' WHEN prim < 5000 THEN 'Normal' ELSE 'Yok' END AS prim_durumu FROM calisan WHERE gorev = 'Kurye'
 ```
 
 ```alistirma 8.3 Şube karnesi
 Her çıkış şubesi (`cikis_sube_id`) için üç sayı getir: `toplam` kargo sayısı, `teslim` edilenlerin sayısı ve `yurt_ici_hizli` adıyla, hizmeti `HIZLI` **ya da** `AYNI_GUN` olanların sayısı.
-ipucu: Üç ayrı sorgu yazma. `COUNT(CASE WHEN ... THEN 1 END)` kalıbını iki kere kullan, `GROUP BY cikis_sube_id` ekle.
+ipucu: Üç ayrı sorgu yazma. Şube başına tek kova kur, kovanın içinde koşullu say.
+ipucu: `COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END)` kalıbını bir kere de iki hizmet için yaz, sonuna `GROUP BY cikis_sube_id` ekle.
 cozum:
 SELECT cikis_sube_id,
        COUNT(*) AS toplam,
@@ -268,26 +288,35 @@ yanlis: Bütün sayılar toplamla aynı çıkmış. COUNT içinde ELSE 0 yazınc
 SELECT cikis_sube_id, COUNT(*), COUNT(CASE WHEN durum = 'TESLIM' THEN 1 ELSE 0 END), COUNT(CASE WHEN hizmet IN ('HIZLI', 'AYNI_GUN') THEN 1 ELSE 0 END) FROM gonderi GROUP BY cikis_sube_id
 yanlis: Sadece HIZLI sayılmış, AYNI_GUN eksik.
 SELECT cikis_sube_id, COUNT(*), COUNT(CASE WHEN durum = 'TESLIM' THEN 1 END), COUNT(CASE WHEN hizmet = 'HIZLI' THEN 1 END) FROM gonderi GROUP BY cikis_sube_id
+dogru: SUM ile 1 ve 0 toplamak aynı sayıyı verir.
+SELECT cikis_sube_id, COUNT(*) AS toplam, SUM(CASE WHEN durum = 'TESLIM' THEN 1 ELSE 0 END) AS teslim, SUM(CASE WHEN hizmet IN ('HIZLI', 'AYNI_GUN') THEN 1 ELSE 0 END) AS yurt_ici_hizli FROM gonderi GROUP BY cikis_sube_id
 ```
 
 ```alistirma 8.4 Gecikme cezası
 Teslim edilmiş kargolar için `takip_no` ve `ceza` getir. Teslim günü söz verilen günden sonraysa ceza ücretin yüzde 10'u, değilse 0. Teslim tarihinde saat de var, o yüzden gün olarak karşılaştır: `TRUNC(teslim_tarihi)`.
-ipucu: `CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ucret * 0.10 ELSE 0 END`
+ipucu: Ceza ya ücretin onda biri ya da sıfır. Karar için teslim **gününü** söz verilen günle karşılaştır.
+ipucu: `CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ... ELSE 0 END AS ceza`
 cozum:
 SELECT takip_no,
        CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ucret * 0.10 ELSE 0 END AS ceza
 FROM   gonderi
 WHERE  durum = 'TESLIM';
+ek:
+gonderi durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-10 23:59:59' ucret=200
+gonderi durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-11 00:00:00' ucret=200
 yanlis: Söz verilen gün teslim edilenlere de ceza çıkmış. teslim_tarihi içinde saat var: 13 Ocak 12:03, 13 Ocak 00:00'dan büyüktür. TRUNC ile saati at.
 SELECT takip_no, CASE WHEN teslim_tarihi > soz_tarihi THEN ucret * 0.10 ELSE 0 END FROM gonderi WHERE durum = 'TESLIM'
 yanlis: Zamanında teslim edilenlerde ceza boş kalmış. ELSE 0 ekle.
 SELECT takip_no, CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN ucret * 0.10 END FROM gonderi WHERE durum = 'TESLIM'
+dogru: Söz verilen günün ertesi gününe bakmak da aynı şeydir.
+SELECT takip_no, CASE WHEN teslim_tarihi >= soz_tarihi + 1 THEN ucret / 10 ELSE 0 END AS ceza FROM gonderi WHERE durum = 'TESLIM'
 ```
 
 ```alistirma 8.5 Aranacaklar listesi
 Teslim edilmemiş kargoları (durumu `TESLIM` ve `IADE` dışında olanlar) `gonderi_id`, `durum` olarak getir. Sıra şöyle olsun: önce `DAGITIMDA`, sonra `YOLDA`, en son `KABUL`. Aynı durumdakiler `gonderi_id` sırasında.
 sirali: evet
-ipucu: Alfabetik sıra DAGITIMDA, KABUL, YOLDA verir. `ORDER BY CASE durum WHEN ... END, gonderi_id` yaz.
+ipucu: Alfabetik sıra DAGITIMDA, KABUL, YOLDA verir. Her duruma bir sıra numarası uydurup ona göre sıralaman gerek.
+ipucu: `ORDER BY CASE durum WHEN 'DAGITIMDA' THEN 1 WHEN ... END, gonderi_id`
 cozum:
 SELECT gonderi_id, durum
 FROM   gonderi
@@ -298,4 +327,10 @@ ORDER  BY CASE durum
             ELSE 3
           END,
           gonderi_id;
+yanlis: Durumlar alfabetik sıralanmış, `KABUL` ortada kalmış. İstenen sıra alfabede yok, `CASE` ile kendin ver.
+SELECT gonderi_id, durum FROM gonderi WHERE durum NOT IN ('TESLIM', 'IADE') ORDER BY durum, gonderi_id
+yanlis: Aynı durumdaki kargolar numaraya göre dizilmemiş. `ORDER BY` sonuna `gonderi_id` ekle.
+SELECT gonderi_id, durum FROM gonderi WHERE durum NOT IN ('TESLIM', 'IADE') ORDER BY CASE durum WHEN 'DAGITIMDA' THEN 1 WHEN 'YOLDA' THEN 2 ELSE 3 END, gonderi_id DESC
+yanlis: `<>` koşullarını `OR` ile bağlayınca her satır birini tutturur, teslim edilenler de gelir. `AND` ya da `NOT IN` yaz.
+SELECT gonderi_id, durum FROM gonderi WHERE durum <> 'TESLIM' OR durum <> 'IADE' ORDER BY CASE durum WHEN 'DAGITIMDA' THEN 1 WHEN 'YOLDA' THEN 2 ELSE 3 END, gonderi_id
 ```

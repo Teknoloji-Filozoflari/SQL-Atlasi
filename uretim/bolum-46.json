@@ -487,16 +487,16 @@
 "satir": 48
 },
 "22": {
-"mesaj": "5 testin hepsi geçti.",
-"ozut": "ca8ffce0fab2"
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "a87cebde8a55"
 },
 "23": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "d2155efecbd7"
+"ozut": "33c5e6af5478"
 },
 "24": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "3b5d232edc17"
+"ozut": "e39b681b48b0"
 },
 "3": {
 "ozut": "d997a1bf7cdf",
@@ -572,7 +572,7 @@
 ]
 },
 "5": {
-"ozut": "e679112c20b8",
+"ozut": "0798236aea9a",
 "sonuc": [
 {
 "kolon": [
@@ -610,7 +610,7 @@
 ],
 "satir": [
 [
-"SQL_ID  g1tf6280gv7ag, child number 0"
+"SQL_ID  d4dwda7uv74md, child number 0"
 ],
 [
 "-------------------------------------"
@@ -622,7 +622,10 @@
 "AS adet, SUM(a.ucret) AS toplam FROM   musteri m JOIN   arsiv   a ON "
 ],
 [
-"a.musteri_id = m.musteri_id WHERE  m.sehir = 'Ankara' GROUP  BY m.ad"
+"a.musteri_id = m.musteri_id WHERE  m.sehir = 'Ankara' GROUP  BY "
+],
+[
+"m.musteri_id, m.ad"
 ],
 [
 " "
@@ -646,7 +649,7 @@
 "|   0 | SELECT STATEMENT              |                  |      1 |        |      3 |00:00:00.01 |     141 |      4 |"
 ],
 [
-"|   1 |  HASH GROUP BY                |                  |      1 |      3 |      3 |00:00:00.01 |     141 |      4 |"
+"|   1 |  HASH GROUP BY                |                  |      1 |      7 |      3 |00:00:00.01 |     141 |      4 |"
 ],
 [
 "|   2 |   NESTED LOOPS                |                  |      1 |    103 |    130 |00:00:00.01 |     141 |      4 |"
@@ -703,7 +706,7 @@
 "tip": [
 "m"
 ],
-"toplam": 30
+"toplam": 31
 }
 ]
 },

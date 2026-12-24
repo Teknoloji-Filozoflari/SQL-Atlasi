@@ -798,8 +798,146 @@ null
 ]
 },
 "14": {
+"ozut": "02c5f4aafafd",
+"sonuc": [
+{
+"hata": "ORA-00904: \"S\".\"SUBE_ID\": geçersiz belirleyici"
+}
+]
+},
+"16": {
+"ozut": "79777a9c3e00",
+"sonuc": [
+{
+"kolon": [
+"AD",
+"GONDERI_ID",
+"UCRET"
+],
+"satir": [
+[
+"Kadıköy",
+"1018",
+"480"
+],
+[
+"Kadıköy",
+"1044",
+"340"
+],
+[
+"Nilüfer",
+"1009",
+"279"
+],
+[
+"Nilüfer",
+"1054",
+"198"
+],
+[
+"Çankaya",
+"1007",
+"220"
+],
+[
+"Çankaya",
+"1050",
+"210"
+],
+[
+"Karşıyaka",
+"1030",
+"306"
+],
+[
+"Karşıyaka",
+"1010",
+"184,5"
+],
+[
+"Seyhan",
+"1014",
+"320"
+],
+[
+"Seyhan",
+"1055",
+"320"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 12
+}
+]
+},
+"18": {
+"kanit": "18",
+"ozut": "6d7323735383"
+},
+"20": {
+"ozut": "565119459571",
+"sonuc": [
+{
+"kolon": [
+"AD"
+],
+"satir": [
+[
+"Defne Kitabevi"
+],
+[
+"Mavi Fincan Seramik"
+],
+[
+"Toros Zeytin"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 18
+}
+]
+},
+"21": {
+"ozut": "d3c6dcf0fbec",
+"sonuc": [
+{
+"kolon": [
+"AD"
+],
+"satir": [
+[
+"Defne Kitabevi"
+],
+[
+"Anka Elektronik"
+],
+[
+"Yeşil Vadi Tekstil"
+],
+[
+"Karadeniz Fındık Evi"
+],
+[
+"Jale Umut"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 5
+}
+]
+},
+"23": {
 "mesaj": "22 satırın hepsi tutuyor.",
-"ozut": "baddf85c5d3f",
+"ozut": "ea424e7df5ef",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -856,9 +994,9 @@ null
 "toplam": 22
 }
 },
-"15": {
+"24": {
 "mesaj": "7 satırın hepsi tutuyor.",
-"ozut": "312072baea8a",
+"ozut": "cf0d1655fe91",
 "sonuc": {
 "kolon": [
 "AD",
@@ -901,9 +1039,9 @@ null
 "toplam": 7
 }
 },
-"16": {
+"25": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "9a79f7d26c85",
+"ozut": "52e0e3aadce2",
 "sonuc": {
 "kolon": [
 "AD"
@@ -928,9 +1066,9 @@ null
 "toplam": 4
 }
 },
-"17": {
+"26": {
 "mesaj": "16 satırın hepsi tutuyor.",
-"ozut": "8b136912b071",
+"ozut": "242526675e3a",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -987,9 +1125,9 @@ null
 "toplam": 16
 }
 },
-"18": {
+"27": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "d3df12a96cbc",
+"ozut": "79764bdd1813",
 "sonuc": {
 "kolon": [
 "KURYE_ID",
@@ -1044,6 +1182,102 @@ null
 "m"
 ],
 "toplam": 8
+}
+},
+"28": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "d8f844908d7a",
+"sonuc": {
+"kolon": [
+"GONDERI_ID",
+"ALICI_AD"
+],
+"satir": [
+[
+"1012",
+"Perihan Kaya"
+],
+[
+"1034",
+"Umay Çelik"
+],
+[
+"1051",
+"Umay Çelik"
+],
+[
+"1047",
+"Nazlı Er"
+],
+[
+"1003",
+"Lale Bulut"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+}
+},
+"29": {
+"mesaj": "30 satırın hepsi tutuyor.",
+"ozut": "0c2996c8ec1e",
+"sonuc": {
+"kolon": [
+"AD",
+"GONDERI_ID",
+"UCRET"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"1024",
+"306"
+],
+[
+"Defne Kitabevi",
+"1052",
+"288"
+],
+[
+"Mavi Fincan Seramik",
+"1030",
+"306"
+],
+[
+"Mavi Fincan Seramik",
+"1010",
+"184,5"
+],
+[
+"Toros Zeytin",
+"1040",
+"288"
+],
+[
+"Toros Zeytin",
+"1057",
+"288"
+],
+[
+"Anka Elektronik",
+"1006",
+"198"
+],
+[
+"Anka Elektronik",
+"1032",
+"189"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 30
 }
 },
 "3": {

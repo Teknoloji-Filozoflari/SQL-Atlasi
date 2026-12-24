@@ -248,6 +248,9 @@ WHERE  durum = 'TESLIM'
 | `PARALLEL(4)` | dört işçiyle çalış |
 | `GATHER_PLAN_STATISTICS` | çalışırken ölç |
 
+> [!bilgi] Lisansına bak
+> Bir sorguyu birden çok işçiye bölmek (`PARALLEL`) yalnızca Enterprise Edition'da vardır, Standard Edition'da yoktur.
+
 ### Hint sessizce yok sayılır
 
 Yanlış yazılmış bir hint hata vermez. Oracle onu yorum sayar ve yoluna devam eder. İki klasik hata:
@@ -280,8 +283,8 @@ Burada da kelime yanlış. Kötü yanı şu: Oracle tanımadığı kelimede durd
 ```alistirma 47.1 Yüklemeden sonra
 soru:
 Gece işi `odev_47_yukleme` tablosunu doldurdu ama Oracle tabloyu hâlâ boş sanıyor. Doğrusunu öğrenmesini sağla.
-ipucu:
-`DBMS_STATS` paketi, `GATHER_TABLE_STATS` prosedürü. Tablo adı büyük harfle ve tırnak içinde.
+ipucu: Tablonun istatistiğini yeniden toplaman gerekiyor. Bunu `DBMS_STATS` paketi yapar.
+ipucu: `DBMS_STATS.GATHER_TABLE_STATS(USER, 'ODEV_47_YUKLEME')`. Tablo adı büyük harfle ve tırnak içinde.
 tur: NESNE
 nesne: odev_47_yukleme
 hazirlik:
@@ -315,8 +318,8 @@ SELECT * FROM odev_47_talep WHERE oncelik = 'ACIL';
 ~~~
 
 Sorguya ve index'e dokunmadan, hint de yazmadan index'in kullanılmasını sağla.
-ipucu:
-Oracle'ın tahmini 25.000. İki farklı değer olduğunu biliyor, dağılımı bilmiyor.
+ipucu: Oracle'ın tahmini 25.000. İki farklı değer olduğunu biliyor, dağılımı bilmiyor. Dağılımı histogram anlatır.
+ipucu: `GATHER_TABLE_STATS` çağrısına `method_opt => 'FOR COLUMNS SIZE 254 oncelik'` ekle.
 tur: NESNE
 nesne: odev_47_talep
 hazirlik:
@@ -347,6 +350,11 @@ END;
 test:
 dogru('oncelik sütununda histogram olmalı', say(q'[SELECT COUNT(*) FROM user_tab_col_statistics WHERE table_name = 'ODEV_47_TALEP' AND column_name = 'ONCELIK' AND histogram <> 'NONE']') = 1);
 dogru('Index kullanılmalı', plan_metni(q'[SELECT * FROM odev_47_talep WHERE oncelik = 'ACIL']') LIKE '%INDEX RANGE SCAN ODEV_47_TALEP_IX%');
+dogru: Yalnızca o sütun için
+BEGIN
+  DBMS_STATS.GATHER_TABLE_STATS(USER, 'ODEV_47_TALEP', method_opt => 'FOR COLUMNS SIZE 10 oncelik');
+END;
+/
 ```
 
 ```alistirma 47.3 Dinlenmeyen hint
@@ -359,8 +367,8 @@ SELECT /* + INDEX(odev_47_is odev_47_is_ix) */ i.is_id, i.asama
 FROM   odev_47_is i
 WHERE  i.asama = 'YENI';
 ~~~
-ipucu:
-Birincisi işaretin yazılışında, ikincisi tablonun adında.
+ipucu: Birinci hata işaretin yazılışında, ikincisi tablonun adında.
+ipucu: `/*` ile `+` bitişik olmalı. Tabloya sorguda `i` dendiği için hint'in içinde de `i` yazılmalı.
 tur: NESNE
 nesne: yeni_talepler
 hazirlik:
@@ -391,4 +399,9 @@ WHERE  i.asama = 'YENI';
 test:
 esit('Satır sayısı', say('SELECT COUNT(*) FROM yeni_talepler'), 10000);
 dogru('Index kullanılmalı', plan_metni('SELECT * FROM yeni_talepler') LIKE '%INDEX RANGE SCAN ODEV_47_IS_IX%');
+dogru: Index adı yerine sütunu yazmak
+CREATE OR REPLACE VIEW yeni_talepler AS
+SELECT /*+ INDEX(i (asama)) */ i.is_id, i.asama
+FROM   odev_47_is i
+WHERE  i.asama = 'YENI';
 ```

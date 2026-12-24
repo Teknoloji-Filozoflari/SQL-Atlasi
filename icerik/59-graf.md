@@ -249,8 +249,8 @@ FETCH  FIRST 5 ROWS ONLY;
 ```alistirma 59.1 En az kaç adım?
 soru:
 Hazır `odev_59_ag` grafında düğüm `sube` (`sube_id`, `ad`), bağ `hat`. Nilüfer'den çıkıp **en çok 4 adımda** ulaşılan her şubeyi ve ona en az kaç adımda ulaşıldığını getir. Sütunlar: `ad`, `adim`. Nilüfer'in kendisi listede olmasın.
-ipucu:
-`(a IS sube) -[h IS hat]->{1,4} (b IS sube)` bütün yolları verir, aynı şube birkaç kez gelir. Dışarıda `GROUP BY` ve `MIN`.
+ipucu: Önce 1 ile 4 adım arasındaki bütün yolları bul. Aynı şube birkaç yoldan gelir, her şube için en kısasını dışarıda seç.
+ipucu: `(a IS sube) -[h IS hat]->{1,4} (b IS sube)`, `COLUMNS` içinde `COUNT(h.hat_id) AS adim`, dışarıda `GROUP BY ad` ve `MIN(adim)`
 sart: GRAPH_TABLE => Bu alıştırmada GRAPH_TABLE kullan.
 hazirlik:
 DROP PROPERTY GRAPH IF EXISTS odev_59_ag;
@@ -268,17 +268,23 @@ FROM   GRAPH_TABLE (odev_59_ag
 GROUP  BY ad;
 aciklama:
 Bu ağda Nilüfer'den Çankaya'ya doğrudan bir hat da var, o yüzden Çankaya bir adımda. Yolların hepsini üretip en kısasını seçtin.
+ek:
+INSERT INTO odev_59_h VALUES (17, 10, 91);
+INSERT INTO odev_59_h VALUES (18, 91, 92);
+INSERT INTO odev_59_h VALUES (19, 92, 1);
 yanlis: En uzun yolu almak
 SELECT ad, MAX(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = 'Nilüfer' AND b.sube_id <> a.sube_id COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad;
 yanlis: Nilüfer'e geri dönmek
 SELECT ad, MIN(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,4} (b IS sube) WHERE a.ad = 'Nilüfer' COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad;
+yanlis: Üç adımda durmak
+SELECT ad, MIN(adim) AS adim FROM GRAPH_TABLE (odev_59_ag MATCH (a IS sube) -[h IS hat]->{1,3} (b IS sube) WHERE a.ad = 'Nilüfer' AND b.sube_id <> a.sube_id COLUMNS (b.ad AS ad, COUNT(h.hat_id) AS adim)) GROUP BY ad;
 ```
 
 ```alistirma 59.2 Para halkası
 soru:
 `odev_59_para` grafında düğüm `hesap` (`hesap_id`, `sahip`), bağ `transfer` (`tutar`). Paranın **üç farklı hesap** arasında dönüp başladığı yere geldiği halkaları bul: a → b → c → a. Sütunlar: `h1`, `h2`, `h3` (hesap numaraları). Her halka **bir kez** görünsün, en küçük numara `h1` olsun.
-ipucu:
-Desenin iki ucuna da `a` yaz. Aynı halka üç ayrı yerden başlayarak üç kez gelir, `a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id` yalnızca birini bırakır.
+ipucu: Desenin iki ucuna da `a` yazarsan halka kapanır. Aynı halka üç ayrı yerden başlayarak üç kez gelir, birini bırakmak için numaraları karşılaştır.
+ipucu: `(a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a)` ve `a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id`
 sart: GRAPH_TABLE => Bu alıştırmada GRAPH_TABLE kullan.
 hazirlik:
 DROP PROPERTY GRAPH IF EXISTS odev_59_para;
@@ -298,17 +304,29 @@ FROM   GRAPH_TABLE (odev_59_para
          COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3));
 aciklama:
 4 ile 5 arasındaki gidiş geliş listede yok, çünkü iki adımda kapanıyor. JOIN'le yazsaydın `transfer` tablosunu üç kez kendisine bağlayıp son bağı ilk hesaba geri döndürmen gerekirdi.
+ek:
+INSERT INTO odev_59_t VALUES (12, 3, 2, 60);
+INSERT INTO odev_59_t VALUES (13, 2, 1, 55);
+INSERT INTO odev_59_t VALUES (14, 1, 3, 50);
+INSERT INTO odev_59_t VALUES (15, 4, 4, 90);
 yanlis: Aynı halkayı üç kez yazmak
 SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a) COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3));
 yanlis: Halkayı kapatmamak
 SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (d IS hesap) WHERE a.hesap_id < b.hesap_id AND a.hesap_id < c.hesap_id COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3));
+yanlis: Numaraları baştan sona sıralı istemek, 5 → 7 → 6 → 5 halkası kaybolur
+SELECT h1, h2, h3 FROM GRAPH_TABLE (odev_59_para MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a) WHERE a.hesap_id < b.hesap_id AND b.hesap_id < c.hesap_id COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3));
+dogru: Süzmeyi dışarıda yapmak
+SELECT * FROM GRAPH_TABLE (odev_59_para
+  MATCH (a IS hesap) -[IS transfer]-> (b IS hesap) -[IS transfer]-> (c IS hesap) -[IS transfer]-> (a)
+  COLUMNS (a.hesap_id AS h1, b.hesap_id AS h2, c.hesap_id AS h3))
+WHERE h1 = LEAST(h1, h2, h3) AND h1 <> h2 AND h2 <> h3 AND h1 <> h3;
 ```
 
 ```alistirma 59.3 Kendi grafın
 soru:
 "Arkadaşını getir" kampanyası için `odev_59_davet` adında bir property graph oluştur. Düğüm: `odev_59_uye` tablosu (anahtar `uye_id`, özellikler `uye_id`, `ad`), etiketi `uye`. Bağ: `odev_59_d` tablosu (anahtar `davet_id`, özellik `davet_id`), etiketi `davet`. Bağ, **davet edenden** (`eden`) **gelene** (`gelen`) baksın.
-ipucu:
-Tablo adıyla etiketin farklı olması için `odev_59_uye LABEL uye PROPERTIES (…)` ya da `odev_59_uye AS uye` yazabilirsin.
+ipucu: Önce düğümü, sonra bağı tarif et. Bağın kaynağı davet eden, hedefi gelen. Tablo adı ile etiket farklı olduğu için etiketi ayrıca yaz.
+ipucu: `odev_59_uye KEY (uye_id) LABEL uye PROPERTIES (uye_id, ad)` ve `SOURCE KEY (eden) REFERENCES … DESTINATION KEY (gelen) REFERENCES …`
 tur: NESNE
 nesne: ODEV_59_DAVET
 hazirlik:
@@ -347,4 +365,8 @@ esit('Ayşe''nin doğrudan getirdikleri', say(q'[SELECT COUNT(*) FROM GRAPH_TABL
 esit('Zincirdeki herkes', say(q'[SELECT COUNT(DISTINCT ad) FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]->{1,5} (b IS uye) WHERE a.uye_id = 1 COLUMNS (b.ad AS ad))]'), 4);
 ---
 esit('Esra''yı kim getirdi?', say(q'[SELECT uye_id FROM GRAPH_TABLE (odev_59_davet MATCH (a IS uye) -[d IS davet]-> (b IS uye) WHERE b.ad = 'Esra' COLUMNS (a.uye_id AS uye_id))]'), 4);
+dogru: Etiketi AS ile vermek
+CREATE OR REPLACE PROPERTY GRAPH odev_59_davet
+  VERTEX TABLES (odev_59_uye AS uye KEY (uye_id) PROPERTIES (uye_id, ad))
+  EDGE TABLES (odev_59_d AS davet KEY (davet_id) SOURCE KEY (eden) REFERENCES uye (uye_id) DESTINATION KEY (gelen) REFERENCES uye (uye_id) PROPERTIES (davet_id));
 ```

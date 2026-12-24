@@ -590,12 +590,12 @@ null
 ]
 },
 "58": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "56542d6366b4"
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "fc4c7c7c0ac9"
 },
 "59": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "577cdde8aee3",
+"ozut": "a666836b0c39",
 "sonuc": {
 "kolon": [
 "ADRES",
@@ -641,8 +641,8 @@ null
 ]
 },
 "60": {
-"mesaj": "5 testin hepsi geçti.",
-"ozut": "c8d711d4b7f1"
+"mesaj": "7 testin hepsi geçti.",
+"ozut": "767287576fd6"
 },
 "8": {
 "adimlar": [

@@ -173,7 +173,79 @@ WHERE  h.zaman = (SELECT MAX(x.zaman)
 ORDER  BY h.gonderi_id DESC;
 ```
 
-Aynı soruyu [[17|pencere fonksiyonlarıyla]] tabloyu tek sefer okuyarak çözeceğiz. Ama bu yazılışı iş yerinde bolca göreceksin.
+Aynı soruyu [[17|pencere fonksiyonlarıyla]] ya da [[19|KEEP]] ile tabloyu tek sefer okuyarak çözeceğiz. Ama bu yazılışı iş yerinde bolca göreceksin.
+
+## Her satır için birkaç satır: LATERAL ve CROSS APPLY
+
+`SELECT` satırındaki alt sorgu tek bir değer verir. "Her şubeden çıkan en pahalı **iki** kargo" gibi birkaç satır gerekiyorsa alt sorguyu `FROM`'a taşımak istersin. Ama `FROM`'daki bir sorgu, yanındaki tabloyu göremez:
+
+```sql hata
+SELECT s.ad, p.gonderi_id, p.ucret
+FROM   sube s
+CROSS  JOIN (SELECT g.gonderi_id, g.ucret
+             FROM   gonderi g
+             WHERE  g.cikis_sube_id = s.sube_id
+             ORDER  BY g.ucret DESC, g.gonderi_id
+             FETCH  FIRST 2 ROWS ONLY) p;
+```
+
+`LATERAL` kelimesi "solundaki tabloyu görebilirsin" der. Artık parantezin içi her şube için bir kere çalışır:
+
+```sql
+SELECT s.ad, p.gonderi_id, p.ucret
+FROM   sube s
+CROSS  JOIN LATERAL (SELECT g.gonderi_id, g.ucret
+                     FROM   gonderi g
+                     WHERE  g.cikis_sube_id = s.sube_id
+                     ORDER  BY g.ucret DESC, g.gonderi_id
+                     FETCH  FIRST 2 ROWS ONLY) p
+ORDER  BY s.sube_id, p.ucret DESC;
+```
+
+`CROSS APPLY` aynı şeyin SQL Server'dan gelen kısa yazılışıdır, `CROSS JOIN LATERAL` yerine onu yazabilirsin. Kargosu olmayan şubeler (genel müdürlük gibi) sonuçta yok, çünkü parantezin içi onlara satır vermedi. Onlar da kalsın istersen `OUTER APPLY` yaz, sütunları boş gelir. `INNER JOIN` ile `LEFT JOIN` arasındaki fark burada da aynen geçerli.
+
+## Yazım hatası da bağlar
+
+Bağlı alt sorguyu bilmeden de yazabilirsin. Şu soruya bak: "Kargosu iade edilmiş müşteriler kim?"
+
+```tahmin
+`gonderi` tablosunda `musteri_id` diye bir sütun **yok**, müşterinin numarası orada `gonderen_id` adını taşıyor. Tabloda 18 müşteri var. Bu sorgu ne verir?
+~~~
+SELECT COUNT(*)
+FROM   musteri
+WHERE  musteri_id IN (SELECT musteri_id
+                      FROM   gonderi
+                      WHERE  durum = 'IADE')
+~~~
+- `ORA-00904: geçersiz belirleyici` hatası
+- 0, çünkü içerideki sütun boş gelir
+* 18, yani bütün müşteriler
+kanit: SELECT COUNT(*) FROM musteri WHERE musteri_id IN (SELECT musteri_id FROM gonderi WHERE durum = 'IADE')
+> Oracle `musteri_id` adını önce içerideki tabloda arar, bulamayınca **dışarıya** bakar ve orada bulur. İçteki sorgu artık dıştaki satırın kendi numarasını döndürüyor, o da kendine hep eşit. Hata yok, uyarı yok.
+```
+
+Yanlışı ve doğrusu yan yana. Aradaki tek fark, içerideki sütunun hangi tablodan geldiğini söylemek:
+
+```sql satir=3 ad="Yanlış: 18 müşterinin hepsi geldi, burada ilk üçü"
+SELECT ad
+FROM   musteri
+WHERE  musteri_id IN (SELECT musteri_id
+                      FROM   gonderi
+                      WHERE  durum = 'IADE')
+ORDER  BY musteri_id;
+```
+
+```sql ad="Doğru: iadesi olanlar"
+SELECT m.ad
+FROM   musteri m
+WHERE  m.musteri_id IN (SELECT g.gonderen_id
+                        FROM   gonderi g
+                        WHERE  g.durum = 'IADE')
+ORDER  BY m.musteri_id;
+```
+
+> [!dikkat] İç sorguda her sütunun önüne tablosunu yaz
+> `g.musteri_id` yazsaydın Oracle dışarıya bakamaz, `ORA-00904` ile hemen durdururdu. Bu alışkanlık en çok `DELETE` ve `UPDATE` yazarken işe yarar: aynı yazım hatası orada bütün tabloyu siler. Emin olmak için içteki sorguyu tek başına çalıştır. Hata veriyorsa ya bilerek bağlamışsındır ya da adı yanlış yazmışsındır.
 
 ## Hangisini seçmeli?
 
@@ -183,24 +255,33 @@ Aynı soruyu [[17|pencere fonksiyonlarıyla]] tabloyu tek sefer okuyarak çözec
 | Karşı tabloda yok mu? | `NOT EXISTS` |
 | Karşı tablodan sütun da lazım | `JOIN` ya da `LEFT JOIN` |
 | Satırın yanına tek bir sayı | `SELECT` satırında alt sorgu ya da `LEFT JOIN` + `GROUP BY` |
+| Her satır için birkaç satır | `CROSS APPLY`, eşi olmayan da kalsın istersen `OUTER APPLY` |
 
 ```alistirma 13.1 Kendi türünün ortalamasını geçenler
 Ücreti, **aynı hizmetteki** kargoların ücret ortalamasından yüksek olan kargoların `gonderi_id`, `hizmet`, `ucret` değerlerini getir.
-ipucu: İçteki sorgu `WHERE x.hizmet = g.hizmet` ile dışa bağlansın.
+ipucu: Ortalama her hizmet için ayrı bir sayı. İç sorgu, dıştaki kargonun hizmetini bilmeli.
+ipucu: İçteki tabloya başka bir takma ad ver ve dışa bağla: `WHERE x.hizmet = g.hizmet`.
 cozum:
 SELECT g.gonderi_id, g.hizmet, g.ucret
 FROM   gonderi g
 WHERE  g.ucret > (SELECT AVG(x.ucret)
                   FROM   gonderi x
                   WHERE  x.hizmet = g.hizmet);
+ek:
+UPDATE gonderi SET ucret = 100 WHERE hizmet = 'AYNI_GUN'
 yanlis: Bütün kargoların ortalamasıyla karşılaştırmışsın. İç sorguyu dıştaki satıra bağla: x.hizmet = g.hizmet. Takma ad koymadan hizmet = hizmet yazarsan iki taraf da içteki tabloyu gösterir ve koşul hep doğru olur.
 SELECT g.gonderi_id, g.hizmet, g.ucret FROM gonderi g WHERE g.ucret > (SELECT AVG(x.ucret) FROM gonderi x)
+yanlis: Ortalamaya **eşit** olanlar da gelmiş. Bütün kargoları aynı ücretli olan bir hizmette hiçbiri ortalamayı geçmez: `>` yaz.
+SELECT g.gonderi_id, g.hizmet, g.ucret FROM gonderi g WHERE g.ucret >= (SELECT AVG(x.ucret) FROM gonderi x WHERE x.hizmet = g.hizmet)
+dogru: Ortalamaları ayrı bir kutuda hesaplayıp birleştirmek de olur.
+SELECT g.gonderi_id, g.hizmet, g.ucret FROM gonderi g JOIN (SELECT hizmet, AVG(ucret) AS ort FROM gonderi GROUP BY hizmet) o ON o.hizmet = g.hizmet WHERE g.ucret > o.ort
 ```
 
 ```alistirma 13.2 Aynı gün hizmeti almış müşteriler
 En az bir kere `AYNI_GUN` hizmetiyle kargo göndermiş müşterilerin `ad` ve `tip` değerlerini `EXISTS` kullanarak getir.
 sart: EXISTS => Bu soruyu EXISTS ile çözmen isteniyor.
-ipucu: `WHERE g.gonderen_id = m.musteri_id AND g.hizmet = 'AYNI_GUN'`
+ipucu: Her müşteri için sor: bu müşterinin aynı gün hizmetiyle gitmiş bir kargosu var mı?
+ipucu: İçteki sorguda iki koşul olacak: dıştaki müşteriye bağlayan `g.gonderen_id = m.musteri_id` ve hizmet.
 cozum:
 SELECT m.ad, m.tip
 FROM   musteri m
@@ -214,7 +295,8 @@ SELECT m.ad, m.tip FROM musteri m WHERE EXISTS (SELECT 1 FROM gonderi g WHERE g.
 
 ```alistirma 13.3 Sorunsuz şubeler
 Çıkış yaptığı kargolardan **hiçbirine** şikâyet gelmemiş şubelerin adını getir. Hiç kargo çıkarmamış şubeler de sayılsın.
-ipucu: `NOT EXISTS` içinde `gonderi` ile `sikayet` tablolarını birleştir, `g.cikis_sube_id = s.sube_id` ile dışa bağla.
+ipucu: Şube şikâyeti doğrudan bilmez, arada kargo var. "Hiçbirine" sözü sana `NOT EXISTS` desin.
+ipucu: İçeride `gonderi g JOIN sikayet k ON k.gonderi_id = g.gonderi_id`, dışa bağlayan koşul `g.cikis_sube_id = s.sube_id`.
 cozum:
 SELECT s.ad
 FROM   sube s
@@ -224,10 +306,15 @@ WHERE  NOT EXISTS (SELECT 1
                    WHERE  g.cikis_sube_id = s.sube_id);
 yanlis: Şikâyeti olan şubeler de gelmiş. "En az bir şikâyetsiz kargosu var" ile "hiç şikâyeti yok" aynı şey değil.
 SELECT s.ad FROM sube s WHERE EXISTS (SELECT 1 FROM gonderi g WHERE g.cikis_sube_id = s.sube_id AND g.gonderi_id NOT IN (SELECT gonderi_id FROM sikayet))
+yanlis: Hiç kargo çıkarmamış şubeler eksik kalmış. Onlar da şikâyetsiz sayılıyor. `JOIN` yerine `NOT EXISTS` ile sor.
+SELECT s.ad FROM sube s JOIN gonderi g ON g.cikis_sube_id = s.sube_id LEFT JOIN sikayet k ON k.gonderi_id = g.gonderi_id GROUP BY s.ad HAVING COUNT(k.sikayet_id) = 0
+dogru: NOT IN de olur, çünkü çıkış şubesi hiç boş kalmaz.
+SELECT ad FROM sube WHERE sube_id NOT IN (SELECT g.cikis_sube_id FROM gonderi g JOIN sikayet k ON k.gonderi_id = g.gonderi_id)
 ```
 
 ```alistirma 13.4 Eksik ödemeler
 Ödenen toplamı ücretinden az olan kargoların `gonderi_id`, `ucret` ve `odenen` değerlerini getir. Hiç ödemesi olmayanlar da listeye girsin ve `odenen` 0 görünsün.
+ipucu: Ödenen toplam, kargo başına hesaplanan bağlı bir alt sorgu. Hiç ödeme yoksa boş döner, onu sıfıra çevirmeden karşılaştırma tutmaz.
 ipucu: `NVL((SELECT SUM(o.tutar) FROM odeme o WHERE o.gonderi_id = g.gonderi_id), 0)` hem `SELECT` hem `WHERE` içinde gerekir.
 cozum:
 SELECT g.gonderi_id, g.ucret,
@@ -238,13 +325,24 @@ FROM   gonderi g
 WHERE  g.ucret > NVL((SELECT SUM(o.tutar)
                       FROM   odeme o
                       WHERE  o.gonderi_id = g.gonderi_id), 0);
+ek:
+gonderi ucret=300
+odeme gonderi_id=9501 tutar=100
+odeme gonderi_id=9501 tutar=100
+gonderi ucret=300
+odeme gonderi_id=9502 tutar=300
 yanlis: Hiç ödemesi olmayanlar eksik. SUM boş dönünce karşılaştırma tutmaz, WHERE içindekini de NVL ile sar.
 SELECT g.gonderi_id, g.ucret, NVL((SELECT SUM(o.tutar) FROM odeme o WHERE o.gonderi_id = g.gonderi_id), 0) FROM gonderi g WHERE g.ucret > (SELECT SUM(o.tutar) FROM odeme o WHERE o.gonderi_id = g.gonderi_id)
+yanlis: Her ödemeyi tek başına karşılaştırmışsın. İki parçada tamamı ödenmiş kargo da eksik görünüyor. Önce topla.
+SELECT g.gonderi_id, g.ucret, NVL(o.tutar, 0) AS odenen FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id WHERE g.ucret > NVL(o.tutar, 0)
+dogru: LEFT JOIN ve HAVING ile de çözülür.
+SELECT g.gonderi_id, g.ucret, NVL(SUM(o.tutar), 0) AS odenen FROM gonderi g LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY g.gonderi_id, g.ucret HAVING g.ucret > NVL(SUM(o.tutar), 0)
 ```
 
 ```alistirma 13.5 Kurye başına son teslimat
 Her kuryenin en son teslim ettiği kargoyu getir: `kurye_id`, `gonderi_id`, `teslim_tarihi`.
-ipucu: Teslim tarihi, aynı kuryenin en büyük teslim tarihine eşit olan satır. `MAX` boş tarihleri zaten atlar.
+ipucu: "En son" demek, aynı kuryenin teslim tarihlerinin en büyüğü demek. Her satır için kendi kuryesinin en büyüğünü sor.
+ipucu: `WHERE g.teslim_tarihi = (SELECT MAX(x.teslim_tarihi) FROM gonderi x WHERE ...)`. `MAX` boş tarihleri kendisi atlar.
 cozum:
 SELECT g.kurye_id, g.gonderi_id, g.teslim_tarihi
 FROM   gonderi g
@@ -253,4 +351,55 @@ WHERE  g.teslim_tarihi = (SELECT MAX(x.teslim_tarihi)
                           WHERE  x.kurye_id = g.kurye_id);
 yanlis: Tek satır geldi. İçteki sorguyu kuryeye bağlamadığın için bütün tablonun son teslimatını bulmuş.
 SELECT g.kurye_id, g.gonderi_id, g.teslim_tarihi FROM gonderi g WHERE g.teslim_tarihi = (SELECT MAX(x.teslim_tarihi) FROM gonderi x)
+```
+
+```alistirma 13.6 Herkes mi gelmiş?
+Aşağıdaki sorgu Nilüfer şubesinde (`sube_id` 5) çalışanların taşıdığı kargoları getirsin diye yazılmış. Hata vermiyor ama kuryesi olan **bütün** kargolar geliyor. Hatayı bul ve düzelt.
+baslangic:
+CREATE OR REPLACE VIEW cevap AS
+SELECT gonderi_id, alici_ad
+FROM   gonderi
+WHERE  kurye_id IN (SELECT kurye_id
+                    FROM   calisan
+                    WHERE  sube_id = 5)
+;
+ipucu: İçteki `SELECT`'i seçip tek başına çalıştır. Oracle'ın bulamadığı sütun, dışarıdan alınan sütundur.
+ipucu: `calisan` tablosunda çalışanın numarası `calisan_id` adını taşır.
+cozum:
+SELECT g.gonderi_id, g.alici_ad
+FROM   gonderi g
+WHERE  g.kurye_id IN (SELECT c.calisan_id
+                      FROM   calisan c
+                      WHERE  c.sube_id = 5);
+aciklama: Takma adları yazdığın anda hata ortaya çıkardı: `c.kurye_id` diye bir sütun yok.
+ek:
+calisan calisan_id=951 sube_id=5
+gonderi kurye_id=951
+gonderi kurye_id=115
+yanlis: Hâlâ kuryesi olan bütün kargolar geliyor. `calisan` tablosunda `kurye_id` yok, Oracle onu dıştaki `gonderi` satırından alıyor. İçeride `calisan_id` seç.
+SELECT gonderi_id, alici_ad FROM gonderi WHERE kurye_id IN (SELECT kurye_id FROM calisan WHERE sube_id = 5)
+yanlis: Nilüfer'den **çıkan** kargoları almışsın. Soru, orada çalışanların taşıdıklarını istiyor.
+SELECT gonderi_id, alici_ad FROM gonderi WHERE cikis_sube_id = 5
+dogru: JOIN de aynı sonucu verir, çünkü her kargonun tek kuryesi var.
+SELECT g.gonderi_id, g.alici_ad FROM gonderi g JOIN calisan c ON c.calisan_id = g.kurye_id WHERE c.sube_id = 5
+```
+
+```alistirma 13.7 Müşteri başına en pahalı iki kargo
+Her müşterinin en pahalı iki kargosunu getir: `ad`, `gonderi_id`, `ucret`. Aynı ücrette iki kargo varsa numarası küçük olan önce gelsin. Hiç kargo göndermemiş müşteriler de listede kalsın, kargo sütunları boş olsun.
+ipucu: Her müşteri için birkaç satır dönecek, yani alt sorgu `FROM`'da duracak ve müşteriyi görecek. Eşi olmayan da kalacak.
+ipucu: `OUTER APPLY (SELECT ... WHERE g.gonderen_id = m.musteri_id ORDER BY g.ucret DESC, g.gonderi_id FETCH FIRST 2 ROWS ONLY) p`
+cozum:
+SELECT m.ad, p.gonderi_id, p.ucret
+FROM   musteri m
+OUTER  APPLY (SELECT g.gonderi_id, g.ucret
+              FROM   gonderi g
+              WHERE  g.gonderen_id = m.musteri_id
+              ORDER  BY g.ucret DESC, g.gonderi_id
+              FETCH  FIRST 2 ROWS ONLY) p;
+yanlis: Kargo göndermemiş müşteriler kaybolmuş. `CROSS APPLY` onları atar, `OUTER APPLY` yaz.
+SELECT m.ad, p.gonderi_id, p.ucret FROM musteri m CROSS APPLY (SELECT g.gonderi_id, g.ucret FROM gonderi g WHERE g.gonderen_id = m.musteri_id ORDER BY g.ucret DESC, g.gonderi_id FETCH FIRST 2 ROWS ONLY) p
+yanlis: En **ucuz** iki kargo gelmiş. Sıralamaya `DESC` ekle.
+SELECT m.ad, p.gonderi_id, p.ucret FROM musteri m OUTER APPLY (SELECT g.gonderi_id, g.ucret FROM gonderi g WHERE g.gonderen_id = m.musteri_id ORDER BY g.ucret, g.gonderi_id FETCH FIRST 2 ROWS ONLY) p
+dogru: `ROW_NUMBER` ile numaralayıp `LEFT JOIN` yapmak da aynı sonucu verir. Onu 17. bölümde göreceksin.
+SELECT m.ad, p.gonderi_id, p.ucret FROM musteri m LEFT JOIN (SELECT gonderen_id, gonderi_id, ucret, ROW_NUMBER() OVER (PARTITION BY gonderen_id ORDER BY ucret DESC, gonderi_id) AS sira FROM gonderi) p ON p.gonderen_id = m.musteri_id AND p.sira <= 2
 ```

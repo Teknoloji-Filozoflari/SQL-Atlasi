@@ -6,7 +6,7 @@ BEGIN
     FROM   user_objects
     WHERE  object_name IN ('SIKAYET', 'ODEME', 'HAREKET', 'GONDERI', 'TARIFE',
                            'MUSTERI', 'CALISAN', 'SUBE',
-                           'KONTROL_YANLIS', 'KONTROL_SORU')
+                           'KONTROL_YANLIS', 'KONTROL_SART', 'KONTROL_EK', 'KONTROL_SORU')
     AND    object_type = 'TABLE'
   ) LOOP
     EXECUTE IMMEDIATE 'DROP TABLE ' || n.ad || ' CASCADE CONSTRAINTS PURGE';

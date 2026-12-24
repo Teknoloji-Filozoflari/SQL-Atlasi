@@ -218,7 +218,7 @@
 },
 "29": {
 "mesaj": "7 satırın hepsi tutuyor.",
-"ozut": "05fbdeb563c7",
+"ozut": "dd59f3c7616c",
 "sonuc": {
 "kolon": [
 "MUSTERI",
@@ -288,12 +288,12 @@ null
 "ozut": "9ffc3dc1706a"
 },
 "30": {
-"mesaj": "10 testin hepsi geçti.",
-"ozut": "4d2affd0d2bf"
+"mesaj": "20 testin hepsi geçti.",
+"ozut": "c9010564836d"
 },
 "31": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "60879519bca0",
+"ozut": "6d82653c762f",
 "program": {
 ".NET": [
 "4 okutma kaydedildi"

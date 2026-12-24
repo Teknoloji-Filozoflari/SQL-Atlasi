@@ -240,6 +240,12 @@
 ],
 "satir": [
 [
+"ADMINISTER REDACTION POLICY"
+],
+[
+"ADMINISTER ROW LEVEL SECURITY POLICY"
+],
+[
 "ALTER SESSION"
 ],
 [
@@ -247,18 +253,12 @@
 ],
 [
 "CREATE ASSERTION"
-],
-[
-"CREATE ATTRIBUTE DIMENSION"
-],
-[
-"CREATE CLUSTER"
 ]
 ],
 "tip": [
 "m"
 ],
-"toplam": 32
+"toplam": 36
 }
 ]
 },
@@ -331,15 +331,15 @@
 },
 "40": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "8373d7dd193d"
+"ozut": "3bd8fd600ad6"
 },
 "41": {
-"mesaj": "5 testin hepsi geçti.",
-"ozut": "4624e9a3ac62"
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "0a777f881b74"
 },
 "42": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "17b04a20b251",
+"ozut": "cce7f39a46c7",
 "sonuc": {
 "kolon": [
 "YETKI",

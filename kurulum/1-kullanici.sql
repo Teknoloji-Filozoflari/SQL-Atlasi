@@ -1,6 +1,16 @@
 -- 1. adım: SYSTEM kullanıcısıyla, FREEPDB1 bağlantısında bir kez çalıştır.
 -- "ogren" adında, yalnızca bu çalışma için bir kullanıcı açar. Parolası da "ogren".
 -- Bu veritabanı yalnızca kendi bilgisayarında dursun, dışarıya açma.
+
+-- Doğru yere mi bağlandın? Database alanına FREEPDB1 yerine FREE yazınca hata çıkmaz ama başka yere girersin.
+BEGIN
+  IF SYS_CONTEXT('USERENV', 'CON_NAME') = 'CDB$ROOT' THEN
+    RAISE_APPLICATION_ERROR(-20000,
+      'Yanlış yerdesin: bağlantının Database alanında FREE yazıyor. FREEPDB1 yap, yeniden bağlan ve bu dosyayı baştan çalıştır.');
+  END IF;
+END;
+/
+
 CREATE USER IF NOT EXISTS ogren IDENTIFIED BY "ogren"
   DEFAULT TABLESPACE users
   QUOTA UNLIMITED ON users;

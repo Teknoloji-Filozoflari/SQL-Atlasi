@@ -107,6 +107,8 @@ Gelen listede olmayan ama hedefte duran satırlara `MERGE` ne yapar?
 ```alistirma 25.1 Müşteri listesini işle
 `gelen_musteri` tablosundaki satırları `deneme_musteri` tablosuna işle: numarası varsa yalnızca `telefon` değerini güncelle, yoksa satırı ekle.
 tur: VERI
+ipucu: Tek komut iki işi yapacak: numara varsa güncelle, yoksa ekle. İki tabloyu hangi sütun eşleştiriyor?
+ipucu: `ON (m.musteri_id = g.musteri_id)`, ardından `WHEN MATCHED THEN UPDATE SET ...` ve `WHEN NOT MATCHED THEN INSERT (...) VALUES (...)`.
 hazirlik:
 DROP TABLE IF EXISTS deneme_musteri PURGE;
 DROP TABLE IF EXISTS gelen_musteri PURGE;
@@ -144,7 +146,8 @@ DROP TABLE IF EXISTS musteri_ozet PURGE;
 CREATE TABLE musteri_ozet (musteri_id NUMBER PRIMARY KEY, kargo NUMBER, toplam NUMBER);
 INSERT INTO musteri_ozet VALUES (1, 2, 378), (2, 1, 184.5), (8, 4, 1000);
 COMMIT;
-ipucu: `USING` içine `GROUP BY` ile toplanmış bir sorgu yaz.
+ipucu: Kaynak bir tablo olmak zorunda değil. Doğru sayıları veren gruplanmış bir sorgu yaz, `MERGE` onu tabloya işlesin.
+ipucu: `USING (SELECT gonderen_id, COUNT(*) AS kargo, SUM(ucret) AS toplam FROM gonderi GROUP BY gonderen_id) g`
 cozum:
 MERGE INTO musteri_ozet o
 USING (SELECT gonderen_id, COUNT(*) AS kargo, SUM(ucret) AS toplam

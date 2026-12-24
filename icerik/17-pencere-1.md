@@ -100,7 +100,7 @@ FROM   gonderi
 ORDER  BY cikis_sube_id, yuzde DESC;
 ```
 
-"Ortalamasından pahalı olanlar" sorusunu [[13]]. bölümde ilişkili alt sorguyla, [[14]]. bölümde `WITH` ile çözmüştük. Bu üçüncü ve çoğu zaman en kısa yol:
+"Ortalamasından pahalı olanlar" sorusunu [[13]]. bölümde bağlı alt sorguyla, [[14]]. bölümde `WITH` ile çözmüştük. Bu üçüncü ve çoğu zaman en kısa yol:
 
 ```sql
 SELECT gonderi_id, cikis_sube_id, ucret, ROUND(ort, 2) AS sube_ort
@@ -139,7 +139,8 @@ WHERE  ROW_NUMBER() OVER (ORDER BY ucret DESC) <= 3;
 
 ```alistirma 17.1 Son hareket
 Her kargonun **en son** hareketini getir: `gonderi_id`, `islem`, `zaman`. Yalnızca numarası 1050 ve üstü olan kargolar.
-ipucu: `PARTITION BY gonderi_id ORDER BY zaman DESC` ile numarala, dışarıda 1 olanı al.
+ipucu: Hareketleri kargo başına numarala, en yenisi 1 olsun. Pencerenin sonucu aynı katın `WHERE`'inde kullanılamaz, bir kat dışarı çık.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY gonderi_id ORDER BY zaman DESC) AS sira`, dışarıda `WHERE sira = 1`.
 cozum:
 SELECT gonderi_id, islem, zaman
 FROM  (SELECT gonderi_id, islem, zaman,
@@ -155,20 +156,30 @@ SELECT gonderi_id, islem, zaman FROM (SELECT gonderi_id, islem, zaman, ROW_NUMBE
 
 ```alistirma 17.2 Görevinde en çok kazananlar
 Her görevde **en yüksek maaşı** alan herkesin `gorev`, `ad`, `maas` değerlerini getir. Eşitlik varsa hepsi gelsin.
-ipucu: Eşitleri kaçırmamak için `RANK()`.
+ipucu: Her görevi ayrı sırala. Eşit maaş alan iki kişiye aynı sıra numarasını veren fonksiyonu seç.
+ipucu: `RANK() OVER (PARTITION BY gorev ORDER BY maas DESC) AS sira`, dışarıda `WHERE sira = 1`.
 cozum:
 SELECT gorev, ad, maas
 FROM  (SELECT gorev, ad, maas,
               RANK() OVER (PARTITION BY gorev ORDER BY maas DESC) AS sira
        FROM   calisan)
 WHERE  sira = 1;
+ek:
+calisan ad='Eşit' maas=54000
+calisan ad='Eşit' maas=54000
+calisan ad='Ortak' gorev='Şube Müdürü' maas=92000
 yanlis: En düşük maaşlılar gelmiş, sıralama ters.
 SELECT gorev, ad, maas FROM (SELECT gorev, ad, maas, RANK() OVER (PARTITION BY gorev ORDER BY maas) AS sira FROM calisan) WHERE sira = 1
+yanlis: Aynı en yüksek maaşı alan iki kişiden yalnızca biri geliyor. `ROW_NUMBER` eşitlere de ayrı numara verir, `RANK` aynı numarayı verir.
+SELECT gorev, ad, maas FROM (SELECT gorev, ad, maas, ROW_NUMBER() OVER (PARTITION BY gorev ORDER BY maas DESC) AS sira FROM calisan) WHERE sira = 1
+dogru: En yükseği pencereyle yanına yazıp eşitlemek de olur.
+SELECT gorev, ad, maas FROM (SELECT gorev, ad, maas, MAX(maas) OVER (PARTITION BY gorev) AS en FROM calisan) WHERE maas = en
 ```
 
 ```alistirma 17.3 Müşterinin payı
 Kargo göndermiş her müşterinin `gonderen_id` değerini, toplam ücretini (`toplam`) ve bunun şirketin bütün cirosu içindeki yüzdesini (`yuzde`, bir basamak) getir.
-ipucu: `GROUP BY` ile topla, sonra `SUM(SUM(ucret)) OVER ()` ile genel toplama böl.
+ipucu: Önce müşteri başına topla. Sonra o toplamların toplamına böl: pencere fonksiyonu `GROUP BY`'dan sonra çalışır.
+ipucu: Genel toplam: `SUM(SUM(ucret)) OVER ()`. Yüzde için 100 ile çarp, `ROUND(..., 1)` ile yuvarla.
 cozum:
 SELECT gonderen_id,
        SUM(ucret)                                             AS toplam,
@@ -181,7 +192,8 @@ SELECT gonderen_id, SUM(ucret) AS toplam, ROUND(SUM(ucret) / SUM(SUM(ucret)) OVE
 
 ```alistirma 17.4 İlk kargosu neydi?
 Her müşterinin ilk kargosunun `gonderen_id`, `gonderi_id`, `kabul_tarihi` ve müşterinin **toplam** kargo sayısını (`toplam`) getir.
-ipucu: İçeride iki pencere olsun: numara için `ORDER BY` olan, sayı için `COUNT(*) OVER (PARTITION BY gonderen_id)`.
+ipucu: İçeride iki pencere olsun: biri kargoları numaralasın, biri müşterinin bütün kargolarını saysın. İkisinin de `ORDER BY`'ı olmak zorunda değil.
+ipucu: `ROW_NUMBER() OVER (PARTITION BY gonderen_id ORDER BY kabul_tarihi)` ve `COUNT(*) OVER (PARTITION BY gonderen_id)`.
 cozum:
 SELECT gonderen_id, gonderi_id, kabul_tarihi, toplam
 FROM  (SELECT gonderen_id, gonderi_id, kabul_tarihi,

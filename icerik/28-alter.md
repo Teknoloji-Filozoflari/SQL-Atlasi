@@ -178,6 +178,8 @@ Sequence'ten 5010 numarasını alıp satırı ekledin, sonra `ROLLBACK` yaptın.
 - `aktif` yalnızca `'E'` ya da `'H'` olabilsin
 tur: NESNE
 nesne: deneme_arac
+ipucu: Üç ayrı `ALTER TABLE` yeter: var olan sütunu değiştir, yeni sütun ekle, kural ekle.
+ipucu: `MODIFY (plaka VARCHAR2(15 CHAR))`, `ADD (aktif VARCHAR2(1 CHAR) DEFAULT 'E' NOT NULL)`, `ADD CONSTRAINT ... CHECK (aktif IN ('E', 'H'))`.
 hazirlik:
 DROP TABLE IF EXISTS deneme_arac PURGE;
 CREATE TABLE deneme_arac (arac_id NUMBER PRIMARY KEY, plaka VARCHAR2(8 CHAR));
@@ -194,6 +196,9 @@ esit('Eski satırın aktif değeri', say(q'[SELECT COUNT(*) FROM deneme_arac WHE
 ---
 EXECUTE IMMEDIATE q'[INSERT INTO deneme_arac (arac_id, plaka) VALUES (2, '34 LYK 000 1234')]';
 esit('15 harflik plaka eklenebilmeli', say('SELECT COUNT(*) FROM deneme_arac'), 2);
+esit('Yazılmayan aktif E olmalı', say(q'[SELECT COUNT(*) FROM deneme_arac WHERE aktif = 'E']'), 2);
+---
+esit('aktif sütunu kaç harflik', say(q'[SELECT char_length FROM user_tab_columns WHERE table_name = 'DENEME_ARAC' AND column_name = 'AKTIF']'), 1);
 ---
 hata_bekle('aktif yalnızca E ya da H olabilir', q'[INSERT INTO deneme_arac (arac_id, plaka, aktif) VALUES (2, 'A', 'X')]', -2290);
 ---
@@ -202,6 +207,12 @@ yanlis: Kural (`CHECK`) eklenmemiş.
 ALTER TABLE deneme_arac MODIFY (plaka VARCHAR2(15 CHAR));
 
 ALTER TABLE deneme_arac ADD (aktif VARCHAR2(1 CHAR) DEFAULT 'E' NOT NULL);
+yanlis: Varsayılan değer yok: `aktif` yazılmayan yeni satır eklenemiyor.
+ALTER TABLE deneme_arac MODIFY (plaka VARCHAR2(15 CHAR));
+ALTER TABLE deneme_arac ADD (aktif VARCHAR2(1 CHAR));
+UPDATE deneme_arac SET aktif = 'E';
+ALTER TABLE deneme_arac MODIFY (aktif NOT NULL);
+ALTER TABLE deneme_arac ADD CONSTRAINT deneme_arac_aktif_ck CHECK (aktif IN ('E', 'H'));
 ```
 
 ```alistirma 28.2 Tam ad kendiliğinden
@@ -211,7 +222,8 @@ nesne: deneme_kisi
 hazirlik:
 DROP TABLE IF EXISTS deneme_kisi PURGE;
 CREATE TABLE deneme_kisi AS SELECT calisan_id, ad, soyad FROM calisan WHERE sube_id = 4;
-ipucu: `GENERATED ALWAYS AS ( ... ) VIRTUAL`
+ipucu: Sanal sütun değerini saklamaz, her okunduğunda hesaplar. Eklerken formülü ayraç içinde verirsin.
+ipucu: `ALTER TABLE deneme_kisi ADD (tam_ad GENERATED ALWAYS AS (ad || ' ' || soyad) VIRTUAL)`
 cozum:
 ALTER TABLE deneme_kisi ADD (
   tam_ad VARCHAR2(80 CHAR) GENERATED ALWAYS AS (ad || ' ' || soyad) VIRTUAL
@@ -231,6 +243,8 @@ UPDATE deneme_kisi SET tam_ad = ad || ' ' || soyad;
 1000'den başlayan ve 10'ar artan `iade_no` adında bir sequence kur.
 tur: NESNE
 nesne: iade_no
+ipucu: `CREATE SEQUENCE` iki şeyi ayrı ayrı sorar: nereden başlasın, kaçar artsın.
+ipucu: `START WITH 1000 INCREMENT BY 10`
 hazirlik:
 DROP SEQUENCE IF EXISTS iade_no;
 cozum:

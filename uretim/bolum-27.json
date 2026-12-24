@@ -16,6 +16,45 @@
 ]
 },
 "14": {
+"ozut": "6d03554273e9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "43468d691a6f",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"17": {
+"ozut": "9fb851646434",
+"sonuc": [
+{
+"hata": "ORA-02091: işlem geri alındı\nORA-02291: bütünlük kısıtlaması (OGREN.DEPO_SORUMLU_FK) bozuldu - üst anahtar bulunamadı"
+}
+]
+},
+"19": {
 "ozut": "fcb8ef1ae37d",
 "sonuc": [
 {
@@ -68,7 +107,7 @@
 }
 ]
 },
-"16": {
+"21": {
 "ozut": "c03d59fb8c97",
 "sonuc": [
 {
@@ -110,7 +149,52 @@
 }
 ]
 },
-"18": {
+"23": {
+"ozut": "61ae666a59d6",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"SUBE_ID",
+"CIRO"
+],
+"satir": [
+[
+"4",
+"3753,5"
+],
+[
+"6",
+"2031"
+],
+[
+"8",
+"1608"
+],
+[
+"7",
+"1572,5"
+],
+[
+"5",
+"1279"
+],
+[
+"9",
+"549"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"25": {
 "ozut": "50a6187eab68",
 "sonuc": [
 {
@@ -121,17 +205,39 @@
 }
 ]
 },
-"21": {
-"mesaj": "8 testin hepsi geçti.",
-"ozut": "2927e084fbbb"
+"28": {
+"mesaj": "13 testin hepsi geçti.",
+"ozut": "bfa54f51478f"
 },
-"22": {
-"mesaj": "7 testin hepsi geçti.",
-"ozut": "6d96e091c69d"
+"29": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "aba739dbfeae"
 },
-"23": {
+"3": {
+"ozut": "d2d942c7dd57",
+"sonuc": [
+{
+"kolon": [
+"HARF",
+"BAYT"
+],
+"satir": [
+[
+"8",
+"13"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "06ba3b6dcaec",
+"ozut": "f3d406386f65",
 "sonuc": {
 "kolon": [
 "AD",
@@ -158,27 +264,9 @@
 "toplam": 2
 }
 },
-"3": {
-"ozut": "d2d942c7dd57",
-"sonuc": [
-{
-"kolon": [
-"HARF",
-"BAYT"
-],
-"satir": [
-[
-"8",
-"13"
-]
-],
-"tip": [
-"s",
-"s"
-],
-"toplam": 1
-}
-]
+"31": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "de9f378edb31"
 },
 "5": {
 "ozut": "24c642fba8df",

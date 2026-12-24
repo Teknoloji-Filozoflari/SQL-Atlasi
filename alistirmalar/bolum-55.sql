@@ -53,8 +53,9 @@ SELECT * FROM kontrol('55.2');
 --
 -- odev_55_hasta (tc, ad) ve odev_55_randevu (tc, gun) test ortamına gidecek. İki tablodaki tc
 -- değerlerini K0001, K0002 … biçiminde takma adlarla değiştir. Sıra, odev_55_hasta tablosunda ad
--- sırasına göre verilsin ve aynı kişi iki tabloda aynı takma adı alsın. ad sütununu da takma adla
--- doldur. Bittiğinde COMMIT et.
+-- sırasına göre verilsin ve aynı kişi iki tabloda aynı takma adı alsın. Adı aynı olan iki ayrı kişi
+-- ayrı takma ad almalı, hangisinin önce geldiği fark etmez. ad sütununu da takma adla doldur.
+-- Bittiğinde COMMIT et.
 
 -- Önce bunu çalıştır:
 DROP TABLE IF EXISTS odev_55_hasta PURGE;
@@ -62,8 +63,8 @@ DROP TABLE IF EXISTS odev_55_randevu PURGE;
 DROP TABLE IF EXISTS odev_55_esleme PURGE;
 CREATE TABLE odev_55_hasta (tc VARCHAR2(20), ad VARCHAR2(40));
 CREATE TABLE odev_55_randevu (tc VARCHAR2(20), gun DATE);
-INSERT INTO odev_55_hasta VALUES ('T-120', 'Zuhal'), ('T-900', 'Adem'), ('T-455', 'Mine');
-INSERT INTO odev_55_randevu VALUES ('T-120', DATE '2026-03-02'), ('T-900', DATE '2026-03-03'), ('T-120', DATE '2026-03-09'), ('T-455', DATE '2026-03-10');
+INSERT INTO odev_55_hasta VALUES ('T-120', 'Zuhal'), ('T-900', 'Adem'), ('T-455', 'Mine'), ('T-310', 'Mine');
+INSERT INTO odev_55_randevu VALUES ('T-120', DATE '2026-03-02'), ('T-900', DATE '2026-03-03'), ('T-120', DATE '2026-03-09'), ('T-455', DATE '2026-03-10'), ('T-310', DATE '2026-03-11');
 COMMIT;
 
 -- Komutunu buraya yaz:

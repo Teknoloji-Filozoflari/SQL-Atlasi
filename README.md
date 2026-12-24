@@ -60,12 +60,19 @@ Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen ö
 
 ```
 docker compose up -d
+python3 -m venv .venv && . .venv/bin/activate     # Windows'ta: .venv\Scripts\activate
 python3 -m pip install oracledb
 python3 araclar/calistir.py 12     # 12. bölümün sorgularını Oracle'da çalıştırır, sonuçları kaydeder
 python3 araclar/uret.py            # index.html, kurulum ve alıştırma dosyalarını yeniden üretir
 ```
 
-`index.html`, `kurulum/2-leylek.sql` ve `alistirmalar/` üretilen dosyalardır, elle değiştirme.
+**`calistir.py` her seferinde `ogren` kullanıcısının bütün tablolarını siler ve örnek veriyi yeniden kurar.** Kendi açtığın tablolar ve çözdüğün soruların kaydı da gider. Neyin silineceğini söyler ve önce sorar. Sormasın istersen `--evet` ekle.
+
+- **53 ve 60:** tam kurulum ister, `docker compose --profile tam up -d tam`.
+- **61:** .NET 10 SDK, Java (21 ile denendi) ve Oracle'ın Java sürücüsü (`ojdbc11.jar`) ister. Sürücünün yolunu `ATLAS_OJDBC` ile ver.
+- **Alıştırma yazdıysan:** `python3 araclar/saglamlik.py 12`, çözümleri küçük küçük bozup kontrolün yakalayıp yakalamadığına bakar.
+
+`index.html`, `kurulum/2-leylek.sql`, `alistirmalar/` ve bu sayfadaki bölüm listesi üretilen dosyalardır, elle değiştirme. Gönderdiğin her değişiklikte GitHub bunların kaynakla aynı olduğuna bakar.
 
 ## Lisans
 

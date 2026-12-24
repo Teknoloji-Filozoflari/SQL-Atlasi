@@ -179,13 +179,19 @@ OR     m.sehir = 'Ankara'
 AND    m.tip = 'KURUMSAL'
 AND    EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id)
 ;
-ipucu: `AND`, `OR`'dan önce çalışır. Şehirleri paranteze al.
+ipucu: `AND`, `OR`'dan önce çalışır. Şu anki yazımda "kurumsal olsun" koşulu hangi şehre uygulanıyor?
+ipucu: İki şehri tek parça yap: `(m.sehir = 'İstanbul' OR m.sehir = 'Ankara')` ya da `m.sehir IN (...)`.
 cozum:
 SELECT m.ad, m.sehir
 FROM   musteri m
 WHERE  (m.sehir = 'İstanbul' OR m.sehir = 'Ankara')
 AND    m.tip = 'KURUMSAL'
 AND    EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id);
+ek:
+musteri musteri_id=951 sehir='İstanbul' tip='BIREYSEL'
+gonderi gonderen_id=951
+musteri musteri_id=952 sehir='Ankara' tip='KURUMSAL'
+musteri musteri_id=953 sehir='İstanbul' tip='KURUMSAL'
 yanlis: İstanbul'daki müşterilerin hepsi geliyor, tip ve kargo koşulu onlara uygulanmıyor. OR'lu iki koşulu paranteze al.
 SELECT m.ad, m.sehir FROM musteri m WHERE m.sehir = 'İstanbul' OR m.sehir = 'Ankara' AND m.tip = 'KURUMSAL' AND EXISTS (SELECT 1 FROM gonderi g WHERE g.gonderen_id = m.musteri_id)
 ```
@@ -198,9 +204,10 @@ SELECT m.ad, SUM(g.ucret) AS ucret, NVL(SUM(o.tutar), 0) AS odenen
 FROM   musteri m
 JOIN   gonderi g ON g.gonderen_id = m.musteri_id
 LEFT   JOIN odeme o ON o.gonderi_id = g.gonderi_id
-GROUP  BY m.ad
+GROUP  BY m.musteri_id, m.ad
 ;
-ipucu: `odeme` tablosunu önce kendi kutusunda kargo başına tek satıra indir: `(SELECT gonderi_id, SUM(tutar) AS tutar FROM odeme GROUP BY gonderi_id) o`.
+ipucu: Bir kargonun iki ödemesi varsa birleştirince kargo iki satır olur. Ödemeyi birleştirmeden **önce** kargo başına tek satıra indir.
+ipucu: `LEFT JOIN (SELECT gonderi_id, SUM(tutar) AS tutar FROM odeme GROUP BY gonderi_id) o`
 cozum:
 SELECT m.ad, SUM(g.ucret) AS ucret, NVL(SUM(o.tutar), 0) AS odenen
 FROM   musteri m
@@ -208,14 +215,17 @@ JOIN   gonderi g ON g.gonderen_id = m.musteri_id
 LEFT   JOIN (SELECT gonderi_id, SUM(tutar) AS tutar
              FROM   odeme
              GROUP  BY gonderi_id) o ON o.gonderi_id = g.gonderi_id
-GROUP  BY m.ad;
+GROUP  BY m.musteri_id, m.ad;
 yanlis: İki parçada ödenen 1006 ve 1034 numaralı kargoların ücreti iki kere toplanıyor. Ödemeleri birleştirmeden önce kargo başına topla.
-SELECT m.ad, SUM(g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.ad
+SELECT m.ad, SUM(g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad
+yanlis: `SUM(DISTINCT ...)` farklı değerleri toplar. Müşterinin aynı ücretli iki kargosu varsa biri kaybolur. Çoğalmayı en baştan önle.
+SELECT m.ad, SUM(DISTINCT g.ucret), NVL(SUM(o.tutar), 0) FROM musteri m JOIN gonderi g ON g.gonderen_id = m.musteri_id LEFT JOIN odeme o ON o.gonderi_id = g.gonderi_id GROUP BY m.musteri_id, m.ad
 ```
 
 ```alistirma 16.3 Raporu sen yaz
 Her **kurye** için tek satır: `ad`, taşıdığı kargo sayısı (`toplam`), söz verilen günden sonra teslim ettiği kargo sayısı (`gec`) ve bir `yorum`. Hiç kargosu yoksa `Yeni`, geç teslimi hiç yoksa `Hep zamanında`, toplamın yarısından fazlası geçse `Görüş`, diğerleri `Normal`. Kargosu olmayan kuryeler de gelsin, sayıları 0 olsun.
-ipucu: Önce kurye başına `COUNT(*)` ve `COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END)` veren bir kutu yaz, tek başına dene. Sonra `calisan`'a `LEFT JOIN` ile bağla, `NVL` ve `CASE` ekle.
+ipucu: Önce kurye başına iki sayıyı veren bir kutu yaz ve tek başına dene. Kuryeleri sonra bu kutuya `LEFT JOIN` ile bağla.
+ipucu: Kutunun sayıları `COUNT(*)` ve `COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END)`. Dışarıda boşlar için `NVL`, yorum için `CASE`.
 cozum:
 SELECT c.ad,
        NVL(t.toplam, 0) AS toplam,
@@ -233,6 +243,18 @@ LEFT   JOIN (SELECT kurye_id,
              FROM   gonderi
              GROUP  BY kurye_id) t ON t.kurye_id = c.calisan_id
 WHERE  c.gorev = 'Kurye';
+ek:
+calisan calisan_id=951 ad='Yarı'
+gonderi kurye_id=951 durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-10 18:00:00'
+gonderi kurye_id=951 durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-11 09:00:00'
+calisan calisan_id=952 ad='Çoğu'
+gonderi kurye_id=952 durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-10 18:00:00'
+gonderi kurye_id=952 durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-11 09:00:00'
+gonderi kurye_id=952 durum='TESLIM' soz_tarihi=DATE '2026-03-10' teslim_tarihi=TIMESTAMP '2026-03-12 09:00:00'
 yanlis: Kargosu olmayan kuryelerde sayılar boş. NVL ile 0 yap.
 SELECT c.ad, t.toplam, t.gec, CASE WHEN t.toplam IS NULL THEN 'Yeni' WHEN t.gec = 0 THEN 'Hep zamanında' WHEN t.gec > t.toplam / 2 THEN 'Görüş' ELSE 'Normal' END FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = 'Kurye'
+yanlis: Kargolarının tam yarısı geç olan kurye `Görüş` çıkıyor. "Yarısından **fazlası**" dediği için `>` olmalı.
+SELECT c.ad, NVL(t.toplam, 0) AS toplam, NVL(t.gec, 0) AS gec, CASE WHEN t.toplam IS NULL THEN 'Yeni' WHEN t.gec = 0 THEN 'Hep zamanında' WHEN t.gec >= t.toplam / 2 THEN 'Görüş' ELSE 'Normal' END AS yorum FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN TRUNC(teslim_tarihi) > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = 'Kurye'
+yanlis: Söz verilen gün teslim edilenler de geç sayılmış. `teslim_tarihi` içinde saat var, `TRUNC` ile güne indir.
+SELECT c.ad, NVL(t.toplam, 0) AS toplam, NVL(t.gec, 0) AS gec, CASE WHEN t.toplam IS NULL THEN 'Yeni' WHEN t.gec = 0 THEN 'Hep zamanında' WHEN t.gec > t.toplam / 2 THEN 'Görüş' ELSE 'Normal' END AS yorum FROM calisan c LEFT JOIN (SELECT kurye_id, COUNT(*) AS toplam, COUNT(CASE WHEN teslim_tarihi > soz_tarihi THEN 1 END) AS gec FROM gonderi GROUP BY kurye_id) t ON t.kurye_id = c.calisan_id WHERE c.gorev = 'Kurye'
 ```

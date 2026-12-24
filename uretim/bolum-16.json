@@ -1,7 +1,7 @@
 {
 "10": {
 "mesaj": "14 satırın hepsi tutuyor.",
-"ozut": "aca4535ad4a3",
+"ozut": "b30ec931423d",
 "sonuc": {
 "kolon": [
 "AD",
@@ -10,19 +10,14 @@
 ],
 "satir": [
 [
-"Cansu Erol",
-"375",
-"375"
-],
-[
-"Esra Bilgin",
-"735",
-"735"
-],
-[
 "Defne Kitabevi",
 "1813,5",
 "936"
+],
+[
+"Mavi Fincan Seramik",
+"1057,5",
+"873"
 ],
 [
 "Toros Zeytin",
@@ -35,19 +30,24 @@
 "1030,5"
 ],
 [
+"Yeşil Vadi Tekstil",
+"999",
+"366,75"
+],
+[
+"Karadeniz Fındık Evi",
+"549",
+"274,5"
+],
+[
+"Ayşe Tunalı",
+"1000",
+"1000"
+],
+[
 "Burak Keskin",
 "640",
 "640"
-],
-[
-"Mavi Fincan Seramik",
-"1057,5",
-"873"
-],
-[
-"Halil Sezer",
-"140",
-"140"
 ]
 ],
 "tip": [
@@ -60,7 +60,7 @@
 },
 "11": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "2d7479615c53",
+"ozut": "3d9b8a1748cd",
 "sonuc": {
 "kolon": [
 "AD",
@@ -953,7 +953,7 @@ null,
 },
 "9": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "99c1801f5d3c",
+"ozut": "c7c5585dcec5",
 "sonuc": {
 "kolon": [
 "AD",

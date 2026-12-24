@@ -206,6 +206,8 @@ END;
 /
 sart: EXECUTE\s+IMMEDIATE => `EXECUTE IMMEDIATE` kalmalı.
 sart: USING => Değeri `USING` ile vermelisin.
+ipucu: Değer metnin içine girmesin, yerine iki noktalı bir ad koy. Değeri ayrıca ver.
+ipucu: `'... WHERE durum = :durum' INTO v_adet USING p_durum`
 cozum:
 CREATE OR REPLACE FUNCTION kargo_say(p_durum IN VARCHAR2) RETURN NUMBER IS
   v_adet NUMBER;
@@ -235,7 +237,8 @@ END;
 `musteri_listesi` adında bir fonksiyon yaz: `p_sirala` alsın ve müşterilerin `musteri_id`, `ad` listesini o sütuna göre sıralı bir `SYS_REFCURSOR` olarak döndürsün. Yalnızca `AD`, `SEHIR` ve `KAYIT_TARIHI` kabul edilsin (büyük küçük harf fark etmesin). Başka bir şey gelirse `-20400` hatası versin. Eşitlik olursa `musteri_id`'ye göre sıralansın.
 tur: NESNE
 nesne: musteri_listesi
-ipucu: Sütun adı bind olamaz. Önce izin listesini kontrol et, sonra metne ekle.
+ipucu: Sütun adı bind olamaz, metne eklemek zorundasın. O yüzden önce izin listesinde mi diye bak, değilse hata ver.
+ipucu: `IF p_sirala IS NULL OR UPPER(p_sirala) NOT IN ('AD', 'SEHIR', 'KAYIT_TARIHI') THEN RAISE_APPLICATION_ERROR(-20400, ...)`, sonra `OPEN c FOR 'SELECT ... ORDER BY ' || p_sirala || ', musteri_id'`.
 baslangic:
 CREATE OR REPLACE FUNCTION musteri_listesi(p_sirala IN VARCHAR2) RETURN SYS_REFCURSOR IS
   c SYS_REFCURSOR;

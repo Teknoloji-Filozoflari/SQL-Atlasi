@@ -5,8 +5,8 @@
 -- 18.1  Kargolar arası gün
 --
 -- 4 numaralı müşterinin (gonderen_id = 4) kargolarını kabul sırasıyla getir. Yanına bir önceki
--- kargosundan bu yana geçen tam gün sayısını (ara) yaz. İlk kargoda ara boş kalsın. Sütunlar:
--- gonderi_id, kabul_tarihi, ara.
+-- kargosuyla arasında takvimde kaç gün olduğunu (ara) yaz. Saate bakma: salı akşamı ile çarşamba
+-- sabahı arası 1 gündür. İlk kargoda ara boş kalsın. Sütunlar: gonderi_id, kabul_tarihi, ara.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...
@@ -30,8 +30,9 @@ SELECT * FROM kontrol('18.2');
 ----------------------------------------------------------------------------------------------------
 -- 18.3  Geçen aya göre
 --
--- Her çıkış şubesi ve ay için ciroyu (ciro), o şubenin bir önceki ayki cirosunu (onceki) ve farkı
--- (fark) getir. Ay, ayın ilk günü olsun. Sütunlar: cikis_sube_id, ay, ciro, onceki, fark.
+-- Her çıkış şubesi ve ay için ciroyu (ciro), o şubenin kargo çıkardığı bir önceki ayın cirosunu
+-- (onceki) ve farkı (fark) getir. Ay, ayın ilk günü olsun. Sütunlar: cikis_sube_id, ay, ciro, onceki,
+-- fark.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...

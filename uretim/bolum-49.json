@@ -134,9 +134,9 @@
 "------- ------  -------- ---------- ---------- ---------- ----------  ----------",
 "Parse        1      0.00       0.00          0          0          0           0",
 "Execute    100      0.00       0.00          0          0          0           0",
-"Fetch      100      0.51       0.51          0     328200          0         100",
+"Fetch      100      0.58       0.57          0     328200          0         100",
 "------- ------  -------- ---------- ---------- ---------- ----------  ----------",
-"total      201      0.51       0.51          0     328200          0         100",
+"total      201      0.58       0.58          0     328200          0         100",
 "Misses in library cache during parse: 1",
 "Misses in library cache during execute: 1",
 "Optimizer mode: ALL_ROWS",
@@ -144,8 +144,8 @@
 "Number of plan statistics captured: 1",
 "Rows (1st) Rows (avg) Rows (max)  Row Source Operation",
 "---------- ---------- ----------  ---------------------------------------------------",
-"         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=5765 us starts=1 direct read=0 direct write=0)",
-"        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=3454 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)"
+"         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=10360 us starts=1 direct read=0 direct write=0)",
+"        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=5952 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)"
 ],
 "ozut": "c525f71d57bc"
 },
@@ -154,8 +154,8 @@
 "sonuc": [
 {
 "cikti": [
-"Önce: 984600 blok, 1620 ms",
-"Sonra: 625 blok, 10 ms"
+"Önce: 984600 blok, 1840 ms",
+"Sonra: 625 blok, 0 ms"
 ],
 "tamam": true
 }
@@ -297,7 +297,7 @@
 },
 "39": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "810d64ad708e",
+"ozut": "150f23dc4b30",
 "sonuc": {
 "kolon": [
 "SQL_ID",
@@ -331,7 +331,7 @@
 },
 "40": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "48b0592f1981",
+"ozut": "a908cce3899a",
 "sonuc": {
 "kolon": [
 "SID",
@@ -360,7 +360,7 @@
 },
 "41": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "ca0bf4d23b33",
+"ozut": "e57073be148f",
 "sonuc": {
 "kolon": [
 "SQL_ID",
@@ -399,7 +399,7 @@
 },
 "42": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "c5680013fea2"
+"ozut": "c8951367e1a0"
 },
 "5": {
 "ozut": "fe89d1adff48",
@@ -415,16 +415,16 @@
 "satir": [
 [
 "300",
-"1693",
-"5,64",
+"1583",
+"5,28",
 "3282",
 "SELECT COUNT(*) FROM ARSIV WHERE MUSTERI_ID ="
 ],
 [
 "1",
-"228",
-"228,45",
-"3365",
+"206",
+"206,33",
+"3371",
 "SELECT COUNT(*) FROM (SELECT SUM(UCRET) OVER "
 ],
 [

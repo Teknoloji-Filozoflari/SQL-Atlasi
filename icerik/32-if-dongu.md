@@ -166,7 +166,8 @@ END LOOP;
 
 ```alistirma 32.1 Fiyat cetveli
 5'ten 30'a kadar beşer beşer desiler için bir cetvel yaz: 5'e kadar (5 dahil) `95`, 15'e kadar `140`, sonrası `210`. Her satır şöyle olsun: `5 desi: 95 TL`.
-ipucu: `FOR i IN 1 .. 6` döndürüp `i * 5` kullanabilirsin.
+ipucu: Döngü 6 kere dönsün, desiyi döngü sayısından hesapla. Fiyatı `IF` ile seç, küçük sınırdan başla.
+ipucu: `FOR i IN 1 .. 6 LOOP`, desi `i * 5`. Koşullar `<= 5`, `ELSIF ... <= 15`, `ELSE`.
 tur: CIKTI
 nesne: odev_32_1
 cozum:
@@ -187,11 +188,30 @@ BEGIN
   END LOOP;
 END;
 /
+yanlis: Sınırlar dışarıda kalmış: "5'e kadar (5 dahil)" için `<=` gerekir.
+CREATE OR REPLACE PROCEDURE odev_32_1 IS
+  v_fiyat NUMBER;
+BEGIN
+  FOR i IN 1 .. 6 LOOP
+    IF i * 5 < 5 THEN v_fiyat := 95; ELSIF i * 5 < 15 THEN v_fiyat := 140; ELSE v_fiyat := 210; END IF;
+    DBMS_OUTPUT.PUT_LINE(i * 5 || ' desi: ' || v_fiyat || ' TL');
+  END LOOP;
+END;
+/
+dogru: `CASE` ve sabit adımla da yazılır.
+CREATE OR REPLACE PROCEDURE odev_32_1 IS
+BEGIN
+  FOR i IN 1 .. 6 LOOP
+    DBMS_OUTPUT.PUT_LINE(TO_CHAR(i * 5) || ' desi: ' || CASE WHEN i = 1 THEN 95 WHEN i <= 3 THEN 140 ELSE 210 END || ' TL');
+  END LOOP;
+END;
+/
 ```
 
 ```alistirma 32.2 Yöneticiler zinciri
 111 numaralı çalışandan başla, en tepedeki yöneticiye kadar çık. Her adımda `Murat Tez (Kurye)` biçiminde bir satır yaz.
-ipucu: Yukarıdaki şube örneğinin aynısı: `yonetici_id` boş olana kadar dön.
+ipucu: Bölümdeki şube örneğinin aynısı. Kaç adım süreceğini bilmiyorsun, yöneticisi olmayan kişiye gelince dur.
+ipucu: Döngünün içinde satırı oku, yaz, `EXIT WHEN r.yonetici_id IS NULL;` de, sonra numarayı yöneticinin numarasıyla değiştir.
 tur: CIKTI
 nesne: odev_32_2
 cozum:
@@ -207,11 +227,24 @@ BEGIN
   END LOOP;
 END;
 /
+yanlis: En tepedeki yönetici eksik: çıkış koşulu yazdırmadan önce geliyor.
+CREATE OR REPLACE PROCEDURE odev_32_2 IS
+  r calisan%ROWTYPE; v_id NUMBER := 111;
+BEGIN
+  LOOP
+    SELECT * INTO r FROM calisan WHERE calisan_id = v_id;
+    EXIT WHEN r.yonetici_id IS NULL;
+    DBMS_OUTPUT.PUT_LINE(r.ad || ' ' || r.soyad || ' (' || r.gorev || ')');
+    v_id := r.yonetici_id;
+  END LOOP;
+END;
+/
 ```
 
 ```alistirma 32.3 Kaç ayda kapanır?
 Aylık 5000 liradan başlayan ve her ay 500 lira artan taksitlerle 40000 liralık bir borç kapatılıyor. Her ay için `1. ay: 5000 ödendi, 35000 kaldı` yaz. Son ay kalan borçtan fazlası ödenmez.
-ipucu: Ödenen tutar `LEAST(taksit, kalan)`.
+ipucu: Kalan borç 0 olana kadar dön. Her turda ne ödendiğini bul, kalandan düş, yaz, taksiti artır. Son ay taksit kalandan büyük olabilir.
+ipucu: `WHILE v_kalan > 0 LOOP`, ödenen `LEAST(v_taksit, v_kalan)`, sonda `v_taksit := v_taksit + 500`.
 tur: CIKTI
 nesne: odev_32_3
 cozum:
@@ -226,6 +259,18 @@ BEGIN
     v_odenen := LEAST(v_taksit, v_kalan);
     v_kalan  := v_kalan - v_odenen;
     DBMS_OUTPUT.PUT_LINE(v_ay || '. ay: ' || v_odenen || ' ödendi, ' || v_kalan || ' kaldı');
+    v_taksit := v_taksit + 500;
+  END LOOP;
+END;
+/
+yanlis: Son ay kalan borçtan fazlası ödeniyor, kalan eksiye düşüyor.
+CREATE OR REPLACE PROCEDURE odev_32_3 IS
+  v_kalan NUMBER := 40000; v_taksit NUMBER := 5000; v_ay PLS_INTEGER := 0;
+BEGIN
+  WHILE v_kalan > 0 LOOP
+    v_ay := v_ay + 1;
+    v_kalan := v_kalan - v_taksit;
+    DBMS_OUTPUT.PUT_LINE(v_ay || '. ay: ' || v_taksit || ' ödendi, ' || v_kalan || ' kaldı');
     v_taksit := v_taksit + 500;
   END LOOP;
 END;

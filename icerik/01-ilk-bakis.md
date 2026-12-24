@@ -101,14 +101,22 @@ Sol taraftaki ağaçta bağlantının altında **Schemas**, **OGREN**, **Tables*
 
 ```alistirma 1.1 Tabloyu tanı
 `musteri` tablosundaki bütün satırları ve bütün sütunları getir.
+ipucu: Sütunları tek tek saymak yerine hepsi demenin bir işareti var.
 ipucu: `*` bütün sütunlar demek.
 cozum:
 SELECT * FROM musteri;
+yanlis: Bu, satırların sayısı. Satırların kendisi isteniyor, `COUNT(*)` yerine `*` yaz.
+SELECT COUNT(*) FROM musteri
 ```
 
 ```alistirma 1.2 Bir kargonun ödemesi
 1006 numaralı kargonun ödemelerini `odeme` tablosundan bütün sütunlarıyla getir. Kaç parçada ödendiğine dikkat et.
+ipucu: Bir satırı seçmek için `SELECT * FROM tablo` yazdıktan sonra `WHERE` ile koşul eklersin. Kargonun numarası `gonderi_id` sütununda.
 ipucu: `WHERE gonderi_id = 1006`
 cozum:
 SELECT * FROM odeme WHERE gonderi_id = 1006;
+yanlis: Bütün ödemeler gelmiş. Sadece 1006 numaralı kargonunkiler isteniyor, `WHERE` ile süz.
+SELECT * FROM odeme
+yanlis: `odeme_id` ödemenin kendi numarası. Kargonun numarası `gonderi_id` sütununda.
+SELECT * FROM odeme WHERE odeme_id = 6
 ```

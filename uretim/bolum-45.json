@@ -385,7 +385,7 @@
 "nesne": "ARSIV_AY_IX",
 "no": 2,
 "suzgec": null,
-"tah": 1,
+"tah": 3,
 "ust": 1
 }
 ],
@@ -470,8 +470,8 @@
 },
 {
 "cikti": [
-"yuk_0: 1348 KB",
-"yuk_4: 9057 KB"
+"yuk_0: 1347 KB",
+"yuk_4: 9045 KB"
 ],
 "tamam": true
 },
@@ -580,19 +580,19 @@
 },
 "33": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "23f983e54aac"
+"ozut": "6cbe8af35396"
 },
 "34": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "e756e9d4126d"
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "e925de87a51b"
 },
 "35": {
 "mesaj": "1 testin hepsi geçti.",
-"ozut": "7a980381243f"
+"ozut": "5e4da49e4fd4"
 },
 "36": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "df2ee930459e"
+"ozut": "7b62698a9b30"
 },
 "5": {
 "ozut": "3ad9a4c18ee2",

@@ -48,3 +48,15 @@ SELECT ...
 ;
 
 SELECT * FROM kontrol('19.4');
+
+----------------------------------------------------------------------------------------------------
+-- 19.5  Son hareketi
+--
+-- Her kargo için: gonderi_id, hareket sayısı (adet), son hareketin zamanı (son_zaman) ve o son
+-- hareketin islem değeri (son_islem). Yalnızca numarası 1040 ve üstünde olanlar.
+
+CREATE OR REPLACE VIEW cevap AS
+SELECT ...
+;
+
+SELECT * FROM kontrol('19.5');

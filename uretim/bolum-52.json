@@ -184,7 +184,7 @@
 "Total Movable Size(GB): 0",
 "Original Datafile Size(GB): ,08",
 "Suggested Target Size(GB): ,01",
-"Process Time: +00 00:00:00.212579"
+"Process Time: +00 00:00:00.535545"
 ],
 "tamam": true
 }
@@ -368,16 +368,16 @@
 ],
 "satir": [
 [
-"TABLE",
-null,
-null,
-"64"
-],
-[
 "LOBSEGMENT",
 "BELGE",
 "ICERIK",
 "16640"
+],
+[
+"TABLE",
+null,
+null,
+"64"
 ]
 ],
 "tip": [
@@ -431,7 +431,7 @@ null,
 },
 "42": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "e3a528c37bf7",
+"ozut": "069c363ed45d",
 "sonuc": {
 "kolon": [
 "TABLE_NAME",
@@ -475,11 +475,11 @@ null,
 },
 "43": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "8c1427a9c03f"
+"ozut": "2e2c8a83b4c4"
 },
 "44": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "20b91afe40ee",
+"ozut": "9972339dad72",
 "sonuc": {
 "kolon": [
 "DEPO",

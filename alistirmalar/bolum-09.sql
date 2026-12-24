@@ -50,8 +50,8 @@ SELECT * FROM kontrol('9.4');
 ----------------------------------------------------------------------------------------------------
 -- 9.5  Ay ve hizmet
 --
--- 2026'nın her ayı ve her hizmet için kabul edilen kargo sayısını getir. Ay, ayın ilk günü olarak
--- görünsün. Sütunlar: ay, hizmet, adet.
+-- 2026'nın her ayı ve her hizmet için kabul edilen kargo sayısını getir. Başka yılların kargoları
+-- karışmasın. Ay, ayın ilk günü olarak görünsün. Sütunlar: ay, hizmet, adet.
 
 CREATE OR REPLACE VIEW cevap AS
 SELECT ...

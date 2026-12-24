@@ -157,7 +157,7 @@
 },
 "24": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "345ed2958b1f",
+"ozut": "40430ee7d471",
 "sonuc": {
 "kolon": [
 "BASLANGIC",
@@ -191,7 +191,7 @@
 },
 "25": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "11c848491d0d",
+"ozut": "98b4cde13cff",
 "sonuc": {
 "kolon": [
 "KAYIP_ISLEM",
@@ -211,8 +211,8 @@
 }
 },
 "26": {
-"mesaj": "3 testin hepsi geçti.",
-"ozut": "3c2521a0d80d"
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "935bb44135ae"
 },
 "3": {
 "ozut": "6d1deaa035b0",

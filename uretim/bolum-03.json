@@ -507,7 +507,7 @@
 },
 "14": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "2e58c4be8fb1",
+"ozut": "c45362852ec3",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -534,7 +534,7 @@
 },
 "15": {
 "mesaj": "18 satırın hepsi tutuyor.",
-"ozut": "df88e046c972",
+"ozut": "ecc74da61056",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -583,7 +583,7 @@
 },
 "16": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "9dd2afa17490",
+"ozut": "420f71f88621",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -622,7 +622,7 @@
 },
 "17": {
 "mesaj": "6 satırın hepsi tutuyor.",
-"ozut": "d3a28797bba9",
+"ozut": "ae677a74c354",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
@@ -679,7 +679,7 @@
 },
 "18": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "dacb20f949db",
+"ozut": "c5c88af68565",
 "sonuc": {
 "kolon": [
 "AD",
