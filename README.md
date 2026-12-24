@@ -67,4 +67,8 @@ python3 araclar/uret.py            # index.html, kurulum ve alıştırma dosyala
 
 `index.html`, `kurulum/2-leylek.sql` ve `alistirmalar/` üretilen dosyalardır, elle değiştirme.
 
-Yazı tipleri Atkinson Hyperlegible Next ve Mono, lisansları `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.
+## Lisans
+
+SQL Atlası [MIT lisanslıdır](LICENSE). Kullanabilir, değiştirebilir, kendi çalışmana katabilirsin. Tek şart, telif satırını ve lisans metnini kopyanın yanında tutman.
+
+Yazı tiplerinin lisansı ayrı: Atkinson Hyperlegible Next ve Mono, SIL Open Font License ile gelir, metni `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.
