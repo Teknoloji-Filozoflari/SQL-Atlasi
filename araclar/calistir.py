@@ -6,7 +6,7 @@ Bağlantı:  ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, A
            ATLAS_OJDBC: ojdbc11.jar dosyasının yolu, 61. bölümdeki Java örnekleri için
            ATLAS_DSN_TAM (varsayılan localhost:1522/FREEPDB1): başında "kutu: tam" yazan bölüm burada çalışır
            ATLAS_YONETICI_PAROLA (SYSTEM parolası, varsayılan atlas): oturum=yonetici blokları için
-           ATLAS_KUTU (Docker kutusunun adı, varsayılan ora): komut blokları bunun içinde çalışır
+           ATLAS_KUTU (Docker kutusunun adı, varsayılan sql-atlasi): komut blokları bunun içinde çalışır
           ATLAS_KUTU_TAM (varsayılan sql-atlasi-tam): kutu=tam yazan komut blokları bunun içinde çalışır
 Gerekli:   python3 -m pip install oracledb
 """
@@ -366,7 +366,7 @@ def komut_kos(b, blok):
     sec = blok["sec"]
     if "goster" in sec:
         return dict(calismadi=True)
-    kutu = os.environ.get("ATLAS_KUTU_TAM", "sql-atlasi-tam") if sec.get("kutu") == "tam" else os.environ.get("ATLAS_KUTU", "ora")
+    kutu = os.environ.get("ATLAS_KUTU_TAM", "sql-atlasi-tam") if sec.get("kutu") == "tam" else os.environ.get("ATLAS_KUTU", "sql-atlasi")
     s = subprocess.run(["docker", "exec", "-i", kutu, "bash", "-l"], input=blok["kod"] + "\n",
                        capture_output=True, text=True, timeout=600)
     cikti = [x.expandtabs().rstrip() for x in (s.stdout + s.stderr).split("\n")]

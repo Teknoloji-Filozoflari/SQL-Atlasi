@@ -23,8 +23,8 @@
 "sonuc": [
 {
 "cikti": [
-"Tek tek: 0,58 saniye",
-"Toplu  : 0,01 saniye",
+"Tek tek: 0,47 saniye",
+"Toplu  : 0,02 saniye",
 "En az 5 kat fark"
 ],
 "tamam": true
@@ -68,7 +68,7 @@
 },
 "19": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "882cbf28be34"
+"ozut": "44dc3363ea36"
 },
 "20": {
 "cikti": [
@@ -81,7 +81,7 @@
 "Toplam: 281"
 ],
 "mesaj": "Çıktının 7 satırı da tutuyor.",
-"ozut": "5423eb67bdf6"
+"ozut": "562e64dbdb34"
 },
 "3": {
 "ozut": "f4d77cfd569d",

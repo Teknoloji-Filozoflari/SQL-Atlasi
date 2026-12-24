@@ -59,7 +59,7 @@ Kargo olmayan günler de listede, çünkü günleri fonksiyon üretiyor. Eski ko
 
 ## SQL macro: fonksiyon değil, sorgu kalıbı
 
-{21c+} Pipelined fonksiyonda PL/SQL çalışır, dolayısıyla iki motor arasında gidip gelinir. **SQL macro** ise sorgunun **metnini** döndürür. Oracle o metni senin sorgunun içine yapıştırır ve hepsini tek sorgu olarak çalıştırır:
+{19c+} Pipelined fonksiyonda PL/SQL çalışır, dolayısıyla iki motor arasında gidip gelinir. **SQL macro** ise sorgunun **metnini** döndürür. Oracle o metni senin sorgunun içine yapıştırır ve hepsini tek sorgu olarak çalıştırır:
 
 ```plsql
 CREATE OR REPLACE FUNCTION subenin_kargolari(p_sube IN NUMBER)
@@ -83,7 +83,7 @@ ORDER  BY hizmet;
 
 Parametreli view gibi. Metnin içinde parametreye `fonksiyon_adi.parametre` diye erişilir. Injection tehlikesi yok, çünkü parametre metne yapıştırılmıyor, bind gibi davranıyor.
 
-Tek değerlik hali de var. Aynı hesabı her sorguda yeniden yazmak yerine:
+{21c+} Tek değerlik hali de var. Aynı hesabı her sorguda yeniden yazmak yerine:
 
 ```plsql
 CREATE OR REPLACE FUNCTION gecikme(p_soz DATE, p_teslim DATE)
@@ -109,7 +109,7 @@ Bu sorguda PL/SQL hiç çalışmadı. Oracle `gecikme(...)` yerine `GREATEST(...
 | Parametre alır | Hayır | Evet | Evet |
 | Döngü, `IF` yazılır | Hayır | Evet | Hayır (yalnızca metni kurarken) |
 | Hız | Düz sorgu | PL/SQL gidiş gelişi | Düz sorgu |
-| Sürüm | Hepsi | Hepsi | {21c+} |
+| Sürüm | Hepsi | Hepsi | `TABLE` {19c+}, `SCALAR` {21c+} |
 
 ## Nesne tipinin metodu da olur
 

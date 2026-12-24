@@ -205,7 +205,7 @@ ALTER USER cagri ACCOUNT UNLOCK;
 ```
 
 > [!is] Gece üçte duran program
-> `ORA-28001` (parolanın süresi doldu) ve `ORA-28000` (hesap kilitli) canlı programları durduran klasik iki hatadır. Uygulama hesabının parolası değişirken eski parola hemen ölmesin diye `PASSWORD_ROLLOVER_TIME` {21c+} kullanılır: verdiğin süre boyunca eski parola da yeni parola da geçer, sunucular sırayla güncellenir.
+> `ORA-28001` (parolanın süresi doldu) ve `ORA-28000` (hesap kilitli) canlı programları durduran klasik iki hatadır. Uygulama hesabının parolası değişirken eski parola hemen ölmesin diye `PASSWORD_ROLLOVER_TIME` {19c+} kullanılır: verdiğin süre boyunca eski parola da yeni parola da geçer, sunucular sırayla güncellenir.
 
 Bir de geçici fren var: `ALTER USER cagri READ ONLY` {23ai+} yazınca kullanıcı bağlanır, okur ama hiçbir yetkisiyle hiçbir şeyi değiştiremez.
 

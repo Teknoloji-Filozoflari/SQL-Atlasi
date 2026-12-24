@@ -1,6 +1,6 @@
 {
 "1": {
-"ozut": "a380bb58e96a",
+"ozut": "7afeb361eef2",
 "sonuc": [
 {
 "tamam": true
@@ -15,7 +15,7 @@
 },
 "10": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "b9e188faeaea"
+"ozut": "7bf96b1d91bf"
 },
 "2": {
 "adimlar": [
@@ -501,7 +501,7 @@ null,
 "ozut": "9878715e4f13",
 "sonuc": [
 {
-"hata": "ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: 'AAASS7AAYAAAAFFAAE')."
+"hata": "ORA-30926: İşlem aynı satırı iki kez güncellemeye çalıştı (rowid: 'AAATD0AAYAAAAC8AAE')."
 }
 ]
 },
@@ -523,6 +523,6 @@ null,
 },
 "9": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "2681c4774817"
+"ozut": "ee78da3b963e"
 }
 }

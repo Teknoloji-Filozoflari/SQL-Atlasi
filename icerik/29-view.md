@@ -105,7 +105,8 @@ UPDATE gonderi SET ucret = ucret + 100 WHERE gonderi_id = 1001;
 COMMIT;
 
 SELECT (SELECT SUM(ciro)  FROM mv_aylik_ciro) AS saklanan,
-       (SELECT SUM(ucret) FROM gonderi)       AS gercek;
+       (SELECT SUM(ucret) FROM gonderi)       AS gercek
+FROM   dual;
 ```
 
 Saklanan sonuç eski kaldı. Yenilemek gerekir:
@@ -118,7 +119,8 @@ END;
 
 ```sql
 SELECT (SELECT SUM(ciro)  FROM mv_aylik_ciro) AS saklanan,
-       (SELECT SUM(ucret) FROM gonderi)       AS gercek;
+       (SELECT SUM(ucret) FROM gonderi)       AS gercek
+FROM   dual;
 
 UPDATE gonderi SET ucret = ucret - 100 WHERE gonderi_id = 1001;
 

@@ -114,7 +114,7 @@ ORDER  BY type, name;
 ### 6. Bu nesne nasıl kurulmuş?
 
 ```sql
-SELECT DBMS_METADATA.GET_DDL('VIEW', 'V_ACIK_KARGO') AS kod;
+SELECT DBMS_METADATA.GET_DDL('VIEW', 'V_ACIK_KARGO') AS kod FROM dual;
 ```
 
 `'TABLE'`, `'INDEX'`, `'PACKAGE'` de yazabilirsin. DBeaver'da bir tabloyu açınca gördüğün kod da buna benzer yoldan gelir.

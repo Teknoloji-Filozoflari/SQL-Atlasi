@@ -8,7 +8,7 @@ Tablo kurulduğu gibi kalmaz. Altı ay sonra bir sütun daha gerekir, birinin bo
 
 Üzerinde çalışacağımız tablo:
 
-```sql
+```sql surum=23ai
 CREATE TABLE koli_tipi (
   kod      VARCHAR2(5 CHAR),
   ad       VARCHAR2(20 CHAR),
@@ -105,9 +105,9 @@ Sanal sütuna değer yazılamaz ama `WHERE` içinde kullanılır, index bile kon
 ```sql
 CREATE SEQUENCE fis_no START WITH 5000 INCREMENT BY 1 CACHE 20;
 
-SELECT fis_no.NEXTVAL AS birinci;
+SELECT fis_no.NEXTVAL AS birinci FROM dual;
 
-SELECT fis_no.NEXTVAL AS ikinci, fis_no.CURRVAL AS su_anki;
+SELECT fis_no.NEXTVAL AS ikinci, fis_no.CURRVAL AS su_anki FROM dual;
 ```
 
 - `NEXTVAL`: sıradaki numarayı alır. Bir daha kimseye verilmez.
@@ -118,7 +118,7 @@ SELECT fis_no.NEXTVAL AS ikinci, fis_no.CURRVAL AS su_anki;
 
 Sütunun varsayılanı da sequence olabilir:
 
-```sql
+```sql surum=23ai
 CREATE TABLE fis (
   no     NUMBER DEFAULT fis_no.NEXTVAL PRIMARY KEY,
   tutar  NUMBER(8,2)

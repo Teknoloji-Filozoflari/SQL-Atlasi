@@ -45,7 +45,7 @@ Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanı
 | **Yeni alanlar ve uygulama** | 57. JSON duality view: tablo ve belge aynı anda<br>58. Vektör arama<br>59. Graf sorguları<br>60. Metin arama ve konum verisi<br>61. Uygulamadan bağlanmak: .NET, Java, Python<br>62. Bitirme projesi |
 <!-- /bölümler -->
 
-Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin.
+Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin. En sık takılacağın farklar ve eskisinde ne yazacağın 0. bölümün sonundaki tabloda.
 
 ## Ne denendi, ne denenmedi
 

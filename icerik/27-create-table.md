@@ -44,7 +44,8 @@ CREATE TABLE arac (
 
 ```sql
 SELECT LENGTH('İşçibaşı')  AS harf,
-       LENGTHB('İşçibaşı') AS bayt;
+       LENGTHB('İşçibaşı') AS bayt
+FROM   dual;
 ```
 
 Sayıyı ve tarihi metin olarak saklama. `'2026-13-45'` yazan tarih sütunu ve içinde `'yok'` geçen fiyat sütunu hep böyle başlar.
@@ -138,7 +139,7 @@ SELECT COUNT(*) AS committen_sonra FROM ara_sonuc;
 
 ## Varsa kurma, yoksa düşürme
 
-{23ai+} Betik yazarken işine yarar:
+{23ai+} Betik yazarken işine yarar (en yeni yamaları yüklü bir 19c'de de çalışır):
 
 ```sql
 CREATE TABLE IF NOT EXISTS arac (arac_id NUMBER);

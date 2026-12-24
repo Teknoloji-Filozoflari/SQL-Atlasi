@@ -84,14 +84,14 @@
 ],
 "satir": [
 [
-"KARGO_PROGRAMI",
-"işlemcide",
-"6"
-],
-[
 "GECE_ZAMMI",
 "enq: TX - row lock contention",
-"5"
+"3"
+],
+[
+"KARGO_PROGRAMI",
+"işlemcide",
+"2"
 ]
 ],
 "tip": [
@@ -134,18 +134,18 @@
 "------- ------  -------- ---------- ---------- ---------- ----------  ----------",
 "Parse        1      0.00       0.00          0          0          0           0",
 "Execute    100      0.00       0.00          0          0          0           0",
-"Fetch      100      0.87       0.88          0     328200          0         100",
+"Fetch      100      0.51       0.51          0     328200          0         100",
 "------- ------  -------- ---------- ---------- ---------- ----------  ----------",
-"total      201      0.88       0.88          0     328200          0         100",
+"total      201      0.51       0.51          0     328200          0         100",
 "Misses in library cache during parse: 1",
 "Misses in library cache during execute: 1",
 "Optimizer mode: ALL_ROWS",
-"Parsing user id: 137     (recursive depth: 1)",
+"Parsing user id: 136     (recursive depth: 1)",
 "Number of plan statistics captured: 1",
 "Rows (1st) Rows (avg) Rows (max)  Row Source Operation",
 "---------- ---------- ----------  ---------------------------------------------------",
-"         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=9170 us starts=1 direct read=0 direct write=0)",
-"        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=4892 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)"
+"         1          1          1  SORT AGGREGATE (cr=3282 pr=0 pw=0 time=5765 us starts=1 direct read=0 direct write=0)",
+"        50         50         50   TABLE ACCESS FULL ARSIV (cr=3282 pr=0 pw=0 time=3454 us starts=1 direct read=0 direct write=0 cost=909 size=160 card=40)"
 ],
 "ozut": "c525f71d57bc"
 },
@@ -154,8 +154,8 @@
 "sonuc": [
 {
 "cikti": [
-"Önce: 984600 blok, 2800 ms",
-"Sonra: 625 blok, 0 ms"
+"Önce: 984600 blok, 1620 ms",
+"Sonra: 625 blok, 10 ms"
 ],
 "tamam": true
 }
@@ -297,7 +297,7 @@
 },
 "39": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "46fa8196d9dc",
+"ozut": "810d64ad708e",
 "sonuc": {
 "kolon": [
 "SQL_ID",
@@ -331,7 +331,7 @@
 },
 "40": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "e3b654ccdaef",
+"ozut": "48b0592f1981",
 "sonuc": {
 "kolon": [
 "SID",
@@ -360,7 +360,7 @@
 },
 "41": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "ddb2b3b9ea1c",
+"ozut": "ca0bf4d23b33",
 "sonuc": {
 "kolon": [
 "SQL_ID",
@@ -399,7 +399,7 @@
 },
 "42": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "ad948f44d8e2"
+"ozut": "c5680013fea2"
 },
 "5": {
 "ozut": "fe89d1adff48",
@@ -415,21 +415,21 @@
 "satir": [
 [
 "300",
-"2765",
-"9,22",
+"1693",
+"5,64",
 "3282",
 "SELECT COUNT(*) FROM ARSIV WHERE MUSTERI_ID ="
 ],
 [
 "1",
-"225",
-"224,51",
+"228",
+"228,45",
 "3365",
 "SELECT COUNT(*) FROM (SELECT SUM(UCRET) OVER "
 ],
 [
 "5000",
-"16",
+"17",
 "0",
 "2",
 "SELECT FIYAT FROM TARIFE WHERE HIZMET = 'HIZL"

@@ -247,7 +247,7 @@
 "nesne": "ARSIV",
 "no": 1,
 "suzgec": "TRUNC(INTERNAL_FUNCTION(KABUL_TARIHI))=DATE '2024-03-05'",
-"tah": 2000,
+"tah": 110,
 "ust": 0
 }
 ],
@@ -385,7 +385,7 @@
 "nesne": "ARSIV_AY_IX",
 "no": 2,
 "suzgec": null,
-"tah": 3,
+"tah": 1,
 "ust": 1
 }
 ],
@@ -470,8 +470,8 @@
 },
 {
 "cikti": [
-"yuk_0: 1347 KB",
-"yuk_4: 9040 KB"
+"yuk_0: 1348 KB",
+"yuk_4: 9057 KB"
 ],
 "tamam": true
 },
@@ -580,19 +580,19 @@
 },
 "33": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "bd26de33bd5c"
+"ozut": "23f983e54aac"
 },
 "34": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "b686e655b800"
+"ozut": "e756e9d4126d"
 },
 "35": {
 "mesaj": "1 testin hepsi geçti.",
-"ozut": "7cac4a80a859"
+"ozut": "7a980381243f"
 },
 "36": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "d881acb814c3"
+"ozut": "df2ee930459e"
 },
 "5": {
 "ozut": "3ad9a4c18ee2",

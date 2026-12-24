@@ -131,3 +131,31 @@ Hangi bölümde kaç soru çözdüğünü görmek için:
 ```sql satir=3
 SELECT * FROM ilerleme;
 ```
+
+## İş yerindeki Oracle daha eskiyse
+
+Bu bölümü şimdi okuman gerekmez, bir sorgu iş yerinde hata verince dön bak. Bağlı olduğun Oracle'ın sürümünü şu sorgu söyler:
+
+```sql
+SELECT banner_full FROM v$version;
+```
+
+Buradaki sorguların çoğu eski sürümlerde de çalışır. İlk 52 bölümün senin `ogren` bağlantında çalışan sorguları 21c ve 18c'de de denendi, 19c için Oracle'ın belgesine bakıldı. En sık şunlara takılırsın, daha seyrek olanların kendi bölümünde yanında sürümü yazar:
+
+| Burada gördüğün | Hangi sürümde geldi | Eskisinde ne yazarsın |
+|---|---|---|
+| `FROM` yazmadan `SELECT` | {23ai+} | Sonuna `FROM dual` |
+| `DROP TABLE IF EXISTS`, `CREATE TABLE IF NOT EXISTS` | {23ai+} | `IF EXISTS` olmadan. Tablo yoksa çıkan hatayı geç |
+| Tek `INSERT` ile çok satır | {23ai+} | Her satıra ayrı `INSERT` |
+| `GROUP BY ALL` ya da takma adla `GROUP BY` | {23ai+} | Sütunları, hesapları tek tek yaz |
+| `UPDATE ... FROM` | {23ai+} | `MERGE`, [[25]]. bölüm |
+| `BOOLEAN` sütun, `CREATE DOMAIN` | {23ai+} | `NUMBER(1)` ve `CHECK` kuralı |
+| `QUALIFY` | {26ai+} | Bir kat dışarıda `WHERE`, [[17]]. bölüm |
+| `COUNT(*) FILTER (WHERE ...)` | {26ai+} | `COUNT(CASE WHEN ... THEN 1 END)` |
+| `DATEDIFF`, `DATEADD` | {26ai+} | Tarihleri çıkar, `ADD_MONTHS`, [[7]]. bölüm |
+| `GRANT ... ON SCHEMA` | {23ai+} | Tablo tablo `GRANT` |
+| `EXCEPT`, `EXCEPT ALL` | {21c+} | `MINUS` |
+| `JSON` veri tipi | {21c+} | `CLOB` ve `CHECK (belge IS JSON)` |
+| PL/SQL'de `FOR i IN 0 .. 20 BY 5` | {21c+} | Döngünün içinde çarp ya da `WHILE` |
+
+57, 58 ve 59. bölümlerin konusu (duality view, vektör arama, graf sorgusu) baştan sona {23ai+} ister.

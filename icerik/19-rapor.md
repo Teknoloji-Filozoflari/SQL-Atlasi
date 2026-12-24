@@ -133,7 +133,7 @@ ORDER  BY s.ad;
 
 - `', '` araya girecek metindir.
 - `WITHIN GROUP (ORDER BY ...)` listenin **içindeki** sırayı belirler.
-- {21c+} `LISTAGG(DISTINCT ...)` tekrarları atar. Daha eski sürümde önce iç sorguda `DISTINCT` yaparsın.
+- {19c+} `LISTAGG(DISTINCT ...)` tekrarları atar. Daha eski sürümde önce iç sorguda `DISTINCT` yaparsın.
 
 > [!is] ORA-01489: sonuç çok uzun
 > Liste 4000 baytı geçerse `LISTAGG` hata verir. `LISTAGG(ad, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT)` yazarsan sığdığı kadarını yazar, kalan sayıyı ekler.

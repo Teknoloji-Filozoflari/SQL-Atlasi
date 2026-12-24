@@ -156,7 +156,7 @@ END musteri_bul;
 ```
 
 ```sql
-SELECT musteri_bul.adi(8), musteri_bul.adi('LK2600418');
+SELECT musteri_bul.adi(8), musteri_bul.adi('LK2600418') FROM dual;
 ```
 
 ## Paketin hafızası

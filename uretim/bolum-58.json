@@ -230,16 +230,16 @@
 "0,142"
 ],
 [
-"3224",
-"0,143"
-],
-[
 "34483",
 "0,15"
 ],
 [
 "12272",
 "0,156"
+],
+[
+"22756",
+"0,17"
 ]
 ],
 "tip": [
@@ -260,7 +260,7 @@
 ],
 "satir": [
 [
-"43",
+"35",
 "95"
 ]
 ],
@@ -326,7 +326,7 @@
 },
 "36": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "47bb0cfc5e09",
+"ozut": "d3298ae13db7",
 "sonuc": {
 "kolon": [
 "YORUM_ID",
@@ -355,7 +355,7 @@
 },
 "37": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "715e11355ba0",
+"ozut": "f12d5dba016b",
 "sonuc": {
 "kolon": [
 "YORUM_ID",
@@ -404,7 +404,7 @@
 },
 "38": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "99b08a814d8e",
+"ozut": "209d3ceb1c9c",
 "sonuc": {
 "kolon": [
 "AD1",

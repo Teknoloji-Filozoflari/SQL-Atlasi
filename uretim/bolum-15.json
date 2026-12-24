@@ -474,7 +474,7 @@
 },
 "17": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "b013700620b9",
+"ozut": "19621120d52e",
 "sonuc": {
 "kolon": [
 "MUSTERI_ID"
@@ -501,7 +501,7 @@
 },
 "18": {
 "mesaj": "44 satırın hepsi tutuyor.",
-"ozut": "51207b13b02a",
+"ozut": "6aec8487eff9",
 "sonuc": {
 "kolon": [
 "AD",
@@ -550,7 +550,7 @@
 },
 "19": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "30daa74ff5a3",
+"ozut": "589a5d6f1778",
 "sonuc": {
 "kolon": [
 "SUBE_ID"
@@ -577,7 +577,7 @@
 },
 "20": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "d6f7bb7d2335",
+"ozut": "e1aab13274d2",
 "sonuc": {
 "kolon": [
 "YONTEM",

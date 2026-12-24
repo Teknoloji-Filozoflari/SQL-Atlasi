@@ -126,9 +126,9 @@ FROM   sube s
 WHERE  s.sube_id = 9;
 ```
 
-`JSON_OBJECT` bir satırı nesneye, `JSON_ARRAYAGG` bir kovayı listeye çevirir. {21c+} `JSON_OBJECT(*)` bütün sütunları kendi adlarıyla koyar.
+`JSON_OBJECT` bir satırı nesneye, `JSON_ARRAYAGG` bir kovayı listeye çevirir. {19c+} `JSON_OBJECT(*)` bütün sütunları kendi adlarıyla koyar.
 
-Belgenin bir köşesini değiştirmek için hepsini yeniden yazma, {21c+} `JSON_TRANSFORM` kullan:
+Belgenin bir köşesini değiştirmek için hepsini yeniden yazma, {21c+} `JSON_TRANSFORM` kullan (güncel yamaları yüklü bir 19c'de de var):
 
 ```sql
 UPDATE web_siparis

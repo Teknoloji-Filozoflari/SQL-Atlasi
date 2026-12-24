@@ -104,9 +104,9 @@ null,
 ],
 "satir": [
 [
-"BIN$Y1PIeSutAzTgYwIAEayRNg==$0",
+"BIN$Y1SjzFSbAz7gYwIAE6yakg==$0",
 "P",
-"BIN$Y1PIeSuuAzTgYwIAEayRNg==$0"
+"BIN$Y1SjzFScAz7gYwIAE6yakg==$0"
 ]
 ],
 "tip": [
@@ -247,15 +247,15 @@ null,
 "===============",
 "Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag",
 "------- -- -- - ----------- --------------- ------- ------- ---------- ---",
-"1       B  F  A DISK        23-DEC-26       1       1       YES        TAG20261223T201749",
-"2       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T201805",
-"3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T201818"
+"1       B  F  A DISK        23-DEC-26       1       1       YES        TAG20261223T211909",
+"2       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211924",
+"3       B  F  A DISK        23-DEC-26       1       1       NO         TAG20261223T211936"
 ],
 "ozut": "f41359b16710"
 },
 "41": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "5ba75b3c0138",
+"ozut": "6b38f0d452b0",
 "sonuc": {
 "kolon": [
 "HIZMET",
@@ -300,11 +300,11 @@ null,
 },
 "42": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "20ce3e03310a"
+"ozut": "6a4e49c7462a"
 },
 "43": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "6d76cec34cdc",
+"ozut": "f3220ef63c57",
 "sonuc": {
 "kolon": [
 "YEDEK_NO",

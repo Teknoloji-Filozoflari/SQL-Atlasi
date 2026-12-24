@@ -81,19 +81,19 @@
 "'Marmara'"
 ],
 [
-"SYS_P919",
+"SYS_P712",
 "'İç Anadolu'"
 ],
 [
-"SYS_P920",
+"SYS_P713",
 "'Ege'"
 ],
 [
-"SYS_P921",
+"SYS_P714",
 "'Akdeniz'"
 ],
 [
-"SYS_P922",
+"SYS_P715",
 "'Karadeniz'"
 ]
 ],
@@ -110,7 +110,7 @@
 "sonuc": [
 {
 "cikti": [
-"DELETE:         381 KB kayıt",
+"DELETE:         380 KB kayıt",
 "DROP PARTITION: 8 KB kayıt"
 ],
 "tamam": true
@@ -286,15 +286,15 @@
 },
 "27": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "5115e8f91cc7"
+"ozut": "866cbb63c355"
 },
 "28": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "7f54c03643b4"
+"ozut": "6ea202559ac6"
 },
 "29": {
 "mesaj": "3 testin hepsi geçti.",
-"ozut": "b337e2c8cc0e"
+"ozut": "d0a768c20552"
 },
 "3": {
 "ozut": "8818eade8d28",
@@ -329,22 +329,22 @@
 "TO_DATE(' 2021-02-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P860",
+"SYS_P653",
 "2",
 "TO_DATE(' 2021-03-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P861",
+"SYS_P654",
 "3",
 "TO_DATE(' 2021-04-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P862",
+"SYS_P655",
 "4",
 "TO_DATE(' 2021-05-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ],
 [
-"SYS_P863",
+"SYS_P656",
 "5",
 "TO_DATE(' 2021-06-01 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')"
 ]

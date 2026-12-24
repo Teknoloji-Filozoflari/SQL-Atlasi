@@ -1,6 +1,6 @@
 {
 "1": {
-"ozut": "e494e81e6aae",
+"ozut": "e4691ba7c13f",
 "sonuc": [
 {
 "tamam": true
@@ -97,7 +97,7 @@
 ]
 },
 "19": {
-"ozut": "252c8c303b79",
+"ozut": "c6152386bc3e",
 "sonuc": [
 {
 "tamam": true
@@ -136,7 +136,7 @@
 ]
 },
 "21": {
-"ozut": "c639e46f96d9",
+"ozut": "27d2f7ed15ad",
 "sonuc": [
 {
 "tamam": true
@@ -239,17 +239,17 @@ null
 "ozut": "f7e4abe6fb04",
 "sonuc": [
 {
-"hata": "ORA-11534: OGREN.SYS_C0012925 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
+"hata": "ORA-11534: OGREN.SYS_C0014321 etki alanının column EPOSTA.OGREN etki alanı nedeniyle EPOSTA_CK ile ilgili olan kontrol kısıtı (OGREN.EPOSTA_D) ihlal edildi"
 }
 ]
 },
 "28": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "e58c8999a729"
+"ozut": "fd208f04cde3"
 },
 "29": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "61b46adf90bb"
+"ozut": "ec1c6ad83495"
 },
 "3": {
 "ozut": "2249b0591d1b",
@@ -315,7 +315,7 @@ null
 },
 "30": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "b3ce0b6999ae"
+"ozut": "036bf85cb926"
 },
 "5": {
 "ozut": "532494ca8050",

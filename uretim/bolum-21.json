@@ -229,7 +229,7 @@
 },
 "10": {
 "mesaj": "9 satırın hepsi tutuyor.",
-"ozut": "8db1192a14f4",
+"ozut": "29196f42afee",
 "sonuc": {
 "kolon": [
 "AD",
@@ -278,7 +278,7 @@
 },
 "11": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "7b63b2911b3b",
+"ozut": "396ba6dbad1b",
 "sonuc": {
 "kolon": [
 "AD",
@@ -299,7 +299,7 @@
 },
 "12": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "1ee49454e598",
+"ozut": "839591a27bee",
 "sonuc": {
 "kolon": [
 "ALAN",
@@ -348,7 +348,7 @@
 },
 "13": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "70fa86220fc9",
+"ozut": "1b9413916dfd",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",

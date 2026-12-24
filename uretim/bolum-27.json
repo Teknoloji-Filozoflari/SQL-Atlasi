@@ -123,15 +123,15 @@
 },
 "21": {
 "mesaj": "8 testin hepsi geçti.",
-"ozut": "2dad2a13bd19"
+"ozut": "2927e084fbbb"
 },
 "22": {
 "mesaj": "7 testin hepsi geçti.",
-"ozut": "da582b2935b7"
+"ozut": "6d96e091c69d"
 },
 "23": {
 "mesaj": "2 satırın hepsi tutuyor.",
-"ozut": "98ca6f70901e",
+"ozut": "06ba3b6dcaec",
 "sonuc": {
 "kolon": [
 "AD",
@@ -159,7 +159,7 @@
 }
 },
 "3": {
-"ozut": "d8b60c79c31c",
+"ozut": "d2d942c7dd57",
 "sonuc": [
 {
 "kolon": [

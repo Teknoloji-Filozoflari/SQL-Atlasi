@@ -27,6 +27,25 @@
 }
 ]
 },
+"12": {
+"ozut": "129fed313336",
+"sonuc": [
+{
+"kolon": [
+"BANNER_FULL"
+],
+"satir": [
+[
+"Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free\nVersion 23.26.4.0.0"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
 "3": {
 "ozut": "5e4d4f2fb131",
 "sonuc": [
@@ -69,7 +88,7 @@
 },
 "5": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "6996a5a2c6ad",
+"ozut": "899143714c76",
 "sonuc": {
 "kolon": [
 "ADET"

@@ -186,6 +186,7 @@ addEventListener('hashchange',ac);ac();
 
 /* arama */
 var ara=$('.ara input'),sonuc=$('.ara-sonuc'),dizin=null;
+var es={'c#':'.net',dotnet:'.net','ado.net':'.net',jdbc:'java',paging:'offset',sayfalama:'offset',limit:'fetch first',top:'fetch first',indeks:'index',tetikleyici:'trigger',imlec:'cursor','stored procedure':'prosedur',procedure:'prosedur',package:'paket',function:'fonksiyon','alt sorgu':'ic ice',subquery:'ic ice',cte:'with',backup:'yedek','execution plan':'calisma plani'};
 function kucuk(m){return m.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/[çğöşü]/g,function(c){return{'ç':'c','ğ':'g','ö':'o','ş':'s','ü':'u'}[c]})}
 function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
   dizin.push({no:b.dataset.no,ad:b.dataset.ad,alt:$('.ozet',b).textContent,yer:b.id,m:kucuk(b.dataset.ad),g:kucuk(b.textContent),p:3});
@@ -193,8 +194,15 @@ function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
 ara.addEventListener('focus',function(){if(!dizin)dizinle()});
 ara.addEventListener('input',function(){
   if(!dizin)dizinle();
-  var s=kucuk(ara.value.trim()).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length)return;
-  var r=dizin.map(function(d){var p=0;var ad=s.every(function(x){return d.m.indexOf(x)>=0}),g=d.g&&s.every(function(x){return d.g.indexOf(x)>=0});if(ad)p=d.p+2;else if(g)p=1+Math.min(d.g.split(s[0]).length/200,.9);return{d:d,p:p}}).filter(function(x){return x.p}).sort(function(a,b){return b.p-a.p}).slice(0,12);
+  var s=kucuk(ara.value.trim());s=(es[s]||s).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length)return;
+  var kac_=function(x){return x.replace(/[^a-z0-9_]/g,'\\$&')},bas='(^|[^a-z0-9_])',tam=new RegExp(bas+s.map(kac_).join('\\s+')+'(?![a-z0-9_])'),tamlar=new RegExp(tam.source,'g'),baslar=s.map(function(x){return new RegExp(bas+kac_(x))});
+  var hepsi=function(m){return baslar.every(function(x){return x.test(m)})};
+  var r=dizin.map(function(d){var p=0,n=d.g?(d.g.match(tamlar)||[]).length:0;
+    if(tam.test(d.m))p=d.p+6;else if(hepsi(d.m))p=d.p+3;
+    else if(n)p=2+Math.min(n/100,.9);
+    else if(s.every(function(x){return d.m.indexOf(x)>=0}))p=1.5;
+    else if(d.g&&hepsi(d.g))p=1;
+    return{d:d,p:p}}).filter(function(x){return x.p}).sort(function(a,b){return b.p-a.p}).slice(0,12);
   sonuc.innerHTML=r.length?r.map(function(x){return '<a href="#'+x.d.yer+'">'+kac(x.d.ad)+'<small>'+kac(x.d.alt)+'</small></a>'}).join(''):'<p>Bu kelimeyle bir şey bulunamadı. Daha kısa bir kelime dene.</p>';
 });
 sonuc.addEventListener('click',function(e){if(e.target.closest('a')){sonuc.hidden=true;ara.value=''}});

@@ -497,7 +497,7 @@ null,
 },
 "18": {
 "mesaj": "6 satırın hepsi tutuyor.",
-"ozut": "420435ed0ae8",
+"ozut": "7ececc860b33",
 "sonuc": {
 "kolon": [
 "KISA_AD"
@@ -530,7 +530,7 @@ null,
 },
 "19": {
 "mesaj": "12 satırın hepsi tutuyor.",
-"ozut": "08bf13fbb3a2",
+"ozut": "088aa6b0bc04",
 "sonuc": {
 "kolon": [
 "AD",
@@ -579,7 +579,7 @@ null,
 },
 "20": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "7b8d11edb8a4",
+"ozut": "f919423cecb8",
 "sonuc": {
 "kolon": [
 "AD",
@@ -628,7 +628,7 @@ null,
 },
 "21": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "9c13a23eea04",
+"ozut": "ba27998a3566",
 "sonuc": {
 "kolon": [
 "AD",

@@ -803,7 +803,7 @@
 },
 "17": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "9c662ec942d3",
+"ozut": "cb3ed9d2c24d",
 "sonuc": {
 "kolon": [
 "AD",
@@ -827,7 +827,7 @@
 },
 "18": {
 "mesaj": "8 satırın hepsi tutuyor.",
-"ozut": "f2673f7bf7fd",
+"ozut": "fd2ef5ab1b70",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -886,7 +886,7 @@
 },
 "19": {
 "mesaj": "14 satırın hepsi tutuyor.",
-"ozut": "d16973975080",
+"ozut": "ce2f3e4e676b",
 "sonuc": {
 "kolon": [
 "TAKIP_NO",
@@ -935,7 +935,7 @@
 },
 "20": {
 "mesaj": "6 satırın hepsi tutuyor.",
-"ozut": "a0a744e4e51b",
+"ozut": "f7877efba346",
 "sonuc": {
 "kolon": [
 "AD"
@@ -968,7 +968,7 @@
 },
 "21": {
 "mesaj": "Tek satırlık sonuç tutuyor.",
-"ozut": "983d059d40c1",
+"ozut": "23b30458fd93",
 "sonuc": {
 "kolon": [
 "AD",

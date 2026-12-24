@@ -184,7 +184,7 @@
 "Total Movable Size(GB): 0",
 "Original Datafile Size(GB): ,08",
 "Suggested Target Size(GB): ,01",
-"Process Time: +00 00:00:00.063949"
+"Process Time: +00 00:00:00.212579"
 ],
 "tamam": true
 }
@@ -431,7 +431,7 @@ null,
 },
 "42": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "75da4b76b533",
+"ozut": "e3a528c37bf7",
 "sonuc": {
 "kolon": [
 "TABLE_NAME",
@@ -475,11 +475,11 @@ null,
 },
 "43": {
 "mesaj": "2 testin hepsi geçti.",
-"ozut": "566e038aa025"
+"ozut": "8c1427a9c03f"
 },
 "44": {
 "mesaj": "3 satırın hepsi tutuyor.",
-"ozut": "a4e17e42d013",
+"ozut": "20b91afe40ee",
 "sonuc": {
 "kolon": [
 "DEPO",

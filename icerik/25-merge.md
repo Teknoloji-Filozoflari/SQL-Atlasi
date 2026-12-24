@@ -8,7 +8,7 @@ Her sabah muhasebeden yeni bir tarife dosyası geliyor. İçinde değişen fiyat
 
 Gelen dosya bu tabloda dursun:
 
-```sql
+```sql surum=23ai
 CREATE TABLE yeni_tarife (
   hizmet   VARCHAR2(10),
   desi_alt NUMBER(3),

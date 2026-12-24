@@ -465,7 +465,7 @@ def alistirma_html(b, a, r):
             f'<label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>')
 
 
-def bolum_html(b, uretim, surumler):
+def bolum_html(b, uretim):
     p, sahne = [], 0
     ilk_soru = True
     for blok in b["bloklar"]:
@@ -476,7 +476,7 @@ def bolum_html(b, uretim, surumler):
         elif t == "duz":
             p.append(f'<pre class="tek">{k(blok["kod"])}</pre>')
         elif t == "sql":
-            p.append(sql_html(blok, r, surumler.get(f"{b['no']}.{blok['sira']}")))
+            p.append(sql_html(blok, r, blok["sec"].get("surum")))
         elif t == "komut":
             p.append(komut_html(blok, r))
         elif t == "uygulama":
@@ -624,8 +624,6 @@ def yazi_tipleri():
 
 
 def sayfa_yaz(bolumler):
-    surum_yol = KOK / "uretim" / "surum.json"
-    surumler = json.loads(surum_yol.read_text(encoding="utf-8")) if surum_yol.exists() else {}
     kisimlar = PROJE["kisimlar"]
     var = {b["no"]: b for b in bolumler}
     harita, menu, govde = [], [], []
@@ -652,7 +650,7 @@ def sayfa_yaz(bolumler):
         sonra = f'<a href="#bolum-{sirali[i+1]}" class="sonraki"><small>Sıradaki</small>{satir_ici(var[sirali[i+1]]["ad"])}</a>' if i + 1 < len(sirali) else "<span></span>"
         kisim = next(ks["ad"] for ks in kisimlar if any(x["no"] == no for x in ks["konular"]))
         govde.append(f'<article class="bolum" id="bolum-{no}" data-no="{no}" data-ad="{k(b["ad"], True)}" hidden><header><p class="yer"><a href="#ana">Konular</a> / {k(kisim)}</p>'
-                     f'<h1>{satir_ici(b["ad"])}</h1><p class="ozet">{satir_ici(b["ozet"])}</p></header>{bolum_html(b, uretim, surumler)}<nav class="gec">{once}{sonra}</nav></article>')
+                     f'<h1>{satir_ici(b["ad"])}</h1><p class="ozet">{satir_ici(b["ozet"])}</p></header>{bolum_html(b, uretim)}<nav class="gec">{once}{sonra}</nav></article>')
     kahraman = ""
     hb = var.get(PROJE.get("vitrin_bolum"))
     if hb:

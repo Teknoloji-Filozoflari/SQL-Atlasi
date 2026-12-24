@@ -12,7 +12,7 @@
 "sonuc": [
 {
 "cikti": [
-"1. okuma: 56 blok gerekti, 21 tanesi diskten geldi",
+"1. okuma: 17 blok gerekti, 14 tanesi diskten geldi",
 "2. okuma: 6 blok gerekti, 0 tanesi diskten geldi"
 ],
 "tamam": true
@@ -86,10 +86,10 @@
 "ORACLE instance started.",
 "",
 "Total System Global Area 1603452272 bytes",
-"Fixed Size\t\t    5086576 bytes",
-"Variable Size\t\t  671088640 bytes",
-"Database Buffers\t  922746880 bytes",
-"Redo Buffers\t\t    4530176 bytes",
+"Fixed Size                  5086576 bytes",
+"Variable Size             620756992 bytes",
+"Database Buffers          973078528 bytes",
+"Redo Buffers                4530176 bytes",
 "Database mounted.",
 "Database opened.",
 "",
@@ -201,7 +201,7 @@
 },
 "27": {
 "cikti": [
-"Instance shutdown (abort)  complete (OS id: 249)",
+"Instance shutdown (abort)  complete (OS id: 520)",
 "[kcv.c:24922] kcvcrv: Beginning crash recovery of 1 threads",
 "Completed crash recovery at",
 "Completed: ALTER DATABASE OPEN"
@@ -210,7 +210,7 @@
 },
 "29": {
 "mesaj": "25 satırın hepsi tutuyor.",
-"ozut": "ed853e4e0bd6",
+"ozut": "bc18b31c7b91",
 "sonuc": {
 "kolon": [
 "NAME",
@@ -272,11 +272,11 @@ null
 ],
 [
 "Buffer Cache Size",
-"880"
+"928"
 ],
 [
 "Shared Pool Size",
-"480"
+"432"
 ],
 [
 "Maximum SGA Size",
@@ -293,7 +293,7 @@ null
 },
 "30": {
 "mesaj": "5 satırın hepsi tutuyor.",
-"ozut": "cd3c2d2565e4",
+"ozut": "1eb67802f8e7",
 "sonuc": {
 "kolon": [
 "NAME",
@@ -303,13 +303,13 @@ null
 "satir": [
 [
 "Buffer Cache Size",
-"880",
-"56"
+"928",
+"59"
 ],
 [
 "Shared Pool Size",
-"480",
-"30"
+"432",
+"27"
 ],
 [
 "Java Pool Size",
@@ -337,7 +337,7 @@ null
 },
 "31": {
 "mesaj": "4 testin hepsi geçti.",
-"ozut": "074dce050604"
+"ozut": "34433d770ed0"
 },
 "5": {
 "ozut": "8c0d28f6e525",

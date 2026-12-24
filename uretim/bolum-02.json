@@ -421,7 +421,7 @@ null
 "satir": [
 [
 "2,5",
-"2026-12-23 15:12"
+"2026-12-23 21:16:08"
 ]
 ],
 "tip": [
@@ -533,7 +533,7 @@ null
 },
 "20": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "ab68f7f47a67",
+"ozut": "0db19aa37b54",
 "sonuc": {
 "kolon": [
 "TABELA"
@@ -572,7 +572,7 @@ null
 },
 "21": {
 "mesaj": "10 satırın hepsi tutuyor.",
-"ozut": "8bdcb5a90019",
+"ozut": "401f9e5f07f2",
 "sonuc": {
 "kolon": [
 "AD",
@@ -641,7 +641,7 @@ null
 },
 "22": {
 "mesaj": "25 satırın hepsi tutuyor.",
-"ozut": "95a5bf2880cc",
+"ozut": "30fb2ec38e58",
 "sonuc": {
 "kolon": [
 "CIKIS_SUBE_ID",
@@ -690,7 +690,7 @@ null
 },
 "23": {
 "mesaj": "4 satırın hepsi tutuyor.",
-"ozut": "7479a4fec413",
+"ozut": "eeb6326ab7ea",
 "sonuc": {
 "kolon": [
 "GONDERI_ID",
