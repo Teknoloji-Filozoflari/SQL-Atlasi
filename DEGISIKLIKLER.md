@@ -8,6 +8,7 @@ Yeni bölüm: **70. Çok katlı sorgular: o tarihte geçerli kayıt**. Şimdi 71
 - Bir kaydın geçmiş bir tarihteki hali, `CASE` içinde `SELECT`, birkaç tarihten en yenisi ve kopyalanmış alt sorgular anlatılıyor.
 - 8 yeni alıştırma var. Yeni soruların kontrol edilmesi için `kurulum/2-leylek.sql` dosyası değişti: klasörü daha önce indirdiysen Kurulum bölümündeki **Yeni sürüme geçmek** başlığını izle.
 - 16. bölümdeki "Şüpheli yerler listesi"ne iki satır eklendi.
+- Geniş ekranda uzun sorgular artık kendi kutusunda kayıyor, böylece adımın açıklaması ve düğmeler sorguyla birlikte görünüyor.
 
 ## 1.0 (25 Aralık 2026)
 

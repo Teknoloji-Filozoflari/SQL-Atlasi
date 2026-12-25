@@ -89,7 +89,7 @@ function sahneKur(fig){
     if(!ilk)kaydir(kap,eski);
     baglar(kap);tazele();
     var ac=$('[data-a].acik',fig),kod=$('.sahne-kod',fig);
-    if(ac&&!ilk&&kod.scrollHeight>kod.clientHeight+4){var r=ac.getBoundingClientRect(),q=kod.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)kod.scrollTop+=r.top-q.top-40}
+    if(ac&&!ilk&&kod.scrollHeight>kod.clientHeight+4){var q=kod.getBoundingClientRect(),kt=ac.closest('.koli.etkin'),r=(kt&&kt.offsetHeight<q.height-60?kt:ac).getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)kod.scrollTop+=r.top-q.top-40}
   }
   git(0);
   fig._baglar=function(){baglar(kap)};

@@ -250,4 +250,10 @@ details>:nth-child(2){margin-top:.4em}
 .kacinci{display:none;color:var(--soluk);font-variant-numeric:tabular-nums}
 @media (max-width:640px){.sahne-alt .kacinci{display:inline}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Uzun sorguda kod kendi içinde kayar, adımın açıklaması ve düğmeler gözden kaçmaz. */
+@media screen and (min-width:821px){
+  .sahne:not(.plan) .sahne-ic{background:var(--zemin)}
+  .sahne:not(.plan) .sahne-kod{max-height:max(420px,calc(100vh - 200px));overflow:auto;border-right:0}
+  .sahne:not(.plan) .sahne-sag{background:var(--yuzey);border-left:1px solid var(--cizgi)}
+}
 @media print{.ust,.menu,.sahne-alt,.kopya{display:none}.govde{display:block}}
