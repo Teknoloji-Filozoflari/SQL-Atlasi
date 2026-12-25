@@ -138,6 +138,8 @@ ORDER  BY zaman;
 
 {21c+} Aynı pencereyi birkaç fonksiyonda kullanıyorsan sorgunun sonunda ona ad verebilirsin: `... OVER p ... WINDOW p AS (PARTITION BY sube_id ORDER BY ay)`.
 
+Bu çerçeve bazen tam istediğindir: `LAST_VALUE(... IGNORE NULLS)` ile boş kalan sütunu yukarıdaki son dolu değerle doldurursun. Örneği [[70]]. bölümde.
+
 ## Aralıksız günler: adalar
 
 "Kaç gün üst üste kargo geldi?", "sistem saat kaçtan kaça kapalıydı?", "hangi haftalar boş geçti?" Hepsi aynı soru: art arda gelen satırları bir grup saymak. Grupta ortak bir sütun yok, onu biz üreteceğiz.

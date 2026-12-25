@@ -97,6 +97,8 @@ WHERE  gonderi_id BETWEEN 1008 AND 1011;
 
 Bu bazen hatadır, bazen de tam istediğin şeydir. Birazdan sayma işinde bilerek kullanacağız.
 
+`THEN`, `ELSE` ve `WHEN` içine bir `SELECT` de yazılabilir. Onu [[70|çok katlı sorgular bölümünde]] göreceksin.
+
 ## Birden çok koşul: AND ve OR
 
 İş kuralları çoğu zaman tek koşula sığmaz. Bir kargoya "Acil" demek için ya aynı gün hizmeti olsun ya da sözü geçmiş olsun:

@@ -173,7 +173,7 @@ WHERE  h.zaman = (SELECT MAX(x.zaman)
 ORDER  BY h.gonderi_id DESC;
 ```
 
-Aynı soruyu [[17|pencere fonksiyonlarıyla]] ya da [[19|KEEP]] ile tabloyu tek sefer okuyarak çözeceğiz. Ama bu yazılışı iş yerinde bolca göreceksin.
+Aynı soruyu [[17|pencere fonksiyonlarıyla]] ya da [[19|KEEP]] ile tabloyu tek sefer okuyarak çözeceğiz. Ama bu yazılışı iş yerinde bolca göreceksin. "En son" yerine "**o tarihteki** son" istenirse içteki kutuya bir tarih koşulu eklenir: [[70|o tarihte geçerli kayıt]].
 
 ## Her satır için birkaç satır: LATERAL ve CROSS APPLY
 

@@ -165,8 +165,12 @@ Başkasının sorgusunda yanlış sonuç ararken önce bunlara bak:
 | `LEFT JOIN` tablosunun sütunu `WHERE` içinde | `LEFT` boşa mı gitti? [[11]] |
 | `NOT IN (SELECT ...)` | İçerideki sütun boş olabiliyor mu? [[13]] |
 | `= (SELECT ...)` | Bir gün iki satır dönerse? [[12]] |
+| `x IN (SELECT y ...)` hiç eşleşmiyor | `x` ile `y` aynı şeyin numarası mı? [[70]] |
+| Aynı satırda birkaç tarihi karşılaştıran `CASE` | Biri boşsa ne olur? [[70]] |
 | Birkaç `JOIN` ve `SUM` | Satırlar çoğalıyor mu? |
 | `SELECT DISTINCT` | Neyi gizliyor? |
+
+İş yerindeki sorgu beş, altı kat iç içeyse aynı yöntem işler, sadece katları kaybetmemek için bir harita gerekir. [[70|Çok katlı sorgular]] bölümünde böyle bir sorguyu baştan sona söküyoruz.
 
 ```alistirma 16.1 OR'u düzelt
 Aşağıdaki sorgu "İstanbul ya da Ankara'daki, kargosu olan **kurumsal** müşteriler" için yazılmış ama yanlış kişileri getiriyor. Düzelt.

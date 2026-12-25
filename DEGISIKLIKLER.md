@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 1.0 sonrası
+
+Yeni bölüm: **70. Çok katlı sorgular: o tarihte geçerli kayıt**. Şimdi 71 bölüm, 237 alıştırma var. Eski bölüm ve alıştırma numaraları değişmedi. Yeni bölüm "Analiz sorguları" kısmında, 19. bölümden sonra duruyor, çünkü orada öğrenilenleri kullanıyor.
+
+- Beş kat iç içe tek bir sorgu baştan sona sökülüyor, sonra kısaltılıyor.
+- Bir kaydın geçmiş bir tarihteki hali, `CASE` içinde `SELECT`, birkaç tarihten en yenisi ve kopyalanmış alt sorgular anlatılıyor.
+- 8 yeni alıştırma var. Yeni soruların kontrol edilmesi için `kurulum/2-leylek.sql` dosyası değişti: klasörü daha önce indirdiysen Kurulum bölümündeki **Yeni sürüme geçmek** başlığını izle.
+- 16. bölümdeki "Şüpheli yerler listesi"ne iki satır eklendi.
+
 ## 1.0 (25 Aralık 2026)
 
 İlk numaralı sürüm: 70 bölüm, 229 alıştırma. Bölüm ve alıştırma numaraları değişmedi.

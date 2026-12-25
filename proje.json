@@ -107,6 +107,10 @@
      "ad": "ROLLUP, PIVOT, LISTAGG: rapor biçimleri"
     },
     {
+     "no": 70,
+     "ad": "Çok katlı sorgular: o tarihte geçerli kayıt"
+    },
+    {
      "no": 20,
      "ad": "Hiyerarşi: ağaç gibi veriyi gezmek"
     },

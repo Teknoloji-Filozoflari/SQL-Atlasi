@@ -5257,4 +5257,183 @@ END;');
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 70, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('70.1', 'CASE''in iki kolu', 'SORGU', 'H', NULL, 'E', 'SELECT k.sikayet_id,
+       CASE
+         WHEN k.kapanis IS NOT NULL THEN ''Kapandı''
+         ELSE (SELECT c.ad
+               FROM   gonderi g
+               JOIN   calisan c ON c.calisan_id = g.kurye_id
+               WHERE  g.gonderi_id = k.gonderi_id)
+       END AS bilgi
+FROM   sikayet k', NULL);
+  ek('70.1', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, NULL)');
+  ek('70.1', 2, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis, kapanis) VALUES (9501, 9501, ''Gecikme'', DATE ''2026-03-20'', NULL)');
+  yanlis('70.1', 1, 'Kollar ters. kapanis boşsa şikâyet hâlâ açıktır, Kapandı dolu olanlara yazılmalı.', 'SELECT k.sikayet_id, CASE WHEN k.kapanis IS NULL THEN ''Kapandı'' ELSE (SELECT c.ad FROM gonderi g JOIN calisan c ON c.calisan_id = g.kurye_id WHERE g.gonderi_id = k.gonderi_id) END AS bilgi FROM sikayet k');
+  yanlis('70.1', 2, 'Kuryesi olmayan kargonun şikâyeti kayboldu. JOIN satırı atıyor. Kuryeyi ELSE içindeki kutuda ara ya da LEFT JOIN yaz.', 'SELECT k.sikayet_id, CASE WHEN k.kapanis IS NOT NULL THEN ''Kapandı'' ELSE c.ad END AS bilgi FROM sikayet k JOIN gonderi g ON g.gonderi_id = k.gonderi_id JOIN calisan c ON c.calisan_id = g.kurye_id');
+  soru('70.2', 'Ödeme alınırken kargo neredeydi?', 'SORGU', 'H', NULL, 'E', 'SELECT o.odeme_id, o.gonderi_id,
+       (SELECT h.sube_id
+        FROM   hareket h
+        WHERE  h.hareket_id =
+               (SELECT MAX(y.hareket_id)
+                FROM   hareket y
+                WHERE  y.gonderi_id = o.gonderi_id
+                AND    y.zaman =
+                       (SELECT MAX(x.zaman)
+                        FROM   hareket x
+                        WHERE  x.gonderi_id = o.gonderi_id
+                        AND    x.zaman <= o.odeme_tarihi))) AS sube_id
+FROM   odeme o', NULL);
+  ek('70.2', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.2', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9591, 9501, 8, ''KABUL'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  ek('70.2', 3, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9592, 9501, 2, ''AKTARMA'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  ek('70.2', 4, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9593, 9501, 6, ''VARIS'', TIMESTAMP ''2026-02-12 10:00:00'')');
+  ek('70.2', 5, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''KART'', 50, TIMESTAMP ''2026-02-11 09:00:00'')');
+  ek('70.2', 6, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 5, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.2', 7, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9599, 9502, 5, ''KABUL'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  yanlis('70.2', 1, 'Kabul anında yapılan ödemelerin şubesi boş kalmış. O an da dahil: < yerine <= yaz.', 'SELECT o.odeme_id, o.gonderi_id, (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST ORDER BY h.zaman, h.hareket_id) FROM hareket h WHERE h.gonderi_id = o.gonderi_id AND h.zaman < o.odeme_tarihi) AS sube_id FROM odeme o');
+  yanlis('70.2', 2, 'Bu, kargonun bugünkü yeri. Ödeme tarihinden sonraki hareketleri ele: zaman <= o.odeme_tarihi.', 'SELECT o.odeme_id, o.gonderi_id, (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST ORDER BY h.zaman, h.hareket_id) FROM hareket h WHERE h.gonderi_id = o.gonderi_id) AS sube_id FROM odeme o');
+  yanlis('70.2', 3, 'Aynı anda iki hareket olunca şube numarası büyük olanı almışsın. Soruda hareket_id''si büyük olan isteniyor.', 'SELECT o.odeme_id, o.gonderi_id, (SELECT MAX(h.sube_id) FROM hareket h WHERE h.gonderi_id = o.gonderi_id AND h.zaman = (SELECT MAX(x.zaman) FROM hareket x WHERE x.gonderi_id = o.gonderi_id AND x.zaman <= o.odeme_tarihi)) AS sube_id FROM odeme o');
+  soru('70.3', '15 Şubat akşamı', 'SORGU', 'H', NULL, 'E', 'SELECT g.gonderi_id,
+       NVL((SELECT h.islem
+            FROM   hareket h
+            WHERE  h.gonderi_id = g.gonderi_id
+            AND    h.zaman = (SELECT MAX(x.zaman)
+                              FROM   hareket x
+                              WHERE  x.gonderi_id = g.gonderi_id
+                              AND    x.zaman < DATE ''2026-02-16'')),
+           ''Henüz yok'') AS son_islem
+FROM   gonderi g', NULL);
+  ek('70.3', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.3', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 9501, 4, ''KABUL'', TIMESTAMP ''2026-02-15 18:00:00'')');
+  ek('70.3', 3, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 9501, 4, ''AKTARMA'', TIMESTAMP ''2026-02-16 00:00:00'')');
+  ek('70.3', 4, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.3', 5, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9503, 9502, 4, ''VARIS'', TIMESTAMP ''2026-02-15 18:00:00'')');
+  yanlis('70.3', 1, 'DATE ''2026-02-15'' günün başıdır, o gün olanlar sayılmamış. zaman < DATE ''2026-02-16'' yaz.', 'SELECT g.gonderi_id, NVL((SELECT MAX(h.islem) KEEP (DENSE_RANK LAST ORDER BY h.zaman) FROM hareket h WHERE h.gonderi_id = g.gonderi_id AND h.zaman <= DATE ''2026-02-15''), ''Henüz yok'') AS son_islem FROM gonderi g');
+  yanlis('70.3', 2, '16 Şubat tam gece yarısı artık ertesi gün. <= değil < kullan.', 'SELECT g.gonderi_id, NVL((SELECT MAX(h.islem) KEEP (DENSE_RANK LAST ORDER BY h.zaman) FROM hareket h WHERE h.gonderi_id = g.gonderi_id AND h.zaman <= DATE ''2026-02-16''), ''Henüz yok'') AS son_islem FROM gonderi g');
+  yanlis('70.3', 3, 'Hareketi olmayan kargolar boş kalmış. Kutunun tamamını NVL içine alıp Henüz yok yazdır.', 'SELECT g.gonderi_id, (SELECT MAX(h.islem) KEEP (DENSE_RANK LAST ORDER BY h.zaman) FROM hareket h WHERE h.gonderi_id = g.gonderi_id AND h.zaman < DATE ''2026-02-16'') AS son_islem FROM gonderi g');
+  soru('70.4', 'İki tablo, tek öykü', 'SORGU', 'H', NULL, 'E', 'SELECT zaman AS tarih, islem AS olay, sube_id
+FROM   hareket
+WHERE  gonderi_id = 1031
+UNION  ALL
+SELECT o.odeme_tarihi, ''ODEME'',
+       (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST
+                 ORDER BY h.zaman, h.hareket_id)
+        FROM   hareket h
+        WHERE  h.gonderi_id = o.gonderi_id
+        AND    h.zaman <= o.odeme_tarihi)
+FROM   odeme o
+WHERE  o.gonderi_id = 1031', NULL);
+  ek('70.4', 1, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 1031, ''KART'', 50, TIMESTAMP ''2026-02-20 17:32:00'')');
+  ek('70.4', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9502, 1031, ''KART'', 50, TIMESTAMP ''2026-02-20 11:00:00'')');
+  ek('70.4', 3, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9503, 1031, ''KART'', 50, TIMESTAMP ''2026-02-20 11:00:00'')');
+  yanlis('70.4', 1, 'Ödeme satırlarında şube boş. NULL yerine o anda geçerli hareketin şubesini getiren bir alt sorgu yaz.', 'SELECT zaman AS tarih, islem AS olay, sube_id FROM hareket WHERE gonderi_id = 1031 UNION ALL SELECT odeme_tarihi, ''ODEME'', NULL FROM odeme WHERE gonderi_id = 1031');
+  yanlis('70.4', 2, 'Kargonun en son şubesini yazmışsın. Ödeme daha önceki bir durakta yapılmış olabilir: h.zaman <= o.odeme_tarihi.', 'SELECT zaman AS tarih, islem AS olay, sube_id FROM hareket WHERE gonderi_id = 1031 UNION ALL SELECT o.odeme_tarihi, ''ODEME'', (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST ORDER BY h.zaman, h.hareket_id) FROM hareket h WHERE h.gonderi_id = o.gonderi_id) FROM odeme o WHERE o.gonderi_id = 1031');
+  soru('70.5', 'Derindeki hatayı bul', 'SORGU', 'H', NULL, 'E', 'SELECT k.sikayet_id,
+       (SELECT s.ad
+        FROM   sube s
+        WHERE  s.sube_id =
+               (SELECT h.sube_id
+                FROM   hareket h
+                WHERE  h.gonderi_id = k.gonderi_id
+                AND    h.zaman = (SELECT MAX(x.zaman)
+                                  FROM   hareket x
+                                  WHERE  x.gonderi_id = k.gonderi_id
+                                  AND    x.zaman <= k.acilis))) AS sube
+FROM   sikayet k', NULL);
+  ek('70.5', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.5', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 9501, 4, ''AKTARMA'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  ek('70.5', 3, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 9501, 6, ''AKTARMA'', TIMESTAMP ''2026-02-20 10:00:00'')');
+  ek('70.5', 4, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9501, 9501, ''Gecikme'', DATE ''2026-02-15'')');
+  ek('70.5', 5, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.5', 6, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9503, 9502, 5, ''AKTARMA'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  yanlis('70.5', 1, 'En içteki kutu hâlâ bütün kargoların son hareketini buluyor. Oraya da x.gonderi_id = k.gonderi_id ekle.', 'SELECT k.sikayet_id, (SELECT s.ad FROM sube s WHERE s.sube_id = (SELECT h.sube_id FROM hareket h WHERE h.gonderi_id = k.gonderi_id AND h.zaman = (SELECT MAX(x.zaman) FROM hareket x WHERE x.zaman <= k.acilis))) AS sube FROM sikayet k');
+  yanlis('70.5', 2, 'Tarih koşulu kaybolmuş, kargonun bugünkü yeri geliyor. x.zaman <= k.acilis kalmalı.', 'SELECT k.sikayet_id, (SELECT s.ad FROM sube s WHERE s.sube_id = (SELECT h.sube_id FROM hareket h WHERE h.gonderi_id = k.gonderi_id AND h.zaman = (SELECT MAX(x.zaman) FROM hareket x WHERE x.gonderi_id = k.gonderi_id))) AS sube FROM sikayet k');
+  soru('70.6', 'Katları azalt', 'SORGU', 'H', NULL, 'E', 'WITH yer AS (
+  SELECT o.odeme_id,
+         (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST
+                   ORDER BY h.zaman, h.hareket_id)
+          FROM   hareket h
+          WHERE  h.gonderi_id = o.gonderi_id
+          AND    h.zaman <= o.odeme_tarihi) AS sube_id
+  FROM   odeme o
+)
+SELECT y.odeme_id,
+       CASE
+         WHEN y.sube_id IS NULL THEN ''Hareket yok''
+         ELSE NVL((SELECT c.ad
+                   FROM   calisan c
+                   WHERE  c.sube_id = y.sube_id
+                   AND    c.gorev = ''Şube Müdürü''),
+                  ''Müdür yok'')
+       END AS mudur
+FROM   yer y', NULL);
+  kosul('70.6', 1, 'E', 'with\s+\w+\s*(\([^)]*\)\s*)?as\s*\(', 'Sorgunun bir adımını WITH ile ayır.');
+  ek('70.6', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140)');
+  ek('70.6', 2, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9501, 9501, 4, ''KABUL'', TIMESTAMP ''2026-02-10 10:00:00'')');
+  ek('70.6', 3, 'INSERT INTO hareket (hareket_id, gonderi_id, sube_id, islem, zaman) VALUES (9502, 9501, 2, ''AKTARMA'', TIMESTAMP ''2026-02-11 10:00:00'')');
+  ek('70.6', 4, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''KART'', 50, TIMESTAMP ''2026-02-12 09:00:00'')');
+  yanlis('70.6', 1, 'Müdürü olmayan şube ile hiç hareketi olmayan kargo karışmış. Önce sube_id IS NULL olanlara Hareket yok yaz.', 'WITH yer AS (SELECT o.odeme_id, (SELECT MAX(h.sube_id) KEEP (DENSE_RANK LAST ORDER BY h.zaman, h.hareket_id) FROM hareket h WHERE h.gonderi_id = o.gonderi_id AND h.zaman <= o.odeme_tarihi) AS sube_id FROM odeme o) SELECT y.odeme_id, NVL((SELECT c.ad FROM calisan c WHERE c.sube_id = y.sube_id AND c.gorev = ''Şube Müdürü''), ''Müdür yok'') AS mudur FROM yer y');
+  soru('70.7', 'Son tarih', 'SORGU', 'H', NULL, 'E', 'SELECT x.gonderi_id,
+       GREATEST(x.kabul_tarihi,
+                NVL(x.teslim_tarihi, x.kabul_tarihi),
+                NVL(x.odeme,         x.kabul_tarihi)) AS son_tarih
+FROM  (SELECT g.gonderi_id, g.kabul_tarihi, g.teslim_tarihi,
+              (SELECT MAX(o.odeme_tarihi)
+               FROM   odeme o
+               WHERE  o.gonderi_id = g.gonderi_id) AS odeme
+       FROM   gonderi g) x', NULL);
+  ek('70.7', 1, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-02-10 10:00:00'', DATE ''2026-03-27'', 140, NULL)');
+  ek('70.7', 2, 'INSERT INTO odeme (odeme_id, gonderi_id, yontem, tutar, odeme_tarihi) VALUES (9501, 9501, ''KART'', 50, TIMESTAMP ''2026-02-20 10:00:00'')');
+  ek('70.7', 3, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, teslim_tarihi) VALUES (9502, ''LK26952'', 4, ''Deneme 2'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-02-10 10:00:00'', DATE ''2026-03-27'', 140, TIMESTAMP ''2026-02-14 10:00:00'')');
+  yanlis('70.7', 1, 'Teslim ya da ödeme boşsa sonuç boş geliyor. GREATEST içindeki boş olabilecek her sütunu NVL ile koru.', 'SELECT g.gonderi_id, GREATEST(g.kabul_tarihi, g.teslim_tarihi, (SELECT MAX(o.odeme_tarihi) FROM odeme o WHERE o.gonderi_id = g.gonderi_id)) AS son_tarih FROM gonderi g');
+  yanlis('70.7', 2, 'Bir tarih boşken karşılaştırma doğru sayılmıyor, ELSE kabul tarihini veriyor. GREATEST ile NVL kullan.', 'SELECT x.gonderi_id, CASE WHEN x.teslim_tarihi >= x.odeme AND x.teslim_tarihi >= x.kabul_tarihi THEN x.teslim_tarihi WHEN x.odeme >= x.teslim_tarihi AND x.odeme >= x.kabul_tarihi THEN x.odeme ELSE x.kabul_tarihi END AS son_tarih FROM (SELECT g.gonderi_id, g.kabul_tarihi, g.teslim_tarihi, (SELECT MAX(o.odeme_tarihi) FROM odeme o WHERE o.gonderi_id = g.gonderi_id) AS odeme FROM gonderi g) x');
+  soru('70.8', 'Başkasının sorgusunda saklı hata', 'SORGU', 'H', NULL, 'E', 'SELECT t.calisan_id, t.ad, t.teslim, t.sikayetli,
+       CASE
+         WHEN t.sikayetli >= 2 THEN ''Görüşülecek''
+         WHEN t.sikayetli = 1  THEN ''İzlenecek''
+         WHEN t.teslim = 0     THEN ''Teslimatı yok''
+         ELSE ''İyi''
+       END AS durum
+FROM  (SELECT c.calisan_id, c.ad,
+              (SELECT COUNT(*)
+               FROM   gonderi g
+               WHERE  g.kurye_id = c.calisan_id
+               AND    g.durum = ''TESLIM'') AS teslim,
+              (SELECT COUNT(*)
+               FROM   gonderi g
+               WHERE  g.kurye_id = c.calisan_id
+               AND    g.gonderi_id IN
+                      (SELECT k.gonderi_id
+                       FROM   sikayet k)) AS sikayetli
+       FROM   calisan c
+       WHERE  c.gorev = ''Kurye'') t', NULL);
+  ek('70.8', 1, 'INSERT INTO calisan (calisan_id, ad, soyad, gorev, sube_id, yonetici_id, maas, ise_giris) VALUES (951, ''Deneme'', ''Kişi 1'', ''Kurye'', 4, 105, 51000, DATE ''2023-05-08'')');
+  ek('70.8', 2, 'INSERT INTO gonderi (gonderi_id, takip_no, gonderen_id, alici_ad, cikis_sube_id, varis_sube_id, hizmet, agirlik, desi, durum, kabul_tarihi, soz_tarihi, ucret, kurye_id) VALUES (9501, ''LK26951'', 4, ''Deneme 1'', 4, 6, ''STANDART'', 10, 10, ''YOLDA'', TIMESTAMP ''2026-03-20 10:00:00'', DATE ''2026-03-27'', 140, 951)');
+  ek('70.8', 3, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9501, 9501, ''Gecikme'', DATE ''2026-03-20'')');
+  ek('70.8', 4, 'INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis) VALUES (9502, 9501, ''Gecikme'', DATE ''2026-03-20'')');
+  yanlis('70.8', 1, 'Şikâyet sayısı hâlâ 0. En derindeki kutu şikâyetin kendi numarasını veriyor, IN''in solunda ise kargo numarası var. İkisi aynı şey olmalı.', 'SELECT t.calisan_id, t.ad, t.teslim, t.sikayetli, CASE WHEN t.sikayetli >= 2 THEN ''Görüşülecek'' WHEN t.sikayetli = 1 THEN ''İzlenecek'' WHEN t.teslim = 0 THEN ''Teslimatı yok'' ELSE ''İyi'' END AS durum FROM (SELECT c.calisan_id, c.ad, (SELECT COUNT(*) FROM gonderi g WHERE g.kurye_id = c.calisan_id AND g.durum = ''TESLIM'') AS teslim, (SELECT COUNT(*) FROM gonderi g WHERE g.kurye_id = c.calisan_id AND g.gonderi_id IN (SELECT k.sikayet_id FROM sikayet k)) AS sikayetli FROM calisan c WHERE c.gorev = ''Kurye'') t');
+  yanlis('70.8', 2, 'Bir kargonun iki şikâyeti varsa iki kere sayılmış. Soru şikâyetli kargo sayısı: JOIN yerine IN kalsın.', 'SELECT t.calisan_id, t.ad, t.teslim, t.sikayetli, CASE WHEN t.sikayetli >= 2 THEN ''Görüşülecek'' WHEN t.sikayetli = 1 THEN ''İzlenecek'' WHEN t.teslim = 0 THEN ''Teslimatı yok'' ELSE ''İyi'' END AS durum FROM (SELECT c.calisan_id, c.ad, (SELECT COUNT(*) FROM gonderi g WHERE g.kurye_id = c.calisan_id AND g.durum = ''TESLIM'') AS teslim, (SELECT COUNT(*) FROM gonderi g JOIN sikayet k ON k.gonderi_id = g.gonderi_id WHERE g.kurye_id = c.calisan_id) AS sikayetli FROM calisan c WHERE c.gorev = ''Kurye'') t');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

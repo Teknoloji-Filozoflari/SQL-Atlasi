@@ -78,6 +78,8 @@ WHERE  c.toplam > (SELECT AVG(toplam) FROM ciro)
 ORDER  BY c.toplam DESC;
 ```
 
+Aynı kutunun üç kere kopyalandığı bir sorguyu toparlamak [[70|çok katlı sorgular bölümünde]].
+
 **Küçük bir deneme tablosu kurarsın.** Gerçek tabloda örnek yoksa veriyi sorgunun içinde yazabilirsin:
 
 ```sql
