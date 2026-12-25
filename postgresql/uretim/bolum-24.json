@@ -1,0 +1,413 @@
+{
+"1": {
+"ozut": "41a6c2bf388a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"11": {
+"adimlar": [
+[
+{
+"ad": "Çankaya'nın çalışanları",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108",
+"t": "soluk"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"53000",
+"6100"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"50000",
+"4300"
+],
+"k": "118",
+"t": "tut"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Hesap",
+"kolon": [
+"ad",
+"maas",
+"yeni_maas",
+"prim",
+"yeni_prim"
+],
+"satir": [
+{
+"h": [
+"Rıza",
+"53000",
+"58300",
+"6100",
+"6600"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"Elif",
+"50000",
+"55000",
+"4300",
+"4800"
+],
+"k": "118",
+"t": "tut"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "calisan",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"58300",
+"6600"
+],
+"k": "117",
+"t": "isik"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"55000",
+"4800"
+],
+"k": "118",
+"t": "isik"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "f8e2ffe1db51"
+},
+"13": {
+"ozut": "cb9f8aa435f6",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+}
+]
+},
+"15": {
+"ozut": "5170ce5f51cd",
+"sonuc": [
+{
+"adet": 3
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "0489e3d8a0e9",
+"sonuc": [
+{
+"hata": "[42703] ERROR: column \"g\" of relation \"gonderi\" does not exist\nHint: SET target columns cannot be qualified with the relation name."
+}
+]
+},
+"19": {
+"ozut": "f800c4da21d4",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"21": {
+"ozut": "5c72fb43dbb5",
+"sonuc": [
+{
+"hata": "[23503] ERROR: update or delete on table \"musteri\" violates foreign key constraint \"gonderi_musteri_fk\" on table \"gonderi\"\nDetail: Key (musteri_id)=(1) is still referenced from table \"gonderi\"."
+}
+]
+},
+"23": {
+"ozut": "5cac586e4c46",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"gonderi_id",
+"alici_ad",
+"ucret"
+],
+"satir": [
+[
+"1039",
+"Sevgi Dal",
+"184,5"
+],
+[
+"1045",
+"Perihan Kaya",
+"189"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"25": {
+"ozut": "5d2fb96ccaf4",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"eski",
+"yeni"
+],
+"satir": [
+[
+"Murat",
+"52000",
+"53000"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"27": {
+"ozut": "40c250668059",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "a325c731144a",
+"sonuc": [
+{
+"hata": "[23514] ERROR: new row for relation \"indirimli\" violates check constraint \"indirimli_ucret_ck\"\nDetail: Failing row contains (1004, -4.50)."
+}
+]
+},
+"3": {
+"ozut": "779210de307c",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"30": {
+"ozut": "79cc081bea43",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 50
+},
+{
+"kolon": [
+"giren",
+"kenarda"
+],
+"satir": [
+[
+"50",
+"10"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"32": {
+"ozut": "ade663612b9b",
+"sonuc": [
+{
+"adet": 0
+}
+]
+},
+"35": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "6360d846e43e"
+},
+"36": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "fabfeee79022"
+},
+"37": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "7f5cc44eeba8"
+},
+"38": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "8ae0e5ccb405"
+},
+"39": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "a32453fcae61"
+},
+"5": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "93f7d91b646d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 5
+}
+]
+},
+"9": {
+"ozut": "f83fc528924e",
+"sonuc": [
+{
+"hata": "[23505] ERROR: duplicate key value violates unique constraint \"sube_pk\"\nDetail: Key (sube_id)=(4) already exists."
+}
+]
+}
+}

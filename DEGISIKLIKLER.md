@@ -2,6 +2,13 @@
 
 ## 1.0 sonrası
 
+**PostgreSQL desteği.** Sayfanın üstünden Oracle ya da PostgreSQL seçiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
+
+- PostgreSQL'de 31 bölüm ve 127 alıştırma var: 0-22, 24-30 ve 70. Kalan bölümler Oracle'a özgü, PostgreSQL seçiliyken bunu nedeniyle söylüyor.
+- İki veritabanının farkları yeri geldikçe anlatılıyor: `''` ile NULL, tam sayı bölmesi, saatsiz `date`, `LIMIT`, `WITH RECURSIVE`, hata sonrası duran transaction, geri alınabilen `DROP TABLE`.
+- PostgreSQL dosyaları `postgresql/` klasöründe. Kurulumu Docker ile tek komut, Docker'sız da tek `psql` komutu.
+- Oracle içeriği, bölüm ve alıştırma numaraları değişmedi. "Çözdüm" işaretlerin yerinde duruyor, PostgreSQL'inkiler ayrı tutuluyor.
+
 Yeni bölüm: **70. Çok katlı sorgular: o tarihte geçerli kayıt**. Şimdi 71 bölüm, 237 alıştırma var. Eski bölüm ve alıştırma numaraları değişmedi. Yeni bölüm "Analiz sorguları" kısmında, 19. bölümden sonra duruyor, çünkü orada öğrenilenleri kullanıyor.
 
 - Beş kat iç içe tek bir sorgu baştan sona sökülüyor, sonra kısaltılıyor.

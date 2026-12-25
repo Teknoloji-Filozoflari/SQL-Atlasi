@@ -1,0 +1,1292 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "musteri",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"b": "14",
+"h": [
+"14",
+"Gizem Acar"
+],
+"k": "m14",
+"t": "g1"
+},
+{
+"b": "15",
+"h": [
+"15",
+"Halil Sezer"
+],
+"k": "m15",
+"t": "g2"
+},
+{
+"b": "16",
+"h": [
+"16",
+"Işıl Tekin"
+],
+"k": "m16",
+"t": "g3"
+},
+{
+"b": "17",
+"h": [
+"17",
+"Jale Umut"
+],
+"k": "m17",
+"t": "g4"
+},
+{
+"b": "18",
+"h": [
+"18",
+"Kerem Soylu"
+],
+"k": "m18",
+"t": "g5"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "musteri",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"b": "14",
+"h": [
+"14",
+"Gizem Acar"
+],
+"k": "m14",
+"t": "g1"
+},
+{
+"b": "15",
+"h": [
+"15",
+"Halil Sezer"
+],
+"k": "m15",
+"t": "g2"
+},
+{
+"b": "16",
+"h": [
+"16",
+"Işıl Tekin"
+],
+"k": "m16",
+"t": "g3"
+},
+{
+"b": "17",
+"h": [
+"17",
+"Jale Umut"
+],
+"k": "m17",
+"t": "g4"
+},
+{
+"b": "18",
+"h": [
+"18",
+"Kerem Soylu"
+],
+"k": "m18",
+"t": "g5"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+},
+{
+"ad": "gonderi",
+"kolon": [
+"gonderen_id",
+"takip_no",
+"durum"
+],
+"satir": [
+{
+"b": "14",
+"h": [
+"14",
+"LK2600973",
+"TESLIM"
+],
+"k": "g1016",
+"t": "g1"
+},
+{
+"b": "14",
+"h": [
+"14",
+"LK2601047",
+"TESLIM"
+],
+"k": "g1018",
+"t": "g1"
+},
+{
+"b": "14",
+"h": [
+"14",
+"LK2602083",
+"TESLIM"
+],
+"k": "g1046",
+"t": "g1"
+},
+{
+"b": "15",
+"h": [
+"15",
+"LK2600825",
+"TESLIM"
+],
+"k": "g1012",
+"t": "g2"
+},
+{
+"b": "17",
+"h": [
+"17",
+"LK2601121",
+"IADE"
+],
+"k": "g1020",
+"t": "g4"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "Birleşen satırlar",
+"kolon": [
+"ad",
+"takip_no",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Gizem Acar",
+"LK2600973",
+"TESLIM"
+],
+"k": "g1016",
+"t": "g1"
+},
+{
+"h": [
+"Gizem Acar",
+"LK2601047",
+"TESLIM"
+],
+"k": "g1018",
+"t": "g1"
+},
+{
+"h": [
+"Gizem Acar",
+"LK2602083",
+"TESLIM"
+],
+"k": "g1046",
+"t": "g1"
+},
+{
+"h": [
+"Halil Sezer",
+"LK2600825",
+"TESLIM"
+],
+"k": "g1012",
+"t": "g2"
+},
+{
+"h": [
+"Jale Umut",
+"LK2601121",
+"IADE"
+],
+"k": "g1020",
+"t": "g4"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"takip_no",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Gizem Acar",
+"LK2600973",
+"TESLIM"
+],
+"k": "g1016"
+},
+{
+"h": [
+"Gizem Acar",
+"LK2601047",
+"TESLIM"
+],
+"k": "g1018"
+},
+{
+"h": [
+"Gizem Acar",
+"LK2602083",
+"TESLIM"
+],
+"k": "g1046"
+},
+{
+"h": [
+"Halil Sezer",
+"LK2600825",
+"TESLIM"
+],
+"k": "g1012"
+},
+{
+"h": [
+"Işıl Tekin",
+null,
+null
+],
+"k": "g-16",
+"t": "isik"
+},
+{
+"h": [
+"Jale Umut",
+"LK2601121",
+"IADE"
+],
+"k": "g1020"
+},
+{
+"h": [
+"Kerem Soylu",
+null,
+null
+],
+"k": "g-18",
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 7
+}
+]
+],
+"ozut": "7524e630e931"
+},
+"11": {
+"adimlar": [
+[
+{
+"ad": "musteri",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"h": [
+"10",
+"Cansu Erol"
+],
+"k": "m10"
+},
+{
+"h": [
+"11",
+"Doruk Aslan"
+],
+"k": "m11"
+},
+{
+"b": "12",
+"h": [
+"12",
+"Esra Bilgin"
+],
+"k": "m12"
+},
+{
+"h": [
+"13",
+"Ferit Oral"
+],
+"k": "m13"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 4
+},
+{
+"ad": "gonderi",
+"kolon": [
+"gonderen_id",
+"gonderi_id",
+"durum"
+],
+"satir": [
+{
+"h": [
+"10",
+"1001",
+"TESLIM"
+],
+"k": "g1001",
+"t": "soluk"
+},
+{
+"h": [
+"12",
+"1002",
+"TESLIM"
+],
+"k": "g1002",
+"t": "soluk"
+},
+{
+"h": [
+"12",
+"1014",
+"TESLIM"
+],
+"k": "g1014",
+"t": "soluk"
+},
+{
+"h": [
+"10",
+"1017",
+"TESLIM"
+],
+"k": "g1017",
+"t": "soluk"
+},
+{
+"h": [
+"11",
+"1023",
+"TESLIM"
+],
+"k": "g1023",
+"t": "soluk"
+},
+{
+"h": [
+"11",
+"1033",
+"TESLIM"
+],
+"k": "g1033",
+"t": "soluk"
+},
+{
+"h": [
+"10",
+"1049",
+"TESLIM"
+],
+"k": "g1049",
+"t": "soluk"
+},
+{
+"b": "12",
+"h": [
+"12",
+"1055",
+"YOLDA"
+],
+"k": "g1055",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 8
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"gonderi_id",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Cansu Erol",
+null,
+null
+],
+"k": "m10",
+"t": "isik"
+},
+{
+"h": [
+"Doruk Aslan",
+null,
+null
+],
+"k": "m11",
+"t": "isik"
+},
+{
+"h": [
+"Esra Bilgin",
+"1055",
+"YOLDA"
+],
+"k": "m12",
+"t": "tut"
+},
+{
+"h": [
+"Ferit Oral",
+null,
+null
+],
+"k": "m13",
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "600c5f29bec3"
+},
+"13": {
+"ozut": "569252ac7cef",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"durum",
+"kurye",
+"sikayet"
+],
+"satir": [
+[
+"1044",
+"TESLIM",
+"Murat",
+null
+],
+[
+"1045",
+"IADE",
+"Oya",
+"Gecikme"
+],
+[
+"1046",
+"TESLIM",
+"Murat",
+null
+],
+[
+"1047",
+"TESLIM",
+"Volkan",
+null
+],
+[
+"1048",
+"DAGITIMDA",
+"Murat",
+null
+],
+[
+"1049",
+"TESLIM",
+"Deniz",
+null
+],
+[
+"1050",
+"YOLDA",
+null,
+null
+],
+[
+"1051",
+"DAGITIMDA",
+"Volkan",
+null
+],
+[
+"1052",
+"YOLDA",
+null,
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 9
+}
+]
+},
+"15": {
+"kanit": "Hayır, son JOIN onları atar",
+"ozut": "bf07b94ecc2d"
+},
+"17": {
+"ozut": "ea3e62027357",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"kurye"
+],
+"satir": [
+[
+"1048",
+"Murat"
+],
+[
+"1049",
+"Deniz"
+],
+[
+"1050",
+"Atanmadı"
+],
+[
+"1051",
+"Volkan"
+],
+[
+"1052",
+"Atanmadı"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 13
+}
+]
+},
+"19": {
+"ozut": "1c0dc81ea0b1",
+"sonuc": [
+{
+"kolon": [
+"sube",
+"calisan"
+],
+"satir": [
+[
+"Tepebaşı",
+"0"
+],
+[
+"Genel Merkez",
+"1"
+],
+[
+"İkitelli Aktarma",
+"2"
+],
+[
+"Ortahisar",
+"2"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"21": {
+"ozut": "2be16ef29c85",
+"sonuc": [
+{
+"hata": "[42601] ERROR: syntax error at or near \")\""
+}
+]
+},
+"22": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "3f78f270a3d0",
+"sonuc": {
+"kolon": [
+"ad",
+"soyad",
+"adet"
+],
+"satir": [
+[
+"Oya",
+"Demirtaş",
+"8"
+],
+[
+"Yusuf",
+"Bal",
+"5"
+],
+[
+"Tuncay",
+"Sargın",
+"8"
+],
+[
+"Sibel",
+"Ongun",
+"0"
+],
+[
+"Rıza",
+"Çetin",
+"6"
+],
+[
+"Volkan",
+"Er",
+"5"
+],
+[
+"Kaan",
+"Işık",
+"0"
+],
+[
+"Deniz",
+"Arı",
+"5"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 10
+}
+},
+"23": {
+"mesaj": "13 satırın hepsi tutuyor.",
+"ozut": "8eeb8ff4aee0",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"durum",
+"ucret"
+],
+"satir": [
+[
+"1009",
+"IADE",
+"279"
+],
+[
+"1010",
+"TESLIM",
+"184,5"
+],
+[
+"1020",
+"IADE",
+"140"
+],
+[
+"1025",
+"TESLIM",
+"279"
+],
+[
+"1027",
+"TESLIM",
+"85,5"
+],
+[
+"1039",
+"IADE",
+"184,5"
+],
+[
+"1045",
+"IADE",
+"189"
+],
+[
+"1051",
+"DAGITIMDA",
+"126"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 13
+}
+},
+"24": {
+"mesaj": "8 satırın hepsi tutuyor.",
+"ozut": "6ec11a0a5f13",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"konu"
+],
+"satir": [
+[
+"1009",
+null
+],
+[
+"1023",
+null
+],
+[
+"1033",
+null
+],
+[
+"1048",
+null
+],
+[
+"1053",
+null
+],
+[
+"1054",
+null
+],
+[
+"1056",
+null
+],
+[
+"1060",
+null
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 8
+}
+},
+"25": {
+"mesaj": "18 satırın hepsi tutuyor.",
+"ozut": "e3a3265de6ba",
+"sonuc": {
+"kolon": [
+"musteri_id",
+"ad",
+"toplam",
+"teslim"
+],
+"satir": [
+[
+"4",
+"Anka Elektronik",
+"9",
+"7"
+],
+[
+"14",
+"Gizem Acar",
+"3",
+"3"
+],
+[
+"3",
+"Toros Zeytin",
+"5",
+"4"
+],
+[
+"17",
+"Jale Umut",
+"1",
+"0"
+],
+[
+"7",
+"Minik Adımlar Oyuncak",
+"0",
+"0"
+],
+[
+"13",
+"Ferit Oral",
+"0",
+"0"
+],
+[
+"9",
+"Burak Keskin",
+"3",
+"1"
+],
+[
+"10",
+"Cansu Erol",
+"3",
+"3"
+]
+],
+"tip": [
+"s",
+"m",
+"s",
+"s"
+],
+"toplam": 18
+}
+},
+"26": {
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "24c72a34f829",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"ucret",
+"odenen"
+],
+"satir": [
+[
+"1056",
+"126",
+"0"
+],
+[
+"1060",
+"184,5",
+"0"
+],
+[
+"1053",
+"126",
+"126"
+],
+[
+"1009",
+"279",
+"0"
+],
+[
+"1048",
+"85,5",
+"42,75"
+],
+[
+"1054",
+"198",
+"198"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+},
+"3": {
+"kanit": "64",
+"ozut": "6711c46b366c"
+},
+"5": {
+"ozut": "6909ef83bdc1",
+"sonuc": [
+{
+"kolon": [
+"musteri_id",
+"ad",
+"sehir"
+],
+"satir": [
+[
+"7",
+"Minik Adımlar Oyuncak",
+"İstanbul"
+],
+[
+"13",
+"Ferit Oral",
+"Trabzon"
+],
+[
+"16",
+"Işıl Tekin",
+"Eskişehir"
+],
+[
+"18",
+"Kerem Soylu",
+"İstanbul"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"7": {
+"ozut": "8babaa0ba782",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"yanlis",
+"dogru"
+],
+"satir": [
+[
+"Gizem Acar",
+"3",
+"3"
+],
+[
+"Halil Sezer",
+"1",
+"1"
+],
+[
+"Işıl Tekin",
+"1",
+"0"
+],
+[
+"Jale Umut",
+"1",
+"1"
+],
+[
+"Kerem Soylu",
+"1",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"9": {
+"adimlar": [
+[
+{
+"ad": "LEFT JOIN sonrası",
+"kolon": [
+"ad",
+"gonderi_id",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Cansu Erol",
+"1001",
+"TESLIM"
+],
+"k": "g1001"
+},
+{
+"h": [
+"Cansu Erol",
+"1017",
+"TESLIM"
+],
+"k": "g1017"
+},
+{
+"h": [
+"Cansu Erol",
+"1049",
+"TESLIM"
+],
+"k": "g1049"
+},
+{
+"h": [
+"Doruk Aslan",
+"1023",
+"TESLIM"
+],
+"k": "g1023"
+},
+{
+"h": [
+"Doruk Aslan",
+"1033",
+"TESLIM"
+],
+"k": "g1033"
+},
+{
+"h": [
+"Esra Bilgin",
+"1002",
+"TESLIM"
+],
+"k": "g1002"
+},
+{
+"h": [
+"Esra Bilgin",
+"1014",
+"TESLIM"
+],
+"k": "g1014"
+},
+{
+"h": [
+"Esra Bilgin",
+"1055",
+"YOLDA"
+],
+"k": "g1055"
+},
+{
+"h": [
+"Ferit Oral",
+null,
+null
+],
+"k": "g-13",
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 9
+}
+],
+[
+{
+"ad": "WHERE uygulanıyor",
+"kolon": [
+"ad",
+"gonderi_id",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Cansu Erol",
+"1001",
+"TESLIM"
+],
+"k": "g1001",
+"t": "sil"
+},
+{
+"h": [
+"Cansu Erol",
+"1017",
+"TESLIM"
+],
+"k": "g1017",
+"t": "sil"
+},
+{
+"h": [
+"Cansu Erol",
+"1049",
+"TESLIM"
+],
+"k": "g1049",
+"t": "sil"
+},
+{
+"h": [
+"Doruk Aslan",
+"1023",
+"TESLIM"
+],
+"k": "g1023",
+"t": "sil"
+},
+{
+"h": [
+"Doruk Aslan",
+"1033",
+"TESLIM"
+],
+"k": "g1033",
+"t": "sil"
+},
+{
+"h": [
+"Esra Bilgin",
+"1002",
+"TESLIM"
+],
+"k": "g1002",
+"t": "sil"
+},
+{
+"h": [
+"Esra Bilgin",
+"1014",
+"TESLIM"
+],
+"k": "g1014",
+"t": "sil"
+},
+{
+"h": [
+"Esra Bilgin",
+"1055",
+"YOLDA"
+],
+"k": "g1055",
+"t": "tut"
+},
+{
+"h": [
+"Ferit Oral",
+null,
+null
+],
+"k": "g-13",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 9
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"gonderi_id",
+"durum"
+],
+"satir": [
+{
+"h": [
+"Esra Bilgin",
+"1055",
+"YOLDA"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+],
+"ozut": "e0900aef2699"
+}
+}

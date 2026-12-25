@@ -1,0 +1,352 @@
+{
+"1": {
+"ozut": "565768fe6c1d",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "f1dc05bc1e4f",
+"sonuc": [
+{
+"hata": "[23502] ERROR: null value in column \"kapasite\" of relation \"arac\" violates not-null constraint\nDetail: Failing row contains (5, 34 LYK 02, 4, KAMYONET, null, 2026-12-25, null)."
+}
+]
+},
+"14": {
+"ozut": "43fd0514512d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "c04294d4b608",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"17": {
+"ozut": "9fb851646434",
+"sonuc": [
+{
+"hata": "[23503] ERROR: insert or update on table \"depo\" violates foreign key constraint \"depo_sorumlu_fk\"\nDetail: Key (sorumlu_id)=(99) is not present in table \"depocu\"."
+}
+]
+},
+"19": {
+"ozut": "b048afe12032",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "fcb8ef1ae37d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"sube_id",
+"kargo",
+"ciro"
+],
+"satir": [
+[
+"4",
+"6",
+"1568,5"
+],
+[
+"5",
+"5",
+"720"
+],
+[
+"6",
+"6",
+"946,5"
+],
+[
+"7",
+"2",
+"225,5"
+],
+[
+"8",
+"4",
+"981,5"
+],
+[
+"9",
+"1",
+"189"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"23": {
+"ozut": "633688aa31fa",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"sube_id",
+"ciro"
+],
+"satir": [
+[
+"4",
+"3753,5"
+],
+[
+"6",
+"2031"
+],
+[
+"8",
+"1608"
+],
+[
+"7",
+"1572,5"
+],
+[
+"5",
+"1279"
+],
+[
+"9",
+"549"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"25": {
+"ozut": "cf0ae4b7fb45",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 6
+},
+{
+"kolon": [
+"committen_once"
+],
+"satir": [
+[
+"6"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"committen_sonra"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "e507626b3648",
+"sonuc": [
+{
+"cikti": [
+"relation \"arac\" already exists, skipping"
+],
+"tamam": true
+},
+{
+"cikti": [
+"table \"olmayan_tablo\" does not exist, skipping"
+],
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "f927b56b8c9e",
+"sonuc": [
+{
+"kolon": [
+"harf",
+"bayt"
+],
+"satir": [
+[
+"8",
+"13"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
+"mesaj": "13 testin hepsi geçti.",
+"ozut": "dc98d1a24373"
+},
+"31": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "6098e7257d8c"
+},
+"32": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "804209dc225b",
+"sonuc": {
+"kolon": [
+"ad",
+"harf",
+"bayt"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"11",
+"13"
+],
+[
+"Işıl Tekin",
+"10",
+"12"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+},
+"33": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "188ccf1dde60"
+},
+"5": {
+"ozut": "24c642fba8df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"arac_id",
+"plaka",
+"tur",
+"kapasite",
+"notlar"
+],
+"satir": [
+[
+"1",
+"34 LYK 01",
+"KAMYONET",
+"800",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "4632548f9ff5",
+"sonuc": [
+{
+"hata": "[23505] ERROR: duplicate key value violates unique constraint \"arac_plaka_uk\"\nDetail: Key (plaka)=(34 LYK 01) already exists."
+}
+]
+},
+"8": {
+"ozut": "789f4efbdbe4",
+"sonuc": [
+{
+"hata": "[23503] ERROR: insert or update on table \"arac\" violates foreign key constraint \"arac_sube_fk\"\nDetail: Key (sube_id)=(77) is not present in table \"sube\"."
+}
+]
+},
+"9": {
+"ozut": "c28cc6db18a3",
+"sonuc": [
+{
+"hata": "[23514] ERROR: new row for relation \"arac\" violates check constraint \"arac_tur_ck\"\nDetail: Failing row contains (4, 34 LYK 02, 4, UÇAK, 900.0, 2026-12-25, null)."
+}
+]
+}
+}

@@ -1,8 +1,37 @@
-"""icerik/*.md dosyalarını okur ve bölümlere ayırır."""
+"""icerik/*.md dosyalarını okur ve bölümlere ayırır.
+
+Birden çok veritabanı var: Oracle repo kökünde durur, ötekiler kendi klasöründe (postgresql/icerik, postgresql/uretim ...).
+Hangileri olduğu proje.json içindeki "veritabanlari" listesinde yazar. sec("postgresql") o veritabanına geçer.
+"""
+import json
 import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
+PROJE = json.loads((KOK / "proje.json").read_text(encoding="utf-8"))
+VERITABANLARI = PROJE["veritabanlari"]
+VT = VERITABANLARI[0]       # o an işlenen veritabanı
+
+
+def sec(kod):
+    global VT
+    VT = next((v for v in VERITABANLARI if v["kod"] == kod), None)
+    if VT is None:
+        raise SystemExit(f"bilinmeyen veritabanı: {kod}. Olanlar: {', '.join(v['kod'] for v in VERITABANLARI)}")
+
+
+def klasor():
+    return KOK / VT["klasor"]
+
+
+def oracle_mi():
+    return VT["kod"] == "oracle"
+
+
+def kaynak(ad):
+    """kaynak/ altındaki dosya. Veritabanının kendi klasöründe yoksa ortak olan (kökteki) kullanılır."""
+    yol = klasor() / "kaynak" / ad
+    return (yol if yol.exists() else KOK / "kaynak" / ad).read_text(encoding="utf-8").rstrip() + "\n"
 
 PLSQL_BAS = re.compile(
     r"^\s*(DECLARE\b|BEGIN\b|<<|CREATE\s+(OR\s+REPLACE\s+)?(IF\s+NOT\s+EXISTS\s+)?((NON)?EDITIONABLE\s+)?"
@@ -18,8 +47,22 @@ def _yorumsuz_bas(metin):
         metin = metin[m.end():]
 
 
+def _dolarli_bol(metin):
+    """PostgreSQL: komutlar ; ile biter, $$ ... $$ arasındaki ; sayılmaz."""
+    komutlar, bas = [], 0
+    for m in re.finditer(r"--[^\n]*|/\*.*?\*/|'[^']*'|\"[^\"]*\"|(?<!\w)(\$\w*\$).*?\1|;", metin + ";", re.S):
+        if m.group(0) == ";":
+            k = metin[bas:m.start()].strip()
+            if _yorumsuz_bas(k):
+                komutlar.append(k)
+            bas = m.end()
+    return komutlar
+
+
 def komutlara_bol(metin):
     """SQL metnini tek tek çalıştırılacak komutlara böler."""
+    if not oracle_mi():
+        return _dolarli_bol(metin)
     komutlar, bas, i, n = [], 0, 0, len(metin)
     plsql = None
 
@@ -67,7 +110,7 @@ def komutlara_bol(metin):
 
 
 def plsql_mi(komut):
-    return bool(PLSQL_BAS.match(_yorumsuz_bas(komut)))
+    return oracle_mi() and bool(PLSQL_BAS.match(_yorumsuz_bas(komut)))
 
 
 def _anahtarlar(satir):
@@ -175,7 +218,7 @@ def _alistirma(baslik, govde):
         elif alan == "tur":
             a["ctur"] = metin.strip().upper()
         elif alan == "nesne":
-            a["nesne"] = metin.strip().upper()
+            a["nesne"] = metin.strip().upper() if oracle_mi() else metin.strip().lower()
         elif alan == "program":   # çözümü SQL değil, bir uygulama olan sorular
             a["program"] = _uygulama("", metin)["diller"]
             a["cozum"] = a["program"][0]["kod"]
@@ -240,6 +283,6 @@ def bolum_oku(yol):
 
 
 def hepsi():
-    bolumler = [bolum_oku(p) for p in sorted((KOK / "icerik").glob("[0-9]*.md"))]
+    bolumler = [bolum_oku(p) for p in sorted((klasor() / "icerik").glob("[0-9]*.md"))]
     bolumler.sort(key=lambda b: b["no"])
     return bolumler

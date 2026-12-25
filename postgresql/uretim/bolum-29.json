@@ -1,0 +1,230 @@
+{
+"1": {
+"ozut": "e9697e28bf77",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "f8a0081c3305",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "8a2293b54c89",
+"sonuc": [
+{
+"hata": "[44000] ERROR: new row violates check option for view \"v_kurye\"\nDetail: Failing row contains (111, Murat, Tez, Şube Müdürü, 4, 105, 52000.00, 6500.00, 2019-03-11, null)."
+}
+]
+},
+"14": {
+"ozut": "66d83f414795",
+"sonuc": [
+{
+"hata": "[55000] ERROR: cannot update view \"v_gonderi\"\nDetail: Views that do not select from a single table or view are not automatically updatable.\nHint: To enable updating the view, provide an INSTEAD OF UPDATE trigger or an unconditional ON UPDATE DO INSTEAD rule."
+}
+]
+},
+"16": {
+"ozut": "c60b9ef1bbaa",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "1a5e7d96f2df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"cikti": [
+"there is no transaction in progress"
+],
+"tamam": true
+},
+{
+"kolon": [
+"saklanan",
+"gercek"
+],
+"satir": [
+[
+"10793",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"20": {
+"ozut": "1cb7108444d4",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "325abc886a45",
+"sonuc": [
+{
+"kolon": [
+"saklanan",
+"gercek"
+],
+"satir": [
+[
+"10893",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"adet": 1
+},
+{
+"cikti": [
+"there is no transaction in progress"
+],
+"tamam": true
+}
+]
+},
+"23": {
+"ozut": "66bc361a7a38",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"ozut": "61f71b58c240",
+"sonuc": [
+{
+"kolon": [
+"search_path"
+],
+"satir": [
+[
+"\"$user\", public"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "577c7b2df6ca",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"adet"
+],
+"satir": [
+[
+"60"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"3": {
+"ozut": "44e0150a7481",
+"sonuc": [
+{
+"kolon": [
+"cikis_sube",
+"gec_kalan"
+],
+"satir": [
+[
+"Kadıköy",
+"6"
+],
+[
+"Karşıyaka",
+"4"
+],
+[
+"Çankaya",
+"3"
+],
+[
+"Seyhan",
+"2"
+],
+[
+"Nilüfer",
+"1"
+],
+[
+"Ortahisar",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"30": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "436c7669c558"
+},
+"31": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "349a5a41e06d"
+},
+"7": {
+"ozut": "f4d3f25f16fd",
+"sonuc": [
+{
+"hata": "[42P16] ERROR: cannot drop columns from view"
+}
+]
+},
+"9": {
+"ozut": "07d259c1cf47",
+"sonuc": [
+{
+"hata": "[0A000] ERROR: cannot alter type of a column used by a view or rule\nDetail: rule _RETURN on view v_gonderi depends on column \"durum\"."
+}
+]
+}
+}

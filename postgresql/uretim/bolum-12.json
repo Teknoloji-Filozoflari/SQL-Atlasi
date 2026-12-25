@@ -1,0 +1,1193 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "sikayet",
+"kolon": [
+"gonderi_id",
+"konu"
+],
+"satir": [
+{
+"h": [
+"1001",
+"Gecikme"
+],
+"k": "g1001",
+"t": "tut"
+},
+{
+"h": [
+"1004",
+"Gecikme"
+],
+"k": "g1004",
+"t": "tut"
+},
+{
+"h": [
+"1012",
+"Hasar"
+],
+"k": "g1012",
+"t": "sil"
+},
+{
+"h": [
+"1023",
+"Gecikme"
+],
+"k": "g1023",
+"t": "tut"
+},
+{
+"h": [
+"1032",
+"Ücret itirazı"
+],
+"k": "g1032",
+"t": "sil"
+},
+{
+"h": [
+"1009",
+"Yanlış adres"
+],
+"k": "g1009",
+"t": "sil"
+},
+{
+"h": [
+"1020",
+"Hasar"
+],
+"k": "g1020",
+"t": "sil"
+},
+{
+"h": [
+"1031",
+"Kurye davranışı"
+],
+"k": "g1031",
+"t": "sil"
+},
+{
+"h": [
+"1045",
+"Gecikme"
+],
+"k": "g1045",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 9
+}
+],
+[
+{
+"ad": "İçteki sorgunun verdiği liste",
+"kolon": [
+"gonderi_id"
+],
+"satir": [
+{
+"h": [
+"1001"
+],
+"k": "g1001",
+"t": "tut"
+},
+{
+"h": [
+"1004"
+],
+"k": "g1004",
+"t": "tut"
+},
+{
+"h": [
+"1023"
+],
+"k": "g1023",
+"t": "tut"
+},
+{
+"h": [
+"1045"
+],
+"k": "g1045",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "gonderi (60 satırdan 9'u)",
+"kolon": [
+"gonderi_id",
+"alici_ad",
+"kurye_id"
+],
+"satir": [
+{
+"h": [
+"1001",
+"Umay Çelik",
+"118"
+],
+"k": "g1001",
+"t": "tut"
+},
+{
+"h": [
+"1002",
+"Filiz Akın",
+"125"
+],
+"k": "g1002",
+"t": "soluk"
+},
+{
+"h": [
+"1003",
+"Lale Bulut",
+"115"
+],
+"k": "g1003",
+"t": "soluk"
+},
+{
+"h": [
+"1004",
+"Dilek Yaman",
+"112"
+],
+"k": "g1004",
+"t": "tut"
+},
+{
+"h": [
+"1005",
+"Rüzgar Tan",
+"125"
+],
+"k": "g1005",
+"t": "soluk"
+},
+{
+"h": [
+"1022",
+"Vedat Gün",
+"117"
+],
+"k": "g1022",
+"t": "soluk"
+},
+{
+"h": [
+"1023",
+"Kadir Eren",
+"112"
+],
+"k": "g1023",
+"t": "tut"
+},
+{
+"h": [
+"1044",
+"Taner Koç",
+"111"
+],
+"k": "g1044",
+"t": "soluk"
+},
+{
+"h": [
+"1045",
+"Perihan Kaya",
+"112"
+],
+"k": "g1045",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 9
+}
+],
+[
+{
+"ad": "Ortadaki sorgunun verdiği liste",
+"kolon": [
+"kurye_id"
+],
+"satir": [
+{
+"h": [
+"118"
+],
+"k": "g1001",
+"t": "tut"
+},
+{
+"h": [
+"112"
+],
+"k": "g1004",
+"t": "tut"
+},
+{
+"h": [
+"112"
+],
+"k": "g1023",
+"t": "tut"
+},
+{
+"h": [
+"112"
+],
+"k": "g1045",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "calisan (kuryeler)",
+"kolon": [
+"calisan_id",
+"ad",
+"soyad"
+],
+"satir": [
+{
+"h": [
+"111",
+"Murat",
+"Tez"
+],
+"k": "c111",
+"t": "soluk"
+},
+{
+"h": [
+"112",
+"Oya",
+"Demirtaş"
+],
+"k": "c112",
+"t": "tut"
+},
+{
+"h": [
+"113",
+"Kaan",
+"Işık"
+],
+"k": "c113",
+"t": "soluk"
+},
+{
+"h": [
+"115",
+"Volkan",
+"Er"
+],
+"k": "c115",
+"t": "soluk"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Çetin"
+],
+"k": "c117",
+"t": "soluk"
+},
+{
+"h": [
+"118",
+"Elif",
+"Sönmez"
+],
+"k": "c118",
+"t": "tut"
+},
+{
+"h": [
+"120",
+"Deniz",
+"Arı"
+],
+"k": "c120",
+"t": "soluk"
+},
+{
+"h": [
+"121",
+"Sibel",
+"Ongun"
+],
+"k": "c121",
+"t": "soluk"
+},
+{
+"h": [
+"123",
+"Yusuf",
+"Bal"
+],
+"k": "c123",
+"t": "soluk"
+},
+{
+"h": [
+"125",
+"Tuncay",
+"Sargın"
+],
+"k": "c125",
+"t": "soluk"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"soyad"
+],
+"satir": [
+{
+"h": [
+"Oya",
+"Demirtaş"
+],
+"k": "c112"
+},
+{
+"h": [
+"Elif",
+"Sönmez"
+],
+"k": "c118"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+],
+"ozut": "4767fb941c9c"
+},
+"11": {
+"adimlar": [
+[
+{
+"ad": "calisan (kuryeler)",
+"kolon": [
+"sube_id",
+"ad",
+"maas"
+],
+"satir": [
+{
+"h": [
+"4",
+"Murat",
+"52000"
+],
+"k": "c111",
+"t": "g1"
+},
+{
+"h": [
+"4",
+"Oya",
+"54000"
+],
+"k": "c112",
+"t": "g1"
+},
+{
+"h": [
+"4",
+"Kaan",
+"49000"
+],
+"k": "c113",
+"t": "g1"
+},
+{
+"h": [
+"5",
+"Volkan",
+"51000"
+],
+"k": "c115",
+"t": "g2"
+},
+{
+"h": [
+"6",
+"Rıza",
+"53000"
+],
+"k": "c117",
+"t": "g3"
+},
+{
+"h": [
+"6",
+"Elif",
+"50000"
+],
+"k": "c118",
+"t": "g3"
+},
+{
+"h": [
+"7",
+"Deniz",
+"52000"
+],
+"k": "c120",
+"t": "g4"
+},
+{
+"h": [
+"7",
+"Sibel",
+"48000"
+],
+"k": "c121",
+"t": "g4"
+},
+{
+"h": [
+"8",
+"Yusuf",
+"50000"
+],
+"k": "c123",
+"t": "g5"
+},
+{
+"h": [
+"9",
+"Tuncay",
+"49500"
+],
+"k": "c125",
+"t": "g6"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "o",
+"kolon": [
+"sube_id",
+"ortalama"
+],
+"satir": [
+{
+"h": [
+"4",
+"51667"
+],
+"k": "s4",
+"t": "g1"
+},
+{
+"h": [
+"5",
+"51000"
+],
+"k": "s5",
+"t": "g2"
+},
+{
+"h": [
+"6",
+"51500"
+],
+"k": "s6",
+"t": "g3"
+},
+{
+"h": [
+"7",
+"50000"
+],
+"k": "s7",
+"t": "g4"
+},
+{
+"h": [
+"8",
+"50000"
+],
+"k": "s8",
+"t": "g5"
+},
+{
+"h": [
+"9",
+"49500"
+],
+"k": "s9",
+"t": "g6"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "İkinci kutunun sonucu",
+"kolon": [
+"avg"
+],
+"satir": [
+{
+"h": [
+"50850"
+]
+}
+],
+"sec": {},
+"tip": [
+"s"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "sube ile o yan yana",
+"kolon": [
+"ad",
+"ortalama"
+],
+"satir": [
+{
+"h": [
+"Kadıköy",
+"51667"
+],
+"k": "s4",
+"t": "tut"
+},
+{
+"h": [
+"Nilüfer",
+"51000"
+],
+"k": "s5",
+"t": "tut"
+},
+{
+"h": [
+"Çankaya",
+"51500"
+],
+"k": "s6",
+"t": "tut"
+},
+{
+"h": [
+"Karşıyaka",
+"50000"
+],
+"k": "s7",
+"t": "sil"
+},
+{
+"h": [
+"Seyhan",
+"50000"
+],
+"k": "s8",
+"t": "sil"
+},
+{
+"h": [
+"Ortahisar",
+"49500"
+],
+"k": "s9",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"ortalama"
+],
+"satir": [
+{
+"h": [
+"Kadıköy",
+"51667"
+],
+"k": "s4"
+},
+{
+"h": [
+"Nilüfer",
+"51000"
+],
+"k": "s5"
+},
+{
+"h": [
+"Çankaya",
+"51500"
+],
+"k": "s6"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+],
+"ozut": "043acfc181ce"
+},
+"13": {
+"ozut": "e936aef9cc44",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"maas",
+"ortalama",
+"fark"
+],
+"satir": [
+[
+"Oya",
+"54000",
+"50850",
+"3150"
+],
+[
+"Rıza",
+"53000",
+"50850",
+"2150"
+],
+[
+"Murat",
+"52000",
+"50850",
+"1150"
+],
+[
+"Deniz",
+"52000",
+"50850",
+"1150"
+],
+[
+"Volkan",
+"51000",
+"50850",
+"150"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"15": {
+"ozut": "f9d444bde14f",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad",
+"gorev",
+"maas"
+],
+"satir": [
+[
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü",
+"128000"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "f5e95c8cd9fd",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad",
+"gorev",
+"maas"
+],
+"satir": [
+[
+"Nermin",
+"Aksoy",
+"Genel Müdür",
+"185000"
+],
+[
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü",
+"128000"
+],
+[
+"Selin",
+"Karaca",
+"Bölge Müdürü",
+"126000"
+],
+[
+"Hakan",
+"Yalın",
+"Şube Müdürü",
+"92000"
+],
+[
+"Aylin",
+"Korkmaz",
+"Şube Müdürü",
+"91000"
+],
+[
+"Emre",
+"Güven",
+"Şube Müdürü",
+"90000"
+],
+[
+"Pınar",
+"Toksöz",
+"Şube Müdürü",
+"88000"
+],
+[
+"Cemil",
+"Duru",
+"Şube Müdürü",
+"86000"
+],
+[
+"İpek",
+"Sarıhan",
+"Şube Müdürü",
+"85000"
+],
+[
+"Levent",
+"Uysal",
+"Operasyon Uzmanı",
+"68000"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 11
+}
+]
+},
+"19": {
+"kanit": "26",
+"ozut": "21ff3cb6a6ff"
+},
+"21": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "04537fa7f18c",
+"sonuc": {
+"kolon": [
+"ad",
+"sehir",
+"acilis"
+],
+"satir": [
+[
+"Tepebaşı",
+"Eskişehir",
+"2026-03-23"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+},
+"22": {
+"mesaj": "8 satırın hepsi tutuyor.",
+"ozut": "a6041aab25ca",
+"sonuc": {
+"kolon": [
+"takip_no",
+"hizmet",
+"ucret"
+],
+"satir": [
+[
+"LK2600714",
+"HIZLI",
+"279"
+],
+[
+"LK2600751",
+"HIZLI",
+"184,5"
+],
+[
+"LK2601047",
+"HIZLI",
+"480"
+],
+[
+"LK2601306",
+"HIZLI",
+"279"
+],
+[
+"LK2601639",
+"HIZLI",
+"184,5"
+],
+[
+"LK2601824",
+"HIZLI",
+"184,5"
+],
+[
+"LK2602120",
+"HIZLI",
+"310"
+],
+[
+"LK2602601",
+"HIZLI",
+"184,5"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 8
+}
+},
+"23": {
+"mesaj": "14 satırın hepsi tutuyor.",
+"ozut": "59da0f7750f9",
+"sonuc": {
+"kolon": [
+"takip_no",
+"alici_ad"
+],
+"satir": [
+[
+"LK2600418",
+"Umay Çelik"
+],
+[
+"LK2600603",
+"Ege Taş"
+],
+[
+"LK2600640",
+"Gani Soy"
+],
+[
+"LK2600714",
+"Rüzgar Tan"
+],
+[
+"LK2601047",
+"Taner Koç"
+],
+[
+"LK2601195",
+"Vedat Gün"
+],
+[
+"LK2601417",
+"Beren Usta"
+],
+[
+"LK2601454",
+"Rüzgar Tan"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 14
+}
+},
+"24": {
+"mesaj": "6 satırın hepsi tutuyor.",
+"ozut": "45635fd8bd60",
+"sonuc": {
+"kolon": [
+"ad"
+],
+"satir": [
+[
+"Defne Kitabevi"
+],
+[
+"Anka Elektronik"
+],
+[
+"Mavi Fincan Seramik"
+],
+[
+"Karadeniz Fındık Evi"
+],
+[
+"Toros Zeytin"
+],
+[
+"Yeşil Vadi Tekstil"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 6
+}
+},
+"25": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "31a22fd5c45b",
+"sonuc": {
+"kolon": [
+"ad",
+"adet"
+],
+"satir": [
+[
+"Kadıköy",
+"16"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+}
+},
+"3": {
+"ozut": "411a6021136c",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad",
+"maas"
+],
+"satir": [
+[
+"Oya",
+"Demirtaş",
+"54000"
+],
+[
+"Rıza",
+"Çetin",
+"53000"
+],
+[
+"Murat",
+"Tez",
+"52000"
+],
+[
+"Deniz",
+"Arı",
+"52000"
+],
+[
+"Volkan",
+"Er",
+"51000"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 5
+}
+]
+},
+"5": {
+"ozut": "aba963a8bd35",
+"sonuc": [
+{
+"hata": "[21000] ERROR: more than one row returned by a subquery used as an expression"
+}
+]
+},
+"7": {
+"kanit": "0",
+"ozut": "dbe627a3ddbd"
+},
+"9": {
+"ozut": "32104263b5f6",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad",
+"gorev"
+],
+"satir": [
+[
+"Nermin",
+"Aksoy",
+"Genel Müdür"
+],
+[
+"Tarık",
+"Bozdağ",
+"Bölge Müdürü"
+],
+[
+"Levent",
+"Uysal",
+"Operasyon Uzmanı"
+],
+[
+"Hakan",
+"Yalın",
+"Şube Müdürü"
+],
+[
+"Murat",
+"Tez",
+"Kurye"
+],
+[
+"Oya",
+"Demirtaş",
+"Kurye"
+],
+[
+"Kaan",
+"Işık",
+"Kurye"
+],
+[
+"Zehra",
+"Polat",
+"Gişe Görevlisi"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 8
+}
+]
+}
+}

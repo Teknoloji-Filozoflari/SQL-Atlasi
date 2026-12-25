@@ -9,16 +9,25 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: veritabani
+    attributes:
+      label: Hangi veritabanı?
+      options:
+        - Oracle
+        - PostgreSQL
+    validations:
+      required: true
+  - type: dropdown
     id: kurulum
     attributes:
-      label: Oracle nasıl kurulu?
+      label: Veritabanı nasıl kurulu?
       options:
         - Docker, Windows
         - Docker, Linux
         - Docker, Mac
         - Windows'a doğrudan
-        - Linux'a doğrudan (RPM)
-        - İş yerindeki ya da başka bir Oracle
+        - Linux'a doğrudan
+        - İş yerindeki ya da başka bir veritabanı
         - Yalnızca sayfayı okuyorum
     validations:
       required: true
@@ -32,7 +41,7 @@ body:
     id: hata
     attributes:
       label: Çıkan mesaj
-      description: ORA- ile başlayan numara ya da kontrolün yazdığı satırlar.
+      description: Oracle'da ORA- ile başlayan numara, PostgreSQL'de ERROR satırı ya da kontrolün yazdığı satırlar.
       render: text
   - type: textarea
     id: beklenen

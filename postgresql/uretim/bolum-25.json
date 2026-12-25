@@ -1,0 +1,553 @@
+{
+"1": {
+"ozut": "02aac8a926af",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"11": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "c9295816e6f3"
+},
+"12": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "716a1dce37da"
+},
+"2": {
+"adimlar": [
+[
+{
+"ad": "yeni_tarife (gelen)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "yAYNI_GUN16"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "yHIZLI0"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "ySTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "ySTANDART6"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+},
+{
+"ad": "tarife (hedef)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"140"
+],
+"k": "tHIZLI0"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"95"
+],
+"k": "tSTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Eşleşme",
+"kolon": [
+"hizmet",
+"desi_alt",
+"yeni_fiyat",
+"eski_fiyat",
+"durum"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"450",
+null,
+"NOT MATCHED"
+],
+"k": "yAYNI_GUN16",
+"t": "yok"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"155",
+"140",
+"MATCHED"
+],
+"k": "yHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"0",
+"105",
+"95",
+"MATCHED"
+],
+"k": "ySTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"140",
+"140",
+"MATCHED"
+],
+"k": "ySTANDART6",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "tAYNI_GUN16",
+"t": "tut"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 11
+}
+]
+],
+"ozut": "7071035b46cd"
+},
+"4": {
+"ozut": "c25982f77c71",
+"sonuc": [
+{
+"hata": "[21000] ERROR: MERGE command cannot affect row a second time\nHint: Ensure that not more than one source row matches any one target row."
+}
+]
+},
+"6": {
+"ozut": "fb88b6e8cba4",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"HIZLI",
+"0",
+"149"
+],
+[
+"AYNI_GUN",
+"16",
+"450"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "a7d05bdada0a",
+"sonuc": [
+{
+"hata": "[42P10] ERROR: there is no unique or exclusion constraint matching the ON CONFLICT specification"
+}
+]
+}
+}

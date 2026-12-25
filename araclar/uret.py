@@ -2,7 +2,7 @@
 """icerik/ ve uretim/ klasörlerinden öğrenme sayfasını ve SQL dosyalarını üretir.
 
 Kullanım:  python3 araclar/uret.py
-Çıktı:     index.html, kurulum/2-leylek.sql, alistirmalar/bolum-XX.sql
+Çıktı:     index.html, README'deki bölüm listeleri ve her veritabanı için kurulum/2-leylek.sql, alistirmalar/bolum-XX.sql
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import cizim
 
 KOK = icerik.KOK
 SAYFA = KOK / "araclar" / "sayfa"
-PROJE = json.loads((KOK / "proje.json").read_text(encoding="utf-8"))
+PROJE = icerik.PROJE
 k = html.escape
 
 ANAHTAR = set("""
@@ -38,6 +38,13 @@ LOCATION VECTOR DISTANCE EXACT APPROX APPROXIMATE TARGET ACCURACY PROPERTY GRAPH
 DUALITY NOCHECK READ WRITE ISOLATION SERIALIZABLE COMMITTED OLD NEW ASSERTION
 """.split())
 TURLER = set("NUMBER VARCHAR2 NVARCHAR2 CHAR CLOB BLOB BOOLEAN PLS_INTEGER BINARY_INTEGER INTEGER BINARY_DOUBLE BINARY_FLOAT RAW ROWID XMLTYPE SYS_REFCURSOR LONG BFILE DATE TIMESTAMP FLOAT INT".split())
+# Veritabanının kendine ait sözleri
+EK_ANAHTAR = dict(postgresql=set("""
+ILIKE SIMILAR CONFLICT DO NOTHING LANGUAGE ANALYZE VACUUM SCHEMA EXTENSION RETURNS IMMUTABLE STABLE VOLATILE INHERITS OWNER SHOW RESET
+WINDOW EXCLUDE ORDINALITY TABLESAMPLE CONCURRENTLY INCLUDE STORED VIRTUAL AT TIME ZONE COLLATE COPY STDIN LISTEN NOTIFY SHARE REPACK RESPECT IGNORE
+RESTRICT TEMP UNLOGGED USAGE PRIVILEGES CALL
+""".split()))
+EK_TUR = dict(postgresql=set("VARCHAR TEXT NUMERIC BIGINT SMALLINT REAL JSONB JSON TIMESTAMPTZ UUID BYTEA REGCLASS BIGSERIAL SERIAL XML DATERANGE RECORD".split()))
 SABIT = {"TRUE", "FALSE", "NULL", "SYSDATE", "SYSTIMESTAMP", "ROWNUM", "USER", "SQLCODE", "SQLERRM"}
 
 BELIRT = re.compile(r"""(?P<y>--[^\n]*|/\*.*?\*/)|(?P<m>n?q'\[.*?\]'|n?q'\{.*?\}'|n?q'\(.*?\)'|n?q'(?P<qq>[^\s\[\{\(<]).*?(?P=qq)'|'(?:[^']|'')*')
@@ -46,7 +53,7 @@ BELIRT = re.compile(r"""(?P<y>--[^\n]*|/\*.*?\*/)|(?P<m>n?q'\[.*?\]'|n?q'\{.*?\}
 
 def belirtecler(kod):
     """(sınıf, metin) çiftleri: a=anahtar, f=fonksiyon, t=tür, m=metin, s=sayı, y=yorum"""
-    son = []
+    son, anahtar, turler = [], ANAHTAR | EK_ANAHTAR.get(icerik.VT["kod"], set()), TURLER | EK_TUR.get(icerik.VT["kod"], set())
     for m in BELIRT.finditer(kod):
         x, g = m.group(0), m.lastgroup
         if g == "qq":
@@ -57,9 +64,9 @@ def belirtecler(kod):
             sonra = kod[m.end():m.end() + 1]
             if u in SABIT:
                 c = "s"
-            elif u in TURLER and u not in ("DATE", "TIMESTAMP"):
+            elif u in turler and u not in ("DATE", "TIMESTAMP"):
                 c = "t"
-            elif u in ANAHTAR and not kod[:m.start()].endswith("."):
+            elif u in anahtar and not kod[:m.start()].endswith("."):
                 c = "a"
             elif sonra == "(":
                 c = "f"
@@ -199,12 +206,24 @@ def sorgu_ciz(sorgu, adimlar):
 
 
 # --------------------------------------------------------------- metin
-# [[12]] "12. bölüm" olur, [[12]]. bölümde "12. bölümde" olur, [[12|başka söz]] yazılan sözü gösterir
-BAG = re.compile(r"\[\[(\d+)(?:\|([^\]]+))?\]\](\. bölüm\w*)?")
+def onek(kod=None):
+    """Sayfadaki kimliklerin başı. Oracle'ınki boş: eski bağlantılar ve işaretler aynı kalsın."""
+    kod = kod or icerik.VT["kod"]
+    return "" if kod == "oracle" else kod + "-"
+
+
+def soru_anahtari(no):
+    """Çözdüm işaretinin adı: Oracle'da 12.1, ötekilerde postgresql:12.1"""
+    return no if icerik.oracle_mi() else f"{icerik.VT['kod']}:{no}"
+
+
+# [[12]] "12. bölüm" olur, [[12]]. bölümde "12. bölümde" olur, [[12|başka söz]] yazılan sözü gösterir,
+# [[oracle:23|söz]] başka veritabanının bölümüne gider
+BAG = re.compile(r"\[\[(?:(?P<vt>[a-z]+):)?(?P<no>\d+)(?:\|(?P<soz>[^\]]+))?\]\](?P<ek>\. bölüm\w*)?")
 
 
 def bag_adi(e):
-    return e.group(2) + (e.group(3) or "") if e.group(2) else e.group(1) + (e.group(3) or ". bölüm")
+    return e["soz"] + (e["ek"] or "") if e["soz"] else e["no"] + (e["ek"] or ". bölüm")
 
 
 def satir_ici(m):
@@ -216,9 +235,9 @@ def satir_ici(m):
 
     m = re.sub(r"`([^`]+)`", lambda e: koy(f"<code>{k(e.group(1))}</code>"), m)
     m = k(m, quote=False)
-    m = BAG.sub(lambda e: koy(f'<a href="#bolum-{e.group(1)}">{bag_adi(e)}</a>'), m)
+    m = BAG.sub(lambda e: koy(f'<a href="#{onek(e["vt"])}bolum-{e["no"]}">{bag_adi(e)}</a>'), m)
     m = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda e: koy(f'<a href="{e.group(2)}" target="_blank" rel="noopener">{e.group(1)}</a>'), m)
-    m = re.sub(r"\{(\d+[a-z]*)\+\}", lambda e: koy(f'<span class="surum" title="Oracle {e.group(1)} ve sonrasında var">{e.group(1)}+</span>'), m)
+    m = re.sub(r"\{(\d+[a-z]*)\+\}", lambda e: koy(f'<span class="surum" title="{icerik.VT["ad"]} {e.group(1)} ve sonrasında var">{e.group(1)}+</span>'), m)
     m = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", m)
     m = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", m)
     return re.sub(r"\x00(\d+)\x00", lambda e: sakla[int(e.group(1))], m)
@@ -248,7 +267,7 @@ def metin_html(metin, no=None):
         m = re.match(r"(#{2,4}) (.*)", s)
         if m:
             d = len(m.group(1))
-            kimlik = f' id="b{no}-{kisalt(m.group(2))}"' if d == 2 else ""
+            kimlik = f' id="{onek()}b{no}-{kisalt(m.group(2))}"' if d == 2 else ""
             cikti.append(f"<h{d}{kimlik}>{satir_ici(m.group(2))}</h{d}>")
             i += 1
         elif s.startswith("> "):
@@ -307,7 +326,7 @@ def hucre(v, t):
 def sonuc_tablo(s):
     if not s.get("kolon"):
         return ""
-    if s["kolon"] == ["PLAN_TABLE_OUTPUT"]:
+    if s["kolon"] in (["PLAN_TABLE_OUTPUT"], ["QUERY PLAN"]):
         return '<pre class="cikti plan-cikti">' + k("\n".join(r[0] or "" for r in s["satir"]).strip("\n")) + "</pre>"
     g = "".join("<tr>" + "".join(hucre(v, t) for v, t in zip(r, s["tip"])) + "</tr>" for r in s["satir"])
     kalan = s["toplam"] - len(s["satir"])
@@ -333,7 +352,7 @@ def sonuc_html(s):
 
 
 def kod_kutusu(kod, ek="", surum=None, etiket="", duz=False):
-    ch = f'<span class="surum" title="Oracle {surum} ve sonrasında çalışır">{surum}+</span>' if surum else ""
+    ch = f'<span class="surum" title="{icerik.VT["ad"]} {surum} ve sonrasında çalışır">{surum}+</span>' if surum else ""
     if etiket:
         ch = f'<span class="nerede">{satir_ici(etiket)}</span>' + ch
         ek += " etiketli"
@@ -471,11 +490,15 @@ def alistirma_html(b, a, r):
     basla = baslangic(a)
     cozum = a["cozum"]
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
-    return (f'<section class="soru" id="soru-{a["no"].replace(".", "-")}" data-soru="{a["no"]}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
+    return (f'<section class="soru" id="{onek()}soru-{a["no"].replace(".", "-")}" data-soru="{soru_anahtari(a["no"])}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
             f'{metin_html(a["soru"])}{haz}{kod_kutusu(basla) if basla else ""}{bek}{ip}'
             f'<details><summary>Çözüm</summary>{uygulama_html(a["program"], r.get("program")) if a["program"] else kod_kutusu(cozum)}{ac}</details>'
             f'<div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol(\'{a["no"]}\');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol(\'{a["no"]}\');">Kopyala</button>'
             f'<label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>')
+
+
+def alistirma_yolu(b):
+    return ("" if icerik.oracle_mi() else icerik.VT["klasor"] + "/") + f"alistirmalar/bolum-{b['no']:02d}.sql"
 
 
 def bolum_html(b, uretim):
@@ -496,14 +519,14 @@ def bolum_html(b, uretim):
             p.append(uygulama_html(blok["diller"], (r or {}).get("cikti"), blok["baslik"]))
         elif t in ("sahne", "iz", "plan"):
             sahne += 1
-            p.append(dict(sahne=sahne_html, iz=iz_html, plan=plan_html)[t](blok, r, f"b{b['no']}-sahne{sahne}"))
+            p.append(dict(sahne=sahne_html, iz=iz_html, plan=plan_html)[t](blok, r, f"{onek()}b{b['no']}-sahne{sahne}"))
         elif t == "cizim":
-            p.append(cizim.ciz(blok["baslik"], blok["kod"], f"{b['no']}-{blok['sira']}"))
+            p.append(cizim.ciz(blok["baslik"], blok["kod"], f"{onek()}{b['no']}-{blok['sira']}"))
         elif t == "tahmin":
             p.append(tahmin_html(blok))
         elif t == "alistirma":
             if ilk_soru:
-                p.append(f'<h2 id="b{b["no"]}-alistirmalar">Alıştırmalar</h2><p>Soruları DBeaver\'da <code>alistirmalar/bolum-{b["no"]:02d}.sql</code> dosyasını açarak ya da buradan kopyalayarak çözebilirsin.'
+                p.append(f'<h2 id="{onek()}b{b["no"]}-alistirmalar">Alıştırmalar</h2><p>Soruları DBeaver\'da <code>{alistirma_yolu(b)}</code> dosyasını açarak ya da buradan kopyalayarak çözebilirsin.'
                          " Cevabını çalıştırdıktan sonra sorunun altındaki kontrol komutunu çalıştır.</p>")
                 ilk_soru = False
             p.append(alistirma_html(b, blok, r))
@@ -527,7 +550,10 @@ def cozum_deposu(a):
 
 
 def testler(a):
-    return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", a["test"]) if a["test"] else None
+    if not a["test"]:
+        return None
+    t = a["test"] if icerik.oracle_mi() else re.sub(r"(?m)^(\s*)(esit|dogru|hata_bekle)\(", r"\1PERFORM \2(", a["test"])
+    return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", t)
 
 
 # "ek:" altında "gonderi desi=5 ucret=250" gibi kısa yazılan satırlar: yazılmayan sütunlar buradan gelir, {n} satırın sırasıdır.
@@ -563,14 +589,46 @@ def deneme_ekle(soru, metin):
     return [f"  ek({tirnak(soru)}, {i}, {tirnak(x)});" for i, x in enumerate(deneme_komutlari(metin), 1)]
 
 
+def katalog_duz(bolumler):
+    """PostgreSQL için soru kataloğu: düz INSERT'ler."""
+    def ekle(tablo, satirlar):
+        return [f"INSERT INTO {tablo} VALUES\n" + ",\n".join("  (" + ", ".join(x) + ")" for x in satirlar) + ";"] if satirlar else []
+
+    def ev(x):
+        return "true" if x else "false"
+
+    def ekler(no, metin):
+        return [(tirnak(no), str(i), tirnak(x)) for i, x in enumerate(deneme_komutlari(metin), 1)]
+
+    p = ["-- Kontrolün ikinci denemede ekleyip geri aldığı satırlar"] + ekle("kontrol_ek", ekler("*", icerik.kaynak("4-deneme.sql")))
+    for b in bolumler:
+        soru, sart, ek, yanlis = [], [], [], []
+        for a in (x for x in b["bloklar"] if x["tur"] == "alistirma"):
+            ek_yok, no = a["ek"].strip() == "yok", tirnak(a["no"])
+            soru.append((no, str(b["no"]), tirnak(a["baslik"]), tirnak(a["ctur"]), ev(a["sirali"]), tirnak(cozum_deposu(a)), tirnak(a["nesne"]),
+                         tirnak(testler(a)), ev(not ek_yok)))
+            sart += [(no, str(i), ev(gerekli), tirnak(desen), tirnak(duz_metin(mesaj))) for i, (gerekli, desen, mesaj) in enumerate(a["kosul"], 1)]
+            if not ek_yok:
+                ek += ekler(a["no"], a["ek"])
+            if a["ctur"] == "SORGU":
+                yanlis += [(no, str(i), tirnak(y["sql"].rstrip().rstrip(";")), tirnak(duz_metin(y["aciklama"]))) for i, y in enumerate(a["yanlis"], 1)]
+        if soru:
+            p += [f"\n-- {b['no']}. bölüm"] + ekle("kontrol_soru", soru) + ekle("kontrol_sart", sart) + ekle("kontrol_ek", ek) + ekle("kontrol_yanlis", yanlis)
+    return "\n".join(p) + "\n"
+
+
 def katalog_sql(bolumler):
+    return katalog_plsql(bolumler) if icerik.oracle_mi() else katalog_duz(bolumler)
+
+
+def katalog_plsql(bolumler):
     """Soru kataloğunu dolduran PL/SQL blokları (deneme satırları, sonra bölüm başına bir tane)."""
     ek_yordam = ["  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS",
                  "  BEGIN",
                  "    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);",
                  "  END;"]
     cikti = ["-- Kontrolün ikinci denemede ekleyip geri aldığı satırlar\n" + "\n".join(
-        ["DECLARE"] + ek_yordam + ["BEGIN"] + deneme_ekle("*", kaynak("4-deneme.sql")) + ["  COMMIT;", "END;", "/", ""])]
+        ["DECLARE"] + ek_yordam + ["BEGIN"] + deneme_ekle("*", icerik.kaynak("4-deneme.sql")) + ["  COMMIT;", "END;", "/", ""])]
     for b in bolumler:
         sorular = [x for x in b["bloklar"] if x["tur"] == "alistirma"]
         if not sorular:
@@ -609,11 +667,29 @@ def katalog_sql(bolumler):
     return "\n".join(cikti)
 
 
-def kaynak(ad):
-    return (KOK / "kaynak" / ad).read_text(encoding="utf-8").rstrip() + "\n"
-
-
 def kurulum_yaz(bolumler):
+    metin = oracle_kurulum(bolumler) if icerik.oracle_mi() else postgresql_kurulum(bolumler)
+    (icerik.klasor() / "kurulum" / "2-leylek.sql").write_text(metin, encoding="utf-8")
+
+
+def postgresql_kurulum(bolumler):
+    bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi (PostgreSQL).
+-- Veriyi yüklemek ya da ilk haline döndürmek için:
+--   Docker:      docker exec sql-atlasi-postgresql bash /atlas/docker/yukle.sh
+--   Docker'sız:  psql -h localhost -U postgres -f postgresql/kurulum/yukle.sql
+-- Çözdüğün soruların kaydı silinmez. Yarıda hata çıkarsa hiçbir şey değişmez, her şey tek transaction içinde.
+-- Bu dosya araclar/uret.py tarafından üretildi; değişikliği kaynak/, postgresql/kaynak/ ve postgresql/icerik/ klasörlerinde yap.
+
+BEGIN;
+
+"""
+    son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum;\n"
+    veri = re.sub(r"(?m)^COMMIT;\n", "", icerik.kaynak("2-veri.sql"))
+    return (bas + icerik.kaynak("1-tablolar.sql") + "\n" + veri + "\n" + icerik.kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler)
+            + "\nCOMMIT;\n\nANALYZE sube, calisan, musteri, tarife, gonderi, hareket, odeme, sikayet;\n\n" + son)
+
+
+def oracle_kurulum(bolumler):
     bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi.
 -- Bunu DBeaver'da Alt+X ile çalıştırma, yarıda kalır. Veriyi yüklemek ya da ilk haline döndürmek için:
 --   Docker:      docker exec sql-atlasi bash /atlas/docker/yukle.sh
@@ -632,8 +708,7 @@ END;
 
 """
     son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;\n"
-    metin = bas + kaynak("1-tablolar.sql") + "\n" + kaynak("2-veri.sql") + "\n" + kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler) + "\n" + son
-    (KOK / "kurulum" / "2-leylek.sql").write_text(metin, encoding="utf-8")
+    return bas + icerik.kaynak("1-tablolar.sql") + "\n" + icerik.kaynak("2-veri.sql") + "\n" + icerik.kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler) + "\n" + son
 
 
 def duz_metin(m):
@@ -670,7 +745,7 @@ def alistirma_yaz(b):
     sorular = [x for x in b["bloklar"] if x["tur"] == "alistirma"]
     if not sorular:
         return
-    p = [f"-- {b['no']}. bölüm: {b['ad']}",
+    p = [f"-- {'' if icerik.oracle_mi() else icerik.VT['ad'] + ', '}{b['no']}. bölüm: {b['ad']}",
          "-- Komutun içine tıkla, Ctrl+Enter ile çalıştır. Takılırsan sayfadaki ipucuna bak."]
     if b["kutu"] == "tam":
         p.append("-- Bu bölümün soruları tam kurulumda çözülür (port 1522). Nasıl açılacağı bölümün başında.")
@@ -682,7 +757,7 @@ def alistirma_yaz(b):
             p.append("\n-- Önce bunu çalıştır:\n" + a["hazirlik"])
         p.append("\n" + (baslangic(a) or "-- Komutunu buraya yaz:\n"))
         p.append(f"\nSELECT * FROM kontrol('{a['no']}');")
-    (KOK / "alistirmalar" / f"bolum-{b['no']:02d}.sql").write_text("\n".join(p) + "\n", encoding="utf-8")
+    (KOK / alistirma_yolu(b)).write_text("\n".join(p) + "\n", encoding="utf-8")
 
 
 # --------------------------------------------------------------- sayfa
@@ -697,77 +772,109 @@ def yazi_tipleri():
     return "\n".join(p)
 
 
-def sayfa_yaz(bolumler):
-    kisimlar = PROJE["kisimlar"]
-    var = {b["no"]: b for b in bolumler}
+def uretim_oku(no):
+    yol = icerik.klasor() / "uretim" / f"bolum-{no:02d}.json"
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+
+
+def yok_html(no):
+    """Seçili veritabanında karşılığı olmayan bölümün gövdesi: nedenini söyler, Oracle'daki hâline bağlar."""
+    vt, asil = icerik.VT, icerik.VERITABANLARI[0]
+    neden = next((y["neden"] for y in vt.get("yok", []) if no in y["bolumler"]), "Bu bölüm hazırlanıyor.")
+    return (f'<aside class="not dikkat"><p class="not-ad">Bu bölümün {k(vt["ad"])} hâli yok</p>{metin_html(neden)}'
+            f'<p><a href="#{onek(asil["kod"])}bolum-{no}">{k(asil["ad"])} hâlini oku</a>. Oradaki komutlar {k(asil["ad"])} içindir, {k(vt["ad"])}\'de çalışmaz.</p></aside>')
+
+
+def sayfa_parcalari(bolumler, asil):
+    """Seçili veritabanının menüsü, haritası, bölümleri. asil: Oracle'ın bölümleri, burada olmayanın adı oradan gelir."""
+    vt, kisimlar = icerik.VT, PROJE["kisimlar"]
+    on, var = onek(), {b["no"]: b for b in bolumler}
     harita, menu, govde = [], [], []
-    for ki, ks in enumerate(kisimlar):
+    for ks in kisimlar:
         satir, msatir = [], []
         for x in ks["konular"]:
-            no, ad = x["no"], x["ad"]
-            b = var.get(no)
-            if b:
-                soru = [a["no"] for a in b["bloklar"] if a["tur"] == "alistirma"]
-                satir.append(f'<li><a href="#bolum-{no}" data-no="{no}"><span class="no">{no}</span><span>{satir_ici(ad)}</span></a></li>')
-                msatir.append(f'<li><a href="#bolum-{no}" data-no="{no}" data-sorular="{" ".join(soru)}"><span class="no">{no}</span><span class="ad">{satir_ici(ad)}<small>{satir_ici(b["ozet"])}</small></span><span class="kac"></span></a></li>')
-            else:
-                satir.append(f'<li class="yok"><span><span class="no">{no}</span><span>{satir_ici(ad)}</span></span></li>')
-                msatir.append(f'<li class="yok"><span><span class="no">{no}</span><span class="ad">{satir_ici(ad)}</span><span class="kac">hazırlanıyor</span></span></li>')
-        menu.append(f'<section><h2>{k(ks["ad"])}</h2><ol>{"".join(satir)}</ol></section>')
-        harita.append(f'<section class="kisim"><h3>{k(ks["ad"])}</h3><p>{satir_ici(ks["ozet"])}</p><ol>{"".join(msatir)}</ol></section>')
-    sirali = [x["no"] for ks in kisimlar for x in ks["konular"] if x["no"] in var]
-    for i, no in enumerate(sirali):
-        b = var[no]
-        yol = KOK / "uretim" / f"bolum-{no:02d}.json"
-        uretim = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
-        once = f'<a href="#bolum-{sirali[i-1]}" class="onceki"><small>Önceki</small>{satir_ici(var[sirali[i-1]]["ad"])}</a>' if i else "<span></span>"
-        sonra = f'<a href="#bolum-{sirali[i+1]}" class="sonraki"><small>Sıradaki</small>{satir_ici(var[sirali[i+1]]["ad"])}</a>' if i + 1 < len(sirali) else "<span></span>"
+            no = x["no"]
+            b = var.get(no) or asil[no]
+            ad = satir_ici(x["ad"] if icerik.oracle_mi() else b["ad"])
+            yok = "" if no in var else ' class="yok"'
+            soru = [soru_anahtari(a["no"]) for a in b["bloklar"] if a["tur"] == "alistirma"] if no in var else []
+            kac = f"yalnızca {k(icerik.VERITABANLARI[0]['ad'])}" if yok else ""
+            satir.append(f'<li{yok}><a href="#{on}bolum-{no}" data-no="{no}"><span class="no">{no}</span><span>{ad}</span></a></li>')
+            msatir.append(f'<li{yok}><a href="#{on}bolum-{no}" data-no="{no}" data-sorular="{" ".join(soru)}"><span class="no">{no}</span><span class="ad">{ad}<small>{satir_ici(b["ozet"])}</small></span><span class="kac">{kac}</span></a></li>')
+        if any(x["no"] in var for x in ks["konular"]):      # hiç bölümü olmayan kısım menüyü uzatmasın, haritada duruyor
+            menu.append(f'<section><h2>{k(ks["ad"])}</h2><ol>{"".join(satir)}</ol></section>')
+        ozet = vt.get("kisim_ozet", {}).get(ks["ad"], ks["ozet"])
+        harita.append(f'<section class="kisim"><h3>{k(ks["ad"])}</h3><p>{satir_ici(ozet)}</p><ol>{"".join(msatir)}</ol></section>')
+    hepsi = [x["no"] for ks in kisimlar for x in ks["konular"]]
+    sirali = [no for no in hepsi if no in var]
+    for no in hepsi:
+        b = var.get(no) or asil[no]
+        i = sirali.index(no) if no in var else -1
+        once = f'<a href="#{on}bolum-{sirali[i-1]}" class="onceki"><small>Önceki</small>{satir_ici(var[sirali[i-1]]["ad"])}</a>' if i > 0 else "<span></span>"
+        sonra = f'<a href="#{on}bolum-{sirali[i+1]}" class="sonraki"><small>Sıradaki</small>{satir_ici(var[sirali[i+1]]["ad"])}</a>' if 0 <= i < len(sirali) - 1 else "<span></span>"
         kisim = next(ks["ad"] for ks in kisimlar if any(x["no"] == no for x in ks["konular"]))
-        govde.append(f'<article class="bolum" id="bolum-{no}" data-no="{no}" data-ad="{k(b["ad"], True)}" hidden><header><p class="yer"><a href="#ana">Konular</a> / {k(kisim)}</p>'
-                     f'<h1>{satir_ici(b["ad"])}</h1><p class="ozet">{satir_ici(b["ozet"])}</p></header>{bolum_html(b, uretim)}<nav class="gec">{once}{sonra}</nav></article>')
-    kahraman = ""
-    hb = var.get(PROJE.get("vitrin_bolum"))
-    if hb:
-        blok = next((x for x in hb["bloklar"] if x["tur"] == "sahne"), None)
-        yol = KOK / "uretim" / f"bolum-{hb['no']:02d}.json"
-        r = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
-        if blok:
-            kahraman = sahne_html(blok, r.get(str(blok["sira"])), "vitrin")
-    sayi = dict(bolum=len(sirali), soru=sum(1 for b in bolumler for x in b["bloklar"] if x["tur"] == "alistirma"))
-    kalip = (SAYFA / "sayfa.html").read_text(encoding="utf-8")
+        ic = bolum_html(b, uretim_oku(no)) + f'<nav class="gec">{once}{sonra}</nav>' if no in var else yok_html(no)
+        govde.append(f'<article class="bolum" id="{on}bolum-{no}" data-vt="{vt["kod"]}" data-no="{no}" data-ad="{k(b["ad"], True)}" hidden><header><p class="yer"><a href="#ana">Konular</a> / {k(kisim)}</p>'
+                     f'<h1>{satir_ici(b["ad"])}</h1><p class="ozet">{satir_ici(b["ozet"])}</p></header>{ic}</article>')
+    vitrin, hb = "", var.get(PROJE.get("vitrin_bolum"))
+    blok = next((x for x in hb["bloklar"] if x["tur"] == "sahne"), None) if hb else None
+    if blok:
+        vitrin = sahne_html(blok, uretim_oku(hb["no"]).get(str(blok["sira"])), on + "vitrin")
+    sayi = f"{len(sirali)} bölüm ve {sum(1 for b in bolumler for x in b['bloklar'] if x['tur'] == 'alistirma')} alıştırma"
+    print(f"{vt['ad']}: {sayi}")
+    if len(sirali) < len(hepsi):
+        sayi += f". Kalan {len(hepsi) - len(sirali)} bölümün {vt['ad']} hâli yok, yanlarında yazıyor"
+    return dict(vt=vt, menu="\n".join(menu), harita=f"<p>{sayi}. Sırayla gidebilir ya da ihtiyacın olan konudan girebilirsin.</p>\n" + "\n".join(harita),
+                bolumler="\n".join(govde), vitrin=vitrin, sayi=sayi.split(". ")[0],
+                kurulum=f'<a class="dugme ana" href="#{on}bolum-{sirali[0]}">Kurulumla başla</a>')
+
+
+def sayfa_yaz(parcalar):
+    def hepsi(ad, etiket="div"):
+        """Her veritabanının parçası kendi kabında. Hangisi görünecek, kod.js karar verir."""
+        return "\n".join(f'<{etiket} data-yalniz="{p["vt"]["kod"]}"{" hidden" if i else ""}>{p[ad]}</{etiket}>' for i, p in enumerate(parcalar))
+
+    secenek = "".join(f'<option value="{p["vt"]["kod"]}">{k(p["vt"]["ad"])}</option>' for p in parcalar)
+    secim = "".join(f'<button type="button" data-vt="{p["vt"]["kod"]}" aria-pressed="{"false" if i else "true"}"><strong>{k(p["vt"]["ad"])}</strong>'
+                    f'<span>{k(p["vt"]["ozet"])}</span><small>{p["sayi"]}. Denendiği sürüm: {k(p["vt"]["surum"])}.</small></button>' for i, p in enumerate(parcalar))
     degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
-                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), MENU="\n".join(menu), HARITA="\n".join(harita), BOLUMLER="\n".join(govde),
-                    VITRIN=kahraman, SAYI=f"{sayi['bolum']} bölüm ve {sayi['soru']} alıştırma")
-    kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], kalip)
+                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
+                    KURULUM=hepsi("kurulum", "span"), VT_SECENEK=secenek, VT_SECIM=secim, BOLUMLER="\n".join(p["bolumler"] for p in parcalar))
+    kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], (SAYFA / "sayfa.html").read_text(encoding="utf-8"))
     (KOK / "index.html").write_text(kalip, encoding="utf-8")
-    print(f"index.html {len(kalip.encode()) // 1024} KB, {sayi['bolum']} bölüm, {sayi['soru']} alıştırma")
+    print(f"index.html {len(kalip.encode()) // 1024} KB")
 
 
-def benioku_yaz(bolumler):
-    """README içindeki bölüm listesini tazeler."""
+def benioku_yaz(hepsi):
+    """README içindeki bölüm listelerini tazeler: <!-- bölümler: oracle --> gibi iki işaretin arası."""
     yol = KOK / "README.md"
     if not yol.exists():
         return
-    proje = json.loads((KOK / "proje.json").read_text(encoding="utf-8"))
-    hazir, p = {b["no"] for b in bolumler}, []
-    toplam = sum(len(k["konular"]) for k in proje["kisimlar"])
-    if len(hazir) < toplam:
-        p.append(f"{toplam} bölümün {len(hazir)} tanesi hazır, kalanlar sırayla ekleniyor. Hazır olanların yanında ✅ var.\n")
-    p.append("| Kısım | Bölümler |\n|---|---|")
-    for k in proje["kisimlar"]:
-        p.append(f"| **{k['ad']}** | " + "<br>".join(
-            f"{k2['no']}. {k2['ad'].replace('|', '/')}" + (" ✅" if k2["no"] in hazir and len(hazir) < toplam else "") for k2 in k["konular"]) + " |")
     m = yol.read_text(encoding="utf-8")
-    yol.write_text(re.sub(r"(<!-- bölümler -->\n).*?(<!-- /bölümler -->)", lambda x: x[1] + "\n".join(p) + "\n" + x[2], m, flags=re.S), encoding="utf-8")
+    for kod, bolumler in hepsi.items():
+        var, p = {b["no"]: b["ad"] for b in bolumler}, ["| Kısım | Bölümler |\n|---|---|"]
+        for ks in PROJE["kisimlar"]:
+            satir = [f"{x['no']}. {duz_metin(x['ad'] if kod == 'oracle' else var[x['no']]).replace('|', '/')}" for x in ks["konular"] if x["no"] in var]
+            if satir:
+                p.append(f"| **{ks['ad']}** | " + "<br>".join(satir) + " |")
+        m = re.sub(rf"(<!-- bölümler: {kod} -->\n).*?(<!-- /bölümler -->)", lambda x: x[1] + "\n".join(p) + "\n" + x[2], m, flags=re.S)
+    yol.write_text(m, encoding="utf-8")
 
 
 def main():
-    bolumler = icerik.hepsi()
-    kurulum_yaz(bolumler)
-    for b in bolumler:
-        alistirma_yaz(b)
-    sayfa_yaz(bolumler)
-    benioku_yaz(bolumler)
+    hepsi, parcalar, asil = {}, [], {}
+    for vt in icerik.VERITABANLARI:
+        icerik.sec(vt["kod"])
+        bolumler = hepsi[vt["kod"]] = icerik.hepsi()
+        asil = asil or {b["no"]: b for b in bolumler}
+        for ad in ("kurulum", "alistirmalar"):
+            (icerik.klasor() / ad).mkdir(exist_ok=True)
+        kurulum_yaz(bolumler)
+        for b in bolumler:
+            alistirma_yaz(b)
+        parcalar.append(sayfa_parcalari(bolumler, asil))
+    sayfa_yaz(parcalar)
+    benioku_yaz(hepsi)
 
 
 if __name__ == "__main__":

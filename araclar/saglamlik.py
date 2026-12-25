@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kontrol yanlış cevabı yakalıyor mu? Her çözümü küçük küçük bozar, kontrolden geçenleri listeler.
 
-Kullanım:  python3 araclar/saglamlik.py [--evet] [bölüm ya da soru no ...]     örnek: saglamlik.py 3 11.2
+Kullanım:  python3 araclar/saglamlik.py [--vt=postgresql] [--evet] [bölüm ya da soru no ...]     örnek: saglamlik.py 3 11.2
 Bağlantı ayarları calistir.py ile aynı. Bağlandığı kullanıcının tablolarını siler ve yeniden kurar, bu yüzden önce sorar.
 --evet yazarsan sormaz.
 
@@ -11,8 +11,6 @@ gösteren satır yoktur. İkincisiyse alıştırmaya "ek:" ile bir satır ya da 
 """
 import re
 import sys
-
-import oracledb
 
 import calistir
 import icerik
@@ -265,7 +263,7 @@ def soru_dene(c, b, a):
         for komut in icerik.komutlara_bol(a["hazirlik"]):
             try:
                 calis(komut)
-            except oracledb.Error:
+            except calistir.S.Hata:
                 pass
         c.commit()
 
@@ -279,16 +277,15 @@ def soru_dene(c, b, a):
                     liste = ", ".join(f"s{i}" for i in range(len(k.description)))
                 calis(f"CREATE OR REPLACE VIEW cevap ({liste}) AS\n{kod}")
             else:
+                calistir.S.basla(c)
                 for komut in icerik.komutlara_bol(kod):
                     calis(komut)
                 if a["nesne"]:
-                    with c.cursor() as k:
-                        k.execute("SELECT COUNT(*) FROM user_errors WHERE name = :1 AND attribute = 'ERROR'", [a["nesne"]])
-                        if k.fetchone()[0]:
-                            return None
-            r = calistir.kontrol_et(c, a["no"]) if a["ctur"] != "VERI" else kontrol_verili(c, a["no"])
+                    if calistir.S.derleme_bozuk(c, a["nesne"]):
+                        return None
+            r = calistir.S.kontrol_et(c, a["no"]) if a["ctur"] != "VERI" else calistir.S.kontrol_sor(c, a["no"])
             return any(d == "DOĞRU" for d, _ in r)
-        except oracledb.Error:
+        except calistir.S.Hata:
             return None
 
     hazirla()
@@ -320,30 +317,25 @@ def soru_dene(c, b, a):
     return gecen, ret, bos
 
 
-def kontrol_verili(c, no):
-    with c.cursor() as k:
-        k.execute("SELECT durum, aciklama FROM TABLE(kontrol(:1))", [no])
-        return k.fetchall()
-
-
 def main():
-    istenen = [x for x in sys.argv[1:] if x != "--evet"]
+    sor, istenen = calistir.secenekler()
+    S = calistir.S
     toplam = [0, 0, 0]
-    if "--evet" not in sys.argv:
-        calistir.onay_al([calistir.ASIL_DSN])
+    if sor:
+        calistir.onay_al([{}])
     for b in icerik.hepsi():
         sorular = [x for x in b["bloklar"] if x["tur"] == "alistirma" and not x["program"]
                    and (not istenen or str(b["no"]) in istenen or x["no"] in istenen)]
         if not sorular:
             continue
-        calistir.DSN = calistir.DSN_TAM if b.get("kutu") == "tam" else calistir.ASIL_DSN
-        calistir.sifirla()
-        c = calistir.baglan()
+        S.sunucu(b)
+        S.sifirla()
+        c = S.baglan()
         with c.cursor() as k:
             for komut in icerik.komutlara_bol(uret.katalog_sql([b])):
                 k.execute(komut)
         c.commit()
-        c.call_timeout = 20000
+        S.sure_siniri(c, 20)
         for a in sorular:
             gecen, ret, bos = soru_dene(c, b, a)
             toplam[0] += len(gecen)

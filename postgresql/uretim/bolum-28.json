@@ -1,0 +1,350 @@
+{
+"1": {
+"ozut": "253de0c2c83e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+}
+]
+},
+"11": {
+"ozut": "2848cbec620c",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "233ba59a333e",
+"sonuc": [
+{
+"hata": "[23514] ERROR: new row for relation \"koli_tipi\" violates check constraint \"koli_fiyat_ck\"\nDetail: Failing row contains (XL, Dev, 80.0, 80.0, 80.0, 0.00)."
+}
+]
+},
+"14": {
+"ozut": "227b129c1bd8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "e30dabd61a6b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"kod",
+"en",
+"boy",
+"yuk",
+"desi"
+],
+"satir": [
+[
+"S",
+"20",
+"30",
+"15",
+"3"
+],
+[
+"M",
+"35",
+"50",
+"25",
+"14,6"
+],
+[
+"L",
+"60",
+"60",
+"50",
+"60"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"17": {
+"ozut": "d1d7fe6b9ad6",
+"sonuc": [
+{
+"hata": "[428C9] ERROR: column \"desi\" can only be updated to DEFAULT\nDetail: Column \"desi\" is a generated column."
+}
+]
+},
+"19": {
+"ozut": "ad4e5c2cf1d5",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"birinci"
+],
+"satir": [
+[
+"5000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"ikinci"
+],
+"satir": [
+[
+"5001"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"su_anki"
+],
+"satir": [
+[
+"5001"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "290a919e42fa",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5002",
+"120"
+],
+[
+"5003",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"23": {
+"ozut": "398440833edf",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"24": {
+"ozut": "2c5c20d083d9",
+"sonuc": [
+{
+"hata": "[23505] ERROR: duplicate key value violates unique constraint \"fis_pkey\"\nDetail: Key (no)=(5004) already exists."
+}
+]
+},
+"26": {
+"ozut": "78fdbfc526aa",
+"sonuc": [
+{
+"kolon": [
+"sayac"
+],
+"satir": [
+[
+"5004"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5005",
+"45"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"28": {
+"ozut": "c95287b0a338",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"29": {
+"ozut": "f7e4abe6fb04",
+"sonuc": [
+{
+"hata": "[23514] ERROR: value for domain eposta_d violates check constraint \"eposta_ck\""
+}
+]
+},
+"3": {
+"ozut": "adff997d49a2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"kod",
+"ad",
+"en",
+"boy",
+"yuk",
+"fiyat"
+],
+"satir": [
+[
+"S",
+"Küçük",
+"20",
+"30",
+"15",
+"0"
+],
+[
+"M",
+"Orta",
+"35",
+"45",
+"25",
+"0"
+],
+[
+"L",
+"Büyük",
+"60",
+"60",
+"50",
+"0"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"32": {
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "8fda3aad4be7"
+},
+"33": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "430ccd33af7b"
+},
+"34": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "a3108f50b876"
+},
+"5": {
+"ozut": "39974df6cb31",
+"sonuc": [
+{
+"hata": "[23502] ERROR: column \"renk\" of relation \"koli_tipi\" contains null values"
+}
+]
+},
+"7": {
+"ozut": "9443e2f7a04e",
+"sonuc": [
+{
+"hata": "[22001] ERROR: value too long for type character varying(3)"
+}
+]
+},
+"9": {
+"ozut": "51b5ee520199",
+"sonuc": [
+{
+"hata": "[23514] ERROR: check constraint \"koli_fiyat_ck\" of relation \"koli_tipi\" is violated by some row"
+}
+]
+}
+}

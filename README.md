@@ -1,6 +1,11 @@
 # SQL Atlası
 
-Oracle SQL ve PL/SQL'i ilk `SELECT`'ten veritabanı yönetimine kadar Türkçe, adım adım öğreten ücretsiz bir çalışma sayfası.
+SQL'i ilk `SELECT`'ten başlayıp Türkçe, adım adım öğreten ücretsiz bir çalışma sayfası. Sayfanın üstünden veritabanını seçersin, örnekler, alıştırmalar ve kurulum ona göre değişir:
+
+| Veritabanı | İçinde ne var? |
+|---|---|
+| **Oracle** | 71 bölüm, 237 alıştırma: SQL, PL/SQL, performans, yönetim |
+| **PostgreSQL** | 31 bölüm, 127 alıştırma: kurulumdan uzun sorgulara, tablo kurmaya kadar ortak SQL konuları |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="gorseller/sahne-koyu.png">
@@ -8,8 +13,8 @@ Oracle SQL ve PL/SQL'i ilk `SELECT`'ten veritabanı yönetimine kadar Türkçe, 
 </picture>
 
 - **Görerek:** Sorgu adım adım çalışır. İç içe `SELECT`'lerde hangi parçanın önce çalıştığını ve dışarıya ne verdiğini satır satır izlersin.
-- **Yazarak:** Alıştırmaları DBeaver'da, kendi bilgisayarındaki Oracle'da çözersin.
-- **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` yazınca Oracle cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
+- **Yazarak:** Alıştırmaları DBeaver'da, kendi bilgisayarındaki veritabanında çözersin.
+- **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` yazınca veritabanı cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
 
 Örneklerin hepsi hayali bir kargo şirketinden: 60 kargo, 10 şube, 26 çalışan.
 
@@ -21,15 +26,16 @@ Alıştırmaları çözmek için dosyaları da indir, örnek veri ve cevap denet
 
 1. Bu sayfadaki yeşil **Code** düğmesinden **Download ZIP** ile indir, bir klasöre aç.
 2. `index.html` dosyasına çift tıkla. İnternetsiz de çalışır.
-3. **Kurulum** bölümünü izle: Oracle, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
+3. Üstten veritabanını seç, **Kurulum** bölümünü izle: veritabanı, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
 
-Docker kuruluysa Oracle ve örnek veri, indirdiğin klasörde tek komutla hazır olur:
+Docker kuruluysa veritabanı ve örnek veri, indirdiğin klasörde tek komutla hazır olur. İkisi aynı anda da çalışabilir:
 
-```
-docker compose up -d
-```
+| | Komut | DBeaver'da bağlantı |
+|---|---|---|
+| **Oracle** | `docker compose up -d` | `localhost`, `1521`, servis adı `FREEPDB1` |
+| **PostgreSQL** | `docker compose -f postgresql/docker-compose.yml up -d` | `localhost`, `5432`, veritabanı `atlas` |
 
-Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanıcı `ogren`, parola `ogren`.
+İkisinde de kullanıcı `ogren`, parola `ogren`.
 
 Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçmek** başlığı, çözdüğün soruların kaydını kaybetmeden geçirir. Nelerin değiştiği [DEGISIKLIKLER.md](DEGISIKLIKLER.md) dosyasında.
 
@@ -37,7 +43,9 @@ Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçme
 
 ## Bölümler
 
-<!-- bölümler -->
+### Oracle
+
+<!-- bölümler: oracle -->
 | Kısım | Bölümler |
 |---|---|
 | **Başlangıç** | 0. Kurulum: Oracle, DBeaver ve örnek veri<br>1. Veritabanının içine ilk bakış |
@@ -52,21 +60,37 @@ Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçme
 | **İleri konular** | 63. Yaklaşık ve hazır cevaplar<br>64. MODEL: satırlar arasında formül<br>65. Tablolar arası kural: assertion<br>66. Kuyruklar<br>67. Çalışan sistemi durdurmadan değiştirmek<br>68. Şemayı sürümlemek: Liquibase ve Flyway<br>69. APEX: veritabanından web uygulaması |
 <!-- /bölümler -->
 
-Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin. En sık takılacağın farklar ve eskisinde ne yazacağın 0. bölümün sonundaki tabloda.
+Bu bölümler **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar, böylece iş yerinde eski bir Oracle kullanıyorsan neyin çalışmayacağını bilirsin. En sık takılacağın farklar ve eskisinde ne yazacağın 0. bölümün sonundaki tabloda.
+
+### PostgreSQL
+
+Bölüm numaraları Oracle'dakiyle aynı, bu yüzden arada boşluk var. PostgreSQL hâli olmayan bölümü açarsan sayfa bunu ve nedenini söyler.
+
+<!-- bölümler: postgresql -->
+| Kısım | Bölümler |
+|---|---|
+| **Başlangıç** | 0. Kurulum: PostgreSQL, DBeaver ve örnek veri<br>1. Veritabanının içine ilk bakış |
+| **Tek tablodan okumak** | 2. SELECT: hangi sütunlar?<br>3. WHERE, AND, OR: hangi satırlar?<br>4. NULL: bilinmeyen değer<br>5. ORDER BY ve LIMIT: sırala, ilkleri al<br>6. Metin ve sayı fonksiyonları<br>7. Tarih ve zaman<br>8. CASE WHEN: satıra göre karar vermek |
+| **Tabloları ve sorguları birleştirmek** | 9. GROUP BY ve HAVING<br>10. INNER JOIN: iki tabloyu yan yana getirmek<br>11. LEFT JOIN: eşi olmayanı da tutmak<br>12. İç içe SELECT: önce içteki çalışır<br>13. İç içe SELECT: her satır için yeniden<br>14. WITH: iç içeyi yukarıdan aşağı yazmak<br>15. UNION, INTERSECT, EXCEPT: sonuçları alt alta koymak<br>16. Uzun bir sorguyu sökmek |
+| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, FILTER, STRING_AGG: rapor biçimleri<br>70. Çok katlı sorgular: o tarihte geçerli kayıt<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML |
+| **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE<br>25. MERGE: varsa güncelle, yoksa ekle<br>26. Transaction ve kilit<br>27. Tablo kurmak: veri tipleri ve kurallar<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun<br>29. View ve materialized view<br>30. Veri sözlüğü: veritabanına kendini sormak |
+<!-- /bölümler -->
+
+Bu bölümler **PostgreSQL 19** ile yazıldı. Oracle'dan geliyorsan en çok takılacağın farklar 0. bölümdeki tabloda.
 
 ## Ne denendi, ne denenmedi
 
-- Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
-- Docker kurulumu baştan sona denendi. Yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
+- Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai ve PostgreSQL 19 üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
+- İki Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
 - DBeaver adımları 26.3.1 sürümüyle Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol.
-- Windows'a doğrudan Oracle kurma adımları Oracle'ın belgesinden yazıldı, gerçek bir Windows'ta denenmedi.
+- Windows'a doğrudan Oracle ve PostgreSQL kurma adımları kendi belgelerinden yazıldı, gerçek bir Windows'ta denenmedi.
 
 Bir adım sende farklıysa ya da bir soru yanlış değerlendirildiyse [buradan haber ver](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi/issues/new/choose). Form hangi bölüm, hangi komut ve hangi hata olduğunu sorar.
 
 ## Katkı
 
-İçerik `icerik/` klasöründe düz metin olarak duruyor. Bir bölümü değiştirdikten sonra:
+Oracle içeriği `icerik/`, PostgreSQL içeriği `postgresql/icerik/` klasöründe düz metin olarak duruyor. Bir bölümü değiştirdikten sonra:
 
 ```
 docker compose up -d
@@ -82,10 +106,21 @@ python3 araclar/uret.py            # index.html, kurulum ve alıştırma dosyala
 - **61:** .NET 10 SDK, Java (21 ile denendi) ve Oracle'ın Java sürücüsü (`ojdbc11.jar`) ister. Sürücünün yolunu `ATLAS_OJDBC` ile ver.
 - **Alıştırma yazdıysan:** `python3 araclar/saglamlik.py 12`, çözümleri küçük küçük bozup kontrolün yakalayıp yakalamadığına bakar.
 
-`index.html`, `kurulum/2-leylek.sql`, `alistirmalar/` ve bu sayfadaki bölüm listesi üretilen dosyalardır, elle değiştirme. Gönderdiğin her değişiklikte GitHub bunların kaynakla aynı olduğuna bakar.
+PostgreSQL bölümlerinde aynı komutlara `--vt=postgresql` ekle:
+
+```
+docker compose -f postgresql/docker-compose.yml up -d
+python3 -m pip install "psycopg[binary]"
+python3 araclar/calistir.py --vt=postgresql 12
+python3 araclar/uret.py
+```
+
+Yeni bir veritabanı `proje.json`'daki `veritabanlari` listesine bir satır, kendi klasörü (`icerik/`, `kaynak/`, `kurulum/`) ve `araclar/` içinde bir sürücü dosyasıyla eklenir. `araclar/surucu_postgresql.py` örnek alınabilir.
+
+`index.html`, iki `2-leylek.sql` dosyası, `alistirmalar/` klasörleri ve bu sayfadaki bölüm listeleri üretilen dosyalardır, elle değiştirme. Gönderdiğin her değişiklikte GitHub bunların kaynakla aynı olduğuna bakar.
 
 ## Lisans
 
 SQL Atlası [MIT lisanslıdır](LICENSE). Kullanabilir, değiştirebilir, kendi çalışmana katabilirsin. Tek şart, telif satırını ve lisans metnini kopyanın yanında tutman.
 
-Yazı tiplerinin lisansı ayrı: Atkinson Hyperlegible Next ve Mono, SIL Open Font License ile gelir, metni `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.
+Yazı tiplerinin lisansı ayrı: Atkinson Hyperlegible Next ve Mono, SIL Open Font License ile gelir, metni `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle, PostgreSQL ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.

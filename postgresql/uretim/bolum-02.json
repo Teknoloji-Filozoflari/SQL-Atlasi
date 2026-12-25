@@ -1,0 +1,1026 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "calisan (kuryeler, sütunların bir kısmı)",
+"kolon": [
+"calisan_id",
+"ad",
+"soyad",
+"sube_id",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"111",
+"Murat",
+"Tez",
+"4",
+"52000",
+"6500"
+],
+"k": "111"
+},
+{
+"h": [
+"112",
+"Oya",
+"Demirtaş",
+"4",
+"54000",
+"7200"
+],
+"k": "112"
+},
+{
+"h": [
+"113",
+"Kaan",
+"Işık",
+"4",
+"49000",
+null
+],
+"k": "113"
+},
+{
+"h": [
+"115",
+"Volkan",
+"Er",
+"5",
+"51000",
+"5800"
+],
+"k": "115"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Çetin",
+"6",
+"53000",
+"6100"
+],
+"k": "117"
+},
+{
+"h": [
+"118",
+"Elif",
+"Sönmez",
+"6",
+"50000",
+"4300"
+],
+"k": "118"
+},
+{
+"h": [
+"120",
+"Deniz",
+"Arı",
+"7",
+"52000",
+"5200"
+],
+"k": "120"
+},
+{
+"h": [
+"121",
+"Sibel",
+"Ongun",
+"7",
+"48000",
+null
+],
+"k": "121"
+},
+{
+"h": [
+"123",
+"Yusuf",
+"Bal",
+"8",
+"50000",
+"3900"
+],
+"k": "123"
+},
+{
+"h": [
+"125",
+"Tuncay",
+"Sargın",
+"9",
+"49500",
+"3600"
+],
+"k": "125"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Kurulan sonuç",
+"kolon": [
+"kurye"
+],
+"satir": [
+{
+"h": [
+"Murat Tez"
+],
+"k": "111"
+},
+{
+"h": [
+"Oya Demirtaş"
+],
+"k": "112"
+},
+{
+"h": [
+"Kaan Işık"
+],
+"k": "113"
+},
+{
+"h": [
+"Volkan Er"
+],
+"k": "115"
+},
+{
+"h": [
+"Rıza Çetin"
+],
+"k": "117"
+},
+{
+"h": [
+"Elif Sönmez"
+],
+"k": "118"
+},
+{
+"h": [
+"Deniz Arı"
+],
+"k": "120"
+},
+{
+"h": [
+"Sibel Ongun"
+],
+"k": "121"
+},
+{
+"h": [
+"Yusuf Bal"
+],
+"k": "123"
+},
+{
+"h": [
+"Tuncay Sargın"
+],
+"k": "125"
+}
+],
+"sec": {},
+"tip": [
+"m"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Kurulan sonuç",
+"kolon": [
+"kurye",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat Tez",
+"52000"
+],
+"k": "111"
+},
+{
+"h": [
+"Oya Demirtaş",
+"54000"
+],
+"k": "112"
+},
+{
+"h": [
+"Kaan Işık",
+"49000"
+],
+"k": "113"
+},
+{
+"h": [
+"Volkan Er",
+"51000"
+],
+"k": "115"
+},
+{
+"h": [
+"Rıza Çetin",
+"53000"
+],
+"k": "117"
+},
+{
+"h": [
+"Elif Sönmez",
+"50000"
+],
+"k": "118"
+},
+{
+"h": [
+"Deniz Arı",
+"52000"
+],
+"k": "120"
+},
+{
+"h": [
+"Sibel Ongun",
+"48000"
+],
+"k": "121"
+},
+{
+"h": [
+"Yusuf Bal",
+"50000"
+],
+"k": "123"
+},
+{
+"h": [
+"Tuncay Sargın",
+"49500"
+],
+"k": "125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"kurye",
+"maas",
+"toplam"
+],
+"satir": [
+{
+"h": [
+"Murat Tez",
+"52000",
+"58500"
+],
+"k": "111"
+},
+{
+"h": [
+"Oya Demirtaş",
+"54000",
+"61200"
+],
+"k": "112"
+},
+{
+"h": [
+"Kaan Işık",
+"49000",
+null
+],
+"k": "113",
+"t": "isik"
+},
+{
+"h": [
+"Volkan Er",
+"51000",
+"56800"
+],
+"k": "115"
+},
+{
+"h": [
+"Rıza Çetin",
+"53000",
+"59100"
+],
+"k": "117"
+},
+{
+"h": [
+"Elif Sönmez",
+"50000",
+"54300"
+],
+"k": "118"
+},
+{
+"h": [
+"Deniz Arı",
+"52000",
+"57200"
+],
+"k": "120"
+},
+{
+"h": [
+"Sibel Ongun",
+"48000",
+null
+],
+"k": "121",
+"t": "isik"
+},
+{
+"h": [
+"Yusuf Bal",
+"50000",
+"53900"
+],
+"k": "123"
+},
+{
+"h": [
+"Tuncay Sargın",
+"49500",
+"53100"
+],
+"k": "125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 10
+}
+]
+],
+"ozut": "a80b22ebd2eb"
+},
+"11": {
+"ozut": "3006aca1a0c5",
+"sonuc": [
+{
+"hata": "[22012] ERROR: division by zero"
+}
+]
+},
+"13": {
+"ozut": "e31d0eb71f55",
+"sonuc": [
+{
+"kolon": [
+"tam",
+"kusuratli",
+"yarim_mi"
+],
+"satir": [
+[
+"2",
+"2,5",
+"0"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "eee1ace6cb73",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"desi",
+"yanlis",
+"dogru"
+],
+"satir": [
+[
+"1001",
+"12",
+"0",
+"0,34"
+],
+[
+"1002",
+"3",
+"0",
+"0,09"
+],
+[
+"1003",
+"22",
+"0",
+"0,63"
+],
+[
+"1004",
+"3",
+"0",
+"0,09"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 60
+}
+]
+},
+"17": {
+"ozut": "3b339d74c7a8",
+"sonuc": [
+{
+"kolon": [
+"sehir"
+],
+"satir": [
+[
+"İstanbul"
+],
+[
+"Trabzon"
+],
+[
+"Bursa"
+],
+[
+"Adana"
+],
+[
+"İzmir"
+],
+[
+"Ankara"
+],
+[
+"Eskişehir"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 7
+}
+]
+},
+"19": {
+"ozut": "5e56458300b0",
+"sonuc": [
+{
+"kolon": [
+"sehir",
+"tip"
+],
+"satir": [
+[
+"Adana",
+"BIREYSEL"
+],
+[
+"Adana",
+"KURUMSAL"
+],
+[
+"Ankara",
+"BIREYSEL"
+],
+[
+"Ankara",
+"KURUMSAL"
+],
+[
+"Bursa",
+"BIREYSEL"
+],
+[
+"Bursa",
+"KURUMSAL"
+],
+[
+"Eskişehir",
+"BIREYSEL"
+],
+[
+"İstanbul",
+"BIREYSEL"
+],
+[
+"İstanbul",
+"KURUMSAL"
+],
+[
+"İzmir",
+"BIREYSEL"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 13
+}
+]
+},
+"20": {
+"kanit": "60",
+"ozut": "815818c88bae"
+},
+"22": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "9fc717814ff9",
+"sonuc": {
+"kolon": [
+"tabela"
+],
+"satir": [
+[
+"Genel Merkez (İstanbul)"
+],
+[
+"İkitelli Aktarma (İstanbul)"
+],
+[
+"Ostim Aktarma (Ankara)"
+],
+[
+"Kadıköy (İstanbul)"
+],
+[
+"Nilüfer (Bursa)"
+],
+[
+"Çankaya (Ankara)"
+],
+[
+"Karşıyaka (İzmir)"
+],
+[
+"Seyhan (Adana)"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 10
+}
+},
+"23": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "a4e888d5c520",
+"sonuc": {
+"kolon": [
+"ad",
+"soyad",
+"maas",
+"yeni_maas"
+],
+"satir": [
+[
+"Murat",
+"Tez",
+"52000",
+"58240"
+],
+[
+"Oya",
+"Demirtaş",
+"54000",
+"60480"
+],
+[
+"Kaan",
+"Işık",
+"49000",
+"54880"
+],
+[
+"Volkan",
+"Er",
+"51000",
+"57120"
+],
+[
+"Rıza",
+"Çetin",
+"53000",
+"59360"
+],
+[
+"Elif",
+"Sönmez",
+"50000",
+"56000"
+],
+[
+"Deniz",
+"Arı",
+"52000",
+"58240"
+],
+[
+"Sibel",
+"Ongun",
+"48000",
+"53760"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 10
+}
+},
+"24": {
+"mesaj": "25 satırın hepsi tutuyor.",
+"ozut": "e1ea8dd165d3",
+"sonuc": {
+"kolon": [
+"cikis_sube_id",
+"varis_sube_id"
+],
+"satir": [
+[
+"7",
+"9"
+],
+[
+"8",
+"9"
+],
+[
+"7",
+"8"
+],
+[
+"4",
+"5"
+],
+[
+"8",
+"8"
+],
+[
+"5",
+"9"
+],
+[
+"4",
+"4"
+],
+[
+"7",
+"7"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 25
+}
+},
+"25": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "f350c5648f3e",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"kilo_basi"
+],
+"satir": [
+[
+"1018",
+"22,64"
+],
+[
+"1024",
+"10,85"
+],
+[
+"1030",
+"14,3"
+],
+[
+"1044",
+"10,66"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 4
+}
+},
+"26": {
+"mesaj": "60 satırın hepsi tutuyor.",
+"ozut": "0ce466ffd29e",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"desi",
+"koli_orani"
+],
+"satir": [
+[
+"1001",
+"12",
+"0,34"
+],
+[
+"1002",
+"3",
+"0,09"
+],
+[
+"1003",
+"22",
+"0,63"
+],
+[
+"1004",
+"3",
+"0,09"
+],
+[
+"1005",
+"1",
+"0,03"
+],
+[
+"1006",
+"4",
+"0,11"
+],
+[
+"1007",
+"4",
+"0,11"
+],
+[
+"1008",
+"22",
+"0,63"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 60
+}
+},
+"3": {
+"ozut": "144bf30da7b1",
+"sonuc": [
+{
+"kolon": [
+"sube_id",
+"ad",
+"sehir",
+"bolge",
+"acilis",
+"ust_sube_id"
+],
+"satir": [
+[
+"1",
+"Genel Merkez",
+"İstanbul",
+"Marmara",
+"2015-03-01",
+null
+],
+[
+"2",
+"İkitelli Aktarma",
+"İstanbul",
+"Marmara",
+"2015-06-01",
+"1"
+],
+[
+"3",
+"Ostim Aktarma",
+"Ankara",
+"İç Anadolu",
+"2016-05-10",
+"1"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"5": {
+"ozut": "e7de37d1db22",
+"sonuc": [
+{
+"kolon": [
+"sube_id",
+"ad",
+"sehir",
+"bolge",
+"acilis",
+"ust_sube_id",
+"tam_ad"
+],
+"satir": [
+[
+"1",
+"Genel Merkez",
+"İstanbul",
+"Marmara",
+"2015-03-01",
+null,
+"Genel Merkez / İstanbul"
+],
+[
+"2",
+"İkitelli Aktarma",
+"İstanbul",
+"Marmara",
+"2015-06-01",
+"1",
+"İkitelli Aktarma / İstanbul"
+],
+[
+"3",
+"Ostim Aktarma",
+"Ankara",
+"İç Anadolu",
+"2016-05-10",
+"1",
+"Ostim Aktarma / Ankara"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 10
+}
+]
+},
+"7": {
+"ozut": "e06b841fe869",
+"sonuc": [
+{
+"kolon": [
+"soyad",
+"gorev"
+],
+"satir": [
+[
+"Nermin",
+"Genel Müdür"
+],
+[
+"Tarık",
+"Bölge Müdürü"
+],
+[
+"Selin",
+"Bölge Müdürü"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 26
+}
+]
+},
+"9": {
+"ozut": "3df7a0de6748",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"ucret",
+"kdv",
+"kdvli",
+"desi_basi"
+],
+"satir": [
+[
+"1001",
+"140",
+"28",
+"168",
+"11,67"
+],
+[
+"1002",
+"95",
+"19",
+"114",
+"31,67"
+],
+[
+"1003",
+"189",
+"37,8",
+"226,8",
+"8,59"
+],
+[
+"1004",
+"85,5",
+"17,1",
+"102,6",
+"28,5"
+],
+[
+"1005",
+"85,5",
+"17,1",
+"102,6",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 60
+}
+]
+}
+}

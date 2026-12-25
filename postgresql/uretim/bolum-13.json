@@ -1,0 +1,1601 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "calisan c (kuryeler)",
+"kolon": [
+"ad",
+"sube_id",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000"
+],
+"k": "c111"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000"
+],
+"k": "c112"
+},
+{
+"h": [
+"Kaan",
+"4",
+"49000"
+],
+"k": "c113"
+},
+{
+"h": [
+"Volkan",
+"5",
+"51000"
+],
+"k": "c115"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000"
+],
+"k": "c117"
+},
+{
+"h": [
+"Elif",
+"6",
+"50000"
+],
+"k": "c118"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000"
+],
+"k": "c120"
+},
+{
+"h": [
+"Sibel",
+"7",
+"48000"
+],
+"k": "c121"
+},
+{
+"h": [
+"Yusuf",
+"8",
+"50000"
+],
+"k": "c123"
+},
+{
+"h": [
+"Tuncay",
+"9",
+"49500"
+],
+"k": "c125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "calisan c (kuryeler)",
+"kolon": [
+"ad",
+"sube_id",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000"
+],
+"k": "c111",
+"t": "isik"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000"
+],
+"k": "c112"
+},
+{
+"h": [
+"Kaan",
+"4",
+"49000"
+],
+"k": "c113"
+},
+{
+"h": [
+"Volkan",
+"5",
+"51000"
+],
+"k": "c115"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000"
+],
+"k": "c117"
+},
+{
+"h": [
+"Elif",
+"6",
+"50000"
+],
+"k": "c118"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000"
+],
+"k": "c120"
+},
+{
+"h": [
+"Sibel",
+"7",
+"48000"
+],
+"k": "c121"
+},
+{
+"h": [
+"Yusuf",
+"8",
+"50000"
+],
+"k": "c123"
+},
+{
+"h": [
+"Tuncay",
+"9",
+"49500"
+],
+"k": "c125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 10
+},
+{
+"ad": "İçteki, şube 4 için",
+"kolon": [
+"ad",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"52000"
+],
+"k": "x111",
+"t": "g1"
+},
+{
+"h": [
+"Oya",
+"54000"
+],
+"k": "x112",
+"t": "g1"
+},
+{
+"h": [
+"Kaan",
+"49000"
+],
+"k": "x113",
+"t": "g1"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+],
+[
+{
+"ad": "calisan c (kuryeler)",
+"kolon": [
+"ad",
+"sube_id",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000"
+],
+"k": "c111",
+"t": "tut"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000"
+],
+"k": "c112",
+"t": "isik"
+},
+{
+"h": [
+"Kaan",
+"4",
+"49000"
+],
+"k": "c113"
+},
+{
+"h": [
+"Volkan",
+"5",
+"51000"
+],
+"k": "c115"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000"
+],
+"k": "c117"
+},
+{
+"h": [
+"Elif",
+"6",
+"50000"
+],
+"k": "c118"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000"
+],
+"k": "c120"
+},
+{
+"h": [
+"Sibel",
+"7",
+"48000"
+],
+"k": "c121"
+},
+{
+"h": [
+"Yusuf",
+"8",
+"50000"
+],
+"k": "c123"
+},
+{
+"h": [
+"Tuncay",
+"9",
+"49500"
+],
+"k": "c125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 10
+},
+{
+"ad": "İçteki, şube 4 için",
+"kolon": [
+"ad",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"52000"
+],
+"k": "x111",
+"t": "g1"
+},
+{
+"h": [
+"Oya",
+"54000"
+],
+"k": "x112",
+"t": "g1"
+},
+{
+"h": [
+"Kaan",
+"49000"
+],
+"k": "x113",
+"t": "g1"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+],
+[
+{
+"ad": "calisan c (kuryeler)",
+"kolon": [
+"ad",
+"sube_id",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000"
+],
+"k": "c111",
+"t": "tut"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000"
+],
+"k": "c112",
+"t": "tut"
+},
+{
+"h": [
+"Kaan",
+"4",
+"49000"
+],
+"k": "c113",
+"t": "sil"
+},
+{
+"h": [
+"Volkan",
+"5",
+"51000"
+],
+"k": "c115",
+"t": "sil"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000"
+],
+"k": "c117",
+"t": "isik"
+},
+{
+"h": [
+"Elif",
+"6",
+"50000"
+],
+"k": "c118"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000"
+],
+"k": "c120"
+},
+{
+"h": [
+"Sibel",
+"7",
+"48000"
+],
+"k": "c121"
+},
+{
+"h": [
+"Yusuf",
+"8",
+"50000"
+],
+"k": "c123"
+},
+{
+"h": [
+"Tuncay",
+"9",
+"49500"
+],
+"k": "c125"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 10
+},
+{
+"ad": "İçteki, şube 6 için",
+"kolon": [
+"ad",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Rıza",
+"53000"
+],
+"k": "x117",
+"t": "g3"
+},
+{
+"h": [
+"Elif",
+"50000"
+],
+"k": "x118",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "calisan c (kuryeler)",
+"kolon": [
+"ad",
+"sube_id",
+"maas",
+"içteki"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000",
+"51667"
+],
+"k": "c111",
+"t": "tut"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000",
+"51667"
+],
+"k": "c112",
+"t": "tut"
+},
+{
+"h": [
+"Kaan",
+"4",
+"49000",
+"51667"
+],
+"k": "c113",
+"t": "sil"
+},
+{
+"h": [
+"Volkan",
+"5",
+"51000",
+"51000"
+],
+"k": "c115",
+"t": "sil"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000",
+"51500"
+],
+"k": "c117",
+"t": "tut"
+},
+{
+"h": [
+"Elif",
+"6",
+"50000",
+"51500"
+],
+"k": "c118",
+"t": "sil"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000",
+"50000"
+],
+"k": "c120",
+"t": "tut"
+},
+{
+"h": [
+"Sibel",
+"7",
+"48000",
+"50000"
+],
+"k": "c121",
+"t": "sil"
+},
+{
+"h": [
+"Yusuf",
+"8",
+"50000",
+"50000"
+],
+"k": "c123",
+"t": "sil"
+},
+{
+"h": [
+"Tuncay",
+"9",
+"49500",
+"49500"
+],
+"k": "c125",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"ad",
+"sube_id",
+"maas"
+],
+"satir": [
+{
+"h": [
+"Murat",
+"4",
+"52000"
+],
+"k": "c111"
+},
+{
+"h": [
+"Oya",
+"4",
+"54000"
+],
+"k": "c112"
+},
+{
+"h": [
+"Rıza",
+"6",
+"53000"
+],
+"k": "c117"
+},
+{
+"h": [
+"Deniz",
+"7",
+"52000"
+],
+"k": "c120"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "c7d31b344383"
+},
+"10": {
+"ozut": "bfac03bc8e84",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"durum",
+"son_hareket",
+"odenen"
+],
+"satir": [
+[
+"1050",
+"YOLDA",
+"2026-03-19 00:14",
+"210"
+],
+[
+"1051",
+"DAGITIMDA",
+"2026-03-22 10:15",
+null
+],
+[
+"1052",
+"YOLDA",
+"2026-03-19 18:25",
+null
+],
+[
+"1053",
+"DAGITIMDA",
+"2026-03-24 08:45",
+"126"
+],
+[
+"1054",
+"YOLDA",
+"2026-03-21 13:20",
+"198"
+],
+[
+"1055",
+"YOLDA",
+"2026-03-21 17:40",
+"320"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s"
+],
+"toplam": 11
+}
+]
+},
+"12": {
+"ozut": "e13b19122ce6",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"islem",
+"zaman"
+],
+"satir": [
+[
+"1060",
+"KABUL",
+"2026-03-25 14:35"
+],
+[
+"1059",
+"KABUL",
+"2026-03-24 18:40"
+],
+[
+"1058",
+"AKTARMA",
+"2026-03-24 23:44"
+],
+[
+"1057",
+"KABUL",
+"2026-03-24 12:25"
+],
+[
+"1056",
+"DAGITIM",
+"2026-03-24 15:57"
+],
+[
+"1055",
+"KABUL",
+"2026-03-21 17:40"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 60
+}
+]
+},
+"14": {
+"ozut": "abbcd1a45ff1",
+"sonuc": [
+{
+"hata": "[42P01] ERROR: invalid reference to FROM-clause entry for table \"s\"\nDetail: There is an entry for table \"s\", but it cannot be referenced from this part of the query.\nHint: To reference that table, you must mark this subquery with LATERAL."
+}
+]
+},
+"16": {
+"ozut": "25eaa2660664",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"gonderi_id",
+"ucret"
+],
+"satir": [
+[
+"Kadıköy",
+"1018",
+"480"
+],
+[
+"Kadıköy",
+"1044",
+"340"
+],
+[
+"Nilüfer",
+"1009",
+"279"
+],
+[
+"Nilüfer",
+"1054",
+"198"
+],
+[
+"Çankaya",
+"1007",
+"220"
+],
+[
+"Çankaya",
+"1050",
+"210"
+],
+[
+"Karşıyaka",
+"1030",
+"306"
+],
+[
+"Karşıyaka",
+"1010",
+"184,5"
+],
+[
+"Seyhan",
+"1014",
+"320"
+],
+[
+"Seyhan",
+"1055",
+"320"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 12
+}
+]
+},
+"18": {
+"kanit": "18",
+"ozut": "dd102ba9b9d7"
+},
+"20": {
+"ozut": "565119459571",
+"sonuc": [
+{
+"kolon": [
+"ad"
+],
+"satir": [
+[
+"Defne Kitabevi"
+],
+[
+"Mavi Fincan Seramik"
+],
+[
+"Toros Zeytin"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 18
+}
+]
+},
+"21": {
+"ozut": "d3c6dcf0fbec",
+"sonuc": [
+{
+"kolon": [
+"ad"
+],
+"satir": [
+[
+"Defne Kitabevi"
+],
+[
+"Anka Elektronik"
+],
+[
+"Yeşil Vadi Tekstil"
+],
+[
+"Karadeniz Fındık Evi"
+],
+[
+"Jale Umut"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 5
+}
+]
+},
+"23": {
+"mesaj": "22 satırın hepsi tutuyor.",
+"ozut": "ea424e7df5ef",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"hizmet",
+"ucret"
+],
+"satir": [
+[
+"1003",
+"STANDART",
+"189"
+],
+[
+"1008",
+"STANDART",
+"189"
+],
+[
+"1009",
+"HIZLI",
+"279"
+],
+[
+"1013",
+"STANDART",
+"189"
+],
+[
+"1014",
+"AYNI_GUN",
+"320"
+],
+[
+"1018",
+"HIZLI",
+"480"
+],
+[
+"1019",
+"STANDART",
+"210"
+],
+[
+"1024",
+"STANDART",
+"306"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 22
+}
+},
+"24": {
+"mesaj": "7 satırın hepsi tutuyor.",
+"ozut": "cf0d1655fe91",
+"sonuc": {
+"kolon": [
+"ad",
+"tip"
+],
+"satir": [
+[
+"Anka Elektronik",
+"KURUMSAL"
+],
+[
+"Burak Keskin",
+"BIREYSEL"
+],
+[
+"Esra Bilgin",
+"BIREYSEL"
+],
+[
+"Toros Zeytin",
+"KURUMSAL"
+],
+[
+"Gizem Acar",
+"BIREYSEL"
+],
+[
+"Defne Kitabevi",
+"KURUMSAL"
+],
+[
+"Yeşil Vadi Tekstil",
+"KURUMSAL"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 7
+}
+},
+"25": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "52e0e3aadce2",
+"sonuc": {
+"kolon": [
+"ad"
+],
+"satir": [
+[
+"Tepebaşı"
+],
+[
+"İkitelli Aktarma"
+],
+[
+"Genel Merkez"
+],
+[
+"Ostim Aktarma"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 4
+}
+},
+"26": {
+"mesaj": "16 satırın hepsi tutuyor.",
+"ozut": "e80f6444fa12",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"ucret",
+"odenen"
+],
+"satir": [
+[
+"1009",
+"279",
+"0"
+],
+[
+"1010",
+"184,5",
+"0"
+],
+[
+"1020",
+"140",
+"0"
+],
+[
+"1025",
+"279",
+"0"
+],
+[
+"1027",
+"85,5",
+"0"
+],
+[
+"1038",
+"85,5",
+"42,75"
+],
+[
+"1039",
+"184,5",
+"0"
+],
+[
+"1043",
+"189",
+"94,5"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 16
+}
+},
+"27": {
+"mesaj": "8 satırın hepsi tutuyor.",
+"ozut": "79764bdd1813",
+"sonuc": {
+"kolon": [
+"kurye_id",
+"gonderi_id",
+"teslim_tarihi"
+],
+"satir": [
+[
+"118",
+"1007",
+"2026-01-13 20:33"
+],
+[
+"112",
+"1035",
+"2026-02-28 14:35"
+],
+[
+"117",
+"1037",
+"2026-03-05 12:48"
+],
+[
+"123",
+"1040",
+"2026-03-06 20:17"
+],
+[
+"125",
+"1043",
+"2026-03-14 10:38"
+],
+[
+"111",
+"1044",
+"2026-03-16 12:35"
+],
+[
+"115",
+"1047",
+"2026-03-17 12:48"
+],
+[
+"120",
+"1049",
+"2026-03-18 14:36"
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 8
+}
+},
+"28": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "72b43f999e16",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"alici_ad"
+],
+"satir": [
+[
+"1003",
+"Lale Bulut"
+],
+[
+"1012",
+"Perihan Kaya"
+],
+[
+"1034",
+"Umay Çelik"
+],
+[
+"1047",
+"Nazlı Er"
+],
+[
+"1051",
+"Umay Çelik"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 5
+}
+},
+"29": {
+"mesaj": "30 satırın hepsi tutuyor.",
+"ozut": "64a6ac3ec1c3",
+"sonuc": {
+"kolon": [
+"ad",
+"gonderi_id",
+"ucret"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"1024",
+"306"
+],
+[
+"Defne Kitabevi",
+"1052",
+"288"
+],
+[
+"Mavi Fincan Seramik",
+"1030",
+"306"
+],
+[
+"Mavi Fincan Seramik",
+"1010",
+"184,5"
+],
+[
+"Toros Zeytin",
+"1040",
+"288"
+],
+[
+"Toros Zeytin",
+"1057",
+"288"
+],
+[
+"Anka Elektronik",
+"1006",
+"198"
+],
+[
+"Anka Elektronik",
+"1032",
+"189"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 30
+}
+},
+"3": {
+"adimlar": [
+[
+{
+"ad": "musteri m (ilk 8)",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi"
+],
+"k": "m1",
+"t": "isik"
+},
+{
+"h": [
+"2",
+"Mavi Fincan Seramik"
+],
+"k": "m2"
+},
+{
+"h": [
+"3",
+"Toros Zeytin"
+],
+"k": "m3"
+},
+{
+"h": [
+"4",
+"Anka Elektronik"
+],
+"k": "m4"
+},
+{
+"h": [
+"5",
+"Yeşil Vadi Tekstil"
+],
+"k": "m5"
+},
+{
+"h": [
+"6",
+"Karadeniz Fındık Evi"
+],
+"k": "m6"
+},
+{
+"h": [
+"7",
+"Minik Adımlar Oyuncak"
+],
+"k": "m7"
+},
+{
+"h": [
+"8",
+"Ayşe Tunalı"
+],
+"k": "m8"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 8
+},
+{
+"ad": "İçteki, müşteri 1 için",
+"kolon": [
+"gonderi_id",
+"konu"
+],
+"satir": [
+{
+"h": [
+"1031",
+"Kurye davranışı"
+],
+"t": "g1"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+],
+[
+{
+"ad": "musteri m (ilk 8)",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi"
+],
+"k": "m1",
+"t": "tut"
+},
+{
+"h": [
+"2",
+"Mavi Fincan Seramik"
+],
+"k": "m2",
+"t": "isik"
+},
+{
+"h": [
+"3",
+"Toros Zeytin"
+],
+"k": "m3"
+},
+{
+"h": [
+"4",
+"Anka Elektronik"
+],
+"k": "m4"
+},
+{
+"h": [
+"5",
+"Yeşil Vadi Tekstil"
+],
+"k": "m5"
+},
+{
+"h": [
+"6",
+"Karadeniz Fındık Evi"
+],
+"k": "m6"
+},
+{
+"h": [
+"7",
+"Minik Adımlar Oyuncak"
+],
+"k": "m7"
+},
+{
+"h": [
+"8",
+"Ayşe Tunalı"
+],
+"k": "m8"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 8
+},
+{
+"ad": "İçteki, müşteri 2 için",
+"kolon": [
+"gonderi_id",
+"konu"
+],
+"satir": [],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 0
+}
+],
+[
+{
+"ad": "musteri m (ilk 8)",
+"kolon": [
+"musteri_id",
+"ad"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi"
+],
+"k": "m1",
+"t": "tut"
+},
+{
+"h": [
+"2",
+"Mavi Fincan Seramik"
+],
+"k": "m2",
+"t": "sil"
+},
+{
+"h": [
+"3",
+"Toros Zeytin"
+],
+"k": "m3",
+"t": "tut"
+},
+{
+"h": [
+"4",
+"Anka Elektronik"
+],
+"k": "m4",
+"t": "tut"
+},
+{
+"h": [
+"5",
+"Yeşil Vadi Tekstil"
+],
+"k": "m5",
+"t": "tut"
+},
+{
+"h": [
+"6",
+"Karadeniz Fındık Evi"
+],
+"k": "m6",
+"t": "tut"
+},
+{
+"h": [
+"7",
+"Minik Adımlar Oyuncak"
+],
+"k": "m7",
+"t": "sil"
+},
+{
+"h": [
+"8",
+"Ayşe Tunalı"
+],
+"k": "m8",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 8
+}
+]
+],
+"ozut": "ed79190fba15"
+},
+"5": {
+"ozut": "5658bf8b5613",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad"
+],
+"satir": [
+[
+"Kaan",
+"Işık"
+],
+[
+"Sibel",
+"Ongun"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"6": {
+"ozut": "7c0cc2eee2af",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"soyad"
+],
+"satir": [],
+"tip": [
+"m",
+"m"
+],
+"toplam": 0
+}
+]
+},
+"8": {
+"kanit": "2",
+"ozut": "cf6a2b07cadd"
+}
+}

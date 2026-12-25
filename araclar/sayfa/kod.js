@@ -15,7 +15,7 @@ function kac(m){return String(m).replace(/[&<>]/g,function(c){return{'&':'&amp;'
 /* tema */
 var temaD=$('.tema');
 function koyuMu(){var t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
-function temaYaz(){temaD.textContent=koyuMu()?'Açık tema':'Koyu tema'}
+function temaYaz(){$('span',temaD).textContent=koyuMu()?'Açık tema':'Koyu tema'}
 temaD.addEventListener('click',function(){var t=koyuMu()?'light':'dark';document.documentElement.setAttribute('data-theme',t);kayit.tema=t;sakla();temaYaz()});
 temaYaz();
 
@@ -131,7 +131,7 @@ function planKur(fig){
   }
   git(0);
 }
-function kur(kok){$$('.sahne',kok).forEach(function(f){if(f._k)return;f._k=1;(f.classList.contains('iz')?izKur:f.classList.contains('plan')?planKur:sahneKur)(f)})}
+function kur(kok){$$('.sahne',kok).forEach(function(f){if(f._k||f.closest('[data-yalniz][hidden]'))return;f._k=1;(f.classList.contains('iz')?izKur:f.classList.contains('plan')?planKur:sahneKur)(f)})}
 addEventListener('resize',function(){$$('.sahne').forEach(function(f){if(f._baglar&&f.offsetParent)f._baglar()})});
 
 /* tahmin, kopyalama, çözdüm */
@@ -165,22 +165,22 @@ document.addEventListener('click',function(e){
 function say(){
   $$('.harita a[data-sorular]').forEach(function(a){
     var s=a.dataset.sorular?a.dataset.sorular.split(' '):[],n=s.filter(function(x){return kayit.cozulen[x]}).length,k=$('.kac',a);
-    k.textContent=s.length?(n?n+' / '+s.length+' çözüldü':s.length+' soru'):'';
+    if(s.length)k.textContent=n?n+' / '+s.length+' çözüldü':s.length+' soru';
     var tam=s.length&&n===s.length;a.classList.toggle('tam',!!tam);
-    $$('.menu a[data-no="'+a.dataset.no+'"]').forEach(function(m){m.classList.toggle('tam',!!tam)});
+    $$('.menu a[href="'+a.getAttribute('href')+'"]').forEach(function(m){m.classList.toggle('tam',!!tam)});
   });
 }
 var kutu={};
 $$('.soru').forEach(function(s){var c=$('.cozdum input',s),n=s.dataset.soru;kutu[n]=c;c.checked=!!kayit.cozulen[n];c.addEventListener('change',function(){if(c.checked)kayit.cozulen[n]=1;else delete kayit.cozulen[n];sakla();say();listeYaz()})});
 say();
 
-/* ilerlemeyi dosyayla ya da kopyalayarak taşıma: soru numaralarından oluşan düz bir liste */
+/* ilerlemeyi dosyayla ya da kopyalayarak taşıma: soru numaralarından oluşan düz bir liste. Oracle 12.1, ötekiler postgresql:12.1 diye yazılır */
 var ilerleme=$('.ilerleme'),liste=$('textarea',ilerleme),dosya=$('input[type=file]',ilerleme),ilDurum=$('.ilerleme-durum',ilerleme);
 function cozulenler(){return Object.keys(kutu).filter(function(n){return kayit.cozulen[n]})}
 function listeYaz(){liste.value=cozulenler().join(', ')}
 function listeOku(m){
   var yeni=0,vardi=0,gorulen={};
-  (String(m).match(/\d+\.\d+/g)||[]).forEach(function(n){if(!kutu[n]||gorulen[n])return;gorulen[n]=1;if(kayit.cozulen[n])vardi++;else{kayit.cozulen[n]=1;kutu[n].checked=true;yeni++}});
+  (String(m).match(/(?:[a-z]+:)?\d+\.\d+/g)||[]).forEach(function(n){if(!kutu[n]||gorulen[n])return;gorulen[n]=1;if(kayit.cozulen[n])vardi++;else{kayit.cozulen[n]=1;kutu[n].checked=true;yeni++}});
   if(yeni){sakla();say()}
   listeYaz();
   ilDurum.textContent=yeni?yeni+' soru daha işaretlendi. Toplam '+cozulenler().length+' soru çözülmüş görünüyor.':vardi?'Bu sorular burada zaten işaretli.':'Soru numarası bulunamadı. Liste 1.1, 1.2 gibi numaralardan oluşmalı.';
@@ -195,6 +195,23 @@ $('.kaydet',ilerleme).addEventListener('click',function(){
 $('.yukle',ilerleme).addEventListener('click',function(){dosya.click()});
 dosya.addEventListener('change',function(){var f=dosya.files[0];if(!f)return;var o=new FileReader();o.onload=function(){listeOku(o.result);dosya.value=''};o.onerror=function(){ilDurum.textContent='Dosya okunamadı. Listeyi kutuya yapıştırmayı dene.'};o.readAsText(f)});
 $('.isaretle',ilerleme).addEventListener('click',function(){listeOku(liste.value)});
+
+/* veritabanı seçimi: adresteki bölüm hangisininse o, yoksa son seçilen */
+var vtD=$('.vt select'),vt=$$('option',vtD).some(function(o){return o.value===kayit.vt})?kayit.vt:vtD.value;
+function vtYaz(v){
+  if(v!==vt){vt=v;kayit.vt=v;sakla()}
+  vtD.value=v;
+  $$('[data-yalniz]').forEach(function(x){x.hidden=x.dataset.yalniz!==v});
+  $$('.vt-secim button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===v)});
+}
+function vtSec(v){
+  var b=$('.bolum:not([hidden])');
+  if(b){location.hash=(v===vtD.options[0].value?'':v+'-')+'bolum-'+b.dataset.no;return}
+  vtYaz(v);kur($('#ana'));duyur(vtD.selectedOptions[0].textContent+' seçildi.');
+}
+vtD.addEventListener('change',function(){vtSec(vtD.value)});
+$$('.vt-secim button').forEach(function(b){b.addEventListener('click',function(){vtSec(b.dataset.vt)})});
+vtYaz(vt);
 
 /* menü ve sayfa geçişi */
 var menu=$('#menu'),menuD=$('.menu-ac');
@@ -214,10 +231,11 @@ function ac(){
   if(acildi&&location.hash==='#icerik')return;
   var x=document.getElementById(location.hash.slice(1)),ana=$('#ana'),b=x&&x.closest('.bolum'),ayni=b&&!b.hidden,ilk=!acildi;
   acildi=true;
+  vtYaz(b?b.dataset.vt:vt);
   if(!ayni){
     $$('.bolum').forEach(function(a){a.hidden=a!==b});ana.hidden=!!b;
     document.title=b?b.dataset.ad+' | '+baslik:baslik;
-    $$('.menu a').forEach(function(a){if(b&&a.dataset.no===b.dataset.no){a.setAttribute('aria-current','page');var r=a.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)menu.scrollTop+=r.top-innerHeight/3}else a.removeAttribute('aria-current')});
+    $$('.menu a').forEach(function(a){if(b&&a.getAttribute('href')==='#'+b.id){a.setAttribute('aria-current','page');var r=a.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)menu.scrollTop+=r.top-innerHeight/3}else a.removeAttribute('aria-current')});
     kur(b||ana);
   }
   menuKapa();
@@ -230,17 +248,19 @@ addEventListener('hashchange',ac);ac();
 /* arama */
 var ara=$('.ara input'),sonuc=$('.ara-sonuc'),dizin=null;
 var es={'c#':'.net',dotnet:'.net','ado.net':'.net',jdbc:'java',paging:'offset',sayfalama:'offset',limit:'fetch first',top:'fetch first',indeks:'index',tetikleyici:'trigger',imlec:'cursor','stored procedure':'prosedur',procedure:'prosedur',package:'paket',function:'fonksiyon','alt sorgu':'ic ice',subquery:'ic ice',cte:'with',backup:'yedek','execution plan':'calisma plani'};
+/* bir sözün o veritabanındaki karşılığı */
+var esVt={postgresql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'coalesce',decode:'case when',sysdate:'current_date','connect by':'with recursive'}};
 function kucuk(m){return m.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/[çğöşü]/g,function(c){return{'ç':'c','ğ':'g','ö':'o','ş':'s','ü':'u'}[c]})}
 function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
-  dizin.push({no:b.dataset.no,ad:b.dataset.ad,alt:$('.ozet',b).textContent,yer:b.id,m:kucuk(b.dataset.ad),g:kucuk(b.textContent),p:3});
-  $$('h2[id],.soru',b).forEach(function(h){var ad=h.tagName==='H2'?h.textContent:$('h3',h).textContent;dizin.push({no:b.dataset.no,ad:ad,alt:b.dataset.no+'. bölüm, '+b.dataset.ad,yer:h.id,m:kucuk(ad),g:'',p:2})})})}
+  dizin.push({vt:b.dataset.vt,no:b.dataset.no,ad:b.dataset.ad,alt:$('.ozet',b).textContent,yer:b.id,m:kucuk(b.dataset.ad),g:kucuk(b.textContent),p:3});
+  $$('h2[id],.soru',b).forEach(function(h){var ad=h.tagName==='H2'?h.textContent:$('h3',h).textContent;dizin.push({vt:b.dataset.vt,no:b.dataset.no,ad:ad,alt:b.dataset.no+'. bölüm, '+b.dataset.ad,yer:h.id,m:kucuk(ad),g:'',p:2})})})}
 ara.addEventListener('focus',function(){if(!dizin)dizinle()});
 ara.addEventListener('input',function(){
   if(!dizin)dizinle();
-  var s=kucuk(ara.value.trim());s=(es[s]||s).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length){duyur('');return}
+  var s=kucuk(ara.value.trim());s=((esVt[vt]||{})[s]||es[s]||s).split(/\s+/).filter(Boolean);sonuc.hidden=!s.length;if(!s.length){duyur('');return}
   var kac_=function(x){return x.replace(/[^a-z0-9_]/g,'\\$&')},bas='(^|[^a-z0-9_])',tam=new RegExp(bas+s.map(kac_).join('\\s+')+'(?![a-z0-9_])'),tamlar=new RegExp(tam.source,'g'),baslar=s.map(function(x){return new RegExp(bas+kac_(x))});
   var hepsi=function(m){return baslar.every(function(x){return x.test(m)})};
-  var r=dizin.map(function(d){var p=0,n=d.g?(d.g.match(tamlar)||[]).length:0;
+  var r=dizin.filter(function(d){return d.vt===vt}).map(function(d){var p=0,n=d.g?(d.g.match(tamlar)||[]).length:0;
     if(tam.test(d.m))p=d.p+6;else if(hepsi(d.m))p=d.p+3;
     else if(n)p=2+Math.min(n/100,.9);
     else if(s.every(function(x){return d.m.indexOf(x)>=0}))p=1.5;

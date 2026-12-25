@@ -1,0 +1,1125 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "Şube satırları",
+"kolon": [
+"bolge",
+"ad",
+"kargo",
+"ciro"
+],
+"satir": [
+{
+"h": [
+"Ege",
+"Karşıyaka",
+"11",
+"1572,5"
+],
+"k": "sKarşıyaka",
+"t": "g1"
+},
+{
+"h": [
+"Marmara",
+"Kadıköy",
+"16",
+"3753,5"
+],
+"k": "sKadıköy",
+"t": "g2"
+},
+{
+"h": [
+"Marmara",
+"Nilüfer",
+"8",
+"1279"
+],
+"k": "sNilüfer",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+],
+[
+{
+"ad": "Bölge toplamları eklendi",
+"kolon": [
+"bolge",
+"ad",
+"kargo",
+"ciro"
+],
+"satir": [
+{
+"h": [
+"Ege",
+"Karşıyaka",
+"11",
+"1572,5"
+],
+"k": "sKarşıyaka",
+"t": "g1"
+},
+{
+"h": [
+"Ege",
+null,
+"11",
+"1572,5"
+],
+"k": "bEge",
+"t": "isik"
+},
+{
+"h": [
+"Marmara",
+"Kadıköy",
+"16",
+"3753,5"
+],
+"k": "sKadıköy",
+"t": "g2"
+},
+{
+"h": [
+"Marmara",
+"Nilüfer",
+"8",
+"1279"
+],
+"k": "sNilüfer",
+"t": "g2"
+},
+{
+"h": [
+"Marmara",
+null,
+"24",
+"5032,5"
+],
+"k": "bMarmara",
+"t": "isik"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"bolge",
+"ad",
+"kargo",
+"ciro"
+],
+"satir": [
+{
+"h": [
+"Ege",
+"Karşıyaka",
+"11",
+"1572,5"
+],
+"k": "sKarşıyaka"
+},
+{
+"h": [
+"Ege",
+null,
+"11",
+"1572,5"
+],
+"k": "bEge",
+"t": "isik"
+},
+{
+"h": [
+"Marmara",
+"Kadıköy",
+"16",
+"3753,5"
+],
+"k": "sKadıköy"
+},
+{
+"h": [
+"Marmara",
+"Nilüfer",
+"8",
+"1279"
+],
+"k": "sNilüfer"
+},
+{
+"h": [
+"Marmara",
+null,
+"24",
+"5032,5"
+],
+"k": "bMarmara",
+"t": "isik"
+},
+{
+"h": [
+null,
+null,
+"35",
+"6605"
+],
+"k": "genel",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+],
+"ozut": "385590e2418e"
+},
+"11": {
+"ozut": "a7df5f5a1e01",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"ocak",
+"subat",
+"mart",
+"toplam"
+],
+"satir": [
+[
+"AYNI_GUN",
+"738",
+null,
+"1702",
+"2440"
+],
+[
+"HIZLI",
+"943,5",
+"1527,5",
+"945",
+"3416"
+],
+[
+"STANDART",
+"1559,5",
+"1393,5",
+"1984",
+"4937"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"13": {
+"ozut": "9803f66d7977",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"kalem",
+"tutar"
+],
+"satir": [
+[
+"Kaan",
+"Maaş",
+"49000"
+],
+[
+"Kaan",
+"Prim",
+null
+],
+[
+"Murat",
+"Maaş",
+"52000"
+],
+[
+"Murat",
+"Prim",
+"6500"
+],
+[
+"Oya",
+"Maaş",
+"54000"
+],
+[
+"Oya",
+"Prim",
+"7200"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"15": {
+"ozut": "c105b9cd99af",
+"sonuc": [
+{
+"kolon": [
+"sube",
+"kisi",
+"ekip"
+],
+"satir": [
+[
+"Çankaya",
+"4",
+"Aylin, Elif, Gökhan, Rıza"
+],
+[
+"Genel Merkez",
+"1",
+"Nermin"
+],
+[
+"İkitelli Aktarma",
+"2",
+"Levent, Tarık"
+],
+[
+"Kadıköy",
+"5",
+"Hakan, Kaan, Murat, Oya, Zehra"
+],
+[
+"Karşıyaka",
+"4",
+"Deniz, Emre, Onur, Sibel"
+],
+[
+"Nilüfer",
+"3",
+"Buse, Pınar, Volkan"
+],
+[
+"Ortahisar",
+"2",
+"İpek, Tuncay"
+],
+[
+"Ostim Aktarma",
+"2",
+"Derya, Selin"
+],
+[
+"Seyhan",
+"3",
+"Cemil, Melike, Yusuf"
+]
+],
+"tip": [
+"m",
+"s",
+"m"
+],
+"toplam": 9
+}
+]
+},
+"17": {
+"ozut": "a9d04844078f",
+"sonuc": [
+{
+"kolon": [
+"gonderen_id",
+"kargo",
+"son_kabul",
+"en_pahalisi",
+"sonuncunun_ucreti"
+],
+"satir": [
+[
+"1",
+"9",
+"2026-03-19 18:25",
+"306",
+"288"
+],
+[
+"2",
+"7",
+"2026-03-02 12:10",
+"306",
+"85,5"
+],
+[
+"3",
+"5",
+"2026-03-24 12:25",
+"288",
+"288"
+],
+[
+"4",
+"9",
+"2026-03-24 14:25",
+"198",
+"126"
+],
+[
+"5",
+"6",
+"2026-03-25 14:35",
+"279",
+"184,5"
+],
+[
+"6",
+"4",
+"2026-03-13 11:40",
+"189",
+"189"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s",
+"s"
+],
+"toplam": 14
+}
+]
+},
+"20": {
+"mesaj": "13 satırın hepsi tutuyor.",
+"ozut": "9a835fcd13bf",
+"sonuc": {
+"kolon": [
+"ay",
+"yontem",
+"toplam"
+],
+"satir": [
+[
+null,
+null,
+"8133"
+],
+[
+"2026-02",
+"KART",
+"575,5"
+],
+[
+"2026-01",
+"KART",
+"1404,5"
+],
+[
+"2026-02",
+"HAVALE",
+"1273,5"
+],
+[
+"2026-01",
+"HAVALE",
+"558"
+],
+[
+"2026-03",
+"NAKIT",
+"350"
+],
+[
+"2026-01",
+"NAKIT",
+"500"
+],
+[
+"2026-03",
+"KART",
+"1711,5"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 13
+}
+},
+"21": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "213d9ab99cc1",
+"sonuc": {
+"kolon": [
+"hizmet",
+"teslim",
+"iade",
+"yolda"
+],
+"satir": [
+[
+"AYNI_GUN",
+"5",
+"0",
+"3"
+],
+[
+"HIZLI",
+"12",
+"4",
+"0"
+],
+[
+"STANDART",
+"26",
+"1",
+"2"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+},
+"22": {
+"mesaj": "10 satırın hepsi tutuyor.",
+"ozut": "0052a81b47b2",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"iz"
+],
+"satir": [
+[
+"1001",
+"KABUL > AKTARMA > AKTARMA > VARIS > DAGITIM > TESLIM"
+],
+[
+"1002",
+"KABUL > AKTARMA > VARIS > DAGITIM > TESLIM"
+],
+[
+"1003",
+"KABUL > AKTARMA > VARIS > DAGITIM > TESLIM"
+],
+[
+"1004",
+"KABUL > AKTARMA > AKTARMA > VARIS > DAGITIM > TESLIM"
+],
+[
+"1005",
+"KABUL > AKTARMA > VARIS > DAGITIM > TESLIM"
+],
+[
+"1006",
+"KABUL > VARIS > DAGITIM > TESLIM"
+],
+[
+"1007",
+"KABUL > VARIS > DAGITIM > TESLIM"
+],
+[
+"1008",
+"KABUL > AKTARMA > AKTARMA > VARIS > DAGITIM > TESLIM"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
+}
+},
+"23": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "275d900f86cf",
+"sonuc": {
+"kolon": [
+"bolge",
+"kargo",
+"iade",
+"sehirler"
+],
+"satir": [
+[
+"Akdeniz",
+"8",
+"0",
+"Adana"
+],
+[
+"Ege",
+"11",
+"1",
+"İzmir"
+],
+[
+"İç Anadolu",
+"13",
+"1",
+"Ankara"
+],
+[
+"Karadeniz",
+"4",
+"1",
+"Trabzon"
+],
+[
+"Marmara",
+"24",
+"2",
+"Bursa, İstanbul"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"m"
+],
+"toplam": 5
+}
+},
+"24": {
+"mesaj": "21 satırın hepsi tutuyor.",
+"ozut": "e92a44a770ae",
+"sonuc": {
+"kolon": [
+"gonderi_id",
+"adet",
+"son_zaman",
+"son_islem"
+],
+"satir": [
+[
+"1040",
+"4",
+"2026-03-06 20:17",
+"TESLIM"
+],
+[
+"1041",
+"5",
+"2026-03-11 11:57",
+"TESLIM"
+],
+[
+"1042",
+"6",
+"2026-03-12 13:33",
+"TESLIM"
+],
+[
+"1043",
+"5",
+"2026-03-14 10:38",
+"TESLIM"
+],
+[
+"1044",
+"5",
+"2026-03-16 12:35",
+"TESLIM"
+],
+[
+"1045",
+"6",
+"2026-03-18 11:42",
+"IADE"
+],
+[
+"1046",
+"4",
+"2026-03-14 22:32",
+"TESLIM"
+],
+[
+"1047",
+"5",
+"2026-03-17 12:48",
+"TESLIM"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 21
+}
+},
+"3": {
+"ozut": "4b8345cc7f09",
+"sonuc": [
+{
+"kolon": [
+"bolge",
+"sube",
+"ciro"
+],
+"satir": [
+[
+"Akdeniz",
+"Seyhan",
+"1608"
+],
+[
+"Akdeniz toplamı",
+null,
+"1608"
+],
+[
+"Ege",
+"Karşıyaka",
+"1572,5"
+],
+[
+"Ege toplamı",
+null,
+"1572,5"
+],
+[
+"İç Anadolu",
+"Çankaya",
+"2031"
+],
+[
+"İç Anadolu toplamı",
+null,
+"2031"
+],
+[
+"Karadeniz",
+"Ortahisar",
+"549"
+],
+[
+"Karadeniz toplamı",
+null,
+"549"
+],
+[
+"Marmara",
+"Kadıköy",
+"3753,5"
+],
+[
+"Marmara",
+"Nilüfer",
+"1279"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 12
+}
+]
+},
+"5": {
+"ozut": "19bf8c10cd6a",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"durum",
+"kargo"
+],
+"satir": [
+[
+"AYNI_GUN",
+null,
+"9"
+],
+[
+"HIZLI",
+null,
+"18"
+],
+[
+"STANDART",
+null,
+"33"
+],
+[
+null,
+"DAGITIMDA",
+"4"
+],
+[
+null,
+"IADE",
+"5"
+],
+[
+null,
+"KABUL",
+"3"
+],
+[
+null,
+"TESLIM",
+"43"
+],
+[
+null,
+"YOLDA",
+"5"
+],
+[
+null,
+null,
+"60"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 9
+}
+]
+},
+"7": {
+"ozut": "0b2901617a5f",
+"sonuc": [
+{
+"kolon": [
+"cikis_sube_id",
+"hepsi",
+"teslim",
+"iade"
+],
+"satir": [
+[
+"4",
+"16",
+"13",
+"1"
+],
+[
+"5",
+"8",
+"2",
+"1"
+],
+[
+"6",
+"13",
+"9",
+"1"
+],
+[
+"7",
+"11",
+"10",
+"1"
+],
+[
+"8",
+"8",
+"6",
+"0"
+],
+[
+"9",
+"4",
+"3",
+"1"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"9": {
+"adimlar": [
+[
+{
+"ad": "İçerideki sorgu (seçilmiş 8 satır)",
+"kolon": [
+"hizmet",
+"ay",
+"ucret"
+],
+"satir": [
+{
+"h": [
+"STANDART",
+"01",
+"140"
+],
+"k": "1001",
+"t": "g1"
+},
+{
+"h": [
+"STANDART",
+"01",
+"95"
+],
+"k": "1002",
+"t": "g1"
+},
+{
+"h": [
+"STANDART",
+"01",
+"85,5"
+],
+"k": "1005",
+"t": "g1"
+},
+{
+"h": [
+"STANDART",
+"02",
+"210"
+],
+"k": "1019",
+"t": "g2"
+},
+{
+"h": [
+"HIZLI",
+"02",
+"140"
+],
+"k": "1020",
+"t": "g2"
+},
+{
+"h": [
+"STANDART",
+"03",
+"85,5"
+],
+"k": "1037",
+"t": "g3"
+},
+{
+"h": [
+"STANDART",
+"03",
+"85,5"
+],
+"k": "1038",
+"t": "g3"
+},
+{
+"h": [
+"AYNI_GUN",
+"03",
+"288"
+],
+"k": "1040",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 8
+}
+],
+[
+{
+"ad": "Kovalar",
+"kolon": [
+"hizmet",
+"ay",
+"toplam"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"01",
+"738"
+],
+"k": "AYNI_GUN01",
+"t": "g1"
+},
+{
+"h": [
+"AYNI_GUN",
+"03",
+"1702"
+],
+"k": "AYNI_GUN03",
+"t": "g3"
+},
+{
+"h": [
+"HIZLI",
+"01",
+"943,5"
+],
+"k": "HIZLI01",
+"t": "g1"
+},
+{
+"h": [
+"HIZLI",
+"02",
+"1527,5"
+],
+"k": "HIZLI02",
+"t": "g2"
+},
+{
+"h": [
+"HIZLI",
+"03",
+"945"
+],
+"k": "HIZLI03",
+"t": "g3"
+},
+{
+"h": [
+"STANDART",
+"01",
+"1559,5"
+],
+"k": "STANDART01",
+"t": "g1"
+},
+{
+"h": [
+"STANDART",
+"02",
+"1393,5"
+],
+"k": "STANDART02",
+"t": "g2"
+},
+{
+"h": [
+"STANDART",
+"03",
+"1984"
+],
+"k": "STANDART03",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 8
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"hizmet",
+"ocak",
+"subat",
+"mart"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"738",
+null,
+"1702"
+]
+},
+{
+"h": [
+"HIZLI",
+"943,5",
+"1527,5",
+"945"
+]
+},
+{
+"h": [
+"STANDART",
+"1559,5",
+"1393,5",
+"1984"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+],
+"ozut": "1f6bd5d3a866"
+}
+}

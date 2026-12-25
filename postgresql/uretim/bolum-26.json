@@ -1,0 +1,413 @@
+{
+"1": {
+"ozut": "659cd93de847",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"10": {
+"ozut": "68f1aef76d4b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"11": {
+"ozut": "5f6ca629c0ba",
+"sonuc": [
+{
+"hata": "[23505] ERROR: duplicate key value violates unique constraint \"tarife_pk\"\nDetail: Key (hizmet, desi_alt)=(STANDART, 0) already exists."
+}
+]
+},
+"13": {
+"ozut": "18aa9f1b07c0",
+"sonuc": [
+{
+"hata": "[25P02] ERROR: current transaction is aborted, commands ignored until end of transaction block"
+}
+]
+},
+"15": {
+"ozut": "d9a969990a7e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"fiyat"
+],
+"satir": [
+[
+"95"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "58986754386d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"satir",
+"en_ucuz"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2",
+"220"
+],
+[
+"HIZLI",
+"4",
+"140"
+],
+[
+"STANDART",
+"4",
+"105"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"19": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"2": {
+"ozut": "9b0db66bff06",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "4be37f11af68",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"22": {
+"ozut": "62a666c065a4",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"23": {
+"ozut": "a2f4d6cb2ac0",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"ozut": "f298ccf82463",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"26": {
+"ozut": "df6e6c49a6bb",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"27": {
+"ozut": "8db6772c4496",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"29": {
+"ozut": "53773e598ad4",
+"sonuc": [
+{
+"hata": "[40001] ERROR: could not serialize access due to concurrent update"
+}
+]
+},
+"3": {
+"ozut": "180ba6537930",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"95"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"32": {
+"ozut": "554308298a01",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "76fbbe304707",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"satir"
+],
+"satir": [
+[
+"10"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"35": {
+"ozut": "150c4a87f57f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"kolon": [
+"hizmet",
+"kalan"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2"
+],
+[
+"HIZLI",
+"4"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"38": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "53d7e33ef291"
+},
+"39": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "43882a68433b"
+},
+"5": {
+"ozut": "7a9ff51f77f6",
+"sonuc": [
+{
+"hata": "[55P03] ERROR: could not obtain lock on row in relation \"tarife\""
+}
+]
+},
+"7": {
+"ozut": "8ea7a333d189",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"6",
+"140"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"8": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

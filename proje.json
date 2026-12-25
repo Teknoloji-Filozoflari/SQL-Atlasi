@@ -1,8 +1,49 @@
 {
  "ad": "SQL Atlası",
- "aciklama": "Oracle SQL ve PL/SQL'i en baştan en sona, adım adım görerek ve kendi bilgisayarında yazarak öğren.",
+ "aciklama": "SQL'i Oracle ya da PostgreSQL ile en baştan, adım adım görerek ve kendi bilgisayarında yazarak öğren.",
  "adres": "https://github.com/Teknoloji-Filozoflari/SQL-Atlasi",
  "vitrin_bolum": 12,
+ "veritabanlari": [
+  {
+   "kod": "oracle",
+   "ad": "Oracle",
+   "klasor": ".",
+   "surum": "Oracle AI Database 26ai Free",
+   "ozet": "SQL, PL/SQL, performans ve yönetim"
+  },
+  {
+   "kod": "postgresql",
+   "ad": "PostgreSQL",
+   "klasor": "postgresql",
+   "surum": "PostgreSQL 19",
+   "ozet": "Kurulumdan uzun sorgulara, ortak SQL konuları",
+   "kisim_ozet": {
+    "Başlangıç": "PostgreSQL'i ve DBeaver'ı kurar, çalışacağın veriyi tanırsın."
+   },
+   "yok": [
+    {
+     "bolumler": [23],
+     "neden": "`MATCH_RECOGNIZE` PostgreSQL'de yok. Aynı soruların çoğu pencere fonksiyonlarıyla çözülür: [[17]], [[18]] ve [[70]]."
+    },
+    {
+     "bolumler": [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
+     "neden": "Bu kısım Oracle'ın programlama dili PL/SQL'i anlatıyor. PostgreSQL'in dili PL/pgSQL ona benzer ama paketleri, hazır kütüphanesi ve pek çok kuralı farklıdır, buradaki kod olduğu gibi çalışmaz."
+    },
+    {
+     "bolumler": [45, 46, 47, 48, 49],
+     "neden": "Index ve çalışma planı PostgreSQL'de de var ama plan çıktısı, index türleri ve ayar yolları farklı. Buradaki komutlar ve sayılar yalnızca Oracle için geçerli."
+    },
+    {
+     "bolumler": [50, 51, 52, 53, 54, 55, 56],
+     "neden": "Yönetim her veritabanında kendine özgüdür. Buradaki yapı ve komutlar yalnızca Oracle'da var."
+    },
+    {
+     "bolumler": [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69],
+     "neden": "Bu bölüm Oracle'a özgü bir özelliği ya da Oracle'ın araçlarını kullanıyor, örnekleri PostgreSQL'de çalışmaz."
+    }
+   ]
+  }
+ ],
  "kisimlar": [
   {
    "ad": "Başlangıç",
