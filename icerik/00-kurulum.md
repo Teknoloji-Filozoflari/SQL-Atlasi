@@ -11,7 +11,9 @@ Bu sayfa her şeyi gösterir ama öğrenme asıl DBeaver'da yazınca olur. Kurul
 
 ## 1. SQL Atlası'nı indir
 
-GitHub sayfasında yeşil **Code** düğmesine bas, **Download ZIP** seç ve bir klasöre aç. Git kullanıyorsan `git clone` da olur. İçinde şunlar var:
+Bu sayfayı okumak için bir şey indirmen gerekmez, [web adresinden](https://teknoloji-filozoflari.github.io/SQL-Atlasi/) de açılır. Alıştırmaları çözmek için dosyalar gerekir: örnek veri ve cevap denetleyicisi onların içinde.
+
+[GitHub sayfasında](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi) yeşil **Code** düğmesine bas, **Download ZIP** seç ve bir klasöre aç. Git kullanıyorsan `git clone` da olur. İçinde şunlar var:
 
 | Dosya | Ne işe yarar |
 |---|---|
@@ -19,6 +21,8 @@ GitHub sayfasında yeşil **Code** düğmesine bas, **Download ZIP** seç ve bir
 | `kurulum/1-kullanici.sql` | Çalışacağın kullanıcıyı açar |
 | `kurulum/2-leylek.sql` | Örnek tabloları, veriyi ve cevap denetleyicisini yükler |
 | `alistirmalar/` | Bölüm bölüm alıştırma dosyaları |
+
+"Çözdüm" işaretlerin tarayıcında saklanır. Web adresi ile indirdiğin `index.html` bunları ayrı ayrı tutar, o yüzden hep aynısını aç. Değiştirmek istersen ana sayfadaki **İlerlemeni başka bilgisayara taşı** bölümü işaretlerini öbürüne geçirir.
 
 ## 2. Oracle'ı kur
 

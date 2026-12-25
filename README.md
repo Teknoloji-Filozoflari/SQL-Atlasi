@@ -15,6 +15,10 @@ Oracle SQL ve PL/SQL'i ilk `SELECT`'ten veritabanı yönetimine kadar Türkçe, 
 
 ## Başla
 
+Sayfayı hemen oku, bir şey indirmene gerek yok: **[teknoloji-filozoflari.github.io/SQL-Atlasi](https://teknoloji-filozoflari.github.io/SQL-Atlasi/)**
+
+Alıştırmaları çözmek için dosyaları da indir, örnek veri ve cevap denetleyicisi içinde:
+
 1. Bu sayfadaki yeşil **Code** düğmesinden **Download ZIP** ile indir, bir klasöre aç.
 2. `index.html` dosyasına çift tıkla. İnternetsiz de çalışır.
 3. **Kurulum** bölümünü izle: Oracle, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
