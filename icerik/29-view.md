@@ -162,7 +162,8 @@ ipucu: Bir kargonun iki ödemesi olabilir. Doğrudan birleştirirsen ücreti iki
 ipucu: `LEFT JOIN (SELECT gonderi_id, SUM(tutar) AS odenen FROM odeme GROUP BY gonderi_id) o`, borç `SUM(g.ucret - NVL(o.odenen, 0))`, sonda `HAVING ... > 0`.
 baslangic:
 CREATE OR REPLACE VIEW v_borclu AS
-SELECT 
+SELECT ...
+;
 cozum:
 CREATE OR REPLACE VIEW v_borclu AS
 SELECT m.musteri_id, m.ad,

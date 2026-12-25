@@ -64,7 +64,8 @@ SELECT * FROM kontrol('46.1');
 -- alıp durabilir. Index'in adı odev_46_son_ix olsun.
 
 -- Önce bunu çalıştır:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,
@@ -99,7 +100,8 @@ SELECT * FROM kontrol('46.2');
 -- index daha kurarak bunu düzelt.
 
 -- Önce bunu çalıştır:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,

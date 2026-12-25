@@ -352,7 +352,8 @@ FROM   arsiv_aylik
 WHERE  ...
 ;
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv_aylik
+DROP TABLE IF EXISTS arsiv_aylik PURGE;
+CREATE TABLE arsiv_aylik
 PARTITION BY RANGE (kabul_tarihi)
 INTERVAL (NUMTOYMINTERVAL(1, 'MONTH'))
 (

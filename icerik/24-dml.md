@@ -7,9 +7,9 @@ ozet: Satır eklemek, değiştirmek, silmek. Ve WHERE'i unutmanın bedeli.
 Buraya kadar yalnızca okudun, hiçbir şeyi bozma ihtimalin yoktu. Artık veriyi **değiştireceğiz**. Üç komut var: `INSERT` ekler, `UPDATE` değiştirir, `DELETE` siler.
 
 > [!dikkat] Önce DBeaver'ın ayarına bak
-> DBeaver geliştirme bağlantılarında **Auto-commit** ile açılır: yaptığın değişiklik anında kalıcı olur, geri alamazsın. Araç çubuğundaki **Auto-commit** düğmesine basıp **Manual commit** seç. Artık değişikliklerin sen `COMMIT` diyene kadar yalnızca sana görünür, `ROLLBACK` dersen hiç olmamış gibi olur. Ayrıntısı [[26]]. bölümde.
+> DBeaver geliştirme bağlantılarında **Auto-commit** ile açılır: yaptığın değişiklik anında kalıcı olur, geri alamazsın. Araç çubuğunda **Rollback**'in sağındaki simgeye bas; fareyle üstünde durunca **Switch to manual commit** yazar. Yanındaki **Auto** yazısı **None** olduysa geçtin demektir. (**Auto** yazısının kendisine basınca yalnızca işlem kaydı açılır.) Artık değişikliklerin sen `COMMIT` diyene kadar yalnızca sana görünür, `ROLLBACK` dersen hiç olmamış gibi olur. Ayrıntısı [[26]]. bölümde.
 
-Bozmaktan korkma: `2-leylek.sql` dosyasını yeniden çalıştırınca bütün tablolar ilk haline döner.
+Bozmaktan korkma: tek komutla bütün tablolar ilk haline döner. Komut [[0]]. bölümde, **Veriyi ilk haline döndürmek** başlığında.
 
 ## INSERT: satır eklemek
 

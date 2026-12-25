@@ -420,11 +420,6 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
 
     SELECT MAX(soru) KEEP (DENSE_RANK LAST ORDER BY zaman) INTO v_onceki
     FROM   kontrol_gunluk WHERE gorunum_ani = v_an AND gecti = 'E' AND soru <> q.soru;
-    IF v_onceki IS NOT NULL THEN
-      ekle(s, 'ESKİ CEVAP', 'cevap görünümünde hâlâ ' || v_onceki || ' sorusunun cevabı duruyor. '
-              || q.soru || ' için yazdığın CREATE OR REPLACE VIEW komutunu da çalıştır.');
-      RETURN;
-    END IF;
 
     BEGIN
       oku('SELECT * FROM cevap', s_sut, s_sat);
@@ -434,6 +429,13 @@ CREATE OR REPLACE PACKAGE BODY kontrol_motor AS
         RETURN;
     END;
     oku(q.cozum, b_sut, b_sat);
+
+    -- Tutan cevap, bir öncekiyle aynı saniyede kaydedilmiş olsa da doğrudur; yalnızca tutmayanda uyar
+    IF v_onceki IS NOT NULL AND (s_sut.COUNT <> b_sut.COUNT OR NOT tutuyor(q.sirali, s_sat, b_sat)) THEN
+      ekle(s, 'ESKİ CEVAP', 'cevap görünümünde hâlâ ' || v_onceki || ' sorusunun cevabı duruyor. '
+              || q.soru || ' için yazdığın CREATE OR REPLACE VIEW komutunu çalıştır. Çalıştırdıysan ve hata verdiyse önce onu düzelt.');
+      RETURN;
+    END IF;
 
     IF s_sut.COUNT <> b_sut.COUNT THEN
       ekle(s, 'HENÜZ DEĞİL', 'Sütun sayısı farklı: sende ' || s_sut.COUNT || ', beklenen ' || b_sut.COUNT || '.');

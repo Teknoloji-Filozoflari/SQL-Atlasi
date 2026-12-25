@@ -2,7 +2,14 @@
 #   docker compose up -d        aç
 #   docker compose logs -f      günlüğü izle, "SQL Atlası hazır" yazınca bağlan
 #   docker compose stop         kapat, veri kalır
-#   docker compose down -v      her şeyi sil, baştan başla
+#   docker compose start        yeniden aç
+#   docker compose down -v      her şeyi sil (çözdüğün soruların kaydı da gider), baştan başla
+#   docker exec sql-atlasi bash /atlas/docker/yukle.sh    tabloları ilk haline döndür, kayıt kalır
+# 1521 doluysa: ATLAS_PORT=1525 docker compose up -d     Windows'taki yazılışı Kurulum bölümünde
+
+# Ad sabit: yeni sürümü başka klasöre açınca da aynı veri kullanılır.
+name: sql-atlasi
+
 services:
   oracle:
     image: gvenzl/oracle-free:slim-faststart

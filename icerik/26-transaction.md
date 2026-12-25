@@ -13,7 +13,7 @@ Oracle'da transaction'ı açmak için komut yazmazsın. İlk `INSERT`, `UPDATE`,
 - `CREATE`, `ALTER`, `DROP`, `TRUNCATE` gibi bir komut: önce **kendiliğinden `COMMIT`** yapar.
 
 > [!bilgi] DBeaver'da nerede?
-> Araç çubuğunda **Auto-commit** ve **Manual commit** düğmeleri var. Bu bölüm için **Manual commit** seç, yanındaki **Commit** ve **Rollback** düğmeleri aynı adlı komutları çalıştırır. İkinci oturumu denemek için aynı veritabanına ikinci bir bağlantı kaydı açman gerekir.
+> Bu bölüm için **Manual commit** gerekiyor: araç çubuğunda **Rollback**'in sağındaki simgeye bas (üstünde durunca **Switch to manual commit** yazar). **Auto** yazısı **None** olur, **Commit** ve **Rollback** düğmeleri de açılır; bunlar aynı adlı komutları çalıştırır. İkinci oturumu denemek için aynı veritabanına ikinci bir bağlantı kaydı açman gerekir.
 
 ## İki kişi aynı anda bakarsa
 
@@ -226,7 +226,7 @@ SELECT COUNT(*) AS satir FROM tarife_kopya;
 ```
 
 ```alistirma 26.1 Yalnızca silmeyi geri al
-`deneme_tarife` üzerinde sırayla: bütün `HIZLI` fiyatları 20 artır, `on_silme` adında bir savepoint koy, bütün `AYNI_GUN` satırlarını sil, savepoint'e dön, `COMMIT` et. DBeaver'da hepsini seçip birlikte çalıştır (Alt+X).
+`deneme_tarife` üzerinde sırayla: bütün `HIZLI` fiyatları 20 artır, `on_silme` adında bir savepoint koy, bütün `AYNI_GUN` satırlarını sil, savepoint'e dön, `COMMIT` et. DBeaver'da hepsini seçip birlikte çalıştır (Alt+X). `ORA-01086` çıkarsa bağlantın **Auto** kalmıştır, **Manual commit**'e geç.
 tur: VERI
 ipucu: Savepoint zamdan **sonra**, silmeden **önce** konmalı. Oraya dönünce yalnızca sonrası geri alınır.
 ipucu: `SAVEPOINT on_silme;` ve dönmek için `ROLLBACK TO on_silme;`

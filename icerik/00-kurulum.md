@@ -18,8 +18,7 @@ Bu sayfayı okumak için bir şey indirmen gerekmez, [web adresinden](https://te
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Şu an okuduğun sayfa. İnternetsiz de açılır |
-| `kurulum/1-kullanici.sql` | Çalışacağın kullanıcıyı açar |
-| `kurulum/2-leylek.sql` | Örnek tabloları, veriyi ve cevap denetleyicisini yükler |
+| `kurulum/` | Çalışacağın kullanıcıyı, örnek tabloları ve cevap denetleyicisini yükleyen dosyalar |
 | `alistirmalar/` | Bölüm bölüm alıştırma dosyaları |
 
 "Çözdüm" işaretlerin tarayıcında saklanır. Web adresi ile indirdiğin `index.html` bunları ayrı ayrı tutar, o yüzden hep aynısını aç. Değiştirmek istersen ana sayfadaki **İlerlemeni başka bilgisayara taşı** bölümü işaretlerini öbürüne geçirir.
@@ -30,17 +29,24 @@ Sürümün adı **Oracle AI Database 26ai Free**. Ücretsizdir, en çok 12 GB ve
 
 ### Windows'a doğrudan kurmak
 
-Windows 10 ya da 11 (Home dışındaki sürümler), 64 bit, en az 2 GB bellek ve 10 GB kadar boş disk gerekir.
+Windows 10 ya da 11 (Home dışındaki sürümler), 64 bit, en az 2 GB bellek gerekir. Diskte 15 GB boş yer olsun: kurulum 8,5 GB tutar, indirilen dosya, açılmış hali ve geçici dosyalar da yer ister.
+
+Başlamadan önce üç şeye bak:
+
+- **Eski Oracle:** Bilgisayarında Oracle XE ya da Free'nin eski sürümü varsa önce onu kaldır. İçinde sana gereken veri varsa önce yedekle.
+- **Ortam değişkenleri:** Windows'un ortam değişkenlerinde `ORACLE_HOME` ya da `TNS_ADMIN` varsa sil. Bunları iş yerinin bir programı eklemiş olabilir, öyleyse silme, Docker yolunu seç.
+- **Yönetici hesabı:** Windows kullanıcın **Administrators** grubunda olmalı.
 
 1. [Oracle'ın indirme sayfasından](https://www.oracle.com/database/free/get-started/) Windows x64 paketini indir.
 2. ZIP'i yolunda boşluk ve Türkçe karakter olmayan bir klasöre aç, örneğin `C:\oracle-kurulum`.
 3. `setup.exe` dosyasına sağ tıkla, **Yönetici olarak çalıştır** de.
-4. Senden bir parola ister. Bu, `SYS` ve `SYSTEM` adlı yönetici kullanıcıların parolası olacak. Bir yere yaz, 4. adımda lazım.
-5. Kurulum bitince Oracle, Windows servisi olarak kendiliğinden açılır.
+4. Senden bir parola ister. Bu, `SYS` ve `SYSTEM` adlı yönetici kullanıcıların parolası olacak. Bir yere yaz, 3. adımda lazım.
+5. Son ekranda bağlantı adresi yazar. Portu `1521` değilse not et: o port doluysa kurulum başka bir port seçer.
+6. Kurulum bitince Oracle, Windows servisi olarak kendiliğinden açılır.
 
 ### Docker ile kurmak (Linux, Windows, Mac)
 
-Docker kuruluysa SQL Atlası klasöründe tek komut yeter. Kullanıcıyı ve örnek veriyi de kendisi yükler, 4. adımı atlarsın:
+Docker kuruluysa SQL Atlası klasöründe tek komut yeter. Kullanıcıyı ve örnek veriyi de kendisi yükler, 3. adımı atlarsın:
 
 ```metin
 docker compose up -d
@@ -48,16 +54,54 @@ docker compose up -d
 
 İlk açılış veriyi yüklediği için biraz sürer. `docker compose logs -f` yazıp **SQL Atlası hazır** satırını bekle, sonra Ctrl+C ile günlükten çık. Bu yolda `SYSTEM` parolası `atlas`.
 
-> [!bilgi] Linux'ta Docker istemiyorsan
-> Oracle'ın hazır RPM paketi Oracle Linux ve Red Hat 8 ile 9 içindir. Ubuntu, Debian, Pardus, Fedora gibi dağıtımlarda en az uğraştıran yol Docker ya da Podman.
+> [!dikkat] "address already in use" ya da "port is already allocated" derse
+> 1521 portunu başka bir Oracle kullanıyordur. SQL Atlası'nı 1525 portunda aç, DBeaver'da da Port alanına `1525` yaz:
+> - **Linux, Mac:** `ATLAS_PORT=1525 docker compose up -d`
+> - **Windows PowerShell:** `$env:ATLAS_PORT=1525; docker compose up -d`
+> - **Windows Komut İstemi:** `set ATLAS_PORT=1525&& docker compose up -d`
 
-## 3. DBeaver'ı kur ve bağlan
+Sonraki günlerde aynı klasörde şunlar yeter:
+
+| Komut | Ne yapar |
+|---|---|
+| `docker compose stop` | Oracle'ı kapatır, veri kalır |
+| `docker compose start` | Yeniden açar. Bilgisayarı kapatıp açtıktan sonra da bunu yaz |
+| `docker compose down -v` | Her şeyi siler: tablolar, yazdıkların, çözdüğün soruların kaydı. Geri gelmez |
+
+> [!bilgi] Linux'ta Docker istemiyorsan
+> Oracle'ın hazır RPM paketi Oracle Linux ve Red Hat 8, 9 ile 10 içindir. Ubuntu, Debian, Pardus, Fedora gibi dağıtımlarda en az uğraştıran yol Docker ya da Podman.
+
+## 3. Kullanıcıyı ve veriyi yükle
+
+**Docker yolunu seçtiysen bu adımı geç**, veri yüklendi bile.
+
+Oracle'ı doğrudan kurduysan bunu DBeaver ile değil, Oracle'la gelen `sqlplus` programıyla yaparsın. Tek komut `ogren` adında bir kullanıcı açar (parolası da `ogren`), tabloları, veriyi ve cevap denetleyicisini yükler.
+
+**Windows:** Başlat menüsünden **Komut İstemi**'ni aç (PowerShell değil). `cd` satırına SQL Atlası'nı açtığın klasörü yaz, içinde `kurulum` klasörü görünmeli:
+
+```metin
+cd C:\Users\KULLANICI\Downloads\SQL-Atlasi-main
+set NLS_LANG=AMERICAN_AMERICA.AL32UTF8
+sqlplus system@localhost:1521/FREEPDB1 @kurulum/yukle.sql
+```
+
+**Linux (RPM):** SQL Atlası klasöründe:
+
+```metin
+export ORACLE_HOME=/opt/oracle/product/26ai/dbhomeFree
+export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
+$ORACLE_HOME/bin/sqlplus system@localhost:1521/FREEPDB1 @kurulum/yukle.sql
+```
+
+Kurulumda verdiğin parolayı sorar; yazarken ekranda bir şey görünmez. Sonunda **Kurulum tamam** ile başlayan satırı görürsen iş bitti. Türkçe harfler o satırda bozuk görünebilir, tablolara doğru yazılır. Kurulum sana başka bir port verdiyse `1521` yerine onu yaz.
+
+## 4. DBeaver'ı kur ve bağlan
 
 [dbeaver.io](https://dbeaver.io/download/) adresinden **DBeaver Community** sürümünü indir. Windows'ta kurulum dosyası, Linux'ta `.deb`, `.rpm`, Flatpak ya da Snap var.
 
 DBeaver'ın menüleri İngilizce, Türkçe dil seçeneği yok. O yüzden düğme adlarını olduğu gibi yazıyorum.
 
-Önce yönetici bağlantısını aç. **Database** menüsünden **New Database Connection**, listeden **Oracle** seç ("Oracle (Legacy)" eski sürümler içindir). Şunları yaz:
+**Database** menüsünden **New Database Connection**, listeden **Oracle** seç ("Oracle (Legacy)" eski sürümler içindir). Şunları yaz:
 
 | Alan | Değer |
 |---|---|
@@ -65,33 +109,25 @@ DBeaver'ın menüleri İngilizce, Türkçe dil seçeneği yok. O yüzden düğme
 | Port | `1521` |
 | Database | `FREEPDB1` |
 | Yanındaki seçenek | **Service Name** (SID değil) |
-| Username | `SYSTEM` |
-| Password | Kurulumda verdiğin parola |
+| Username | `ogren` |
+| Password | `ogren` |
 
-**Test Connection** düğmesine bas. DBeaver ilk seferde sürücü indirmek ister, **Download** de. **Connected** yazısını görünce **Finish** ile bitir.
+**Test Connection** düğmesine bas. DBeaver ilk seferde sürücü indirmek ister, **Download** de. **Connected** yazısını görünce **Finish** ile bitir. Hep bu bağlantıyla çalışacaksın.
 
-Bağlanamıyorsan hatanın numarasına bak:
+Soldaki listede bağlantıya tıkla, F2'ye bas, adını `OGREN` yap. 49. bölümden sonra bazı komutlar yönetici ister. O zaman aynı değerlerle ikinci bir bağlantı açarsın: kullanıcı adı `SYSTEM`, parola kurulumda verdiğin (Docker'da `atlas`), adı da `SYSTEM`. Adları vermezsen DBeaver ikisine de neredeyse aynı adı koyar, karıştırırsın.
+
+Bağlanamıyorsan ya da komut çalışmıyorsa hataya bak:
 
 | Hata | Nedeni |
 |---|---|
 | `ORA-12505` | **SID** seçili kalmış. **Service Name** seç |
 | `ORA-12514` | Database alanındaki ad yanlış, örneğin `XE` ya da `ORCL`. `FREEPDB1` yaz |
 | `ORA-01017` | Kullanıcı adı ya da parola yanlış. Parolandan eminsen Database alanına bak: orada `FREE` yazarken `ogren` ile bağlanınca da bu hata çıkar |
-| `ORA-12541` | O adreste Oracle yok. Kapalıdır ya da port yanlıştır |
+| `ORA-12541` | O adreste Oracle yok. Kapalıdır ya da port yanlıştır. Docker'da `docker compose start` yaz |
+| `No active connection` | Açtığın dosya bir bağlantıya bağlı değil. Ctrl+9'a bas, `OGREN` seç |
 
 > [!dikkat] `FREE` değil `FREEPDB1`
 > `FREE` yazarsan `SYSTEM` yine bağlanır, hata da görmezsin. Ama başka bir yere, Oracle'ın kendi yönetim bölümüne girmiş olursun ve `ogren` kullanıcısı orada yoktur. İkisinin farkı [[50]]. bölümde.
-
-## 4. Kullanıcıyı ve veriyi yükle
-
-Docker yolunu seçtiysen bu adımı geç, sadece aşağıdaki 3. maddedeki bağlantıyı aç.
-
-1. `SYSTEM` bağlantısındayken `kurulum/1-kullanici.sql` dosyasını aç (**File**, **Open File**). Üstteki araç çubuğunda doğru bağlantının seçili olduğuna bak; değilse Ctrl+9 ile seç.
-2. **Alt+X** ile bütün dosyayı çalıştır. `ogren` adında bir kullanıcı açılır, parolası da `ogren`.
-3. İkinci bir bağlantı oluştur: her şey aynı, kullanıcı adı `ogren`, parola `ogren`. Bundan sonra hep bununla çalışacaksın.
-4. `ogren` bağlantısıyla `kurulum/2-leylek.sql` dosyasını aç, **Alt+X** ile çalıştır.
-
-Veriyi bozarsan korkma: `2-leylek.sql` dosyasını yeniden çalıştırınca tablolar ilk haline döner. Çözdüğün soruların kaydı silinmez.
 
 ## 5. Çalıştığını gör
 
@@ -108,8 +144,15 @@ DBeaver'da en çok kullanacağın üç tuş:
 | Tuş | Ne yapar |
 |---|---|
 | Ctrl+Enter | İmlecin olduğu komutu çalıştırır. Bir parça seçiliyse sadece onu |
-| Alt+X | Dosyanın tamamını sırayla çalıştırır |
+| Alt+X | Dosyanın tamamını, bir parça seçiliyse yalnızca onu sırayla çalıştırır |
 | Ctrl+\ | Ctrl+Enter ile aynı, ama sonucu yeni sekmede açar. İki sonucu karşılaştırırken işe yarar |
+
+> [!dikkat] Komutun ortasında boş satır bırakma
+> DBeaver boş satırı komutun sonu sayar. `FROM` ile `WHERE` arasında boş satır varsa yalnızca üst yarısı çalışır, hata da çıkmaz: şartın yokmuş gibi fazla satır gelir.
+
+`DROP` ile başlayan ya da `WHERE` yazmadığın bir `UPDATE` ve `DELETE` komutunda DBeaver "emin misin?" diye sorar. Hazırlık komutlarında **OK**, birkaçını birden çalıştırıyorsan **Yes To All** de.
+
+`alistirmalar/` klasöründeki bir dosyayı **File**, **Open File** ile açarsın. Dosya bağlantısız açılır: Ctrl+9'a basıp `OGREN` seç, üstteki araç çubuğunda adı görünsün.
 
 ## Cevabını kontrol etmek
 
@@ -149,6 +192,49 @@ Hangi bölümde kaç soru çözdüğünü görmek için:
 ```sql satir=3
 SELECT * FROM ilerleme;
 ```
+
+## Veriyi ilk haline döndürmek
+
+Alıştırmalarda tabloları bozmaktan korkma. Tek komut örnek tabloları ilk haline döndürür, çözdüğün soruların kaydı kalır. DBeaver'da `COMMIT` ya da `ROLLBACK` demediğin bir değişiklik varsa önce onu bitir.
+
+**Docker** kullanıyorsan:
+
+```metin
+docker exec sql-atlasi bash /atlas/docker/yukle.sh
+```
+
+**Docker kullanmıyorsan** 3. adımdaki komutları yeniden yaz.
+
+`kurulum/2-leylek.sql` dosyasını DBeaver'da Alt+X ile çalıştırma. DBeaver o dosyayı yarıda bırakır.
+
+## Yeni sürüme geçmek
+
+SQL Atlası'nın yenisini indirdiğinde çözdüğün soruların kaydı kaybolmaz.
+
+**Docker** kullanıyorsan yeni ZIP'i aç, yeni klasörde sırayla:
+
+```metin
+docker compose up -d
+docker exec sql-atlasi bash /atlas/docker/yukle.sh
+```
+
+İkinci komut yeni soruları yükler. Oracle'ın açılması biraz sürer; `ORA-` ile başlayan bir hata verirse bir dakika sonra yeniden yaz. 1525 portunda açtıysan ilk komutu 2. adımdaki port satırıyla yaz.
+
+**Docker kullanmıyorsan** yeni klasörde 3. adımdaki komutları yaz.
+
+"Çözdüm" işaretlerini indirdiğin `index.html` üzerinde tutuyorsan, önce eskisinde ana sayfadaki **İlerlemeni başka bilgisayara taşı** bölümünden kaydet, sonra yenisinde yükle.
+
+> [!dikkat] "The container name "/sql-atlasi" is already in use" derse
+> 25 Aralık 2026'dan önce indirdiğin sürümden geçiyorsun. O sürüm veriyi klasörün adıyla saklıyordu. Bir kereye mahsus şu dört komutla eski verini yeni yere kopyala:
+
+```metin
+docker stop sql-atlasi
+docker rm sql-atlasi
+docker run --rm -u root --entrypoint cp -v sql-atlasi-main_veri:/eski -v sql-atlasi_veri:/yeni gvenzl/oracle-free:slim-faststart -a /eski/. /yeni/
+docker compose up -d
+```
+
+Sonra yukarıdaki `docker exec` komutunu yaz. Eski klasörünün adı `SQL-Atlasi-main` değilse `docker volume ls` yaz, sonu `_veri` ile biten adı `sql-atlasi-main_veri` yerine koy. Eski kopya silinmez. Yenisi çalışınca yer açmak istersen `docker volume rm` ile silebilirsin.
 
 ## Docker kullanmıyorsan
 

@@ -1,12 +1,12 @@
--- 1. adım: SYSTEM kullanıcısıyla, FREEPDB1 bağlantısında bir kez çalıştır.
+-- 1. adım. Bunu tek başına çalıştırman gerekmez: Docker'da kendiliğinden, Docker'sız kurulumda yukle.sql ile çalışır.
 -- "ogren" adında, yalnızca bu çalışma için bir kullanıcı açar. Parolası da "ogren".
 -- Bu veritabanı yalnızca kendi bilgisayarında dursun, dışarıya açma.
 
--- Doğru yere mi bağlandın? Database alanına FREEPDB1 yerine FREE yazınca hata çıkmaz ama başka yere girersin.
+-- Doğru yere mi bağlandın? FREEPDB1 yerine FREE yazınca hata çıkmaz ama başka yere girersin.
 BEGIN
   IF SYS_CONTEXT('USERENV', 'CON_NAME') = 'CDB$ROOT' THEN
     RAISE_APPLICATION_ERROR(-20000,
-      'Yanlış yerdesin: bağlantının Database alanında FREE yazıyor. FREEPDB1 yap, yeniden bağlan ve bu dosyayı baştan çalıştır.');
+      'Yanlış yerdesin: bağlantı adresinin sonunda FREE yazıyor. FREEPDB1 yap ve komutu yeniden çalıştır.');
   END IF;
 END;
 /

@@ -201,6 +201,9 @@ DROP TABLE IF EXISTS olmayan_tablo;
 
 İkisi de hata vermeden geçti. `arac` tablosu zaten vardı, yerinde duruyor.
 
+> [!dikkat] DBeaver'da bu komutu tek başına çalıştır
+> DBeaver `CREATE ... IF NOT EXISTS` komutunun nerede bittiğini anlamıyor, altındaki komutları da ona ekliyor. Sonuç `ORA-03405` hatası. Yalnızca o komutu seç, sonra Ctrl+Enter'a bas. `DROP ... IF EXISTS` komutunda bu sorun yok.
+
 ```tahmin
 `CHECK (prim >= 0)` olan bir tabloya `prim` sütunu `NULL` olan bir satır ekliyorsun. Ne olur?
 - Kısıt hatası alırsın
@@ -225,7 +228,7 @@ ipucu: `CHECK (yuzde BETWEEN 1 AND 50)`, `FOREIGN KEY (musteri_id) REFERENCES mu
 baslangic:
 CREATE TABLE kupon (
   kupon_id NUMBER,
-
+  ...
 );
 cozum:
 CREATE TABLE kupon (

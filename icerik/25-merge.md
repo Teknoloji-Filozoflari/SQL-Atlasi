@@ -121,6 +121,8 @@ baslangic:
 MERGE INTO deneme_musteri m
 USING gelen_musteri g
 ON    ( )
+...
+;
 cozum:
 MERGE INTO deneme_musteri m
 USING gelen_musteri g

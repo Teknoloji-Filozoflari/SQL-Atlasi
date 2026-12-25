@@ -1,0 +1,45 @@
+name: Bir şey çalışmadı ya da yanlış
+description: Kurulum adımı tutmadı, sorgu hata verdi, kontrol doğru cevabı kabul etmedi ya da anlatımda yanlış var
+body:
+  - type: input
+    id: bolum
+    attributes:
+      label: Bölüm ya da soru numarası
+      placeholder: "Örneğin 0 (Kurulum) ya da 12.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: kurulum
+    attributes:
+      label: Oracle nasıl kurulu?
+      options:
+        - Docker, Windows
+        - Docker, Linux
+        - Docker, Mac
+        - Windows'a doğrudan
+        - Linux'a doğrudan (RPM)
+        - İş yerindeki ya da başka bir Oracle
+        - Yalnızca sayfayı okuyorum
+    validations:
+      required: true
+  - type: textarea
+    id: komut
+    attributes:
+      label: Çalıştırdığın komut
+      description: Olduğu gibi yapıştır. İş yerine ait tablo adı ya da veri koyma, burası herkese açık.
+      render: sql
+  - type: textarea
+    id: hata
+    attributes:
+      label: Çıkan mesaj
+      description: ORA- ile başlayan numara ya da kontrolün yazdığı satırlar.
+      render: text
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne olmasını bekliyordun?
+  - type: input
+    id: surum
+    attributes:
+      label: DBeaver sürümü
+      description: Help, About DBeaver içinde yazar.

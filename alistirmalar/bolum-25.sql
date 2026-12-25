@@ -19,6 +19,8 @@ CREATE TABLE gelen_musteri AS
 MERGE INTO deneme_musteri m
 USING gelen_musteri g
 ON    ( )
+...
+;
 
 SELECT * FROM kontrol('25.1');
 

@@ -1,0 +1,14 @@
+name: Öneri
+description: Eksik bir konu, daha iyi bir örnek ya da yeni bir alıştırma
+body:
+  - type: input
+    id: bolum
+    attributes:
+      label: Hangi bölümle ilgili?
+      placeholder: "Örneğin 45, ya da yeni konu"
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerin
+    validations:
+      required: true

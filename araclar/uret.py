@@ -615,9 +615,20 @@ def kaynak(ad):
 
 def kurulum_yaz(bolumler):
     bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi.
--- Bu dosyayı ogren kullanıcısıyla bağlıyken bir kere çalıştır (DBeaver'da Alt+X).
--- Verileri bozarsan yeniden çalıştır: tablolar ilk haline döner, çözdüğün sorular silinmez.
+-- Bunu DBeaver'da Alt+X ile çalıştırma, yarıda kalır. Veriyi yüklemek ya da ilk haline döndürmek için:
+--   Docker:      docker exec sql-atlasi bash /atlas/docker/yukle.sh
+--   Docker'sız:  sqlplus system@localhost:1521/FREEPDB1 @kurulum/yukle.sql   (önce NLS_LANG, 0. bölümde)
+-- Çözdüğün soruların kaydı silinmez.
 -- Bu dosya araclar/uret.py tarafından üretildi; değişikliği kaynak/ ve icerik/ klasörlerinde yap.
+
+-- DBeaver'da açıldıysa hiçbir şeyi silmeden dur.
+BEGIN
+  IF SYS_CONTEXT('USERENV', 'MODULE') LIKE 'DBeaver%' THEN
+    RAISE_APPLICATION_ERROR(-20000,
+      'Bu dosya DBeaver ile yüklenmez. Stop düğmesine bas, hiçbir şey değişmedi. Komutu 0. bölümde: "Veriyi ilk haline döndürmek".');
+  END IF;
+END;
+/
 
 """
     son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;\n"

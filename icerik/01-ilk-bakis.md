@@ -97,7 +97,7 @@ FROM   dual;
 Sol taraftaki ağaçta bağlantının altında **Schemas**, **OGREN**, **Tables** yolunu izle. Bir tabloya çift tıklarsan sütunlarını (**Columns**), satırlarını (**Data**) ve bağlarını çizim olarak (**ER Diagram**) görürsün. İş yerinde tanımadığın bir tabloyla karşılaşınca ilk bakacağın yer burası.
 
 > [!is] Kaydetmek: COMMIT
-> `SELECT` veriyi değiştirmez, istediğin kadar çalıştır. `INSERT`, `UPDATE`, `DELETE` ise değiştirir ve `COMMIT` diyene kadar değişikliği sadece sen görürsün. DBeaver genelde **Auto** moddadır, yani her komuttan sonra kendisi `COMMIT` eder. İş yerinde bağlandığında üst çubukta bunun **Manual** olduğundan emin ol. Ayrıntısı [[26]]. bölümde.
+> `SELECT` veriyi değiştirmez, istediğin kadar çalıştır. `INSERT`, `UPDATE`, `DELETE` ise değiştirir ve `COMMIT` diyene kadar değişikliği sadece sen görürsün. DBeaver genelde **Auto** moddadır, yani her komuttan sonra kendisi `COMMIT` eder. İş yerinde bağlandığında üst çubukta **Auto** yazmadığından emin ol. Ayrıntısı [[26]]. bölümde.
 
 ```alistirma 1.1 Tabloyu tanı
 `musteri` tablosundaki bütün satırları ve bütün sütunları getir.

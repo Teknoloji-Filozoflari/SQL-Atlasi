@@ -23,13 +23,15 @@ Alıştırmaları çözmek için dosyaları da indir, örnek veri ve cevap denet
 2. `index.html` dosyasına çift tıkla. İnternetsiz de çalışır.
 3. **Kurulum** bölümünü izle: Oracle, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
 
-Docker kuruluysa Oracle ve örnek veri tek komutla hazır olur:
+Docker kuruluysa Oracle ve örnek veri, indirdiğin klasörde tek komutla hazır olur:
 
 ```
 docker compose up -d
 ```
 
 Sonra DBeaver'dan bağlan: `localhost`, `1521`, servis adı `FREEPDB1`, kullanıcı `ogren`, parola `ogren`.
+
+Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçmek** başlığı, çözdüğün soruların kaydını kaybetmeden geçirir. Nelerin değiştiği [DEGISIKLIKLER.md](DEGISIKLIKLER.md) dosyasında.
 
 > İş yerindeki veritabanında deneme yapma. Alıştırmalar tablo açar, siler, veri değiştirir.
 
@@ -57,7 +59,10 @@ Hepsi **Oracle AI Database 26ai Free** ile yazıldı. Yeni sürümlerde gelen ö
 - Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
 - Docker kurulumu baştan sona denendi. Yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
-- Windows'a doğrudan Oracle kurma ve DBeaver adımları belgelerden yazıldı, bizde denenmedi. Bir adım sende farklıysa konu açıp haber ver.
+- DBeaver adımları 26.3.1 sürümüyle Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol.
+- Windows'a doğrudan Oracle kurma adımları Oracle'ın belgesinden yazıldı, gerçek bir Windows'ta denenmedi.
+
+Bir adım sende farklıysa ya da bir soru yanlış değerlendirildiyse [buradan haber ver](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi/issues/new/choose). Form hangi bölüm, hangi komut ve hangi hata olduğunu sorar.
 
 ## Katkı
 

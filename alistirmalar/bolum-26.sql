@@ -6,7 +6,7 @@
 --
 -- deneme_tarife üzerinde sırayla: bütün HIZLI fiyatları 20 artır, on_silme adında bir savepoint koy,
 -- bütün AYNI_GUN satırlarını sil, savepoint'e dön, COMMIT et. DBeaver'da hepsini seçip birlikte
--- çalıştır (Alt+X).
+-- çalıştır (Alt+X). ORA-01086 çıkarsa bağlantın Auto kalmıştır, Manual commit'e geç.
 
 -- Önce bunu çalıştır:
 DROP TABLE IF EXISTS deneme_tarife PURGE;

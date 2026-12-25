@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS kupon PURGE;
 
 CREATE TABLE kupon (
   kupon_id NUMBER,
-
+  ...
 );
 
 SELECT * FROM kontrol('27.1');

@@ -354,7 +354,8 @@ ipucu: Önce eşitlikle aranan sütun, sonra sıralanan sütun: `(sube_id, kabul
 tur: NESNE
 nesne: odev_46_son_ix
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,
@@ -401,7 +402,8 @@ ipucu: Aranan sütun `fis_no`, index'in başında olmalı.
 tur: NESNE
 nesne: odev_46_or_ix
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,

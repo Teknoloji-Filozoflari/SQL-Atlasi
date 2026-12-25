@@ -356,7 +356,8 @@ FROM   arsiv
 WHERE  ...
 ;
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,
@@ -427,7 +428,8 @@ ipucu: Sütun adı yerine ifadeyi yaz: `… ON arsiv (SUBSTR(takip_no, -4))`
 tur: NESNE
 nesne: odev_45_son4_ix
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,
@@ -469,7 +471,8 @@ ipucu: Aranan sütun başta, toplanan sütun arkasında: `(musteri_id, ucret)`
 tur: NESNE
 nesne: odev_45_kapsayan_ix
 hazirlik:
-CREATE TABLE IF NOT EXISTS arsiv AS
+DROP TABLE IF EXISTS arsiv PURGE;
+CREATE TABLE arsiv AS
 SELECT level                                  AS arsiv_id,
        'AR' || TO_CHAR(level, 'FM00000000')   AS takip_no,
        TO_CHAR(500000 + level)                AS fis_no,

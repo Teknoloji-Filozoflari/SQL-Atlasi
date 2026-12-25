@@ -8,7 +8,8 @@
 -- ücretinden ödenen toplamı çıkarınca kalandır. Yalnızca borcu 0'dan büyük olanlar gelsin.
 
 CREATE OR REPLACE VIEW v_borclu AS
-SELECT 
+SELECT ...
+;
 
 SELECT * FROM kontrol('29.1');
 
