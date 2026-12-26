@@ -144,7 +144,7 @@ SELECT belge FROM web_siparis WHERE siparis_id = 2;
 
 ## XML
 
-Eski sistemlerde, e-faturada, banka dosyalarında XML görürsün. SQL Server'da `xml` diye bir tip var ve içi, sütuna nokta koyup çağırdığın **yöntemlerle** okunur. `nodes` satırlara açar, `value` tek değer çeker:
+Eski sistemlerde, e-faturada, banka dosyalarında XML görürsün. SQL Server'da `xml` diye bir tip var ve içi, sütuna nokta koyup çağırdığın **yöntemlerle** okunur. `nodes` satırlara açar, `value` tek değer çeker. Örnek iki komuttan oluşuyor ve ikincisi `@belge` değişkenini kullanıyor. DBeaver'da **hepsini seç, sonra Ctrl+Enter'a bas**:
 
 ```sql
 DECLARE @belge xml = N'<siparisler>

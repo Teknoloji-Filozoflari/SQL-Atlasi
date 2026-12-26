@@ -103,7 +103,7 @@ Bu bölümler **SQL Server 2025** ile yazıldı. Yeni sürümlerde gelen özelli
 - Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19 ve SQL Server 2025 (Developer, Linux) üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
 - Üç Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
-- DBeaver adımları Oracle ve PostgreSQL ile, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. **SQL Server DBeaver'da henüz denenmedi**, komutları doğrudan sunucuya gönderilerek denendi.
+- DBeaver adımları üç veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. SQL Server'da 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.
 - Windows'a doğrudan Oracle, PostgreSQL ve SQL Server kurma adımları kendi belgelerinden yazıldı, gerçek bir Windows'ta denenmedi.
 
 Bir adım sende farklıysa ya da bir soru yanlış değerlendirildiyse [buradan haber ver](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi/issues/new/choose). Form hangi bölüm, hangi komut ve hangi hata olduğunu sorar.

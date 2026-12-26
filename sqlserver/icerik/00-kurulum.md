@@ -113,7 +113,7 @@ Sonunda **Kurulum tamam** ile başlayan satırı görürsen iş bitti. **Instanc
 
 DBeaver'ın menüleri İngilizce, Türkçe dil seçeneği yok. O yüzden düğme adlarını olduğu gibi yazıyorum.
 
-**Database** menüsünden **New Database Connection**, listeden **SQL Server** seç. Şunları yaz:
+**Database** menüsünden **New Database Connection**, listeden **SQL Server** seç, **Next** de. Karşına **Select a driver** ekranı gelir ve üç ad gösterir. İlki, yalnızca **SQL Server** yazanı seçili kalsın, yine **Next** de. Sonra şunları yaz:
 
 | Alan | Değer |
 |---|---|
@@ -138,6 +138,7 @@ Bağlanamıyorsan ya da komut çalışmıyorsa hataya bak:
 | `Cannot open database "..." requested by the login` | Database alanındaki ad yanlış. `atlas` yaz |
 | `PKIX path building failed` ya da `certificate` geçen bir hata | **Trust Server Certificate** kutusu işaretli değil |
 | `Invalid object name 'sube'` | Yanlış veritabanındasın. `master` değil `atlas` olmalı |
+| `Must declare the scalar variable "@..."` | Değişkenli örnek parça parça gitti. Hepsini seç, Ctrl+Enter'a bas |
 | `No active connection` | Açtığın dosya bir bağlantıya bağlı değil. Ctrl+9'a bas, `ATLAS` seç |
 
 > [!bilgi] SSMS kullanıyorsan
@@ -164,9 +165,12 @@ DBeaver'da en çok kullanacağın üç tuş:
 > [!dikkat] Komutun ortasında boş satır bırakma
 > DBeaver boş satırı komutun sonu sayar. `FROM` ile `WHERE` arasında boş satır varsa yalnızca üst yarısı çalışır, hata da çıkmaz: şartın yokmuş gibi fazla satır gelir.
 
+> [!dikkat] `DECLARE @...` ile başlayan parçayı bütün olarak seç
+> Adı `@` ile başlayan değişken yalnızca birlikte gönderilen komutlarda yaşar. DBeaver ise `;` gördüğü yerde komutu bölüp ayrı gönderir. Böyle bir örnekte ilk satırdan son satıra kadar hepsini seç, **Ctrl+Enter**'a bas. Seçmezsen ya da Alt+X kullanırsan `Must declare the scalar variable` hatası alırsın.
+
 `DROP` ile başlayan ya da `WHERE` yazmadığın bir `UPDATE` ve `DELETE` komutunda DBeaver "emin misin?" diye sorar. Hazırlık komutlarında **OK**, birkaçını birden çalıştırıyorsan **Yes To All** de.
 
-`sqlserver/alistirmalar/` klasöründeki bir dosyayı **File**, **Open File** ile açarsın. Dosya bağlantısız açılır: Ctrl+9'a basıp `ATLAS` seç, üstteki araç çubuğunda adı görünsün.
+`sqlserver/alistirmalar/` klasöründeki bir dosyayı **File**, **Open File** ile açarsın. **Choose file action** diye bir soru çıkarsa seçili olanı değiştirme, **OK** de. Dosya bağlantısız açılır: Ctrl+9'a basıp `ATLAS` seç, üstteki araç çubuğunda adı görünsün.
 
 ## Cevabını kontrol etmek
 

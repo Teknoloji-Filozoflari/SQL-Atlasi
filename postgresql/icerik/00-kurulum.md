@@ -151,7 +151,7 @@ DBeaver'da en çok kullanacağın üç tuş:
 
 `DROP` ile başlayan ya da `WHERE` yazmadığın bir `UPDATE` ve `DELETE` komutunda DBeaver "emin misin?" diye sorar. Hazırlık komutlarında **OK**, birkaçını birden çalıştırıyorsan **Yes To All** de.
 
-`postgresql/alistirmalar/` klasöründeki bir dosyayı **File**, **Open File** ile açarsın. Dosya bağlantısız açılır: Ctrl+9'a basıp `ATLAS` seç, üstteki araç çubuğunda adı görünsün.
+`postgresql/alistirmalar/` klasöründeki bir dosyayı **File**, **Open File** ile açarsın. **Choose file action** diye bir soru çıkarsa seçili olanı değiştirme, **OK** de. Dosya bağlantısız açılır: Ctrl+9'a basıp `ATLAS` seç, üstteki araç çubuğunda adı görünsün.
 
 ## Cevabını kontrol etmek
 
