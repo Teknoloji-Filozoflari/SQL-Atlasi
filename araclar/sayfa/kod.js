@@ -203,6 +203,7 @@ function vtYaz(v){
   vtD.value=v;
   $$('[data-yalniz]').forEach(function(x){x.hidden=x.dataset.yalniz!==v});
   $$('.vt-secim button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===v)});
+  $('.kontrol-ornek').textContent=v==='sqlserver'?"EXEC kontrol '12.1';":"SELECT * FROM kontrol('12.1');";
 }
 function vtSec(v){
   var b=$('.bolum:not([hidden])');
