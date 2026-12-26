@@ -1,0 +1,491 @@
+{
+"1": {
+"ozut": "0c9062760f1f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"adimlar": [
+[
+{
+"ad": "web_siparis",
+"kolon": [
+"siparis_id",
+"belge"
+],
+"satir": [
+{
+"h": [
+"1",
+"{\"sehir\": \"İstanbul\", \"hediye\": false, \"musteri\": \"Defne Kitabevi\", \"paketler\": [{\"desi\": 4, \"hizmet\": \"HIZLI\"}, {\"desi\": 12, \"hizmet\": \"STANDART\"}]}"
+],
+"k": "s1",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"{\"sehir\": \"Adana\", \"musteri\": \"Toros Zeytin\", \"paketler\": [{\"desi\": 25, \"hizmet\": \"STANDART\"}, {\"desi\": 25, \"hizmet\": \"STANDART\"}, {\"desi\": 6, \"hizmet\": \"HIZLI\"}]}"
+],
+"k": "s3",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "Belge başına bir satır",
+"kolon": [
+"siparis_id",
+"musteri"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi"
+],
+"k": "s1",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"Toros Zeytin"
+],
+"k": "s3",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"siparis_id",
+"musteri",
+"sira",
+"desi",
+"hizmet"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi",
+"1",
+"4",
+"HIZLI"
+],
+"k": "s11",
+"t": "g1"
+},
+{
+"h": [
+"1",
+"Defne Kitabevi",
+"2",
+"12",
+"STANDART"
+],
+"k": "s12",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"1",
+"25",
+"STANDART"
+],
+"k": "s31",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"2",
+"25",
+"STANDART"
+],
+"k": "s32",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"3",
+"6",
+"HIZLI"
+],
+"k": "s33",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"s",
+"s",
+"m"
+],
+"toplam": 5
+}
+]
+],
+"ozut": "f3f558e133c0"
+},
+"12": {
+"ozut": "91e2062e0d1f",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"tahmini_ucret"
+],
+"satir": [
+[
+"1",
+"280"
+],
+[
+"2",
+"220"
+],
+[
+"3",
+"625"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"14": {
+"ozut": "322ec1855d68",
+"sonuc": [
+{
+"kolon": [
+"sira",
+"sehir"
+],
+"satir": [
+[
+"1",
+"Ankara"
+],
+[
+"2",
+"İzmir"
+],
+[
+"3",
+"Bursa"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"16": {
+"ozut": "96387ec3c33b",
+"sonuc": [
+{
+"kolon": [
+"belge"
+],
+"satir": [
+[
+"{\n  \"ekip\": [\n    {\n      \"ad\": \"İpek\",\n      \"gorev\": \"Şube Müdürü\"\n    },\n    {\n      \"ad\": \"Tuncay\",\n      \"gorev\": \"Kurye\"\n    }\n  ],\n  \"sube\": \"Ortahisar\",\n  \"sehir\": \"Trabzon\"\n}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "92f502fe6fe2",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"19": {
+"ozut": "55d4261b582b",
+"sonuc": [
+{
+"kolon": [
+"belge"
+],
+"satir": [
+[
+"{\"durum\": \"ONAYLANDI\", \"sehir\": \"Ankara\", \"hediye\": true, \"musteri\": \"Ayşe Tunalı\", \"paketler\": [{\"desi\": 2, \"hizmet\": \"AYNI_GUN\"}]}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"2": {
+"ozut": "7ce3a9a6a807",
+"sonuc": [
+{
+"adet": 3
+}
+]
+},
+"21": {
+"ozut": "12a80552c181",
+"sonuc": [
+{
+"kolon": [
+"kac_siparis",
+"ikinci_no",
+"ikinci_sehir"
+],
+"satir": [
+[
+"2",
+"72",
+"Trabzon"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"24": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "e0570078c06c",
+"sonuc": {
+"kolon": [
+"siparis_id",
+"musteri"
+],
+"satir": [
+[
+"2",
+"Ayşe Tunalı"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+},
+"25": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "324a321d7bf1",
+"sonuc": {
+"kolon": [
+"siparis_id",
+"paket",
+"toplam_desi"
+],
+"satir": [
+[
+"1",
+"2",
+"16"
+],
+[
+"2",
+"1",
+"2"
+],
+[
+"3",
+"3",
+"56"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+},
+"26": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "5ad3cfd7eef6",
+"sonuc": {
+"kolon": [
+"belge"
+],
+"satir": [
+[
+"{\"ad\": \"Genel Merkez\", \"sehir\": \"İstanbul\"}"
+],
+[
+"{\"ad\": \"İkitelli Aktarma\", \"sehir\": \"İstanbul\"}"
+],
+[
+"{\"ad\": \"Kadıköy\", \"sehir\": \"İstanbul\"}"
+],
+[
+"{\"ad\": \"Nilüfer\", \"sehir\": \"Bursa\"}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 4
+}
+},
+"4": {
+"ozut": "f67157bc76bd",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"musteri",
+"ilk_desi",
+"siparis_notu"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi",
+"4",
+null
+],
+[
+"2",
+"Ayşe Tunalı",
+"2",
+"Kapıcıya bırakmayın"
+],
+[
+"3",
+"Toros Zeytin",
+"25",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"6": {
+"ozut": "b6c5d022ed6e",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"musteri"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi"
+],
+[
+"3",
+"Toros Zeytin"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"8": {
+"ozut": "84d941877cae",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"sehir",
+"hediye",
+"paket_sayisi",
+"hizmetler"
+],
+"satir": [
+[
+"1",
+"İstanbul",
+"false",
+"2",
+"[\"HIZLI\", \"STANDART\"]"
+],
+[
+"2",
+"Ankara",
+"true",
+"1",
+"[\"AYNI_GUN\"]"
+],
+[
+"3",
+"Adana",
+"false",
+"3",
+"[\"STANDART\", \"STANDART\", \"HIZLI\"]"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+}
+}

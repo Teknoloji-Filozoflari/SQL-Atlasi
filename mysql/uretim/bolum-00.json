@@ -1,0 +1,145 @@
+{
+"11": {
+"ozut": "1c8791e14953",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"12": {
+"ozut": "64601636d954",
+"sonuc": [
+{
+"kolon": [
+"durum",
+"aciklama"
+],
+"satir": [
+[
+"HENÜZ DEĞİL",
+"Satır sayısı doğru (1), ama 1 satırın içeriği farklı."
+],
+[
+"SENDE OLMAYAN SATIR",
+"60"
+],
+[
+"SENDE FAZLA OLAN SATIR",
+"49"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"14": {
+"ozut": "1e093a7610a1",
+"sonuc": [
+{
+"kolon": [
+"bolum",
+"soru_sayisi",
+"cozulen",
+"kalan"
+],
+"satir": [
+[
+"0",
+"1",
+"0",
+"0.1"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"18": {
+"ozut": "2132d08d98bf",
+"sonuc": [
+{
+"kolon": [
+"surum"
+],
+"satir": [
+[
+"9.7.4"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "5e4d4f2fb131",
+"sonuc": [
+{
+"kolon": [
+"sube_id",
+"ad",
+"sehir"
+],
+"satir": [
+[
+"1",
+"Genel Merkez",
+"İstanbul"
+],
+[
+"2",
+"İkitelli Aktarma",
+"İstanbul"
+],
+[
+"3",
+"Ostim Aktarma",
+"Ankara"
+],
+[
+"4",
+"Kadıköy",
+"İstanbul"
+]
+],
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 10
+}
+]
+},
+"9": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "bd455f4aad16",
+"sonuc": {
+"kolon": [
+"adet"
+],
+"satir": [
+[
+"60"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+}
+}

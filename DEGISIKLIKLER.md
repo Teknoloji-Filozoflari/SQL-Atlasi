@@ -2,6 +2,16 @@
 
 ## 1.0 sonrası
 
+**MySQL desteği.** Dördüncü veritabanı olarak MySQL seçilebiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
+
+- MySQL'de de 31 bölüm ve 127 alıştırma var: 0-22, 24-30 ve 70. Kalan bölümler Oracle'a özgü.
+- Farklar yeri geldikçe anlatılıyor: `CONCAT`, `LIMIT`, `FULL JOIN` yerine `UNION ALL`, `INSERT IGNORE` ve `ON DUPLICATE KEY UPDATE`, `AUTO_INCREMENT`, kendiliğinden işlenen `CREATE TABLE`, büyük küçük harf ayırmayan karşılaştırma.
+- MySQL'de karşılığı olmayanlar yerine en yakın yol var: sequence yerine `AUTO_INCREMENT` (28.3), materialized view yerine özet tablo ve zamanlanmış iş (29. bölüm).
+- Cevap yine `cevap` view'ına yazılıyor, kontrol `CALL kontrol('12.1');` ile.
+- MySQL dosyaları `mysql/` klasöründe. DBeaver bağlantısında `allowPublicKeyRetrieval` ayarı gerekiyor, adımı Kurulum bölümünde.
+- 127 çözümün hepsi DBeaver 26.3.1'de de doğru çıktı (Linux).
+- Oracle, PostgreSQL ve SQL Server içeriği, numaralar ve "Çözdüm" işaretlerin değişmedi.
+
 **SQL Server desteği.** Üçüncü veritabanı olarak SQL Server seçilebiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
 
 - SQL Server'da da 31 bölüm ve 127 alıştırma var: 0-22, 24-30 ve 70. Kalan bölümler Oracle'a özgü.

@@ -1,0 +1,373 @@
+{
+"1": {
+"ozut": "23a1f8e1c41b",
+"sonuc": [
+{
+"kolon": [
+"sube_id",
+"ad",
+"sehir",
+"bolge",
+"acilis",
+"ust_sube_id"
+],
+"satir": [
+[
+"1",
+"Genel Merkez",
+"İstanbul",
+"Marmara",
+"2015-03-01",
+null
+],
+[
+"2",
+"İkitelli Aktarma",
+"İstanbul",
+"Marmara",
+"2015-06-01",
+"1"
+],
+[
+"3",
+"Ostim Aktarma",
+"Ankara",
+"İç Anadolu",
+"2016-05-10",
+"1"
+],
+[
+"4",
+"Kadıköy",
+"İstanbul",
+"Marmara",
+"2015-09-14",
+"2"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 10
+}
+]
+},
+"11": {
+"ozut": "b712655b2f3e",
+"sonuc": [
+{
+"kolon": [
+"ben",
+"veritabani"
+],
+"satir": [
+[
+"ogren@%",
+"atlas"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"13": {
+"ozut": "393caa1b7973",
+"sonuc": [
+{
+"kolon": [
+"Ad",
+"SEHIR"
+],
+"satir": [
+[
+"Genel Merkez",
+"İstanbul"
+],
+[
+"İkitelli Aktarma",
+"İstanbul"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 10
+}
+]
+},
+"15": {
+"ozut": "30d5a4436008",
+"sonuc": [
+{
+"hata": "[1146] Table 'atlas.Sube' doesn't exist"
+}
+]
+},
+"17": {
+"mesaj": "18 satırın hepsi tutuyor.",
+"ozut": "f731732ae972",
+"sonuc": {
+"kolon": [
+"musteri_id",
+"ad",
+"tip",
+"sehir",
+"telefon",
+"eposta",
+"kayit_tarihi"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi",
+"KURUMSAL",
+"İstanbul",
+"0216 000 00 01",
+"siparis@defnekitabevi.example",
+"2019-04-02"
+],
+[
+"2",
+"Mavi Fincan Seramik",
+"KURUMSAL",
+"İzmir",
+"+90 232 000 0002",
+"bilgi@mavifincan.example",
+"2020-01-15"
+],
+[
+"3",
+"Toros Zeytin",
+"KURUMSAL",
+"Adana",
+"(0322) 000 00 03",
+null,
+"2020-06-30"
+],
+[
+"4",
+"Anka Elektronik",
+"KURUMSAL",
+"Ankara",
+"03120000004",
+"depo@ankaelektronik.example",
+"2018-11-20"
+],
+[
+"5",
+"Yeşil Vadi Tekstil",
+"KURUMSAL",
+"Bursa",
+"0224-000-00-05",
+"sevkiyat@yesilvadi.example",
+"2021-03-08"
+],
+[
+"6",
+"Karadeniz Fındık Evi",
+"KURUMSAL",
+"Trabzon",
+"0462 000 00 06",
+null,
+"2021-09-14"
+],
+[
+"7",
+"Minik Adımlar Oyuncak",
+"KURUMSAL",
+"İstanbul",
+"0212 000 00 07",
+"info@minikadimlar.example",
+"2026-03-02"
+],
+[
+"8",
+"Ayşe Tunalı",
+"BIREYSEL",
+"İstanbul",
+"0532 000 00 08",
+"ayse.tunali@posta.example",
+"2022-05-19"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 18
+}
+},
+"18": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "f0192860b1aa",
+"sonuc": {
+"kolon": [
+"odeme_id",
+"gonderi_id",
+"yontem",
+"tutar",
+"odeme_tarihi"
+],
+"satir": [
+[
+"6",
+"1006",
+"HAVALE",
+"99",
+"2026-01-17 11:10"
+],
+[
+"7",
+"1006",
+"HAVALE",
+"99",
+"2026-01-31 11:10"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s",
+"m"
+],
+"toplam": 2
+}
+},
+"5": {
+"ozut": "27038ad2d8f3",
+"sonuc": [
+{
+"kolon": [
+"gonderi_id",
+"gonderen_id",
+"alici_ad",
+"cikis_sube_id",
+"varis_sube_id",
+"kurye_id",
+"durum"
+],
+"satir": [
+[
+"1004",
+"3",
+"Dilek Yaman",
+"8",
+"4",
+"112",
+"TESLIM"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "ab896f87605f",
+"sonuc": [
+{
+"kolon": [
+"hareket_id",
+"sube_id",
+"islem",
+"zaman"
+],
+"satir": [
+[
+"17",
+"8",
+"KABUL",
+"2026-01-09 13:40"
+],
+[
+"18",
+"3",
+"AKTARMA",
+"2026-01-09 20:08"
+],
+[
+"19",
+"2",
+"AKTARMA",
+"2026-01-10 05:31"
+],
+[
+"20",
+"4",
+"VARIS",
+"2026-01-10 11:12"
+],
+[
+"21",
+"4",
+"DAGITIM",
+"2026-01-13 09:45"
+],
+[
+"22",
+"4",
+"TESLIM",
+"2026-01-13 13:18"
+]
+],
+"tip": [
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"9": {
+"ozut": "217c2c90aed3",
+"sonuc": [
+{
+"kolon": [
+"sube_id",
+"ad"
+],
+"satir": [
+[
+"1",
+"Genel Merkez"
+],
+[
+"2",
+"İkitelli Aktarma"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 10
+}
+]
+}
+}

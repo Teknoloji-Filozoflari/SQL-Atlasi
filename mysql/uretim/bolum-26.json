@@ -1,0 +1,457 @@
+{
+"1": {
+"ozut": "659cd93de847",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"10": {
+"ozut": "68f1aef76d4b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"11": {
+"ozut": "5f6ca629c0ba",
+"sonuc": [
+{
+"hata": "[1062] Duplicate entry 'STANDART-0' for key 'tarife.PRIMARY'"
+}
+]
+},
+"13": {
+"ozut": "5856295491e6",
+"sonuc": [
+{
+"kolon": [
+"fiyat"
+],
+"satir": [
+[
+"105"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"15": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "58986754386d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"satir",
+"en_ucuz"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2",
+"220"
+],
+[
+"HIZLI",
+"4",
+"140"
+],
+[
+"STANDART",
+"4",
+"105"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"19": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"2": {
+"ozut": "9b0db66bff06",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "4be37f11af68",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"22": {
+"ozut": "62a666c065a4",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"23": {
+"ozut": "2db0f78c139e",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"25": {
+"ozut": "5b04e6f4f346",
+"sonuc": [
+{
+"kolon": [
+"fiyat"
+],
+"satir": [
+[
+"220"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"fiyat"
+],
+"satir": [
+[
+"231"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "e5565f86a90c",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"3": {
+"ozut": "180ba6537930",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"95"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
+"ozut": "13d1eb4af8a3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"31": {
+"ozut": "62a666c065a4",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"32": {
+"ozut": "94d5c51a5179",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "e5565f86a90c",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"35": {
+"ozut": "554308298a01",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"36": {
+"ozut": "d038b09d2042",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"satir"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2"
+],
+[
+"STANDART",
+"4"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"38": {
+"ozut": "150c4a87f57f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"kolon": [
+"hizmet",
+"kalan"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"41": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "f68b2cecbff0"
+},
+"42": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "53ddc2931c04"
+},
+"5": {
+"ozut": "7a9ff51f77f6",
+"sonuc": [
+{
+"hata": "[3572] Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set."
+}
+]
+},
+"7": {
+"ozut": "8ea7a333d189",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"6",
+"140"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"8": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

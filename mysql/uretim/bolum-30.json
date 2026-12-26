@@ -1,0 +1,750 @@
+{
+"1": {
+"ozut": "2e25e0ce8aa0",
+"sonuc": [
+{
+"kolon": [
+"Field",
+"Type",
+"Null",
+"Key",
+"Default",
+"Extra"
+],
+"satir": [
+[
+"sube_id",
+"int",
+"NO",
+"PRI",
+null,
+""
+],
+[
+"ad",
+"varchar(40)",
+"NO",
+"",
+null,
+""
+],
+[
+"sehir",
+"varchar(30)",
+"NO",
+"",
+null,
+""
+],
+[
+"bolge",
+"varchar(20)",
+"NO",
+"",
+null,
+""
+],
+[
+"acilis",
+"date",
+"NO",
+"",
+null,
+""
+],
+[
+"ust_sube_id",
+"int",
+"YES",
+"MUL",
+null,
+""
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"11": {
+"ozut": "7ddab92570e5",
+"sonuc": [
+{
+"kolon": [
+"kural",
+"metin"
+],
+"satir": [
+[
+"musteri_tip_ck",
+"(`tip` in (_utf8mb4\\'KURUMSAL\\',_utf8mb4\\'BIREYSEL\\'))"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"13": {
+"adimlar": [
+[
+{
+"ad": "s",
+"kolon": [
+"tablo",
+"sutun",
+"kural",
+"hedef"
+],
+"satir": [
+{
+"h": [
+"calisan",
+"sube_id",
+"calisan_sube_fk",
+"sube"
+],
+"k": "calisan_sube_fk"
+},
+{
+"h": [
+"gonderi",
+"cikis_sube_id",
+"gonderi_cikis_fk",
+"sube"
+],
+"k": "gonderi_cikis_fk"
+},
+{
+"h": [
+"gonderi",
+"varis_sube_id",
+"gonderi_varis_fk",
+"sube"
+],
+"k": "gonderi_varis_fk"
+},
+{
+"h": [
+"hareket",
+"sube_id",
+"hareket_sube_fk",
+"sube"
+],
+"k": "hareket_sube_fk"
+},
+{
+"h": [
+"sube",
+"ust_sube_id",
+"sube_ust_fk",
+"sube"
+],
+"k": "sube_ust_fk"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "r",
+"kolon": [
+"kural",
+"silinince",
+"degisince"
+],
+"satir": [
+{
+"h": [
+"calisan_sube_fk",
+"NO ACTION",
+"NO ACTION"
+],
+"k": "calisan_sube_fk"
+},
+{
+"h": [
+"gonderi_cikis_fk",
+"NO ACTION",
+"NO ACTION"
+],
+"k": "gonderi_cikis_fk"
+},
+{
+"h": [
+"gonderi_varis_fk",
+"NO ACTION",
+"NO ACTION"
+],
+"k": "gonderi_varis_fk"
+},
+{
+"h": [
+"hareket_sube_fk",
+"NO ACTION",
+"NO ACTION"
+],
+"k": "hareket_sube_fk"
+},
+{
+"h": [
+"sube_ust_fk",
+"NO ACTION",
+"NO ACTION"
+],
+"k": "sube_ust_fk"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 5
+},
+{
+"ad": "Sonuç",
+"kolon": [
+"bagli_tablo",
+"sutun",
+"kural",
+"silinince"
+],
+"satir": [
+{
+"h": [
+"calisan",
+"sube_id",
+"calisan_sube_fk",
+"NO ACTION"
+]
+},
+{
+"h": [
+"gonderi",
+"cikis_sube_id",
+"gonderi_cikis_fk",
+"NO ACTION"
+]
+},
+{
+"h": [
+"gonderi",
+"varis_sube_id",
+"gonderi_varis_fk",
+"NO ACTION"
+]
+},
+{
+"h": [
+"hareket",
+"sube_id",
+"hareket_sube_fk",
+"NO ACTION"
+]
+},
+{
+"h": [
+"sube",
+"ust_sube_id",
+"sube_ust_fk",
+"NO ACTION"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+],
+"ozut": "a60b8d07ede3"
+},
+"15": {
+"ozut": "020a003e56df",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"kullanan"
+],
+"satir": [
+[
+"v_acik_kargo"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "9001afeebfa9",
+"sonuc": [
+{
+"kolon": [
+"Table",
+"Create Table"
+],
+"satir": [
+[
+"odeme",
+"CREATE TABLE `odeme` (\n  `odeme_id` int NOT NULL,\n  `gonderi_id` int NOT NULL,\n  `yontem` varchar(10) COLLATE utf8mb4_turkish_ci NOT NULL,\n  `tutar` decimal(8,2) NOT NULL,\n  `odeme_tarihi` datetime NOT NULL,\n  PRIMARY KEY (`odeme_id`),\n  KEY `odeme_gonderi_fk` (`gonderi_id`),\n  CONSTRAINT `odeme_gonderi_fk` FOREIGN KEY (`gonderi_id`) REFERENCES `gonderi` (`gonderi_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci COMMENT='Kargolar için alınan ödemeler. Bir kargoya birden çok ödeme olabilir'"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"19": {
+"ozut": "edb513357b6d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"sutun",
+"aciklama"
+],
+"satir": [
+[
+"desi",
+"Hacim ağırlığı: en x boy x yükseklik / 3000"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "05f2502f547b",
+"sonuc": [
+{
+"kolon": [
+"kullanici",
+"komut",
+"sorgu"
+],
+"satir": [
+[
+"ogren",
+"Query",
+"SELECT user AS kullanici, comm"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"23": {
+"ozut": "0838ccdaddec",
+"sonuc": [
+{
+"kolon": [
+"tablo",
+"yaklasik_satir",
+"kb"
+],
+"satir": [
+[
+"gonderi",
+"60",
+"96"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"25": {
+"mesaj": "11 satırın hepsi tutuyor.",
+"ozut": "21b1304f829a",
+"sonuc": {
+"kolon": [
+"TABLE_NAME",
+"COLUMN_NAME",
+"DATA_TYPE"
+],
+"satir": [
+[
+"calisan",
+"ayrilis",
+"date"
+],
+[
+"calisan",
+"ise_giris",
+"date"
+],
+[
+"gonderi",
+"kabul_tarihi",
+"datetime"
+],
+[
+"gonderi",
+"soz_tarihi",
+"date"
+],
+[
+"gonderi",
+"teslim_tarihi",
+"datetime"
+],
+[
+"hareket",
+"zaman",
+"datetime"
+],
+[
+"musteri",
+"kayit_tarihi",
+"date"
+],
+[
+"odeme",
+"odeme_tarihi",
+"datetime"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 11
+}
+},
+"26": {
+"mesaj": "9 satırın hepsi tutuyor.",
+"ozut": "a20ea381f698",
+"sonuc": {
+"kolon": [
+"tablo",
+"sutun",
+"sira"
+],
+"satir": [
+[
+"calisan",
+"calisan_id",
+"1"
+],
+[
+"gonderi",
+"gonderi_id",
+"1"
+],
+[
+"hareket",
+"hareket_id",
+"1"
+],
+[
+"musteri",
+"musteri_id",
+"1"
+],
+[
+"odeme",
+"odeme_id",
+"1"
+],
+[
+"sikayet",
+"sikayet_id",
+"1"
+],
+[
+"sube",
+"sube_id",
+"1"
+],
+[
+"tarife",
+"hizmet",
+"1"
+]
+],
+"tip": [
+"m",
+"m",
+"s"
+],
+"toplam": 9
+}
+},
+"27": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "0b77cd0a3c9a",
+"sonuc": {
+"kolon": [
+"COLUMN_NAME"
+],
+"satir": [
+[
+"kurye_id"
+],
+[
+"teslim_tarihi"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 2
+}
+},
+"3": {
+"ozut": "93a5d46df173",
+"sonuc": [
+{
+"kolon": [
+"tablo",
+"tur",
+"aciklama"
+],
+"satir": [
+[
+"calisan",
+"BASE TABLE",
+"Çalışanlar. yonetici_id aynı tablodaki başka bir çalışanı gösterir"
+],
+[
+"gonderi",
+"BASE TABLE",
+"Kargolar"
+],
+[
+"musteri",
+"BASE TABLE",
+"Gönderi veren müşteriler"
+],
+[
+"sube",
+"BASE TABLE",
+"Şubeler ve aktarma merkezleri"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"5": {
+"ozut": "64a0f73f9e28",
+"sonuc": [
+{
+"kolon": [
+"sira",
+"sutun",
+"tip",
+"bos_olur",
+"anahtar"
+],
+"satir": [
+[
+"1",
+"gonderi_id",
+"int",
+"NO",
+"PRI"
+],
+[
+"2",
+"takip_no",
+"varchar(12)",
+"NO",
+"UNI"
+],
+[
+"3",
+"gonderen_id",
+"int",
+"NO",
+"MUL"
+],
+[
+"4",
+"alici_ad",
+"varchar(60)",
+"NO",
+""
+],
+[
+"5",
+"cikis_sube_id",
+"int",
+"NO",
+"MUL"
+],
+[
+"6",
+"varis_sube_id",
+"int",
+"NO",
+"MUL"
+],
+[
+"7",
+"kurye_id",
+"int",
+"YES",
+"MUL"
+],
+[
+"8",
+"hizmet",
+"varchar(10)",
+"NO",
+""
+],
+[
+"9",
+"agirlik",
+"decimal(6,1)",
+"NO",
+""
+],
+[
+"10",
+"desi",
+"int",
+"NO",
+""
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 15
+}
+]
+},
+"7": {
+"ozut": "a55b0d44d0fb",
+"sonuc": [
+{
+"kolon": [
+"tablo",
+"sutun"
+],
+"satir": [
+[
+"calisan",
+"sube_id"
+],
+[
+"gonderi",
+"cikis_sube_id"
+],
+[
+"gonderi",
+"varis_sube_id"
+],
+[
+"hareket",
+"sube_id"
+],
+[
+"sube",
+"sube_id"
+],
+[
+"sube",
+"ust_sube_id"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 6
+}
+]
+},
+"9": {
+"ozut": "16d26acf4ef1",
+"sonuc": [
+{
+"kolon": [
+"kural",
+"tur"
+],
+"satir": [
+[
+"musteri_tip_ck",
+"CHECK"
+],
+[
+"PRIMARY",
+"PRIMARY KEY"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 2
+}
+]
+}
+}

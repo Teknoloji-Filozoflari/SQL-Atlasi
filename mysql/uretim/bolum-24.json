@@ -1,0 +1,428 @@
+{
+"1": {
+"ozut": "41a6c2bf388a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"11": {
+"adimlar": [
+[
+{
+"ad": "Çankaya'nın çalışanları",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108",
+"t": "soluk"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"53000",
+"6100"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"50000",
+"4300"
+],
+"k": "118",
+"t": "tut"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Hesap",
+"kolon": [
+"ad",
+"maas",
+"yeni_maas",
+"prim",
+"yeni_prim"
+],
+"satir": [
+{
+"h": [
+"Rıza",
+"53000",
+"58300",
+"6100",
+"6600"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"Elif",
+"50000",
+"55000",
+"4300",
+"4800"
+],
+"k": "118",
+"t": "tut"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "calisan",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"58300",
+"6600"
+],
+"k": "117",
+"t": "isik"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"55000",
+"4800"
+],
+"k": "118",
+"t": "isik"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "8dfcd982fd82"
+},
+"13": {
+"ozut": "cb9f8aa435f6",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+}
+]
+},
+"15": {
+"ozut": "56b4d848dc05",
+"sonuc": [
+{
+"adet": 0
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "de0c0bbb4493",
+"sonuc": [
+{
+"hata": "[1093] You can't specify target table 'calisan' for update in FROM clause"
+}
+]
+},
+"19": {
+"ozut": "f800c4da21d4",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"21": {
+"ozut": "5c72fb43dbb5",
+"sonuc": [
+{
+"hata": "[1451] Cannot delete or update a parent row: a foreign key constraint fails (`atlas`.`gonderi`, CONSTRAINT `gonderi_musteri_fk` FOREIGN KEY (`gonderen_id`) REFERENCES `musteri` (`musteri_id`))"
+}
+]
+},
+"23": {
+"ozut": "9cc19da49eac",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"gonderi_id",
+"alici_ad",
+"ucret"
+],
+"satir": [
+[
+"1039",
+"Sevgi Dal",
+"184,5"
+],
+[
+"1045",
+"Perihan Kaya",
+"189"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 2
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"silinen"
+],
+"satir": [
+[
+"2"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"ozut": "d04fdb67ec9b",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "a325c731144a",
+"sonuc": [
+{
+"hata": "[3819] Check constraint 'indirimli_ucret_ck' is violated."
+}
+]
+},
+"28": {
+"ozut": "97952022bc5d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 10
+},
+{
+"adet": 50
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"giren",
+"kenarda"
+],
+"satir": [
+[
+"50",
+"10"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"3": {
+"ozut": "779210de307c",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"30": {
+"ozut": "cd577a52ae96",
+"sonuc": [
+{
+"adet": 0
+},
+{
+"kolon": [
+"eklenen"
+],
+"satir": [
+[
+"0"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"33": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "d36db534df30"
+},
+"34": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "7118e8bf3b4a"
+},
+"35": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "9c367a16ca91"
+},
+"36": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "2f85bce9a22a"
+},
+"37": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "d216f5b1fcbc"
+},
+"5": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "7ce9d054858f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 5
+}
+]
+},
+"9": {
+"ozut": "f83fc528924e",
+"sonuc": [
+{
+"hata": "[1062] Duplicate entry '4' for key 'sube.PRIMARY'"
+}
+]
+}
+}

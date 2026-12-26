@@ -1,0 +1,293 @@
+{
+"1": {
+"ozut": "665de4674e34",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "f1dc05bc1e4f",
+"sonuc": [
+{
+"hata": "[1364] Field 'kapasite' doesn't have a default value"
+}
+]
+},
+"14": {
+"ozut": "465c1834243a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "79a261a718e5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "fcb8ef1ae37d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"sube_id",
+"kargo",
+"ciro"
+],
+"satir": [
+[
+"4",
+"6",
+"1568,5"
+],
+[
+"5",
+"5",
+"720"
+],
+[
+"6",
+"6",
+"946,5"
+],
+[
+"7",
+"2",
+"225,5"
+],
+[
+"8",
+"4",
+"981,5"
+],
+[
+"9",
+"1",
+"189"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"20": {
+"ozut": "482e8cfe0175",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"sube_id",
+"ciro"
+],
+"satir": [
+[
+"4",
+"3753,5"
+],
+[
+"6",
+"2031"
+],
+[
+"8",
+"1608"
+],
+[
+"7",
+"1572,5"
+],
+[
+"5",
+"1279"
+],
+[
+"9",
+"549"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"22": {
+"ozut": "d43a3d4c4f82",
+"sonuc": [
+{
+"hata": "[1137] Can't reopen table: 'a'"
+}
+]
+},
+"24": {
+"ozut": "4211238a5841",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"27": {
+"mesaj": "13 testin hepsi geçti.",
+"ozut": "5971d1fd7d49"
+},
+"28": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "15f4a6536193"
+},
+"29": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "a1f4458ae690",
+"sonuc": {
+"kolon": [
+"ad",
+"harf",
+"bayt"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"11",
+"13"
+],
+[
+"Işıl Tekin",
+"10",
+"12"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+},
+"3": {
+"ozut": "0332499a7a10",
+"sonuc": [
+{
+"kolon": [
+"harf",
+"bayt"
+],
+"satir": [
+[
+"8",
+"13"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"30": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "3ec02237ae39"
+},
+"5": {
+"ozut": "24c642fba8df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"arac_id",
+"plaka",
+"tur",
+"kapasite",
+"notlar"
+],
+"satir": [
+[
+"1",
+"34 LYK 01",
+"KAMYONET",
+"800",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "4632548f9ff5",
+"sonuc": [
+{
+"hata": "[1062] Duplicate entry '34 LYK 01' for key 'arac.arac_plaka_uk'"
+}
+]
+},
+"8": {
+"ozut": "789f4efbdbe4",
+"sonuc": [
+{
+"hata": "[1452] Cannot add or update a child row: a foreign key constraint fails (`atlas`.`arac`, CONSTRAINT `arac_sube_fk` FOREIGN KEY (`sube_id`) REFERENCES `sube` (`sube_id`))"
+}
+]
+},
+"9": {
+"ozut": "c28cc6db18a3",
+"sonuc": [
+{
+"hata": "[3819] Check constraint 'arac_tur_ck' is violated."
+}
+]
+}
+}

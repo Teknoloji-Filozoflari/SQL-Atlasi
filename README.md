@@ -7,6 +7,7 @@ SQL'i ilk `SELECT`'ten başlayıp Türkçe, adım adım öğreten ücretsiz bir 
 | **Oracle** | 71 bölüm, 237 alıştırma: SQL, PL/SQL, performans, yönetim |
 | **PostgreSQL** | 31 bölüm, 127 alıştırma: kurulumdan uzun sorgulara, tablo kurmaya kadar ortak SQL konuları |
 | **SQL Server** | 31 bölüm, 127 alıştırma: aynı ortak konular, T-SQL yazımıyla |
+| **MySQL** | 31 bölüm, 127 alıştırma: aynı ortak konular, MySQL yazımıyla |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="gorseller/sahne-koyu.png">
@@ -15,7 +16,7 @@ SQL'i ilk `SELECT`'ten başlayıp Türkçe, adım adım öğreten ücretsiz bir 
 
 - **Görerek:** Sorgu adım adım çalışır. İç içe `SELECT`'lerde hangi parçanın önce çalıştığını ve dışarıya ne verdiğini satır satır izlersin.
 - **Yazarak:** Alıştırmaları DBeaver'da, kendi bilgisayarındaki veritabanında çözersin.
-- **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` (SQL Server'da `EXEC kontrol '12.1';`) yazınca veritabanı cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
+- **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` (SQL Server'da `EXEC kontrol '12.1';`, MySQL'de `CALL kontrol('12.1');`) yazınca veritabanı cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
 
 Örneklerin hepsi hayali bir kargo şirketinden: 60 kargo, 10 şube, 26 çalışan.
 
@@ -29,15 +30,16 @@ Alıştırmaları çözmek için dosyaları da indir, örnek veri ve cevap denet
 2. `index.html` dosyasına çift tıkla. İnternetsiz de çalışır.
 3. Üstten veritabanını seç, **Kurulum** bölümünü izle: veritabanı, DBeaver ve örnek veri. Windows ve Linux için ayrı anlatılıyor.
 
-Docker kuruluysa veritabanı ve örnek veri, indirdiğin klasörde tek komutla hazır olur. Üçü aynı anda da çalışabilir:
+Docker kuruluysa veritabanı ve örnek veri, indirdiğin klasörde tek komutla hazır olur. Dördü aynı anda da çalışabilir:
 
 | | Komut | DBeaver'da bağlantı |
 |---|---|---|
 | **Oracle** | `docker compose up -d` | `localhost`, `1521`, servis adı `FREEPDB1` |
 | **PostgreSQL** | `docker compose -f postgresql/docker-compose.yml up -d` | `localhost`, `5432`, veritabanı `atlas` |
 | **SQL Server** | `docker compose -f sqlserver/docker-compose.yml up -d` | `localhost`, `1433`, veritabanı `atlas` |
+| **MySQL** | `docker compose -f mysql/docker-compose.yml up -d` | `localhost`, `3306`, veritabanı `atlas` |
 
-SQL Server ilk açılıştan önce Microsoft'un lisans şartlarını kabul etmeni ister. Bunu `sqlserver/.env` dosyasına senin yazman gerekir, nasıl yapılacağı Kurulum bölümünde.
+SQL Server ilk açılıştan önce Microsoft'un lisans şartlarını kabul etmeni ister. Bunu `sqlserver/.env` dosyasına senin yazman gerekir, nasıl yapılacağı Kurulum bölümünde. MySQL'de DBeaver bağlantısına bir sürücü ayarı eklenir, o da aynı bölümde.
 
 Hepsinde kullanıcı `ogren`, parola `ogren`.
 
@@ -98,19 +100,35 @@ Bölüm numaraları burada da Oracle'dakiyle aynı.
 
 Bu bölümler **SQL Server 2025** ile yazıldı. Yeni sürümlerde gelen özelliklerin yanında hangi sürümde geldiği yazar. Oracle'dan geliyorsan en çok takılacağın farklar 0. bölümdeki tabloda.
 
+### MySQL
+
+Bölüm numaraları burada da Oracle'dakiyle aynı.
+
+<!-- bölümler: mysql -->
+| Kısım | Bölümler |
+|---|---|
+| **Başlangıç** | 0. Kurulum: MySQL, DBeaver ve örnek veri<br>1. Veritabanının içine ilk bakış |
+| **Tek tablodan okumak** | 2. SELECT: hangi sütunlar?<br>3. WHERE, AND, OR: hangi satırlar?<br>4. NULL: bilinmeyen değer<br>5. ORDER BY ve LIMIT: sırala, ilkleri al<br>6. Metin ve sayı fonksiyonları<br>7. Tarih ve zaman<br>8. CASE WHEN: satıra göre karar vermek |
+| **Tabloları ve sorguları birleştirmek** | 9. GROUP BY ve HAVING<br>10. INNER JOIN: iki tabloyu yan yana getirmek<br>11. LEFT JOIN: eşi olmayanı da tutmak<br>12. İç içe SELECT: önce içteki çalışır<br>13. İç içe SELECT: her satır için yeniden<br>14. WITH: iç içeyi yukarıdan aşağı yazmak<br>15. UNION, INTERSECT, EXCEPT: sonuçları alt alta koymak<br>16. Uzun bir sorguyu sökmek |
+| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, GROUP_CONCAT: rapor biçimleri<br>70. Çok katlı sorgular: o tarihte geçerli kayıt<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML |
+| **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE<br>25. Varsa güncelle, yoksa ekle<br>26. Transaction ve kilit<br>27. Tablo kurmak: veri tipleri ve kurallar<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun<br>29. View ve özet tablo<br>30. Veri sözlüğü: veritabanına kendini sormak |
+<!-- /bölümler -->
+
+Bu bölümler **MySQL 9.7** ile yazıldı. MySQL'de karşılığı olmayan özellikler (`MERGE`, `SEQUENCE`, materialized view gibi) yerine ne kullanıldığı kendi bölümünde yazar. Oracle'dan geliyorsan en çok takılacağın farklar 0. bölümdeki tabloda.
+
 ## Ne denendi, ne denenmedi
 
-- Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19 ve SQL Server 2025 (Developer, Linux) üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
-- Üç Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
+- Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19, SQL Server 2025 (Developer, Linux) ve MySQL 9.7 üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
+- Dört Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
-- DBeaver adımları üç veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. SQL Server'da 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.
-- Windows'a doğrudan Oracle, PostgreSQL ve SQL Server kurma adımları kendi belgelerinden yazıldı, gerçek bir Windows'ta denenmedi.
+- DBeaver adımları dört veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. SQL Server'da ve MySQL'de 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.
+- Windows'a doğrudan Oracle, PostgreSQL, SQL Server ve MySQL kurma adımları kendi belgelerinden yazıldı, gerçek bir Windows'ta denenmedi.
 
 Bir adım sende farklıysa ya da bir soru yanlış değerlendirildiyse [buradan haber ver](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi/issues/new/choose). Form hangi bölüm, hangi komut ve hangi hata olduğunu sorar.
 
 ## Katkı
 
-Oracle içeriği `icerik/`, PostgreSQL içeriği `postgresql/icerik/`, SQL Server içeriği `sqlserver/icerik/` klasöründe düz metin olarak duruyor. Bir bölümü değiştirdikten sonra:
+Oracle içeriği `icerik/`, PostgreSQL içeriği `postgresql/icerik/`, SQL Server içeriği `sqlserver/icerik/`, MySQL içeriği `mysql/icerik/` klasöründe düz metin olarak duruyor. Bir bölümü değiştirdikten sonra:
 
 ```
 docker compose up -d
@@ -144,6 +162,15 @@ python3 araclar/calistir.py --vt=sqlserver 12
 python3 araclar/uret.py
 ```
 
+MySQL bölümlerinde `--vt=mysql` ekle:
+
+```
+docker compose -f mysql/docker-compose.yml up -d
+python3 -m pip install "pymysql[rsa]"
+python3 araclar/calistir.py --vt=mysql 12
+python3 araclar/uret.py
+```
+
 Yeni bir veritabanı `proje.json`'daki `veritabanlari` listesine bir satır, kendi klasörü (`icerik/`, `kaynak/`, `kurulum/`) ve `araclar/` içinde bir sürücü dosyasıyla eklenir. `araclar/surucu_postgresql.py` örnek alınabilir.
 
 `index.html`, `2-leylek.sql` dosyaları, `alistirmalar/` klasörleri ve bu sayfadaki bölüm listeleri üretilen dosyalardır, elle değiştirme. Gönderdiğin her değişiklikte GitHub bunların kaynakla aynı olduğuna bakar.
@@ -152,4 +179,4 @@ Yeni bir veritabanı `proje.json`'daki `veritabanlari` listesine bir satır, ken
 
 SQL Atlası [MIT lisanslıdır](LICENSE). Kullanabilir, değiştirebilir, kendi çalışmana katabilirsin. Tek şart, telif satırını ve lisans metnini kopyanın yanında tutman.
 
-Yazı tiplerinin lisansı ayrı: Atkinson Hyperlegible Next ve Mono, SIL Open Font License ile gelir, metni `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle, PostgreSQL, Microsoft SQL Server ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.
+Yazı tiplerinin lisansı ayrı: Atkinson Hyperlegible Next ve Mono, SIL Open Font License ile gelir, metni `araclar/sayfa/yazi/OFL.txt` dosyasında. Oracle, MySQL, PostgreSQL, Microsoft SQL Server ve DBeaver kendi sahiplerinin markalarıdır, bu çalışmanın onlarla bir bağı yoktur.

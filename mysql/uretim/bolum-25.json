@@ -1,0 +1,552 @@
+{
+"1": {
+"ozut": "805c493d3d35",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"10": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "3d6d66bd8e90"
+},
+"2": {
+"adimlar": [
+[
+{
+"ad": "yeni_tarife (gelen)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "yAYNI_GUN16"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "yHIZLI0"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "ySTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "ySTANDART6"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+},
+{
+"ad": "tarife (hedef)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"140"
+],
+"k": "tHIZLI0"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"95"
+],
+"k": "tSTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Eşleşme",
+"kolon": [
+"hizmet",
+"desi_alt",
+"yeni_fiyat",
+"eski_fiyat",
+"durum"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"450",
+null,
+"eklenecek"
+],
+"k": "yAYNI_GUN16",
+"t": "yok"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"155",
+"140",
+"anahtar var"
+],
+"k": "yHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"0",
+"105",
+"95",
+"anahtar var"
+],
+"k": "ySTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"140",
+"140",
+"anahtar var"
+],
+"k": "ySTANDART6",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "tAYNI_GUN16",
+"t": "tut"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 11
+}
+]
+],
+"ozut": "8f4f2ab0c51e"
+},
+"4": {
+"ozut": "e480c0f264c3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"HIZLI",
+"0",
+"160"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "4e624de0b65f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"9": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "854a3541f378"
+}
+}

@@ -1,0 +1,29 @@
+# MySQL 9.7 ve hazır yüklenmiş örnek veri. Komutları SQL Atlası klasöründe yaz.
+#   docker compose -f mysql/docker-compose.yml up -d        aç
+#   docker compose -f mysql/docker-compose.yml logs -f      günlüğü izle, "SQL Atlası hazır" yazınca bağlan
+#   docker compose -f mysql/docker-compose.yml stop         kapat, veri kalır
+#   docker compose -f mysql/docker-compose.yml start        yeniden aç
+#   docker compose -f mysql/docker-compose.yml down -v      her şeyi sil (çözdüğün soruların kaydı da gider), baştan başla
+#   docker exec sql-atlasi-mysql bash /atlas/docker/yukle.sh    tabloları ilk haline döndür, kayıt kalır
+# 3306 doluysa: ATLAS_MYSQL_PORT=3307 docker compose -f mysql/docker-compose.yml up -d     Windows'taki yazılışı Kurulum bölümünde
+
+# Ad sabit: yeni sürümü başka klasöre açınca da aynı veri kullanılır. Öteki veritabanlarının kutularından ayrı durur, birlikte açık kalabilirler.
+name: sql-atlasi-mysql
+
+services:
+  mysql:
+    image: mysql:9.7
+    container_name: sql-atlasi-mysql
+    ports:
+      - "127.0.0.1:${ATLAS_MYSQL_PORT:-3306}:3306"   # yalnızca bu bilgisayardan erişilir
+    environment:
+      MYSQL_ROOT_PASSWORD: atlas    # yönetici (root) parolası
+      ATLAS_MYSQL_PORT: ${ATLAS_MYSQL_PORT:-3306}
+      TZ: ${ATLAS_TZ:-Europe/Istanbul}   # NOW() bu saati gösterir
+    volumes:
+      - veri:/var/lib/mysql
+      - ./kurulum:/atlas:ro
+      - ./kurulum/docker/yukle.sh:/docker-entrypoint-initdb.d/yukle.sh:ro
+
+volumes:
+  veri:

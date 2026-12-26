@@ -1,6 +1,6 @@
 {
  "ad": "SQL Atlası",
- "aciklama": "SQL'i Oracle, PostgreSQL ya da SQL Server ile en baştan, adım adım görerek ve kendi bilgisayarında yazarak öğren.",
+ "aciklama": "SQL'i Oracle, PostgreSQL, SQL Server ya da MySQL ile en baştan, adım adım görerek ve kendi bilgisayarında yazarak öğren.",
  "adres": "https://github.com/Teknoloji-Filozoflari/SQL-Atlasi",
  "vitrin_bolum": 12,
  "veritabanlari": [
@@ -164,6 +164,84 @@
       69
      ],
      "neden": "Bu bölüm Oracle'a özgü bir özelliği ya da Oracle'ın araçlarını kullanıyor, örnekleri SQL Server'da çalışmaz."
+    }
+   ]
+  },
+  {
+   "kod": "mysql",
+   "ek": "de",
+   "ad": "MySQL",
+   "klasor": "mysql",
+   "surum": "MySQL 9.7",
+   "ozet": "Kurulumdan uzun sorgulara, ortak SQL konuları",
+   "kisim_ozet": {
+    "Başlangıç": "MySQL'i ve DBeaver'ı kurar, çalışacağın veriyi tanırsın."
+   },
+   "yok": [
+    {
+     "bolumler": [
+      23
+     ],
+     "neden": "`MATCH_RECOGNIZE` MySQL'de yok. Aynı soruların çoğu pencere fonksiyonlarıyla çözülür: [[17]], [[18]] ve [[70]]."
+    },
+    {
+     "bolumler": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "neden": "Bu kısım Oracle'ın programlama dili PL/SQL'i anlatıyor. MySQL'in de prosedürü, fonksiyonu ve trigger'ı var ama değişkenler, döngüler ve hata yakalama başka türlü yazılır, paket hiç yoktur. Buradaki kod çalışmaz."
+    },
+    {
+     "bolumler": [
+      45,
+      46,
+      47,
+      48,
+      49
+     ],
+     "neden": "Index ve çalışma planı MySQL'de de var ama tablonun diskte duruşu, plan çıktısı ve ayar yolları farklı. Buradaki komutlar ve sayılar yalnızca Oracle için geçerli."
+    },
+    {
+     "bolumler": [
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+     ],
+     "neden": "Yönetim her veritabanında kendine özgüdür. Buradaki yapı ve komutlar yalnızca Oracle'da var."
+    },
+    {
+     "bolumler": [
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69
+     ],
+     "neden": "Bu bölüm Oracle'a özgü bir özelliği ya da Oracle'ın araçlarını kullanıyor, örnekleri MySQL'de çalışmaz."
     }
    ]
   }

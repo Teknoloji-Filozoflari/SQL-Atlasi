@@ -1,0 +1,539 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "musteri",
+"kolon": [
+"ad",
+"telefon"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"0216 000 00 01"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"+90 232 000 0002"
+],
+"k": "2"
+},
+{
+"h": [
+"Toros Zeytin",
+"(0322) 000 00 03"
+],
+"k": "3"
+},
+{
+"h": [
+"Anka Elektronik",
+"03120000004"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"0224-000-00-05"
+],
+"k": "5"
+},
+{
+"h": [
+"Karadeniz Fındık Evi",
+"0462 000 00 06"
+],
+"k": "6"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"0212 000 00 07"
+],
+"k": "7"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m"
+],
+"toplam": 7
+}
+],
+[
+{
+"ad": "musteri",
+"kolon": [
+"ad",
+"telefon",
+"rakamlar"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"0216 000 00 01",
+"02160000001"
+],
+"k": "1"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"+90 232 000 0002",
+"902320000002"
+],
+"k": "2"
+},
+{
+"h": [
+"Toros Zeytin",
+"(0322) 000 00 03",
+"03220000003"
+],
+"k": "3"
+},
+{
+"h": [
+"Anka Elektronik",
+"03120000004",
+"03120000004"
+],
+"k": "4"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"0224-000-00-05",
+"02240000005"
+],
+"k": "5"
+},
+{
+"h": [
+"Karadeniz Fındık Evi",
+"0462 000 00 06",
+"04620000006"
+],
+"k": "6"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"0212 000 00 07",
+"02120000007"
+],
+"k": "7"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 7
+}
+],
+[
+{
+"ad": "musteri",
+"kolon": [
+"ad",
+"telefon",
+"temiz"
+],
+"satir": [
+{
+"h": [
+"Defne Kitabevi",
+"0216 000 00 01",
+"2160000001"
+],
+"k": "1",
+"t": "tut"
+},
+{
+"h": [
+"Mavi Fincan Seramik",
+"+90 232 000 0002",
+"2320000002"
+],
+"k": "2",
+"t": "tut"
+},
+{
+"h": [
+"Toros Zeytin",
+"(0322) 000 00 03",
+"3220000003"
+],
+"k": "3",
+"t": "tut"
+},
+{
+"h": [
+"Anka Elektronik",
+"03120000004",
+"3120000004"
+],
+"k": "4",
+"t": "tut"
+},
+{
+"h": [
+"Yeşil Vadi Tekstil",
+"0224-000-00-05",
+"2240000005"
+],
+"k": "5",
+"t": "tut"
+},
+{
+"h": [
+"Karadeniz Fındık Evi",
+"0462 000 00 06",
+"4620000006"
+],
+"k": "6",
+"t": "tut"
+},
+{
+"h": [
+"Minik Adımlar Oyuncak",
+"0212 000 00 07",
+"2120000007"
+],
+"k": "7",
+"t": "tut"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 7
+}
+]
+],
+"ozut": "e295534cd7a6"
+},
+"12": {
+"mesaj": "9 satırın hepsi tutuyor.",
+"ozut": "3e341e5f7d9f",
+"sonuc": {
+"kolon": [
+"ad",
+"telefon"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"0532 000 00 08"
+],
+[
+"Burak Keskin",
+"+90 533 000 0009"
+],
+[
+"Cansu Erol",
+"5340000010"
+],
+[
+"Doruk Aslan",
+"0535 000 00 11"
+],
+[
+"Ferit Oral",
+"0536 000 00 13"
+],
+[
+"Gizem Acar",
+"0537-000-00-14"
+],
+[
+"Halil Sezer",
+"0538 000 00 15"
+],
+[
+"Işıl Tekin",
+"0539 000 00 16"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 9
+}
+},
+"13": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "fa531614a12a",
+"sonuc": {
+"kolon": [
+"ad",
+"eposta"
+],
+"satir": [
+[
+"Kerem Soylu",
+"kerem@posta"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+},
+"14": {
+"mesaj": "8 satırın hepsi tutuyor.",
+"ozut": "780e0c8d5952",
+"sonuc": {
+"kolon": [
+"alan",
+"kac"
+],
+"satir": [
+[
+"defnekitabevi.example",
+"1"
+],
+[
+"mavifincan.example",
+"1"
+],
+[
+"ankaelektronik.example",
+"1"
+],
+[
+"yesilvadi.example",
+"1"
+],
+[
+"minikadimlar.example",
+"1"
+],
+[
+"posta.example",
+"3"
+],
+[
+"eposta.example",
+"3"
+],
+[
+"posta",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 8
+}
+},
+"15": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "de838d367969",
+"sonuc": {
+"kolon": [
+"takip_no",
+"durum"
+],
+"satir": [
+[
+"LK2600418",
+"TESLIM"
+],
+[
+"LK2600455",
+"TESLIM"
+],
+[
+"LK2600492",
+"TESLIM"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 3
+}
+},
+"3": {
+"ozut": "0ed0c508355d",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"eposta",
+"durum"
+],
+"satir": [
+[
+"Gizem Acar",
+"gizem_acar@posta.example",
+"düzgün"
+],
+[
+"Halil Sezer",
+null,
+"yok"
+],
+[
+"Işıl Tekin",
+"isil.tekin@eposta.example",
+"düzgün"
+],
+[
+"Jale Umut",
+null,
+"yok"
+],
+[
+"Kerem Soylu",
+"kerem@posta",
+"bozuk"
+]
+],
+"tip": [
+"m",
+"m",
+"m"
+],
+"toplam": 5
+}
+]
+},
+"5": {
+"ozut": "2501ae111e70",
+"sonuc": [
+{
+"kolon": [
+"sira",
+"takip_no"
+],
+"satir": [
+[
+"1",
+"LK2600418"
+],
+[
+"2",
+"LK2600455"
+],
+[
+"3",
+"LK2600492"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"7": {
+"ozut": "5f190550f89f",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"duzgun"
+],
+"satir": [
+[
+"Defne Kitabevi",
+"0 (216) 000 00 01"
+],
+[
+"Mavi Fincan Seramik",
+"0 (232) 000 00 02"
+],
+[
+"Toros Zeytin",
+"0 (322) 000 00 03"
+],
+[
+"Anka Elektronik",
+"0 (312) 000 00 04"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 4
+}
+]
+},
+"9": {
+"ozut": "0ca4c08190d0",
+"sonuc": [
+{
+"kolon": [
+"harf",
+"aralikla",
+"buyukluge_bakinca",
+"upper_yazinca"
+],
+"satir": [
+[
+"A",
+"1",
+"1",
+"1"
+],
+[
+"Ç",
+"0",
+"0",
+"1"
+],
+[
+"İ",
+"0",
+"0",
+"1"
+],
+[
+"c",
+"1",
+"0",
+"0"
+],
+[
+"7",
+"0",
+"0",
+"0"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 5
+}
+]
+}
+}

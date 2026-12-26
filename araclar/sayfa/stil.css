@@ -53,7 +53,7 @@ code,pre{font-family:var(--kod);font-variant-ligatures:none}
 
 .vt select{font:650 1rem/1.2 var(--yazi);color:var(--murekkep);background:var(--mavi-ac);border:1.5px solid var(--cizgi);border-radius:10px;padding:.5em .6em;cursor:pointer}
 .vt select:hover{border-color:var(--mavi)}
-.vt-secim{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 1.4em}
+.vt-secim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin:0 0 1.4em}
 .giris .vt-secim p{grid-column:1/-1;font-size:1.05rem;font-weight:650;margin:0}
 .vt-secim button{display:flex;flex-direction:column;gap:2px;text-align:left;font:400 1rem/1.4 var(--yazi);color:inherit;background:var(--yuzey);border:1.5px solid var(--cizgi);border-radius:12px;padding:12px 16px;cursor:pointer}
 .vt-secim button:hover{border-color:var(--mavi)}

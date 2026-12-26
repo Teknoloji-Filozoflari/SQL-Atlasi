@@ -125,7 +125,7 @@ def bozmalar(kod, plsql=False):
         if c == "m" and i and u(sonraki(i, -1)) in ("DATE", "TIMESTAMP") and re.match(r"'\d{4}-\d\d-\d\d", x):
             for fark, ad in ((1, "bir gün sonrası"), (-1, "bir gün öncesi")):
                 tur = u(sonraki(i, -1))
-                koy(f"s{s}: {x} {ad}", i, f"{x} {'+' if fark > 0 else '-'} " + ("1" if tur == "DATE" else "INTERVAL '1' DAY"))
+                koy(f"s{s}: {x} {ad}", i, f"{x} {'+' if fark > 0 else '-'} " + ("INTERVAL 1 DAY" if icerik.mysql_mi() else "1" if tur == "DATE" else "INTERVAL '1' DAY"))
         gun = re.fullmatch(r"'(\d{4}-\d\d-\d\d)(.*)'", x) if c == "m" and icerik.sqlserver_mi() else None     # SQL Server: DATE sözü yok
         if gun:
             for fark, ad in ((1, "bir gün sonrası"), (-1, "bir gün öncesi")):

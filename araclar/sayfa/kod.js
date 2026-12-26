@@ -203,7 +203,7 @@ function vtYaz(v){
   vtD.value=v;
   $$('[data-yalniz]').forEach(function(x){x.hidden=x.dataset.yalniz!==v});
   $$('.vt-secim button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===v)});
-  $('.kontrol-ornek').textContent=v==='sqlserver'?"EXEC kontrol '12.1';":"SELECT * FROM kontrol('12.1');";
+  $('.kontrol-ornek').textContent=v==='sqlserver'?"EXEC kontrol '12.1';":v==='mysql'?"CALL kontrol('12.1');":"SELECT * FROM kontrol('12.1');";
 }
 function vtSec(v){
   var b=$('.bolum:not([hidden])');
@@ -250,7 +250,7 @@ addEventListener('hashchange',ac);ac();
 var ara=$('.ara input'),sonuc=$('.ara-sonuc'),dizin=null;
 var es={'c#':'.net',dotnet:'.net','ado.net':'.net',jdbc:'java',paging:'offset',sayfalama:'offset',limit:'fetch first',top:'fetch first',indeks:'index',tetikleyici:'trigger',imlec:'cursor','stored procedure':'prosedur',procedure:'prosedur',package:'paket',function:'fonksiyon','alt sorgu':'ic ice',subquery:'ic ice',cte:'with',backup:'yedek','execution plan':'calisma plani'};
 /* bir sözün o veritabanındaki karşılığı */
-var esVt={postgresql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'coalesce',decode:'case when',sysdate:'current_date','connect by':'with recursive'},sqlserver:{paging:'offset',sayfalama:'offset',limit:'top',minus:'except',nvl:'isnull',decode:'case when',sysdate:'getdate','connect by':'with',listagg:'string_agg','dirty read':'nolock',auto_increment:'identity'}};
+var esVt={postgresql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'coalesce',decode:'case when',sysdate:'current_date','connect by':'with recursive'},sqlserver:{paging:'offset',sayfalama:'offset',limit:'top',minus:'except',nvl:'isnull',decode:'case when',sysdate:'getdate','connect by':'with',listagg:'string_agg','dirty read':'nolock',auto_increment:'identity'},mysql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'ifnull',decode:'case when',sysdate:'now','connect by':'with recursive',listagg:'group_concat',string_agg:'group_concat',merge:'on duplicate key',upsert:'on duplicate key',sequence:'auto_increment',identity:'auto_increment'}};
 function kucuk(m){return m.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/[çğöşü]/g,function(c){return{'ç':'c','ğ':'g','ö':'o','ş':'s','ü':'u'}[c]})}
 function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
   dizin.push({vt:b.dataset.vt,no:b.dataset.no,ad:b.dataset.ad,alt:$('.ozet',b).textContent,yer:b.id,m:kucuk(b.dataset.ad),g:kucuk(b.textContent),p:3});

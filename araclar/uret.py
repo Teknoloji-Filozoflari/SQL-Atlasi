@@ -48,20 +48,29 @@ TOP GO EXEC PRINT TRAN TRY CATCH THROW RETURNS OUTPUT INSERTED DELETED NOCOUNT X
 AT TIME ZONE COLLATE SCHEMA LOGIN AUTHORIZATION SCHEMABINDING NOEXPAND SNAPSHOT UNCOMMITTED REPEATABLE USE OPENJSON OFF RESEED CHECKIDENT DBCC
 MAXRECURSION OPTION PROC AUTO ROOT WITHOUT_ARRAY_WRAPPER INCLUDE_NULL_VALUES WINDOW RESPECT IGNORE MAX_DURATION SPARSE BREAK WAITFOR DELAY
 SYSTEM_VERSIONING PERIOD HIDDEN
+""".split()), mysql=set("""
+LIMIT DUPLICATE AUTO_INCREMENT DELIMITER CALL MODIFY CHANGE COLUMN ENGINE CHARSET CHARACTER COLLATE SHOW DESCRIBE STORED VIRTUAL DIV MOD XOR
+REGEXP RLIKE SEPARATOR DAY MONTH YEAR HOUR MINUTE SECOND WEEK QUARTER ANALYZE KEYS SCHEMA WARNINGS PREPARE EXECUTE DEALLOCATE RESTRICT IGNORE
+LEAVE ITERATE UNTIL REPEAT SIGNAL SQLSTATE HANDLER CONDITION DIAGNOSTICS CONTINUE SECURITY INVOKER ENFORCED ORDINALITY ESCAPE BINARY RENAME STRAIGHT_JOIN
+ALGORITHM INPLACE INSTANT TRANSACTION AUTOCOMMIT CONVERT USE DATABASES STATUS ROW
 """.split()))
 EK_TUR = dict(postgresql=set("VARCHAR TEXT NUMERIC BIGINT SMALLINT REAL JSONB JSON TIMESTAMPTZ UUID BYTEA REGCLASS BIGSERIAL SERIAL XML DATERANGE RECORD".split()),
-              sqlserver=set("NVARCHAR VARCHAR NCHAR DECIMAL NUMERIC BIGINT SMALLINT TINYINT BIT MONEY REAL DATETIME DATETIME2 SMALLDATETIME DATETIMEOFFSET TIME UNIQUEIDENTIFIER VARBINARY XML SYSNAME SQL_VARIANT ROWVERSION".split()) - {"TIME"})
-YONETICI_ADI = dict(sqlserver="sa")
+              sqlserver=set("NVARCHAR VARCHAR NCHAR DECIMAL NUMERIC BIGINT SMALLINT TINYINT BIT MONEY REAL DATETIME DATETIME2 SMALLDATETIME DATETIMEOFFSET TIME UNIQUEIDENTIFIER VARBINARY XML SYSNAME SQL_VARIANT ROWVERSION".split()) - {"TIME"},
+              mysql=set("VARCHAR TEXT LONGTEXT MEDIUMTEXT DECIMAL NUMERIC BIGINT SMALLINT TINYINT MEDIUMINT DATETIME JSON DOUBLE ENUM UNSIGNED SIGNED VARBINARY BINARY".split()))
+YONETICI_ADI = dict(sqlserver="sa", mysql="root")
 SABIT = {"TRUE", "FALSE", "NULL", "SYSDATE", "SYSTIMESTAMP", "ROWNUM", "USER", "SQLCODE", "SQLERRM"}
 
 BELIRT = re.compile(r"""(?P<y>--[^\n]*|/\*.*?\*/)|(?P<m>n?q'\[.*?\]'|n?q'\{.*?\}'|n?q'\(.*?\)'|n?q'(?P<qq>[^\s\[\{\(<]).*?(?P=qq)'|'(?:[^']|'')*')
 |(?P<t>"[^"]*")|(?P<s>\b\d+(?:\.\d+)?\b)|(?P<b>:\w+)|(?P<d>@@?\w+)|(?P<w>[^\W\d][\w$#]*)|(?P<o>[^\w\s]|\s+|\w+)""", re.S | re.I | re.X)
 
 
+BELIRT_MYSQL = re.compile(BELIRT.pattern.replace("--[^\\n]*|", r"--[^\n]*|\#[^\n]*|", 1).replace('"[^"]*"', '"[^"]*"|`[^`]*`', 1), BELIRT.flags)
+
+
 def belirtecler(kod):
     """(sınıf, metin) çiftleri: a=anahtar, f=fonksiyon, t=tür, m=metin, s=sayı, y=yorum"""
     son, anahtar, turler = [], ANAHTAR | EK_ANAHTAR.get(icerik.VT["kod"], set()), TURLER | EK_TUR.get(icerik.VT["kod"], set())
-    for m in BELIRT.finditer(kod):
+    for m in (BELIRT_MYSQL if icerik.mysql_mi() else BELIRT).finditer(kod):
         x, g = m.group(0), m.lastgroup
         if g == "qq":
             g = "m"
@@ -79,7 +88,7 @@ def belirtecler(kod):
                 c = "f"
         elif g in ("y", "m", "s"):
             c = g
-        elif g == "b" or g == "d" and icerik.sqlserver_mi():
+        elif g == "b" or g == "d" and (icerik.sqlserver_mi() or icerik.mysql_mi()):
             c = "b"
         son.append((c, x))
     return son
@@ -542,6 +551,8 @@ def bolum_html(b, uretim):
 
 # --------------------------------------------------------------- SQL dosyaları
 def tirnak(m):
+    if m and icerik.mysql_mi():      # MySQL'de \\ kaçış işaretidir
+        m = m.replace("\\", "\\\\")
     return "NULL" if m in (None, "") else ("N'" if icerik.sqlserver_mi() else "'") + m.replace("'", "''") + "'"
 
 
@@ -587,6 +598,9 @@ def testler(a):
         return None
     if icerik.sqlserver_mi():
         return "\n---\n".join(tsql_test(x) for x in re.split(r"\n---\n", a["test"]))
+    if icerik.mysql_mi():       # her blok bir komut dizisi, hepsi birlikte JSON
+        return json.dumps([[re.sub(r"^(esit|dogru|hata_bekle)\s*\(", r"CALL kontrol_\1(", y) for y in icerik.komutlara_bol(x)]
+                           for x in re.split(r"\n---\n", a["test"])], ensure_ascii=False)
     t = a["test"] if icerik.oracle_mi() else re.sub(r"(?m)^(\s*)(esit|dogru|hata_bekle)\(", r"\1PERFORM \2(", a["test"])
     return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", t)
 
@@ -627,7 +641,7 @@ def deneme_ekle(soru, metin):
 
 
 def katalog_duz(bolumler):
-    """PostgreSQL ve SQL Server için soru kataloğu: düz INSERT'ler."""
+    """Oracle dışındakiler için soru kataloğu: düz INSERT'ler."""
     dogru, yanlis_ = ("1", "0") if icerik.sqlserver_mi() else ("true", "false")
 
     def ekle(tablo, satirlar):
@@ -707,7 +721,7 @@ def katalog_plsql(bolumler):
 
 
 def kurulum_yaz(bolumler):
-    metin = dict(oracle=oracle_kurulum, postgresql=postgresql_kurulum, sqlserver=sqlserver_kurulum)[icerik.VT["kod"]](bolumler)
+    metin = dict(oracle=oracle_kurulum, postgresql=postgresql_kurulum, sqlserver=sqlserver_kurulum, mysql=mysql_kurulum)[icerik.VT["kod"]](bolumler)
     (icerik.klasor() / "kurulum" / "2-leylek.sql").write_text(metin, encoding="utf-8")
 
 
@@ -726,6 +740,21 @@ BEGIN;
     veri = re.sub(r"(?m)^COMMIT;\n", "", icerik.kaynak("2-veri.sql"))
     return (bas + icerik.kaynak("1-tablolar.sql") + "\n" + veri + "\n" + icerik.kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler)
             + "\nCOMMIT;\n\nANALYZE sube, calisan, musteri, tarife, gonderi, hareket, odeme, sikayet;\n\n" + son)
+
+
+def mysql_kurulum(bolumler):
+    bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi (MySQL).
+-- Bunu tek başına çalıştırma. Veriyi yüklemek ya da ilk haline döndürmek için:
+--   Docker:      docker exec sql-atlasi-mysql bash /atlas/docker/yukle.sh
+--   Docker'sız:  mysql -u root -p --default-character-set=utf8mb4 --commands -e "source mysql/kurulum/yukle.sql"
+-- Çözdüğün soruların kaydı silinmez. Yarıda hata çıkarsa düzeltip baştan çalıştır, her seferinde temiz başlar.
+-- Bu dosya araclar/uret.py tarafından üretildi; değişikliği kaynak/, mysql/kaynak/ ve mysql/icerik/ klasörlerinde yap.
+
+"""
+    son = "SELECT CONCAT('Kurulum tamam: ', (SELECT COUNT(*) FROM gonderi), ' gönderi, ', (SELECT COUNT(*) FROM kontrol_soru), ' soru hazır.') AS durum;\n"
+    veri = re.sub(r"(?m)^COMMIT;\n", "", icerik.kaynak("2-veri.sql"))
+    return (bas + icerik.kaynak("1-tablolar.sql") + "\nSTART TRANSACTION;\n\n" + veri + "\nCOMMIT;\n\n" + icerik.kaynak("3-kontrol.sql")
+            + "\nSTART TRANSACTION;\n\n" + katalog_sql(bolumler) + "\nCOMMIT;\n\n" + son)
 
 
 def sqlserver_kurulum(bolumler):

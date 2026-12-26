@@ -32,6 +32,10 @@ def sqlserver_mi():
     return VT["kod"] == "sqlserver"
 
 
+def mysql_mi():
+    return VT["kod"] == "mysql"
+
+
 def kaynak(ad):
     """kaynak/ altındaki dosya. Veritabanının kendi klasöründe yoksa ortak olan (kökteki) kullanılır."""
     yol = klasor() / "kaynak" / ad
@@ -51,6 +55,8 @@ def cevap_komutu(sorgu, sutunlar=""):
 
 
 def kontrol_komutu(no):
+    if mysql_mi():
+        return f"CALL kontrol('{no}');"
     return f"EXEC kontrol '{no}';" if sqlserver_mi() else f"SELECT * FROM kontrol('{no}');"
 
 PLSQL_BAS = re.compile(
@@ -104,8 +110,24 @@ def _go_bol(metin):
     return komutlar
 
 
+def _delimiter_bol(metin):
+    """MySQL: komutlar ; ile biter. DELIMITER // satırından sonra bitiş işareti // olur, DELIMITER ; geri alır."""
+    komutlar, bas, isaret = [], 0, ";"
+    soz = re.compile(r"(?im)^[ \t]*DELIMITER[ \t]+(?P<d>\S+)[ \t]*$|--[^\n]*|#[^\n]*|/\*.*?\*/|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`[^`]*`|//|\$\$|;", re.S)
+    for m in soz.finditer(metin + "\n;"):
+        if m.group("d") or m.group(0) == isaret or m.end() == len(metin) + 2:
+            k = metin[bas:m.start()].strip()
+            if _yorumsuz_bas(k):
+                komutlar.append(k)
+            bas = m.end()
+            isaret = m.group("d") or isaret
+    return komutlar
+
+
 def komutlara_bol(metin):
     """SQL metnini tek tek çalıştırılacak komutlara böler."""
+    if mysql_mi():
+        return _delimiter_bol(metin)
     if not oracle_mi():
         return _go_bol(metin) if sqlserver_mi() else _dolarli_bol(metin)
     komutlar, bas, i, n = [], 0, 0, len(metin)

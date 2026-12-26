@@ -16,6 +16,7 @@ body:
         - Oracle
         - PostgreSQL
         - SQL Server
+        - MySQL
     validations:
       required: true
   - type: dropdown
@@ -42,7 +43,7 @@ body:
     id: hata
     attributes:
       label: Çıkan mesaj
-      description: Oracle'da ORA- ile başlayan numara, PostgreSQL'de ERROR satırı, SQL Server'da SQL Error ile başlayan satır ya da kontrolün yazdığı satırlar.
+      description: Oracle'da ORA- ile başlayan numara, PostgreSQL'de ERROR satırı, SQL Server'da SQL Error ile başlayan satır, MySQL'de hatanın kendisi ya da kontrolün yazdığı satırlar.
       render: text
   - type: textarea
     id: beklenen

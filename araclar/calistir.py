@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """İçerikteki her sorguyu gerçek veritabanında çalıştırır, çıktısını uretim/ altına yazar.
 
-Kullanım:  python3 araclar/calistir.py [--vt=postgresql|sqlserver] [--evet] [bölüm no ...]
---vt yazmazsan Oracle bölümleri çalışır. Ötekilerin içeriği ve çıktısı kendi klasöründedir: postgresql/, sqlserver/.
+Kullanım:  python3 araclar/calistir.py [--vt=postgresql|sqlserver|mysql] [--evet] [bölüm no ...]
+--vt yazmazsan Oracle bölümleri çalışır. Ötekilerin içeriği ve çıktısı kendi klasöründedir: postgresql/, sqlserver/, mysql/.
 
 DİKKAT: her bölümden önce bağlandığı kullanıcının (ogren) bütün tablolarını siler, örnek veriyi yeniden kurar.
 Kendi açtığın tablolar ve çözdüğün soruların kaydı da gider. Bu yüzden önce sorar; --evet yazarsan sormaz.
@@ -18,7 +18,9 @@ PostgreSQL: ATLAS_PG_DSN (varsayılan "host=localhost port=5432 dbname=atlas"), 
            ATLAS_YONETICI_PAROLA (postgres parolası, varsayılan atlas), ATLAS_PG_KUTU (varsayılan sql-atlasi-postgresql)
 SQL Server: ATLAS_MSSQL_SUNUCU (varsayılan localhost:1433), ATLAS_KULLANICI, ATLAS_PAROLA
            ATLAS_YONETICI_PAROLA (sa parolası, varsayılan Atlas_2026), ATLAS_MSSQL_KUTU (varsayılan sql-atlasi-sqlserver)
-Gerekli:   python3 -m pip install ... Oracle için oracledb, PostgreSQL için "psycopg[binary]", SQL Server için pymssql
+MySQL:     ATLAS_MYSQL_SUNUCU (varsayılan localhost:3306), ATLAS_KULLANICI, ATLAS_PAROLA
+           ATLAS_YONETICI_PAROLA (root parolası, varsayılan atlas), ATLAS_MYSQL_KUTU (varsayılan sql-atlasi-mysql)
+Gerekli:   python3 -m pip install ... Oracle için oracledb, PostgreSQL için "psycopg[binary]", SQL Server için pymssql, MySQL için "pymysql[rsa]"
 """
 import hashlib
 import importlib
@@ -32,7 +34,7 @@ import icerik
 import uret
 
 KOK = icerik.KOK
-S = None        # seçilen veritabanının sürücüsü: surucu_oracle, surucu_postgresql ya da surucu_sqlserver
+S = None        # seçilen veritabanının sürücüsü: surucu_oracle, surucu_postgresql, surucu_sqlserver ya da surucu_mysql
 hatalar = []
 
 
@@ -126,7 +128,7 @@ def alistirma_kos(c, b, a):
         komutlar = icerik.komutlara_bol(kod)
         for komut, sonraki in zip(komutlar, komutlar[1:] + [""]):
             s = S.kos(c, komut)
-            if ("hata" in s or "derleme" in s) and not re.match(r"(?i)ROLLBACK\s+(TO|TRAN\w*\s+\w+)\b", sonraki):    # savepoint'e dönen çözümde hata beklenir
+            if ("hata" in s or "derleme" in s) and not re.match(r"(?i)ROLLBACK\b", sonraki):    # savepoint'e dönen çözümde hata beklenir
                 return s
         return s
 

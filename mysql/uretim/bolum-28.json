@@ -1,0 +1,405 @@
+{
+"1": {
+"ozut": "479adc38f36c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+}
+]
+},
+"11": {
+"ozut": "33ce9c613562",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"13": {
+"ozut": "ef9efa939ed0",
+"sonuc": [
+{
+"adet": 4
+},
+{
+"tamam": true
+}
+]
+},
+"14": {
+"ozut": "c7d97e488bec",
+"sonuc": [
+{
+"hata": "[3819] Check constraint 'koli_fiyat_ck' is violated."
+}
+]
+},
+"16": {
+"ozut": "227b129c1bd8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"18": {
+"ozut": "249ffef5190e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"kod",
+"en",
+"boy",
+"yuk",
+"desi"
+],
+"satir": [
+[
+"S",
+"20",
+"30",
+"15",
+"3"
+],
+[
+"M",
+"35",
+"50",
+"25",
+"14,6"
+],
+[
+"L",
+"60",
+"60",
+"50",
+"60"
+],
+[
+"XL",
+"80",
+"80",
+"80",
+"170,7"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"19": {
+"ozut": "d1d7fe6b9ad6",
+"sonuc": [
+{
+"hata": "[3105] The value specified for generated column 'desi' in table 'koli_tipi' is not allowed."
+}
+]
+},
+"21": {
+"ozut": "b72eb7f2efac",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"verilen_numara"
+],
+"satir": [
+[
+"5000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5000",
+"120"
+],
+[
+"5001",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"23": {
+"ozut": "e57a7c491bbc",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5000",
+"120"
+],
+[
+"5001",
+"85,5"
+],
+[
+"6000",
+"300"
+],
+[
+"6001",
+"45"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"25": {
+"ozut": "3339c355106f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"belge_no"
+],
+"satir": [
+[
+"1001"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "a09c8f370d8e",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"kod",
+"ad",
+"en",
+"boy",
+"yuk",
+"desi"
+],
+"satir": [
+[
+"S",
+"Küçük",
+"20",
+"30",
+"15",
+"3"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"kod",
+"raf"
+],
+"satir": [
+[
+"S",
+"A1"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"29": {
+"ozut": "fe65fb4a2625",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"3": {
+"ozut": "b42e9fd54003",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"kod",
+"ad",
+"en",
+"boy",
+"yuk",
+"fiyat"
+],
+"satir": [
+[
+"S",
+"Küçük",
+"20",
+"30",
+"15",
+"0"
+],
+[
+"M",
+"Orta",
+"35",
+"45",
+"25",
+"0"
+],
+[
+"L",
+"Büyük",
+"60",
+"60",
+"50",
+"0"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"30": {
+"ozut": "f7e4abe6fb04",
+"sonuc": [
+{
+"hata": "[3819] Check constraint 'bulten_eposta_ck' is violated."
+}
+]
+},
+"33": {
+"mesaj": "6 testin hepsi geçti.",
+"ozut": "5feade1af339"
+},
+"34": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "ae08f243fe62"
+},
+"35": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "00f618c4c7c4"
+},
+"5": {
+"ozut": "f9d485ce2895",
+"sonuc": [
+{
+"hata": "[1292] Incorrect date value: '0000-00-00' for column 'uretim' at row 1"
+}
+]
+},
+"7": {
+"ozut": "55dc6b346d73",
+"sonuc": [
+{
+"hata": "[1265] Data truncated for column 'ad' at row 1"
+}
+]
+},
+"9": {
+"ozut": "51b5ee520199",
+"sonuc": [
+{
+"hata": "[3819] Check constraint 'koli_fiyat_ck' is violated."
+}
+]
+}
+}

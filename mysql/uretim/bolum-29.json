@@ -1,0 +1,265 @@
+{
+"1": {
+"ozut": "2e96d7b4cd9e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "f8a0081c3305",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "8a2293b54c89",
+"sonuc": [
+{
+"hata": "[1369] CHECK OPTION failed 'atlas.v_kurye'"
+}
+]
+},
+"13": {
+"ozut": "2ca45e6eecfc",
+"sonuc": [
+{
+"hata": "[1348] Column 'sonuc' is not updatable"
+}
+]
+},
+"15": {
+"ozut": "6605490d2e8b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 17
+}
+]
+},
+"17": {
+"ozut": "f06ba4a25625",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"saklanan",
+"gercek"
+],
+"satir": [
+[
+"10793",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"19": {
+"ozut": "ba26697a56fa",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 17
+},
+{
+"adet": 17
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "a398f87e1b0e",
+"sonuc": [
+{
+"kolon": [
+"saklanan",
+"gercek"
+],
+"satir": [
+[
+"10893",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"23": {
+"ozut": "a75139d19bfd",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"is_adi",
+"her",
+"birim",
+"durum"
+],
+"satir": [
+[
+"ozet_yenile",
+"1",
+"DAY",
+"ENABLED"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"25": {
+"ozut": "03469bfba791",
+"sonuc": [
+{
+"kolon": [
+"secili"
+],
+"satir": [
+[
+"atlas"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "577c7b2df6ca",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"adet"
+],
+"satir": [
+[
+"60"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"3": {
+"ozut": "44e0150a7481",
+"sonuc": [
+{
+"kolon": [
+"cikis_sube",
+"gec_kalan"
+],
+"satir": [
+[
+"Kadıköy",
+"6"
+],
+[
+"Karşıyaka",
+"4"
+],
+[
+"Çankaya",
+"3"
+],
+[
+"Seyhan",
+"2"
+],
+[
+"Nilüfer",
+"1"
+],
+[
+"Ortahisar",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"30": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "5a2df3ed624b"
+},
+"31": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "77c0eb25c109"
+},
+"7": {
+"ozut": "85cb3fdf0ee9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"8": {
+"ozut": "c3351570570d",
+"sonuc": [
+{
+"hata": "[1356] View 'atlas.v_zam' references invalid table(s) or column(s) or function(s) or definer/invoker of view lack rights to use them"
+}
+]
+}
+}
