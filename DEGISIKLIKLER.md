@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## 1.0 sonrası
+## 1.1 (26 Aralık 2026)
 
 **MySQL desteği.** Dördüncü veritabanı olarak MySQL seçilebiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
 
