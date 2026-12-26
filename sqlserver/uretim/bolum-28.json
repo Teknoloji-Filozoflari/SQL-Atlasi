@@ -1,0 +1,471 @@
+{
+"1": {
+"ozut": "0936cb587562",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+}
+]
+},
+"10": {
+"ozut": "51b5ee520199",
+"sonuc": [
+{
+"hata": "[547] The ALTER TABLE statement conflicted with the CHECK constraint \"koli_fiyat_ck\". The conflict occurred in database \"atlas\", table \"dbo.koli_tipi\", column 'fiyat'."
+}
+]
+},
+"12": {
+"ozut": "506e9d285263",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "233ba59a333e",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[547] The INSERT statement conflicted with the CHECK constraint \"koli_fiyat_ck\". The conflict occurred in database \"atlas\", table \"dbo.koli_tipi\", column 'fiyat'."
+}
+]
+},
+"15": {
+"ozut": "7a00d005298f",
+"sonuc": [
+{
+"adet": 3
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"name",
+"is_not_trusted"
+],
+"satir": [
+[
+"koli_fiyat_ck",
+"false"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "661c7fddc174",
+"sonuc": [
+{
+"hata": "[5074] The object 'koli_fiyat_df' is dependent on column 'fiyat'."
+}
+]
+},
+"19": {
+"ozut": "8cb5e5956db9",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "4340b2095d5a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"22": {
+"ozut": "dbee09cb3e53",
+"sonuc": [
+{
+"kolon": [
+"kod",
+"en",
+"boy",
+"yuk",
+"desi"
+],
+"satir": [
+[
+"S",
+"20",
+"30",
+"15",
+"3"
+],
+[
+"M",
+"35",
+"50",
+"25",
+"14,6"
+],
+[
+"L",
+"60",
+"60",
+"50",
+"60"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"23": {
+"ozut": "d1d7fe6b9ad6",
+"sonuc": [
+{
+"hata": "[271] The column \"desi\" cannot be modified because it is either a computed column or is the result of a UNION operator."
+}
+]
+},
+"25": {
+"ozut": "cf68a3f306a1",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"son_numara"
+],
+"satir": [
+[
+"2"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"27": {
+"ozut": "2fc8a8c7b8e0",
+"sonuc": [
+{
+"hata": "[544] Cannot insert explicit value for identity column in table 'fatura' when IDENTITY_INSERT is set to OFF."
+}
+]
+},
+"29": {
+"ozut": "b2adfe405901",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"1",
+"120"
+],
+[
+"2",
+"85,5"
+],
+[
+"50",
+"300"
+],
+[
+"51",
+"45"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+},
+"3": {
+"ozut": "1f6b4729a951",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"cikti": [
+"Caution: Changing any part of an object name could break scripts and stored procedures."
+],
+"tamam": true
+}
+]
+},
+"31": {
+"ozut": "322b193ab477",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"birinci"
+],
+"satir": [
+[
+"5000"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"ikinci"
+],
+"satir": [
+[
+"5001"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"kolon": [
+"son_verilen"
+],
+"satir": [
+[
+"5001"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"33": {
+"ozut": "3c58062572e5",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5002",
+"120"
+],
+[
+"5003",
+"85,5"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"35": {
+"ozut": "398440833edf",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"36": {
+"ozut": "2c5c20d083d9",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[2627] Violation of PRIMARY KEY constraint 'PK__fis__3213D0802F6DDCBB'. Cannot insert duplicate key in object 'dbo.fis'. The duplicate key value is (5004)."
+}
+]
+},
+"38": {
+"ozut": "0f95b2d54da9",
+"sonuc": [
+{
+"kolon": [
+"yeni_baslangic"
+],
+"satir": [
+[
+"5005"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"no",
+"tutar"
+],
+"satir": [
+[
+"5005",
+"45"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"4": {
+"ozut": "a967b9f15b14",
+"sonuc": [
+{
+"kolon": [
+"kod",
+"ad",
+"en",
+"boy",
+"yuk",
+"fiyat"
+],
+"satir": [
+[
+"S",
+"Küçük",
+"20",
+"30",
+"15",
+"0"
+],
+[
+"M",
+"Orta",
+"35",
+"45",
+"25",
+"0"
+],
+[
+"L",
+"Büyük",
+"60",
+"60",
+"50",
+"0"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"41": {
+"mesaj": "7 testin hepsi geçti.",
+"ozut": "73ff38e8d6b5"
+},
+"42": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "f78471bd3be1"
+},
+"43": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "9bcd6500be92"
+},
+"6": {
+"ozut": "90c3ff7ea537",
+"sonuc": [
+{
+"hata": "[4901] ALTER TABLE only allows columns to be added that can contain nulls, or have a DEFAULT definition specified, or the column being added is an identity or timestamp column, or alternatively if none of the previous conditions are satisfied the table must be empty to allow addition of this column. Column 'renk' cannot be added to non-empty table 'koli_tipi' because it does not satisfy these conditions."
+}
+]
+},
+"8": {
+"ozut": "ec98af583357",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[2628] String or binary data would be truncated in table 'atlas.dbo.koli_tipi', column 'ad'. Truncated value: ''."
+}
+]
+}
+}

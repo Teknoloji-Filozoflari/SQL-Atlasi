@@ -1,0 +1,265 @@
+{
+"1": {
+"ozut": "db9d3c3aa8ad",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "ed5b2c4c3a81",
+"sonuc": [
+{
+"hata": "[207] Invalid column name 'gorev'."
+}
+]
+},
+"12": {
+"ozut": "9a7ef5cdde6a",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"13": {
+"ozut": "0787164e23da",
+"sonuc": [
+{
+"hata": "[5074] The object 'v_kopya' is dependent on column 'maas'."
+}
+]
+},
+"15": {
+"ozut": "863b99e34e2d",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"16": {
+"ozut": "8a2293b54c89",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[550] The attempted insert or update failed because the target view either specifies WITH CHECK OPTION or spans a view that specifies WITH CHECK OPTION and one or more rows resulting from the operation did not qualify under the CHECK OPTION constraint."
+}
+]
+},
+"18": {
+"ozut": "bf2cd5653664",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"gonderi_id",
+"ucret"
+],
+"satir": [
+[
+"1001",
+"0"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"19": {
+"ozut": "99a825facf46",
+"sonuc": [
+{
+"hata": "[4406] Update or insert of view or function 'v_gonderi' failed because it contains a derived or constant field."
+}
+]
+},
+"21": {
+"ozut": "ba1ca2cb955d",
+"sonuc": [
+{
+"hata": "[1033] The ORDER BY clause is invalid in views, inline functions, derived tables, subqueries, and common table expressions, unless TOP, OFFSET or FOR XML is also specified."
+}
+]
+},
+"23": {
+"ozut": "425111762918",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"24": {
+"ozut": "7df6e178c80a",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "0e40436ac23c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"kolon": [
+"saklanan",
+"gercek"
+],
+"satir": [
+[
+"10893",
+"10893"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "49b0dd043c09",
+"sonuc": [
+{
+"kolon": [
+"varsayilan_sema",
+"veritabani"
+],
+"satir": [
+[
+"dbo",
+"atlas"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"3": {
+"ozut": "44e0150a7481",
+"sonuc": [
+{
+"kolon": [
+"cikis_sube",
+"gec_kalan"
+],
+"satir": [
+[
+"Kadıköy",
+"6"
+],
+[
+"Karşıyaka",
+"4"
+],
+[
+"Çankaya",
+"3"
+],
+[
+"Seyhan",
+"2"
+],
+[
+"Nilüfer",
+"1"
+],
+[
+"Ortahisar",
+"1"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"30": {
+"ozut": "6aee5f551a6b",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"adet"
+],
+"satir": [
+[
+"60"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"33": {
+"mesaj": "5 testin hepsi geçti.",
+"ozut": "944907252975"
+},
+"34": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "93c7a3dd03bc"
+},
+"7": {
+"ozut": "b6a0435199e7",
+"sonuc": [
+{
+"adet": 26
+}
+]
+},
+"8": {
+"ozut": "3428d5e21bf8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"9": {
+"ozut": "f7a54e0713b5",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

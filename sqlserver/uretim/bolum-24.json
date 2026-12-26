@@ -1,0 +1,469 @@
+{
+"1": {
+"ozut": "92503760b45d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"11": {
+"ozut": "af72bdbc6b4d",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[2627] Violation of PRIMARY KEY constraint 'sube_pk'. Cannot insert duplicate key in object 'dbo.sube'. The duplicate key value is (4)."
+}
+]
+},
+"13": {
+"adimlar": [
+[
+{
+"ad": "Çankaya'nın çalışanları",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108",
+"t": "soluk"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"53000",
+"6100"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"50000",
+"4300"
+],
+"k": "118",
+"t": "tut"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "Hesap",
+"kolon": [
+"ad",
+"maas",
+"yeni_maas",
+"prim",
+"yeni_prim"
+],
+"satir": [
+{
+"h": [
+"Rıza",
+"53000",
+"58300",
+"6100",
+"6600"
+],
+"k": "117",
+"t": "tut"
+},
+{
+"h": [
+"Elif",
+"50000",
+"55000",
+"4300",
+"4800"
+],
+"k": "118",
+"t": "tut"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "calisan",
+"kolon": [
+"calisan_id",
+"ad",
+"gorev",
+"maas",
+"prim"
+],
+"satir": [
+{
+"h": [
+"108",
+"Aylin",
+"Şube Müdürü",
+"91000",
+null
+],
+"k": "108"
+},
+{
+"h": [
+"117",
+"Rıza",
+"Kurye",
+"58300",
+"6600"
+],
+"k": "117",
+"t": "isik"
+},
+{
+"h": [
+"118",
+"Elif",
+"Kurye",
+"55000",
+"4800"
+],
+"k": "118",
+"t": "isik"
+},
+{
+"h": [
+"119",
+"Gökhan",
+"Gişe Görevlisi",
+"47000",
+null
+],
+"k": "119"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 4
+}
+]
+],
+"ozut": "1a3c16f7c83e"
+},
+"15": {
+"ozut": "8d1ab4a9c72a",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+},
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "986fe64a0b31",
+"sonuc": [
+{
+"hata": "[102] Incorrect syntax near 'g'."
+}
+]
+},
+"19": {
+"ozut": "9b4913b02df3",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 3
+},
+{
+"tamam": true
+}
+]
+},
+"21": {
+"ozut": "f800c4da21d4",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"23": {
+"ozut": "5c72fb43dbb5",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[547] The DELETE statement conflicted with the REFERENCE constraint \"gonderi_musteri_fk\". The conflict occurred in database \"atlas\", table \"dbo.gonderi\", column 'gonderen_id'."
+}
+]
+},
+"25": {
+"ozut": "3f7eafcbcdfa",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"gonderi_id",
+"alici_ad",
+"ucret"
+],
+"satir": [
+[
+"1039",
+"Sevgi Dal",
+"184,5"
+],
+[
+"1045",
+"Perihan Kaya",
+"189"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"27": {
+"ozut": "1cc2693d712d",
+"sonuc": [
+{
+"kolon": [
+"ad",
+"eski",
+"yeni"
+],
+"satir": [
+[
+"Murat",
+"52000",
+"53000"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"29": {
+"ozut": "d04fdb67ec9b",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"3": {
+"ozut": "15970cdea226",
+"sonuc": [
+{
+"adet": 2
+}
+]
+},
+"30": {
+"ozut": "a325c731144a",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[547] The INSERT statement conflicted with the CHECK constraint \"indirimli_ucret_ck\". The conflict occurred in database \"atlas\", table \"dbo.indirimli\", column 'ucret'."
+}
+]
+},
+"32": {
+"ozut": "6d036215e046",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 50
+},
+{
+"adet": 10
+},
+{
+"kolon": [
+"giren",
+"kenarda"
+],
+"satir": [
+[
+"50",
+"10"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"34": {
+"ozut": "699b54d2c13c",
+"sonuc": [
+{
+"adet": 0
+}
+]
+},
+"36": {
+"ozut": "50fa07ad9e37",
+"sonuc": [
+{
+"kolon": [
+"deger",
+"sayi"
+],
+"satir": [
+[
+"120.50",
+"120,5"
+],
+[
+"yüz",
+null
+],
+[
+"95",
+"95"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"38": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "034ee37d93a8"
+},
+"39": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "a5195fecab2b"
+},
+"40": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "c2383151368e"
+},
+"41": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "82b47623d590"
+},
+"42": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "1fc9df575499"
+},
+"5": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"7": {
+"ozut": "256d54868e36",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 5
+}
+]
+},
+"9": {
+"ozut": "5e38fc9ed8a8",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

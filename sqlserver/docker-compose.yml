@@ -1,0 +1,37 @@
+# SQL Server 2025 ve hazır yüklenmiş örnek veri. Komutları SQL Atlası klasöründe yaz.
+# Önce Microsoft'un lisans şartlarını oku: https://go.microsoft.com/fwlink/?LinkId=746388
+# Kabul ediyorsan sqlserver klasöründe .env adında bir dosya aç, içine şunu yaz (nasıl açılacağı Kurulum bölümünde):
+#   ACCEPT_EULA=Y
+#
+#   docker compose -f sqlserver/docker-compose.yml up -d        aç
+#   docker compose -f sqlserver/docker-compose.yml logs -f      günlüğü izle, "SQL Atlası hazır" yazınca bağlan
+#   docker compose -f sqlserver/docker-compose.yml stop         kapat, veri kalır
+#   docker compose -f sqlserver/docker-compose.yml start        yeniden aç
+#   docker compose -f sqlserver/docker-compose.yml down -v      her şeyi sil (çözdüğün soruların kaydı da gider), baştan başla
+#   docker exec sql-atlasi-sqlserver bash /atlas/docker/yukle.sh    tabloları ilk haline döndür, kayıt kalır
+# 1433 doluysa aynı .env dosyasına bir satır daha ekle:  ATLAS_MSSQL_PORT=1434
+
+# Ad sabit: yeni sürümü başka klasöre açınca da aynı veri kullanılır. Öteki veritabanlarından ayrı durur, hepsi birlikte açık kalabilir.
+name: sql-atlasi-sqlserver
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sql-atlasi-sqlserver
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:${ATLAS_MSSQL_PORT:-1433}:1433"   # yalnızca bu bilgisayardan erişilir
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:?Lisans şartlarını kabul ettiğini sqlserver/.env dosyasına yaz. Nasıl yapılacağı bu dosyanın başında}
+      MSSQL_PID: EnterpriseDeveloper   # ücretsiz geliştirici sürümü: öğrenmek ve denemek için, canlı sistem için değil
+      MSSQL_SA_PASSWORD: Atlas_2026    # yönetici (sa) parolası
+      MSSQL_MEMORY_LIMIT_MB: 2048
+      ATLAS_MSSQL_PORT: ${ATLAS_MSSQL_PORT:-1433}
+      TZ: ${ATLAS_TZ:-Europe/Istanbul}   # SYSDATETIME() bu saati gösterir
+    command: bash /atlas/docker/baslat.sh
+    volumes:
+      - veri:/var/opt/mssql
+      - ./kurulum:/atlas:ro
+
+volumes:
+  veri:

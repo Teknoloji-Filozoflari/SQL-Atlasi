@@ -249,7 +249,7 @@ addEventListener('hashchange',ac);ac();
 var ara=$('.ara input'),sonuc=$('.ara-sonuc'),dizin=null;
 var es={'c#':'.net',dotnet:'.net','ado.net':'.net',jdbc:'java',paging:'offset',sayfalama:'offset',limit:'fetch first',top:'fetch first',indeks:'index',tetikleyici:'trigger',imlec:'cursor','stored procedure':'prosedur',procedure:'prosedur',package:'paket',function:'fonksiyon','alt sorgu':'ic ice',subquery:'ic ice',cte:'with',backup:'yedek','execution plan':'calisma plani'};
 /* bir sözün o veritabanındaki karşılığı */
-var esVt={postgresql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'coalesce',decode:'case when',sysdate:'current_date','connect by':'with recursive'}};
+var esVt={postgresql:{paging:'limit',sayfalama:'limit',limit:'limit',top:'limit',minus:'except',nvl:'coalesce',decode:'case when',sysdate:'current_date','connect by':'with recursive'},sqlserver:{paging:'offset',sayfalama:'offset',limit:'top',minus:'except',nvl:'isnull',decode:'case when',sysdate:'getdate','connect by':'with',listagg:'string_agg','dirty read':'nolock',auto_increment:'identity'}};
 function kucuk(m){return m.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/[çğöşü]/g,function(c){return{'ç':'c','ğ':'g','ö':'o','ş':'s','ü':'u'}[c]})}
 function dizinle(){dizin=[];$$('.bolum').forEach(function(b){
   dizin.push({vt:b.dataset.vt,no:b.dataset.no,ad:b.dataset.ad,alt:$('.ozet',b).textContent,yer:b.id,m:kucuk(b.dataset.ad),g:kucuk(b.textContent),p:3});

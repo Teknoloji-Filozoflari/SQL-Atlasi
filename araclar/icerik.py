@@ -28,10 +28,30 @@ def oracle_mi():
     return VT["kod"] == "oracle"
 
 
+def sqlserver_mi():
+    return VT["kod"] == "sqlserver"
+
+
 def kaynak(ad):
     """kaynak/ altındaki dosya. Veritabanının kendi klasöründe yoksa ortak olan (kökteki) kullanılır."""
     yol = klasor() / "kaynak" / ad
     return (yol if yol.exists() else KOK / "kaynak" / ad).read_text(encoding="utf-8").rstrip() + "\n"
+
+
+def yerel(sql):
+    """Ortak dosyalardaki DATE '2026-03-01' yazılışını o veritabanının anladığı hâle getirir."""
+    return re.sub(r"\b(?:DATE|TIMESTAMP) (?=')", "", sql) if sqlserver_mi() else sql
+
+
+def cevap_komutu(sorgu, sutunlar=""):
+    """Bir sorguyu "cevap" adıyla kuran komut. sutunlar: takma adı olmayan sütunlar için "(s0, s1)" listesi."""
+    if sqlserver_mi():      # görünüm ORDER BY kabul etmez, bu yüzden prosedür
+        return f"CREATE OR ALTER PROCEDURE cevap AS\n{sorgu}"
+    return f"CREATE OR REPLACE VIEW cevap {sutunlar} AS\n{sorgu}"
+
+
+def kontrol_komutu(no):
+    return f"EXEC kontrol '{no}';" if sqlserver_mi() else f"SELECT * FROM kontrol('{no}');"
 
 PLSQL_BAS = re.compile(
     r"^\s*(DECLARE\b|BEGIN\b|<<|CREATE\s+(OR\s+REPLACE\s+)?(IF\s+NOT\s+EXISTS\s+)?((NON)?EDITIONABLE\s+)?"
@@ -59,10 +79,35 @@ def _dolarli_bol(metin):
     return komutlar
 
 
+# SQL Server: bu sözlerle başlayan parça programdır, içindeki ; komutu bitirmez, GO satırına kadar bütündür
+TSQL_BAS = re.compile(r"(DECLARE\b|BEGIN\b(?!\s+TRAN)|IF\b|WHILE\b|SET\s+@)", re.I)
+TSQL_KUR = re.compile(r"CREATE\s+(OR\s+ALTER\s+)?(PROC|FUNCTION|TRIGGER)", re.I)
+TSQL_SOZ = re.compile(r"--[^\n]*|/\*.*?\*/|'[^']*'|\"[^\"]*\"|\[[^\]]*\]|;", re.S)
+
+
+def _go_bol(metin):
+    """SQL Server: GO satırı toplu işi bitirir. Toplu işin içinde düz komutlar ; ile ayrılır, program parçası bütün kalır."""
+    komutlar = []
+    for parca in re.split(r"(?im)^[ \t]*GO[ \t]*;?[ \t]*$", metin):
+        bas = 0
+        while _yorumsuz_bas(parca[bas:]):
+            ilk = _yorumsuz_bas(parca[bas:])
+            son = next((m for m in TSQL_SOZ.finditer(parca + ";", bas) if m.group(0) == ";"))
+            govde = re.sub(r"--[^\n]*|/\*.*?\*/|'[^']*'", " ", parca[bas:son.start()], flags=re.S)
+            if TSQL_BAS.match(ilk) or (TSQL_KUR.match(ilk) and re.search(r"(?i)\b(BEGIN|DECLARE|RETURNS)\b|\bSET\s+NOCOUNT", govde)):
+                komutlar.append(parca[bas:].strip())
+                break
+            k = parca[bas:son.start()].strip()
+            if _yorumsuz_bas(k):
+                komutlar.append(k + (";" if re.match(r"(?is)(WITH\b.*\)\s*)?MERGE\b", _yorumsuz_bas(k)) else ""))   # MERGE sonunda ; ister
+            bas = son.end()
+    return komutlar
+
+
 def komutlara_bol(metin):
     """SQL metnini tek tek çalıştırılacak komutlara böler."""
     if not oracle_mi():
-        return _dolarli_bol(metin)
+        return _go_bol(metin) if sqlserver_mi() else _dolarli_bol(metin)
     komutlar, bas, i, n = [], 0, 0, len(metin)
     plsql = None
 

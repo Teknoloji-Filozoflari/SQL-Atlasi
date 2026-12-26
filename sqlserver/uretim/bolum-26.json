@@ -1,0 +1,562 @@
+{
+"1": {
+"ozut": "55f3e6f32db0",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+}
+]
+},
+"11": {
+"ozut": "55986ffa6a61",
+"sonuc": [
+{
+"kolon": [
+"name",
+"is_read_committed_snapshot_on"
+],
+"satir": [
+[
+"atlas",
+"false"
+]
+],
+"tip": [
+"m",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"13": {
+"ozut": "9e5819e529e7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"fiyat"
+],
+"satir": [
+[
+"95"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "b7714cf63a9d",
+"sonuc": [
+{
+"hata": "[1222] Lock request time out period exceeded."
+}
+]
+},
+"15": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"17": {
+"ozut": "d340139e40f2",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"18": {
+"ozut": "5f6ca629c0ba",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[2627] Violation of PRIMARY KEY constraint 'tarife_pk'. Cannot insert duplicate key in object 'dbo.tarife'. The duplicate key value is (STANDART, 0)."
+}
+]
+},
+"19": {
+"ozut": "5846e1dbafcd",
+"sonuc": [
+{
+"kolon": [
+"acik_transaction",
+"fiyat"
+],
+"satir": [
+[
+"1",
+"105"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"2": {
+"ozut": "9b0db66bff06",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"21": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"23": {
+"ozut": "56eb6b8694c8",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"hata": "[2627] Violation of PRIMARY KEY constraint 'tarife_pk'. Cannot insert duplicate key in object 'dbo.tarife'. The duplicate key value is (STANDART, 0)."
+}
+]
+},
+"24": {
+"ozut": "15a85b43b2d7",
+"sonuc": [
+{
+"kolon": [
+"acik_transaction",
+"fiyat"
+],
+"satir": [
+[
+"0",
+"95"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"26": {
+"ozut": "bf2b7ab8bd07",
+"sonuc": [
+{
+"kolon": [
+"numara",
+"mesaj"
+],
+"satir": [
+[
+"2627",
+"Violation of PRIMARY KEY constraint 'tarife_pk'. Cannot insert duplicate key in object 'dbo.tarife'. The duplicate key value is (STANDART, 0)."
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"28": {
+"ozut": "e45176fa66f1",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"tamam": true
+},
+{
+"adet": 2
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"satir",
+"en_ucuz"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2",
+"220"
+],
+[
+"HIZLI",
+"4",
+"140"
+],
+[
+"STANDART",
+"4",
+"105"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"3": {
+"ozut": "d736fd7bd39d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"hata": "[1222] Lock request time out period exceeded."
+}
+]
+},
+"30": {
+"ozut": "f0ddfd122a06",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"32": {
+"ozut": "926276731d3d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2460"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"33": {
+"ozut": "62a666c065a4",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"34": {
+"ozut": "a2f4d6cb2ac0",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+},
+{
+"tamam": true
+}
+]
+},
+"36": {
+"ozut": "97295814357e",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"37": {
+"ozut": "16f39414f4c7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"38": {
+"ozut": "df6e6c49a6bb",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"39": {
+"ozut": "8db6772c4496",
+"sonuc": [
+{
+"kolon": [
+"toplam"
+],
+"satir": [
+[
+"2470"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"41": {
+"ozut": "53773e598ad4",
+"sonuc": [
+{
+"hata": "[3960] Snapshot isolation transaction aborted due to update conflict. You cannot use snapshot isolation to access table 'dbo.tarife' directly or indirectly in database 'atlas' to update, delete, or insert the row that has been modified or deleted by another transaction. Retry the transaction or change the isolation level for the update/delete statement."
+}
+]
+},
+"43": {
+"ozut": "fef73f2cbe72",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"44": {
+"ozut": "a13c7ce077cf",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"46": {
+"ozut": "54724c8d4e70",
+"sonuc": [
+{
+"adet": 10
+}
+]
+},
+"47": {
+"ozut": "accc1259ff4c",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 0
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"kolon": [
+"satir"
+],
+"satir": [
+[
+"10"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"49": {
+"ozut": "e9de686d1652",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+},
+{
+"kolon": [
+"hizmet",
+"kalan"
+],
+"satir": [
+[
+"AYNI_GUN",
+"2"
+],
+[
+"HIZLI",
+"4"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"5": {
+"ozut": "c6a2e81118aa",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"6",
+"140"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"52": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "d3880e58067c"
+},
+"53": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "d0ce15b99ace"
+},
+"7": {
+"ozut": "1c9b315f60fb",
+"sonuc": [
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"fiyat"
+],
+"satir": [
+[
+"STANDART",
+"0",
+"999"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"9": {
+"ozut": "4c3bce54da10",
+"sonuc": [
+{
+"tamam": true
+}
+]
+}
+}

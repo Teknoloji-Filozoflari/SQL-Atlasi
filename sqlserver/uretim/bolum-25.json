@@ -1,0 +1,609 @@
+{
+"1": {
+"ozut": "4a2f7bd437ff",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 4
+}
+]
+},
+"10": {
+"ozut": "eac75e0e4595",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"hizmet",
+"desi_alt",
+"simdiki",
+"gelen"
+],
+"satir": [
+[
+"HIZLI",
+"0",
+"140",
+"155"
+],
+[
+"STANDART",
+"0",
+"95",
+"105"
+],
+[
+"STANDART",
+"6",
+"140",
+"140"
+]
+],
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 3
+},
+{
+"tamam": true
+}
+]
+},
+"13": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "3241d9c2cb48"
+},
+"14": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "6cd4c4241fdf"
+},
+"2": {
+"adimlar": [
+[
+{
+"ad": "yeni_tarife (gelen)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "yAYNI_GUN16"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "yHIZLI0"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "ySTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "ySTANDART6"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 4
+},
+{
+"ad": "tarife (hedef)",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"140"
+],
+"k": "tHIZLI0"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"95"
+],
+"k": "tSTANDART0"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "Eşleşme",
+"kolon": [
+"hizmet",
+"desi_alt",
+"yeni_fiyat",
+"eski_fiyat",
+"durum"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"16",
+"450",
+null,
+"NOT MATCHED"
+],
+"k": "yAYNI_GUN16",
+"t": "yok"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"155",
+"140",
+"MATCHED"
+],
+"k": "yHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"0",
+"105",
+"95",
+"MATCHED"
+],
+"k": "ySTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"140",
+"140",
+"MATCHED"
+],
+"k": "ySTANDART6",
+"t": "soluk"
+}
+],
+"sec": {
+"once": true
+},
+"tip": [
+"m",
+"s",
+"s",
+"s",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 10
+}
+],
+[
+{
+"ad": "tarife",
+"kolon": [
+"hizmet",
+"desi_alt",
+"desi_ust",
+"fiyat"
+],
+"satir": [
+{
+"h": [
+"AYNI_GUN",
+"0",
+"5",
+"220"
+],
+"k": "tAYNI_GUN0"
+},
+{
+"h": [
+"AYNI_GUN",
+"6",
+"15",
+"320"
+],
+"k": "tAYNI_GUN6"
+},
+{
+"h": [
+"AYNI_GUN",
+"16",
+"30",
+"450"
+],
+"k": "tAYNI_GUN16",
+"t": "tut"
+},
+{
+"h": [
+"HIZLI",
+"0",
+"5",
+"155"
+],
+"k": "tHIZLI0",
+"t": "isik"
+},
+{
+"h": [
+"HIZLI",
+"6",
+"15",
+"205"
+],
+"k": "tHIZLI6"
+},
+{
+"h": [
+"HIZLI",
+"16",
+"30",
+"310"
+],
+"k": "tHIZLI16"
+},
+{
+"h": [
+"HIZLI",
+"31",
+"100",
+"480"
+],
+"k": "tHIZLI31"
+},
+{
+"h": [
+"STANDART",
+"0",
+"5",
+"105"
+],
+"k": "tSTANDART0",
+"t": "isik"
+},
+{
+"h": [
+"STANDART",
+"6",
+"15",
+"140"
+],
+"k": "tSTANDART6"
+},
+{
+"h": [
+"STANDART",
+"16",
+"30",
+"210"
+],
+"k": "tSTANDART16"
+},
+{
+"h": [
+"STANDART",
+"31",
+"100",
+"340"
+],
+"k": "tSTANDART31"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"s",
+"s"
+],
+"toplam": 11
+}
+]
+],
+"ozut": "b0c52bf31fbd"
+},
+"4": {
+"ozut": "be6015218c5d",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"islem",
+"hizmet",
+"eski",
+"yeni"
+],
+"satir": [
+[
+"INSERT",
+"EKONOMIK",
+null,
+"80"
+],
+[
+"UPDATE",
+"HIZLI",
+"140",
+"149"
+]
+],
+"tip": [
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 2
+},
+{
+"tamam": true
+}
+]
+},
+"6": {
+"ozut": "4eb3c5f98c70",
+"sonuc": [
+{
+"hata": "[8672] The MERGE statement attempted to UPDATE or DELETE the same row more than once. This happens when a target row matches more than one source row. A MERGE statement cannot UPDATE/DELETE the same row of the target table multiple times. Refine the ON clause to ensure a target row matches at most one source row, or use the GROUP BY clause to group the source rows."
+}
+]
+},
+"8": {
+"ozut": "b3790552a9dd",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+}
+}

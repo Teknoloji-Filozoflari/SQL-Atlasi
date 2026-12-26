@@ -2,6 +2,14 @@
 
 ## 1.0 sonrası
 
+**SQL Server desteği.** Üçüncü veritabanı olarak SQL Server seçilebiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
+
+- SQL Server'da da 31 bölüm ve 127 alıştırma var: 0-22, 24-30 ve 70. Kalan bölümler Oracle'a özgü.
+- Farklar yeri geldikçe anlatılıyor: `TOP` ve `OFFSET`, `+` ile metin birleştirme, tam sayı bölmesi, `CROSS APPLY`, `OUTPUT`, `IDENTITY`, okuyanı bekleten kilitler, `GO`.
+- Cevap view yerine prosedüre yazılıyor (`CREATE OR ALTER PROCEDURE cevap AS`), kontrol `EXEC kontrol '12.1';` ile.
+- SQL Server dosyaları `sqlserver/` klasöründe. Kurmadan önce Microsoft'un lisans şartlarını kendin kabul ediyorsun, adımı Kurulum bölümünde.
+- Oracle ve PostgreSQL içeriği, numaralar ve "Çözdüm" işaretlerin değişmedi.
+
 **PostgreSQL desteği.** Sayfanın üstünden Oracle ya da PostgreSQL seçiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.
 
 - PostgreSQL'de 31 bölüm ve 127 alıştırma var: 0-22, 24-30 ve 70. Kalan bölümler Oracle'a özgü, PostgreSQL seçiliyken bunu nedeniyle söylüyor.

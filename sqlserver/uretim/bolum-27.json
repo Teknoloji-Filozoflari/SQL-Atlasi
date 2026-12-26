@@ -1,0 +1,300 @@
+{
+"1": {
+"ozut": "e950aa4f5ef0",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "789f4efbdbe4",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[547] The INSERT statement conflicted with the FOREIGN KEY constraint \"arac_sube_fk\". The conflict occurred in database \"atlas\", table \"dbo.sube\", column 'sube_id'."
+}
+]
+},
+"11": {
+"ozut": "c28cc6db18a3",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[547] The INSERT statement conflicted with the CHECK constraint \"arac_tur_ck\". The conflict occurred in database \"atlas\", table \"dbo.arac\", column 'tur'."
+}
+]
+},
+"12": {
+"ozut": "f1dc05bc1e4f",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[515] Cannot insert the value NULL into column 'kapasite', table 'atlas.dbo.arac'; column does not allow nulls. INSERT fails."
+}
+]
+},
+"16": {
+"ozut": "cd3642cdf622",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"adet": 3
+}
+]
+},
+"18": {
+"ozut": "b048afe12032",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"20": {
+"ozut": "60d767a7fa84",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"adet": 2
+},
+{
+"kolon": [
+"plaka",
+"sube_id"
+],
+"satir": [
+[
+"06 LYK 07",
+"4"
+],
+[
+"34 LYK 01",
+"6"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"22": {
+"ozut": "8d8630885f77",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"sube_id",
+"kargo",
+"ciro"
+],
+"satir": [
+[
+"4",
+"6",
+"1568,5"
+],
+[
+"5",
+"5",
+"720"
+],
+[
+"6",
+"6",
+"946,5"
+],
+[
+"7",
+"2",
+"225,5"
+],
+[
+"8",
+"4",
+"981,5"
+],
+[
+"9",
+"1",
+"189"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 6
+}
+]
+},
+"24": {
+"ozut": "948d1dfb0ac7",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"27": {
+"mesaj": "13 testin hepsi geçti.",
+"ozut": "ac5dcb96e528"
+},
+"28": {
+"mesaj": "9 testin hepsi geçti.",
+"ozut": "970434a03781"
+},
+"29": {
+"mesaj": "2 satırın hepsi tutuyor.",
+"ozut": "4aaa16a4d534",
+"sonuc": {
+"kolon": [
+"ad",
+"harf",
+"bayt"
+],
+"satir": [
+[
+"Ayşe Tunalı",
+"11",
+"13"
+],
+[
+"Işıl Tekin",
+"10",
+"12"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 2
+}
+},
+"3": {
+"ozut": "b1f7f409b18e",
+"sonuc": [
+{
+"kolon": [
+"yalin",
+"yazilmis",
+"metin"
+],
+"satir": [
+[
+"13",
+"12,75",
+"Kadıköy"
+]
+],
+"tip": [
+"s",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"30": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "4c050d2712d8"
+},
+"5": {
+"ozut": "c52c392bfc3d",
+"sonuc": [
+{
+"kolon": [
+"harf",
+"nvarchar_bayt",
+"varchar_bayt",
+"utf8_bayt"
+],
+"satir": [
+[
+"8",
+"16",
+"8",
+"13"
+]
+],
+"tip": [
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"7": {
+"ozut": "24c642fba8df",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"kolon": [
+"arac_id",
+"plaka",
+"tur",
+"kapasite",
+"notlar"
+],
+"satir": [
+[
+"1",
+"34 LYK 01",
+"KAMYONET",
+"800",
+null
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"m"
+],
+"toplam": 1
+}
+]
+},
+"9": {
+"ozut": "4632548f9ff5",
+"sonuc": [
+{
+"cikti": [
+"The statement has been terminated."
+],
+"hata": "[2627] Violation of UNIQUE KEY constraint 'arac_plaka_uk'. Cannot insert duplicate key in object 'dbo.arac'. The duplicate key value is (34 LYK 01)."
+}
+]
+}
+}

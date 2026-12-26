@@ -43,12 +43,19 @@ EK_ANAHTAR = dict(postgresql=set("""
 ILIKE SIMILAR CONFLICT DO NOTHING LANGUAGE ANALYZE VACUUM SCHEMA EXTENSION RETURNS IMMUTABLE STABLE VOLATILE INHERITS OWNER SHOW RESET
 WINDOW EXCLUDE ORDINALITY TABLESAMPLE CONCURRENTLY INCLUDE STORED VIRTUAL AT TIME ZONE COLLATE COPY STDIN LISTEN NOTIFY SHARE REPACK RESPECT IGNORE
 RESTRICT TEMP UNLOGGED USAGE PRIVILEGES CALL
+""".split()), sqlserver=set("""
+TOP GO EXEC PRINT TRAN TRY CATCH THROW RETURNS OUTPUT INSERTED DELETED NOCOUNT XACT_ABORT STATISTICS IO CLUSTERED NONCLUSTERED INCLUDE PERSISTED
+AT TIME ZONE COLLATE SCHEMA LOGIN AUTHORIZATION SCHEMABINDING NOEXPAND SNAPSHOT UNCOMMITTED REPEATABLE USE OPENJSON OFF RESEED CHECKIDENT DBCC
+MAXRECURSION OPTION PROC AUTO ROOT WITHOUT_ARRAY_WRAPPER INCLUDE_NULL_VALUES WINDOW RESPECT IGNORE MAX_DURATION SPARSE BREAK WAITFOR DELAY
+SYSTEM_VERSIONING PERIOD HIDDEN
 """.split()))
-EK_TUR = dict(postgresql=set("VARCHAR TEXT NUMERIC BIGINT SMALLINT REAL JSONB JSON TIMESTAMPTZ UUID BYTEA REGCLASS BIGSERIAL SERIAL XML DATERANGE RECORD".split()))
+EK_TUR = dict(postgresql=set("VARCHAR TEXT NUMERIC BIGINT SMALLINT REAL JSONB JSON TIMESTAMPTZ UUID BYTEA REGCLASS BIGSERIAL SERIAL XML DATERANGE RECORD".split()),
+              sqlserver=set("NVARCHAR VARCHAR NCHAR DECIMAL NUMERIC BIGINT SMALLINT TINYINT BIT MONEY REAL DATETIME DATETIME2 SMALLDATETIME DATETIMEOFFSET TIME UNIQUEIDENTIFIER VARBINARY XML SYSNAME SQL_VARIANT ROWVERSION".split()) - {"TIME"})
+YONETICI_ADI = dict(sqlserver="sa")
 SABIT = {"TRUE", "FALSE", "NULL", "SYSDATE", "SYSTIMESTAMP", "ROWNUM", "USER", "SQLCODE", "SQLERRM"}
 
 BELIRT = re.compile(r"""(?P<y>--[^\n]*|/\*.*?\*/)|(?P<m>n?q'\[.*?\]'|n?q'\{.*?\}'|n?q'\(.*?\)'|n?q'(?P<qq>[^\s\[\{\(<]).*?(?P=qq)'|'(?:[^']|'')*')
-|(?P<t>"[^"]*")|(?P<s>\b\d+(?:\.\d+)?\b)|(?P<b>:\w+)|(?P<w>[^\W\d][\w$#]*)|(?P<o>[^\w\s]|\s+|\w+)""", re.S | re.I | re.X)
+|(?P<t>"[^"]*")|(?P<s>\b\d+(?:\.\d+)?\b)|(?P<b>:\w+)|(?P<d>@@?\w+)|(?P<w>[^\W\d][\w$#]*)|(?P<o>[^\w\s]|\s+|\w+)""", re.S | re.I | re.X)
 
 
 def belirtecler(kod):
@@ -72,7 +79,7 @@ def belirtecler(kod):
                 c = "f"
         elif g in ("y", "m", "s"):
             c = g
-        elif g == "b":
+        elif g == "b" or g == "d" and icerik.sqlserver_mi():
             c = "b"
         son.append((c, x))
     return son
@@ -326,7 +333,7 @@ def hucre(v, t):
 def sonuc_tablo(s):
     if not s.get("kolon"):
         return ""
-    if s["kolon"] in (["PLAN_TABLE_OUTPUT"], ["QUERY PLAN"]):
+    if s["kolon"] in (["PLAN_TABLE_OUTPUT"], ["QUERY PLAN"], ["StmtText"]):
         return '<pre class="cikti plan-cikti">' + k("\n".join(r[0] or "" for r in s["satir"]).strip("\n")) + "</pre>"
     g = "".join("<tr>" + "".join(hucre(v, t) for v, t in zip(r, s["tip"])) + "</tr>" for r in s["satir"])
     kalan = s["toplam"] - len(s["satir"])
@@ -363,7 +370,7 @@ def kod_kutusu(kod, ek="", surum=None, etiket="", duz=False):
 def sql_html(blok, r, surum):
     ic = "".join(sonuc_html(s) for s in (r or {}).get("sonuc", []))
     oturum = str(blok["sec"].get("oturum", "2"))
-    ust = kod_kutusu(blok["kod"], "", surum, "" if oturum == "2" else ("SYSTEM" if oturum == "yonetici" else oturum.split(":")[0]) + " bağlantısında")
+    ust = kod_kutusu(blok["kod"], "", surum, "" if oturum == "2" else (YONETICI_ADI.get(icerik.VT["kod"], "SYSTEM") if oturum == "yonetici" else oturum.split(":")[0]) + " bağlantısında")
     ad = blok["sec"].get("ad")
     bas = f'<p class="kod-ad">{satir_ici(ad)}</p>' if ad else ""
     return f'<div class="calisan">{bas}{ust}{f"<div class=sonuc>{ic}</div>" if ic else ""}</div>'
@@ -470,7 +477,7 @@ def baslangic(a):
     if a["baslangic"]:
         return a["baslangic"]
     if a["ctur"] == "SORGU":
-        return "CREATE OR REPLACE VIEW cevap AS\nSELECT ...\n;"
+        return icerik.cevap_komutu("SELECT ...\n;").replace("cevap  AS", "cevap AS")
     if a["ctur"] == "CIKTI":
         return f"CREATE OR REPLACE PROCEDURE {a['nesne'].lower()} IS\nBEGIN\n  ...\nEND;\n/"
     return ""
@@ -493,7 +500,7 @@ def alistirma_html(b, a, r):
     return (f'<section class="soru" id="{onek()}soru-{a["no"].replace(".", "-")}" data-soru="{soru_anahtari(a["no"])}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
             f'{metin_html(a["soru"])}{haz}{kod_kutusu(basla) if basla else ""}{bek}{ip}'
             f'<details><summary>Çözüm</summary>{uygulama_html(a["program"], r.get("program")) if a["program"] else kod_kutusu(cozum)}{ac}</details>'
-            f'<div class="soru-alt"><code class="kontrol">SELECT * FROM kontrol(\'{a["no"]}\');</code><button type="button" class="kopya" data-metin="SELECT * FROM kontrol(\'{a["no"]}\');">Kopyala</button>'
+            f'<div class="soru-alt"><code class="kontrol">{icerik.kontrol_komutu(a["no"])}</code><button type="button" class="kopya" data-metin="{icerik.kontrol_komutu(a["no"])}">Kopyala</button>'
             f'<label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>')
 
 
@@ -535,7 +542,7 @@ def bolum_html(b, uretim):
 
 # --------------------------------------------------------------- SQL dosyaları
 def tirnak(m):
-    return "NULL" if m in (None, "") else "'" + m.replace("'", "''") + "'"
+    return "NULL" if m in (None, "") else ("N'" if icerik.sqlserver_mi() else "'") + m.replace("'", "''") + "'"
 
 
 def cozum_deposu(a):
@@ -549,9 +556,37 @@ def cozum_deposu(a):
     return None
 
 
+def tsql_test(blok):
+    """SQL Server'da prosedüre değer olarak alt sorgu verilemez: esit('ad', (SELECT ...), 5) değişkenlerle açılır."""
+    son = []
+    for komut in icerik.komutlara_bol(blok):
+        m = re.match(r"(?s)(esit|dogru|hata_bekle)\s*\((.*)\)$", komut)
+        if not m:
+            son.append(komut.rstrip(";") + ";")
+            continue
+        arg, derin, bas = [], 0, 0
+        govde = m.group(2) + ","
+        for b in re.finditer(r"'(?:[^']|'')*'|[(),]", govde):
+            x = b.group(0)
+            derin += (x == "(") - (x == ")")
+            if x == "," and derin == 0:
+                arg.append(govde[bas:b.start()].strip())
+                bas = b.end()
+        arg[0] = "N" + arg[0]
+        if m.group(1) == "esit":
+            son.append(f"SET @a = {arg[1]}; SET @b = {arg[2]}; EXEC kontrol_motor.esit {arg[0]}, @a, @b;")
+        elif m.group(1) == "dogru":
+            son.append(f"SET @d = CASE WHEN {arg[1]} THEN 1 ELSE 0 END; EXEC kontrol_motor.dogru {arg[0]}, @d;")
+        else:
+            son.append(f"EXEC kontrol_motor.hata_bekle {arg[0]}, N{arg[1]}, {arg[2]};")
+    return "\n".join(son)
+
+
 def testler(a):
     if not a["test"]:
         return None
+    if icerik.sqlserver_mi():
+        return "\n---\n".join(tsql_test(x) for x in re.split(r"\n---\n", a["test"]))
     t = a["test"] if icerik.oracle_mi() else re.sub(r"(?m)^(\s*)(esit|dogru|hata_bekle)\(", r"\1PERFORM \2(", a["test"])
     return re.sub(r"(?<![\w.])(esit|dogru|hata_bekle|say|plan_metni)\s*\(", r"kontrol_motor.\1(", t)
 
@@ -572,6 +607,7 @@ KISA_ALAN = re.compile(r"(\w+)=((?:(?:DATE|TIMESTAMP) )?'(?:[^']|'')*'|\S+)")
 
 def deneme_komutlari(metin):
     komut, kalan, sayac = [], [], {}
+    metin = icerik.yerel(metin)
     for satir in metin.splitlines():
         tablo, _, alan = satir.partition(" ")
         if tablo in KISA and "=" in alan:
@@ -581,6 +617,7 @@ def deneme_komutlari(metin):
             komut.append(f"INSERT INTO {tablo} ({', '.join(deger)}) VALUES ({', '.join(deger.values())})")
         else:
             kalan.append(satir)
+    komut = [icerik.yerel(x) for x in komut]
     return komut + [x if icerik.plsql_mi(x) else x.rstrip().rstrip(";") for x in icerik.komutlara_bol("\n".join(kalan))]
 
 
@@ -590,12 +627,14 @@ def deneme_ekle(soru, metin):
 
 
 def katalog_duz(bolumler):
-    """PostgreSQL için soru kataloğu: düz INSERT'ler."""
+    """PostgreSQL ve SQL Server için soru kataloğu: düz INSERT'ler."""
+    dogru, yanlis_ = ("1", "0") if icerik.sqlserver_mi() else ("true", "false")
+
     def ekle(tablo, satirlar):
         return [f"INSERT INTO {tablo} VALUES\n" + ",\n".join("  (" + ", ".join(x) + ")" for x in satirlar) + ";"] if satirlar else []
 
     def ev(x):
-        return "true" if x else "false"
+        return dogru if x else yanlis_
 
     def ekler(no, metin):
         return [(tirnak(no), str(i), tirnak(x)) for i, x in enumerate(deneme_komutlari(metin), 1)]
@@ -668,7 +707,7 @@ def katalog_plsql(bolumler):
 
 
 def kurulum_yaz(bolumler):
-    metin = oracle_kurulum(bolumler) if icerik.oracle_mi() else postgresql_kurulum(bolumler)
+    metin = dict(oracle=oracle_kurulum, postgresql=postgresql_kurulum, sqlserver=sqlserver_kurulum)[icerik.VT["kod"]](bolumler)
     (icerik.klasor() / "kurulum" / "2-leylek.sql").write_text(metin, encoding="utf-8")
 
 
@@ -687,6 +726,26 @@ BEGIN;
     veri = re.sub(r"(?m)^COMMIT;\n", "", icerik.kaynak("2-veri.sql"))
     return (bas + icerik.kaynak("1-tablolar.sql") + "\n" + veri + "\n" + icerik.kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler)
             + "\nCOMMIT;\n\nANALYZE sube, calisan, musteri, tarife, gonderi, hareket, odeme, sikayet;\n\n" + son)
+
+
+def sqlserver_kurulum(bolumler):
+    bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi (SQL Server).
+-- Bunu tek başına çalıştırma. Veriyi yüklemek ya da ilk haline döndürmek için:
+--   Docker:      docker exec sql-atlasi-sqlserver bash /atlas/docker/yukle.sh
+--   Docker'sız:  sqlcmd -S localhost -E -C -i sqlserver/kurulum/yukle.sql
+-- Çözdüğün soruların kaydı silinmez. Yarıda hata çıkarsa hiçbir şey değişmez, her şey tek transaction içinde.
+-- Bu dosya araclar/uret.py tarafından üretildi; değişikliği kaynak/, sqlserver/kaynak/ ve sqlserver/icerik/ klasörlerinde yap.
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+GO
+
+"""
+    son = "SELECT CONCAT(N'Kurulum tamam: ', (SELECT COUNT(*) FROM gonderi), N' gönderi, ', (SELECT COUNT(*) FROM kontrol_soru), N' soru hazır.') AS durum;\nGO\n"
+    veri = icerik.yerel(re.sub(r"(?m)^COMMIT;\n", "", icerik.kaynak("2-veri.sql")))
+    return (bas + icerik.kaynak("1-tablolar.sql") + "GO\n\n" + veri + "GO\n\n" + icerik.kaynak("3-kontrol.sql") + "GO\n\n" + katalog_sql(bolumler)
+            + "\nCOMMIT;\nGO\n\n" + son)
 
 
 def oracle_kurulum(bolumler):
@@ -756,7 +815,7 @@ def alistirma_yaz(b):
         if a["hazirlik"]:
             p.append("\n-- Önce bunu çalıştır:\n" + a["hazirlik"])
         p.append("\n" + (baslangic(a) or "-- Komutunu buraya yaz:\n"))
-        p.append(f"\nSELECT * FROM kontrol('{a['no']}');")
+        p.append("\n" + icerik.kontrol_komutu(a["no"]))
     (KOK / alistirma_yolu(b)).write_text("\n".join(p) + "\n", encoding="utf-8")
 
 
@@ -782,7 +841,7 @@ def yok_html(no):
     vt, asil = icerik.VT, icerik.VERITABANLARI[0]
     neden = next((y["neden"] for y in vt.get("yok", []) if no in y["bolumler"]), "Bu bölüm hazırlanıyor.")
     return (f'<aside class="not dikkat"><p class="not-ad">Bu bölümün {k(vt["ad"])} hâli yok</p>{metin_html(neden)}'
-            f'<p><a href="#{onek(asil["kod"])}bolum-{no}">{k(asil["ad"])} hâlini oku</a>. Oradaki komutlar {k(asil["ad"])} içindir, {k(vt["ad"])}\'de çalışmaz.</p></aside>')
+            f'<p><a href="#{onek(asil["kod"])}bolum-{no}">{k(asil["ad"])} hâlini oku</a>. Oradaki komutlar {k(asil["ad"])} içindir, {k(vt["ad"])}\'{vt["ek"]} çalışmaz.</p></aside>')
 
 
 def sayfa_parcalari(bolumler, asil):

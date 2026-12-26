@@ -1,0 +1,469 @@
+{
+"1": {
+"ozut": "0c9062760f1f",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"10": {
+"ozut": "9d26224e8d83",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"tahmini_ucret"
+],
+"satir": [
+[
+"1",
+"280"
+],
+[
+"2",
+"220"
+],
+[
+"3",
+"625"
+]
+],
+"tip": [
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"12": {
+"ozut": "cc50ccad66a0",
+"sonuc": [
+{
+"kolon": [
+"JSON_F52E2B61-18A1-11d1-B105-00805F49916B"
+],
+"satir": [
+[
+"[{\"sube\":\"Ortahisar\",\"sehir\":\"Trabzon\",\"ekip\":[{\"ad\":\"İpek\",\"gorev\":\"Şube Müdürü\"},{\"ad\":\"Tuncay\",\"gorev\":\"Kurye\"}]}]"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"14": {
+"ozut": "14272a6a7612",
+"sonuc": [
+{
+"adet": 1
+}
+]
+},
+"15": {
+"ozut": "55d4261b582b",
+"sonuc": [
+{
+"kolon": [
+"belge"
+],
+"satir": [
+[
+"{\"musteri\":\"Ayşe Tunalı\",\"sehir\":\"Ankara\",\"hediye\":true,\"paketler\":[{\"desi\":2,\"hizmet\":\"AYNI_GUN\"}],\"durum\":\"ONAYLANDI\"}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"17": {
+"ozut": "43a4b593098c",
+"sonuc": [
+{
+"kolon": [
+"no",
+"sehir",
+"desi"
+],
+"satir": [
+[
+"71",
+"Bursa",
+"3"
+],
+[
+"72",
+"Trabzon",
+"14"
+]
+],
+"tip": [
+"s",
+"m",
+"s"
+],
+"toplam": 2
+}
+]
+},
+"19": {
+"ozut": "543a2c3bc92c",
+"sonuc": [
+{
+"kolon": [
+"XML_F52E2B61-18A1-11d1-B105-00805F49916B"
+],
+"satir": [
+[
+"<subeler><sube no=\"7\"><ad>Karşıyaka</ad><sehir>İzmir</sehir></sube></subeler>"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 1
+}
+]
+},
+"2": {
+"ozut": "8cac5fb0a3da",
+"sonuc": [
+{
+"adet": 3
+}
+]
+},
+"21": {
+"mesaj": "Tek satırlık sonuç tutuyor.",
+"ozut": "ded9ec0b6664",
+"sonuc": {
+"kolon": [
+"siparis_id",
+"musteri"
+],
+"satir": [
+[
+"2",
+"Ayşe Tunalı"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 1
+}
+},
+"22": {
+"mesaj": "3 satırın hepsi tutuyor.",
+"ozut": "82807d0f91b3",
+"sonuc": {
+"kolon": [
+"siparis_id",
+"paket",
+"toplam_desi"
+],
+"satir": [
+[
+"1",
+"2",
+"16"
+],
+[
+"2",
+"1",
+"2"
+],
+[
+"3",
+"3",
+"56"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 3
+}
+},
+"23": {
+"mesaj": "4 satırın hepsi tutuyor.",
+"ozut": "2299ad902a3e",
+"sonuc": {
+"kolon": [
+"belge"
+],
+"satir": [
+[
+"{\"ad\":\"Genel Merkez\",\"sehir\":\"İstanbul\"}"
+],
+[
+"{\"ad\":\"İkitelli Aktarma\",\"sehir\":\"İstanbul\"}"
+],
+[
+"{\"ad\":\"Kadıköy\",\"sehir\":\"İstanbul\"}"
+],
+[
+"{\"ad\":\"Nilüfer\",\"sehir\":\"Bursa\"}"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 4
+}
+},
+"4": {
+"ozut": "c0d27c906aaa",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"musteri",
+"ilk_desi",
+"siparis_notu",
+"paketler"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi",
+"4",
+null,
+"[{\"desi\":4,\"hizmet\":\"HIZLI\"},{\"desi\":12,\"hizmet\":\"STANDART\"}]"
+],
+[
+"2",
+"Ayşe Tunalı",
+"2",
+"Kapıcıya bırakmayın",
+"[{\"desi\":2,\"hizmet\":\"AYNI_GUN\"}]"
+],
+[
+"3",
+"Toros Zeytin",
+"25",
+null,
+"[{\"desi\":25,\"hizmet\":\"STANDART\"},{\"desi\":25,\"hizmet\":\"STANDART\"},{\"desi\":6,\"hizmet\":\"HIZLI\"}]"
+]
+],
+"tip": [
+"s",
+"m",
+"s",
+"m",
+"m"
+],
+"toplam": 3
+}
+]
+},
+"6": {
+"ozut": "a551c987e403",
+"sonuc": [
+{
+"kolon": [
+"siparis_id",
+"musteri"
+],
+"satir": [
+[
+"1",
+"Defne Kitabevi"
+],
+[
+"3",
+"Toros Zeytin"
+]
+],
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+]
+},
+"8": {
+"adimlar": [
+[
+{
+"ad": "web_siparis",
+"kolon": [
+"siparis_id",
+"belge"
+],
+"satir": [
+{
+"h": [
+"1",
+"{\"musteri\":\"Defne Kitabevi\",\"sehir\":\"İstanbul\",\"he"
+],
+"k": "s1",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"{\"musteri\":\"Toros Zeytin\",\"sehir\":\"Adana\",\"paketle"
+],
+"k": "s3",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m"
+],
+"toplam": 2
+}
+],
+[
+{
+"ad": "WITH olmadan",
+"kolon": [
+"siparis_id",
+"key",
+"value"
+],
+"satir": [
+{
+"h": [
+"1",
+"0",
+"{\"desi\":4,\"hizmet\":\"HIZLI\"}"
+],
+"k": "s1-0",
+"t": "g1"
+},
+{
+"h": [
+"1",
+"1",
+"{\"desi\":12,\"hizmet\":\"STANDART\"}"
+],
+"k": "s1-1",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"0",
+"{\"desi\":25,\"hizmet\":\"STANDART\"}"
+],
+"k": "s3-0",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"1",
+"{\"desi\":25,\"hizmet\":\"STANDART\"}"
+],
+"k": "s3-1",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"2",
+"{\"desi\":6,\"hizmet\":\"HIZLI\"}"
+],
+"k": "s3-2",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"siparis_id",
+"musteri",
+"desi",
+"hizmet"
+],
+"satir": [
+{
+"h": [
+"1",
+"Defne Kitabevi",
+"4",
+"HIZLI"
+],
+"k": "s1-0",
+"t": "g1"
+},
+{
+"h": [
+"1",
+"Defne Kitabevi",
+"12",
+"STANDART"
+],
+"k": "s1-1",
+"t": "g1"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"25",
+"STANDART"
+],
+"k": "s3-0",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"25",
+"STANDART"
+],
+"k": "s3-1",
+"t": "g3"
+},
+{
+"h": [
+"3",
+"Toros Zeytin",
+"6",
+"HIZLI"
+],
+"k": "s3-2",
+"t": "g3"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"s",
+"m"
+],
+"toplam": 5
+}
+]
+],
+"ozut": "7cceddfae370"
+}
+}

@@ -9,6 +9,7 @@ Bir bozma kontrolden geçtiyse ya soru gerçekten ikisini de kabul ediyordur ya 
 gösteren satır yoktur. İkincisiyse alıştırmaya "ek:" ile bir satır ya da "yanlis:" ile bir örnek ekle.
 "dogru:" örneklerinin kabul edildiğini de dener.
 """
+import datetime
 import re
 import sys
 
@@ -125,6 +126,10 @@ def bozmalar(kod, plsql=False):
             for fark, ad in ((1, "bir gün sonrası"), (-1, "bir gün öncesi")):
                 tur = u(sonraki(i, -1))
                 koy(f"s{s}: {x} {ad}", i, f"{x} {'+' if fark > 0 else '-'} " + ("1" if tur == "DATE" else "INTERVAL '1' DAY"))
+        gun = re.fullmatch(r"'(\d{4}-\d\d-\d\d)(.*)'", x) if c == "m" and icerik.sqlserver_mi() else None     # SQL Server: DATE sözü yok
+        if gun:
+            for fark, ad in ((1, "bir gün sonrası"), (-1, "bir gün öncesi")):
+                koy(f"s{s}: {x} {ad}", i, f"'{datetime.date.fromisoformat(gun.group(1)) + datetime.timedelta(fark)}{gun.group(2)}'")
         if U == "BETWEEN" and c == "a":
             der, j = 0, i + 1
             while j < n and not (der == 0 and p[j][0] == "a" and p[j][1].upper() == "AND"):
@@ -272,12 +277,15 @@ def soru_dene(c, b, a):
         try:
             if a["ctur"] == "SORGU":
                 kod = kod.rstrip().rstrip(";")
-                with c.cursor() as k:
-                    k.execute(kod)
-                    liste = ", ".join(f"s{i}" for i in range(len(k.description)))
-                calis(f"CREATE OR REPLACE VIEW cevap ({liste}) AS\n{kod}")
+                liste = ""
+                if not icerik.sqlserver_mi():
+                    with c.cursor() as k:
+                        k.execute(kod)
+                        liste = "(" + ", ".join(f"s{i}" for i in range(len(k.description))) + ")"
+                calis(icerik.cevap_komutu(kod, liste))
             else:
-                calistir.S.basla(c)
+                if not (icerik.sqlserver_mi() and re.search(r"(?i)\bBEGIN TRAN", a["cozum"])):      # calistir.py'deki gibi
+                    calistir.S.basla(c)
                 for komut in icerik.komutlara_bol(kod):
                     calis(komut)
                 if a["nesne"]:

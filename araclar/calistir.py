@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """İçerikteki her sorguyu gerçek veritabanında çalıştırır, çıktısını uretim/ altına yazar.
 
-Kullanım:  python3 araclar/calistir.py [--vt=postgresql] [--evet] [bölüm no ...]
---vt yazmazsan Oracle bölümleri çalışır. PostgreSQL'in içeriği ve çıktısı postgresql/ klasöründedir.
+Kullanım:  python3 araclar/calistir.py [--vt=postgresql|sqlserver] [--evet] [bölüm no ...]
+--vt yazmazsan Oracle bölümleri çalışır. Ötekilerin içeriği ve çıktısı kendi klasöründedir: postgresql/, sqlserver/.
 
 DİKKAT: her bölümden önce bağlandığı kullanıcının (ogren) bütün tablolarını siler, örnek veriyi yeniden kurar.
 Kendi açtığın tablolar ve çözdüğün soruların kaydı da gider. Bu yüzden önce sorar; --evet yazarsan sormaz.
@@ -16,7 +16,9 @@ Oracle:    ATLAS_DSN (varsayılan localhost:1521/FREEPDB1), ATLAS_KULLANICI, ATL
            ATLAS_KUTU_TAM (varsayılan sql-atlasi-tam): kutu=tam yazan komut blokları bunun içinde çalışır
 PostgreSQL: ATLAS_PG_DSN (varsayılan "host=localhost port=5432 dbname=atlas"), ATLAS_KULLANICI, ATLAS_PAROLA
            ATLAS_YONETICI_PAROLA (postgres parolası, varsayılan atlas), ATLAS_PG_KUTU (varsayılan sql-atlasi-postgresql)
-Gerekli:   Oracle için python3 -m pip install oracledb, PostgreSQL için python3 -m pip install "psycopg[binary]"
+SQL Server: ATLAS_MSSQL_SUNUCU (varsayılan localhost:1433), ATLAS_KULLANICI, ATLAS_PAROLA
+           ATLAS_YONETICI_PAROLA (sa parolası, varsayılan Atlas_2026), ATLAS_MSSQL_KUTU (varsayılan sql-atlasi-sqlserver)
+Gerekli:   python3 -m pip install ... Oracle için oracledb, PostgreSQL için "psycopg[binary]", SQL Server için pymssql
 """
 import hashlib
 import importlib
@@ -30,7 +32,7 @@ import icerik
 import uret
 
 KOK = icerik.KOK
-S = None        # seçilen veritabanının sürücüsü: surucu_oracle ya da surucu_postgresql
+S = None        # seçilen veritabanının sürücüsü: surucu_oracle, surucu_postgresql ya da surucu_sqlserver
 hatalar = []
 
 
@@ -107,23 +109,24 @@ def alistirma_kos(c, b, a):
         c.commit()
 
     def dene(kod, adla=False):
-        if a["ctur"] != "SORGU":
+        # SQL Server'da ROLLBACK iç içe açılmış her şeyi geri alır: transaction'ını kendi açan çözüme dıştan bir tane daha açılmaz
+        if a["ctur"] != "SORGU" and not (icerik.sqlserver_mi() and re.search(r"(?i)\bBEGIN TRAN", a["cozum"])):
             S.basla(c)
         if a["ctur"] == "SORGU":
             kod, liste = kod.rstrip().rstrip(";"), ""
-            if adla:    # takma adı olmayan sütunlar görünüm oluşturmayı engellemesin
+            if adla and not icerik.sqlserver_mi():    # takma adı olmayan sütunlar görünüm oluşturmayı engellemesin
                 with c.cursor() as k:
                     try:
                         k.execute(kod)
                         liste = "(" + ", ".join(f"s{i}" for i in range(len(k.description))) + ")"
                     except S.Hata as h:
                         return dict(hata=S.hata_metni(h))
-            return S.kos(c, f"CREATE OR REPLACE VIEW cevap {liste} AS\n{kod}")
+            return S.kos(c, icerik.cevap_komutu(kod, liste))
         s = {}
         komutlar = icerik.komutlara_bol(kod)
         for komut, sonraki in zip(komutlar, komutlar[1:] + [""]):
             s = S.kos(c, komut)
-            if ("hata" in s or "derleme" in s) and not re.match(r"(?i)ROLLBACK\s+TO\b", sonraki):    # savepoint'e dönen çözümde hata beklenir
+            if ("hata" in s or "derleme" in s) and not re.match(r"(?i)ROLLBACK\s+(TO|TRAN\w*\s+\w+)\b", sonraki):    # savepoint'e dönen çözümde hata beklenir
                 return s
         return s
 
@@ -268,6 +271,8 @@ def blok_kos(b, blok, c, c2):
     if blok["tur"] == "sahne":
         if not re.match(r"(?i)\s*(select|with|values|table)\b", icerik._yorumsuz_bas(blok["sorgu"])):
             S.basla(c)
+        # [once]: tablonun ana komuttan önceki hâli. Baştan okunur, çünkü SQL Server'da ikinci oturum COMMIT'i beklerdi
+        onceki = {t["sql"]: S.kos(c2(), t["sql"]) for a in blok["adimlar"] for t in a["tablolar"] if "once" in t["sec"]}
         ana = S.kos(c, blok["sorgu"])
         if "hata" in ana:
             bildir(b, blok, ana["hata"])
@@ -279,8 +284,7 @@ def blok_kos(b, blok, c, c2):
                     bildir(b, blok, f"'{f}' sorguda yok")
             tablolar = []
             for t in a["tablolar"]:
-                # [once]: ana komut henüz COMMIT edilmediği için ikinci oturum tablonun eski hâlini görür
-                s = ana if t["sql"] == "sonuc" else S.kos(c2() if "once" in t["sec"] else c, t["sql"])
+                s = ana if t["sql"] == "sonuc" else onceki[t["sql"]] if "once" in t["sec"] else S.kos(c, t["sql"])
                 if "hata" in s:
                     bildir(b, blok, f"{a['ad']} / {t['ad']}: {s['hata']}")
                     continue
