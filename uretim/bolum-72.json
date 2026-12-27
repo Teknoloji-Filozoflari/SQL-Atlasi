@@ -1,0 +1,1386 @@
+{
+"1": {
+"adimlar": [
+[
+{
+"ad": "olay, bir kişi",
+"kolon": [
+"TARIH",
+"SIRA",
+"TUR",
+"ACIKLAMA"
+],
+"satir": [
+{
+"h": [
+"2004-09-06",
+"1",
+"Atama",
+"İlk atama"
+],
+"k": "06/09/20041",
+"t": "g1"
+},
+{
+"h": [
+"2004-09-06",
+"2",
+"Derece",
+"5. derece"
+],
+"k": "06/09/20042",
+"t": "g2"
+},
+{
+"h": [
+"2008-10-06",
+"2",
+"Derece",
+"4. derece"
+],
+"k": "06/10/20082",
+"t": "g2"
+},
+{
+"h": [
+"2010-02-01",
+"1",
+"Atama",
+"Nakil"
+],
+"k": "01/02/20101",
+"t": "g1"
+},
+{
+"h": [
+"2013-02-22",
+"4",
+"Ödül",
+"Başarı belgesi"
+],
+"k": "22/02/20134",
+"t": "g4"
+},
+{
+"h": [
+"2013-10-06",
+"2",
+"Derece",
+"3. derece"
+],
+"k": "06/10/20132",
+"t": "g2"
+},
+{
+"h": [
+"2014-03-03",
+"1",
+"Atama",
+"Görevde yükselme"
+],
+"k": "03/03/20141",
+"t": "g1"
+},
+{
+"h": [
+"2018-04-16",
+"4",
+"Ödül",
+"Ayın çalışanı"
+],
+"k": "16/04/20184",
+"t": "g4"
+},
+{
+"h": [
+"2018-10-06",
+"2",
+"Derece",
+"2. derece"
+],
+"k": "06/10/20182",
+"t": "g2"
+},
+{
+"h": [
+"2019-06-30",
+"4",
+"Ödül",
+"Teşekkür"
+],
+"k": "30/06/20194",
+"t": "g4"
+},
+{
+"h": [
+"2019-07-01",
+"1",
+"Atama",
+"Görevde yükselme"
+],
+"k": "01/07/20191",
+"t": "g1"
+},
+{
+"h": [
+"2019-07-01",
+"4",
+"Ödül",
+"Başarı belgesi"
+],
+"k": "01/07/20194",
+"t": "g4"
+},
+{
+"h": [
+"2023-10-06",
+"2",
+"Derece",
+"1. derece"
+],
+"k": "06/10/20232",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s",
+"m",
+"m"
+],
+"toplam": 13
+}
+],
+[
+{
+"ad": "yer",
+"kolon": [
+"TARIH",
+"TUR",
+"BIRIM_ID",
+"UNVAN_ID",
+"BASLAMA",
+"BITIS"
+],
+"satir": [
+{
+"h": [
+"2004-09-06",
+"Atama",
+"12",
+"6",
+"2004-09-06",
+"2010-01-31"
+],
+"k": "06/09/20041",
+"t": "g1"
+},
+{
+"h": [
+"2004-09-06",
+"Derece",
+"12",
+"6",
+"2004-09-06",
+"2010-01-31"
+],
+"k": "06/09/20042",
+"t": "g1"
+},
+{
+"h": [
+"2008-10-06",
+"Derece",
+"12",
+"6",
+"2004-09-06",
+"2010-01-31"
+],
+"k": "06/10/20082",
+"t": "g1"
+},
+{
+"h": [
+"2010-02-01",
+"Atama",
+"121",
+"6",
+"2010-02-01",
+"2014-03-02"
+],
+"k": "01/02/20101",
+"t": "g2"
+},
+{
+"h": [
+"2013-02-22",
+"Ödül",
+"121",
+"6",
+"2010-02-01",
+"2014-03-02"
+],
+"k": "22/02/20134",
+"t": "g2"
+},
+{
+"h": [
+"2013-10-06",
+"Derece",
+"121",
+"6",
+"2010-02-01",
+"2014-03-02"
+],
+"k": "06/10/20132",
+"t": "g2"
+},
+{
+"h": [
+"2014-03-03",
+"Atama",
+"121",
+"3",
+"2014-03-03",
+"2019-06-30"
+],
+"k": "03/03/20141",
+"t": "g2"
+},
+{
+"h": [
+"2018-04-16",
+"Ödül",
+"121",
+"3",
+"2014-03-03",
+"2019-06-30"
+],
+"k": "16/04/20184",
+"t": "g2"
+},
+{
+"h": [
+"2018-10-06",
+"Derece",
+"121",
+"3",
+"2014-03-03",
+"2019-06-30"
+],
+"k": "06/10/20182",
+"t": "g2"
+},
+{
+"h": [
+"2019-06-30",
+"Ödül",
+"121",
+"3",
+"2014-03-03",
+"2019-06-30"
+],
+"k": "30/06/20194",
+"t": "g2"
+},
+{
+"h": [
+"2019-07-01",
+"Atama",
+"12",
+"2",
+"2019-07-01",
+null
+],
+"k": "01/07/20191",
+"t": "g1"
+},
+{
+"h": [
+"2019-07-01",
+"Ödül",
+"12",
+"2",
+"2019-07-01",
+null
+],
+"k": "01/07/20194",
+"t": "g1"
+},
+{
+"h": [
+"2023-10-06",
+"Derece",
+"12",
+"2",
+"2019-07-01",
+null
+],
+"k": "06/10/20232",
+"t": "g1"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"s",
+"s",
+"m",
+"m"
+],
+"toplam": 13
+}
+],
+[
+{
+"ad": "ik_birim_ad",
+"kolon": [
+"BIRIM_ID",
+"AD",
+"BASLAMA",
+"BITIS"
+],
+"satir": [
+{
+"h": [
+"12",
+"Trafik Müdürlüğü",
+"2004-04-01",
+"2019-06-30"
+],
+"k": "n1201/04/2004",
+"t": "g1"
+},
+{
+"h": [
+"12",
+"Ulaşım Müdürlüğü",
+"2019-07-01",
+null
+],
+"k": "n1201/07/2019",
+"t": "g1"
+},
+{
+"h": [
+"121",
+"Trafik Işıkları Şefliği",
+"2010-02-01",
+"2019-06-30"
+],
+"k": "n12101/02/2010",
+"t": "g2"
+},
+{
+"h": [
+"121",
+"Sinyalizasyon Şefliği",
+"2019-07-01",
+null
+],
+"k": "n12101/07/2019",
+"t": "g2"
+}
+],
+"sec": {},
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 4
+}
+],
+[
+{
+"ad": "ik_terfi, 3 Mart 2014'e göre",
+"kolon": [
+"TARIH",
+"DERECE"
+],
+"satir": [
+{
+"h": [
+"2004-09-06",
+"5"
+],
+"k": "t06/09/2004"
+},
+{
+"h": [
+"2008-10-06",
+"4"
+],
+"k": "t06/10/2008"
+},
+{
+"h": [
+"2013-10-06",
+"3"
+],
+"k": "t06/10/2013",
+"t": "isik"
+},
+{
+"h": [
+"2018-10-06",
+"2"
+],
+"k": "t06/10/2018",
+"t": "sil"
+},
+{
+"h": [
+"2023-10-06",
+"1"
+],
+"k": "t06/10/2023",
+"t": "sil"
+}
+],
+"sec": {},
+"tip": [
+"m",
+"s"
+],
+"toplam": 5
+}
+],
+[
+{
+"ad": "Sonuç",
+"kolon": [
+"TARIH",
+"TUR",
+"ACIKLAMA",
+"BIRIM",
+"UNVAN",
+"DERECE"
+],
+"satir": [
+{
+"h": [
+"2004-09-06",
+"Atama",
+"İlk atama",
+"Trafik Müdürlüğü",
+"Tekniker",
+"5"
+]
+},
+{
+"h": [
+"2004-09-06",
+"Derece",
+"5. derece",
+"Trafik Müdürlüğü",
+"Tekniker",
+"5"
+]
+},
+{
+"h": [
+"2008-10-06",
+"Derece",
+"4. derece",
+"Trafik Müdürlüğü",
+"Tekniker",
+"4"
+]
+},
+{
+"h": [
+"2010-02-01",
+"Atama",
+"Nakil",
+"Trafik Işıkları Şefliği",
+"Tekniker",
+"4"
+]
+},
+{
+"h": [
+"2013-02-22",
+"Ödül",
+"Başarı belgesi",
+"Trafik Işıkları Şefliği",
+"Tekniker",
+"4"
+]
+},
+{
+"h": [
+"2013-10-06",
+"Derece",
+"3. derece",
+"Trafik Işıkları Şefliği",
+"Tekniker",
+"3"
+]
+},
+{
+"h": [
+"2014-03-03",
+"Atama",
+"Görevde yükselme",
+"Trafik Işıkları Şefliği",
+"Şef",
+"3"
+]
+},
+{
+"h": [
+"2018-04-16",
+"Ödül",
+"Ayın çalışanı",
+"Trafik Işıkları Şefliği",
+"Şef",
+"3"
+]
+},
+{
+"h": [
+"2018-10-06",
+"Derece",
+"2. derece",
+"Trafik Işıkları Şefliği",
+"Şef",
+"2"
+]
+},
+{
+"h": [
+"2019-06-30",
+"Ödül",
+"Teşekkür",
+"Trafik Işıkları Şefliği",
+"Şef",
+"2"
+]
+},
+{
+"h": [
+"2019-07-01",
+"Atama",
+"Görevde yükselme",
+"Ulaşım Müdürlüğü",
+"Müdür",
+"2"
+]
+},
+{
+"h": [
+"2019-07-01",
+"Ödül",
+"Başarı belgesi",
+"Ulaşım Müdürlüğü",
+"Müdür",
+"2"
+]
+},
+{
+"h": [
+"2023-10-06",
+"Derece",
+"1. derece",
+"Ulaşım Müdürlüğü",
+"Müdür",
+"1"
+]
+}
+],
+"sec": {},
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 13
+}
+]
+],
+"ozut": "98d019e5d250"
+},
+"11": {
+"mesaj": "36 satırın hepsi tutuyor.",
+"ozut": "62124cfabcfc",
+"sonuc": {
+"kolon": [
+"ODUL_ID",
+"ODUL",
+"SOYAD",
+"BIRIM",
+"UNVAN",
+"DERECE"
+],
+"satir": [
+[
+"21",
+"Başarı belgesi",
+"Kutlu",
+"Ulaşım Müdürlüğü",
+"Müdür",
+"2"
+],
+[
+"20",
+"Teşekkür",
+"Kutlu",
+"Trafik Işıkları Şefliği",
+"Şef",
+"2"
+],
+[
+"16",
+"Ayın çalışanı",
+"Kutlu",
+"Trafik Işıkları Şefliği",
+"Şef",
+"3"
+],
+[
+"5",
+"Başarı belgesi",
+"Kutlu",
+"Trafik Işıkları Şefliği",
+"Tekniker",
+"4"
+],
+[
+"8",
+"Başarı belgesi",
+"Yaman",
+"İtfaiye Müdürlüğü",
+"Müdür",
+"4"
+],
+[
+"36",
+"Teşekkür",
+"Özer",
+"İnsan Kaynakları Müdürlüğü",
+"Müdür",
+"3"
+],
+[
+"4",
+"Başarı belgesi",
+"Özer",
+"Eğitim Şefliği",
+"Şef",
+"5"
+],
+[
+"14",
+"Başarı belgesi",
+"Şenocak",
+"Zabıta Müdürlüğü",
+"Müdür",
+"3"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 36
+}
+},
+"12": {
+"mesaj": "44 satırın hepsi tutuyor.",
+"ozut": "749ad634ca27",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"BIRIM",
+"UNVAN",
+"KAYNAK"
+],
+"satir": [
+[
+"MB-1329",
+"Başkanlık",
+"Uzman",
+"Kadro"
+],
+[
+"MB-1007",
+"Teknik Başkan Yardımcılığı",
+"Başkan Yardımcısı",
+"Kadro"
+],
+[
+"MB-1014",
+"İdari Başkan Yardımcılığı",
+"Başkan Yardımcısı",
+"Kadro"
+],
+[
+"MB-1021",
+"Fen İşleri Müdürlüğü",
+"Müdür",
+"Kadro"
+],
+[
+"MB-1084",
+"Park ve Bahçeler Müdürlüğü",
+"Müdür",
+"Görevlendirme"
+],
+[
+"MB-1287",
+"Park ve Bahçeler Müdürlüğü",
+"Mimar",
+"Kadro"
+],
+[
+"MB-1028",
+"Ulaşım Müdürlüğü",
+"Müdür",
+"Kadro"
+],
+[
+"MB-1035",
+"İtfaiye Müdürlüğü",
+"Müdür",
+"Kadro"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 44
+}
+},
+"13": {
+"mesaj": "5 satırın hepsi tutuyor.",
+"ozut": "b85165df3dbe",
+"sonuc": {
+"kolon": [
+"TARIH",
+"KISI",
+"TOPLAM"
+],
+"satir": [
+[
+"2022-01-01",
+"41",
+"553436"
+],
+[
+"2023-01-01",
+"42",
+"972378"
+],
+[
+"2024-01-01",
+"43",
+"1726142"
+],
+[
+"2025-01-01",
+"44",
+"2295306"
+],
+[
+"2026-01-01",
+"43",
+"2790498"
+]
+],
+"tip": [
+"m",
+"s",
+"s"
+],
+"toplam": 5
+}
+},
+"14": {
+"mesaj": "44 satırın hepsi tutuyor.",
+"ozut": "369fcad21da8",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"GUN"
+],
+"satir": [
+[
+"MB-1196",
+"10"
+],
+[
+"MB-1252",
+"34"
+],
+[
+"MB-1224",
+"8"
+],
+[
+"MB-1112",
+"5"
+],
+[
+"MB-1329",
+"19"
+],
+[
+"MB-1154",
+"5"
+],
+[
+"MB-1175",
+"15"
+],
+[
+"MB-1287",
+"6"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 44
+}
+},
+"15": {
+"mesaj": "43 satırın hepsi tutuyor.",
+"ozut": "82266be29d58",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"DERECE",
+"HAK_TARIHI",
+"DURUM"
+],
+"satir": [
+[
+"MB-1007",
+"1",
+null,
+"Son derece"
+],
+[
+"MB-1014",
+"1",
+null,
+"Son derece"
+],
+[
+"MB-1021",
+"1",
+null,
+"Son derece"
+],
+[
+"MB-1028",
+"1",
+null,
+"Son derece"
+],
+[
+"MB-1035",
+"2",
+"2026-04-01",
+"Bekliyor"
+],
+[
+"MB-1042",
+"3",
+"2026-04-06",
+"Bekliyor"
+],
+[
+"MB-1049",
+"3",
+"2026-07-07",
+"Bekliyor"
+],
+[
+"MB-1056",
+"1",
+null,
+"Son derece"
+]
+],
+"tip": [
+"m",
+"s",
+"m",
+"m"
+],
+"toplam": 43
+}
+},
+"16": {
+"mesaj": "14 satırın hepsi tutuyor.",
+"ozut": "05cf9d85a085",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"EGITIM",
+"SON_TARIH",
+"DURUM"
+],
+"satir": [
+[
+"MB-1105",
+"İş Güvenliği",
+"2022-11-11",
+"Süresi doldu"
+],
+[
+"MB-1091",
+"İş Güvenliği",
+"2022-01-17",
+"Süresi doldu"
+],
+[
+"MB-1329",
+"İş Güvenliği",
+"2022-12-19",
+"Süresi doldu"
+],
+[
+"MB-1133",
+"İş Güvenliği",
+"2022-06-03",
+"Süresi doldu"
+],
+[
+"MB-1294",
+"İş Güvenliği",
+"2022-07-20",
+"Süresi doldu"
+],
+[
+"MB-1217",
+"İş Güvenliği",
+"2022-07-20",
+"Süresi doldu"
+],
+[
+"MB-1336",
+"Kişisel Verilerin Korunması",
+null,
+"Hiç almadı"
+],
+[
+"MB-1336",
+"İş Güvenliği",
+null,
+"Hiç almadı"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m"
+],
+"toplam": 14
+}
+},
+"17": {
+"mesaj": "38 satırın hepsi tutuyor.",
+"ozut": "5b1cc2fffe28",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"SOYAD",
+"BIRIM",
+"UNVAN",
+"DERECE"
+],
+"satir": [
+[
+"MB-1007",
+"Akıncı",
+"Teknik Başkan Yardımcılığı",
+"Başkan Yardımcısı",
+"1"
+],
+[
+"MB-1014",
+"Tezel",
+"İdari Başkan Yardımcılığı",
+"Başkan Yardımcısı",
+"2"
+],
+[
+"MB-1021",
+"Gürsoy",
+"Fen İşleri Müdürlüğü",
+"Müdür",
+"2"
+],
+[
+"MB-1028",
+"Kutlu",
+"Trafik Işıkları Şefliği",
+"Şef",
+"3"
+],
+[
+"MB-1035",
+"Yaman",
+"İtfaiye Müdürlüğü",
+"Müdür",
+"3"
+],
+[
+"MB-1042",
+"Özer",
+"Personel Müdürlüğü",
+"Müdür",
+"4"
+],
+[
+"MB-1049",
+"Işıklı",
+"Mali İşler Müdürlüğü",
+"Müdür",
+"4"
+],
+[
+"MB-1056",
+"Şenocak",
+"Zabıta Müdürlüğü",
+"Müdür",
+"3"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"s"
+],
+"toplam": 38
+}
+},
+"18": {
+"mesaj": "44 satırın hepsi tutuyor.",
+"ozut": "5ea57c482eae",
+"sonuc": {
+"kolon": [
+"SICIL_NO",
+"AD_SOYAD",
+"BIRIM",
+"UST_BIRIM",
+"UNVAN",
+"VEKALET",
+"DERECE",
+"MAAS",
+"DUZEY",
+"OKUL",
+"DOGUM_ILI",
+"IZIN_2025",
+"ODUL",
+"CEZA",
+"SON_PUAN"
+],
+"satir": [
+[
+"MB-1007",
+"Sevgi Akıncı",
+"Teknik Başkan Yardımcılığı",
+"Başkanlık",
+"Başkan Yardımcısı",
+null,
+"1",
+"104152",
+"Yüksek lisans",
+"Gölbaşı Teknik Üniversitesi",
+"Ankara",
+"0",
+"0",
+"0",
+null
+],
+[
+"MB-1014",
+"Orhun Tezel",
+"İdari Başkan Yardımcılığı",
+"Başkanlık",
+"Başkan Yardımcısı",
+null,
+"1",
+"104152",
+"Lisans",
+"Yedi Tepe Bilim Üniversitesi",
+"İstanbul",
+"0",
+"0",
+"0",
+null
+],
+[
+"MB-1021",
+"Mehtap Gürsoy",
+"Fen İşleri Müdürlüğü",
+"Teknik Başkan Yardımcılığı",
+"Müdür",
+null,
+"1",
+"93626",
+"Lisans",
+"Kıyı Üniversitesi",
+"İzmir",
+"0",
+"0",
+"0",
+"85"
+],
+[
+"MB-1028",
+"İlhan Kutlu",
+"Ulaşım Müdürlüğü",
+"Teknik Başkan Yardımcılığı",
+"Müdür",
+null,
+"1",
+"93626",
+"Ön lisans",
+"Poyraz Meslek Yüksekokulu",
+"Konya",
+"0",
+"4",
+"0",
+"86"
+],
+[
+"MB-1035",
+"Cevdet Yaman",
+"İtfaiye Müdürlüğü",
+"Teknik Başkan Yardımcılığı",
+"Müdür",
+null,
+"2",
+"86424",
+"Lise",
+"Kuzey Rüzgârı Lisesi",
+"Trabzon",
+"10",
+"1",
+"0",
+"73"
+],
+[
+"MB-1042",
+"Figen Özer",
+"İnsan Kaynakları Müdürlüğü",
+"İdari Başkan Yardımcılığı",
+"Müdür",
+null,
+"3",
+"79776",
+"Lisans",
+"Ada Uzaktan Eğitim Fakültesi",
+"Eskişehir",
+"8",
+"2",
+"0",
+"75"
+],
+[
+"MB-1049",
+"Tamer Işıklı",
+"Mali Hizmetler Müdürlüğü",
+"İdari Başkan Yardımcılığı",
+"Müdür",
+null,
+"3",
+"79776",
+"Lisans",
+"Gölbaşı Teknik Üniversitesi",
+"Bursa",
+"5",
+"0",
+"0",
+"74"
+],
+[
+"MB-1056",
+"Bülent Şenocak",
+"Zabıta Müdürlüğü",
+"İdari Başkan Yardımcılığı",
+"Müdür",
+null,
+"1",
+"93626",
+"Ön lisans",
+"Poyraz Meslek Yüksekokulu",
+"Adana",
+"0",
+"2",
+"0",
+"73"
+]
+],
+"tip": [
+"m",
+"m",
+"m",
+"m",
+"m",
+"m",
+"s",
+"s",
+"m",
+"m",
+"m",
+"s",
+"s",
+"s",
+"s"
+],
+"toplam": 44
+}
+},
+"3": {
+"ozut": "a10daccde279",
+"sonuc": [
+{
+"kolon": [
+"OLAY",
+"YER",
+"YERI_BOS"
+],
+"satir": [
+[
+"348",
+"348",
+"0"
+]
+],
+"tip": [
+"s",
+"s",
+"s"
+],
+"toplam": 1
+}
+]
+},
+"5": {
+"ozut": "a79b3409f821",
+"sonuc": [
+{
+"kolon": [
+"PERSONEL_ID",
+"BASLAMA",
+"BITIS",
+"YENI_BASLAMA"
+],
+"satir": [],
+"tip": [
+"s",
+"m",
+"m",
+"m"
+],
+"toplam": 0
+}
+]
+},
+"7": {
+"ozut": "a347aa3c1d4a",
+"sonuc": [
+{
+"kolon": [
+"PERSONEL_ID",
+"BASLAMA",
+"BITIS",
+"BUTUN_GUN",
+"YIL_ICI"
+],
+"satir": [
+[
+"521",
+"2024-11-26",
+"2025-01-24",
+"60",
+"24"
+],
+[
+"528",
+"2024-12-23",
+"2025-01-10",
+"19",
+"10"
+],
+[
+"525",
+"2025-12-22",
+"2026-01-09",
+"19",
+"10"
+]
+],
+"tip": [
+"s",
+"m",
+"m",
+"s",
+"s"
+],
+"toplam": 3
+}
+]
+},
+"9": {
+"ozut": "000f3330747f",
+"sonuc": [
+{
+"kolon": [
+"TARIH",
+"KATSAYI"
+],
+"satir": [
+[
+"2022-01-01",
+"11,6"
+],
+[
+"2023-01-01",
+"19,8"
+],
+[
+"2024-01-01",
+"34,1"
+],
+[
+"2025-01-01",
+"44,2"
+],
+[
+"2026-01-01",
+"55,4"
+]
+],
+"tip": [
+"m",
+"s"
+],
+"toplam": 5
+}
+]
+}
+}

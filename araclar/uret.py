@@ -615,7 +615,19 @@ KISA = dict(
             "agirlik=10 desi=10 durum='YOLDA' kabul_tarihi=TIMESTAMP '2026-03-20 10:00:00' soz_tarihi=DATE '2026-03-27' ucret=140",
     hareket="hareket_id=950{n} gonderi_id=1001 sube_id=4 islem='AKTARMA' zaman=TIMESTAMP '2026-03-20 10:00:00'",
     odeme="odeme_id=950{n} gonderi_id=1002 yontem='KART' tutar=50 odeme_tarihi=TIMESTAMP '2026-03-20 10:00:00'",
-    sikayet="sikayet_id=950{n} gonderi_id=1002 konu='Gecikme' acilis=DATE '2026-03-20'")
+    sikayet="sikayet_id=950{n} gonderi_id=1002 konu='Gecikme' acilis=DATE '2026-03-20'",
+    ik_personel="personel_id=95{n} sicil_no='MB-95{n}' ad='Deneme' soyad='Kişi {n}' dogum_tarihi=DATE '1990-05-08' giris=DATE '2020-06-01'",
+    ik_atama="atama_id=950{n} personel_id=951 birim_id=211 unvan_id=13 atama_tur_id=1 baslama=DATE '2020-06-01'",
+    ik_gorevlendirme="gorevlendirme_id=950{n} personel_id=951 birim_id=23 unvan_id=2 vekalet='E' baslama=DATE '2026-03-02'",
+    ik_terfi="personel_id=951 tarih=DATE '2020-06-01' derece=7",
+    ik_ogrenim="ogrenim_id=950{n} personel_id=951 okul_id=6 duzey_id=3 bolum='İktisat' mezuniyet_yili=2012",
+    ik_izin="izin_id=950{n} personel_id=951 izin_tur_id=1 baslama=DATE '2025-06-02' bitis=DATE '2025-06-06'",
+    ik_egitim_kaydi="kayit_id=950{n} personel_id=951 egitim_id=1 tarih=DATE '2025-02-03' puan=80",
+    ik_odul="odul_id=950{n} personel_id=951 odul_tur_id=1 tarih=DATE '2024-03-04'",
+    ik_ceza="ceza_id=950{n} personel_id=951 ceza_tur_id=2 tarih=DATE '2025-03-03'",
+    ik_degerlendirme="personel_id=951 yil=2025 puan=80",
+    ik_birim="birim_id=95{n} ad='Deneme {n} Şefliği' ust_birim_id=21 acilis=DATE '2020-06-01'",
+    ik_birim_ad="birim_id=951 ad='Deneme Şefliği' baslama=DATE '2020-06-01'")
 KISA_ALAN = re.compile(r"(\w+)=((?:(?:DATE|TIMESTAMP) )?'(?:[^']|'')*'|\S+)")
 
 
@@ -778,7 +790,7 @@ GO
 
 
 def oracle_kurulum(bolumler):
-    bas = f"""-- {PROJE['ad']}: Leylek Kargo tabloları, verisi ve kontrol sistemi.
+    bas = f"""-- {PROJE['ad']}: Leylek Kargo ve Martı Belediyesi personel tabloları, verileri ve kontrol sistemi.
 -- Bunu DBeaver'da Alt+X ile çalıştırma, yarıda kalır. Veriyi yüklemek ya da ilk haline döndürmek için:
 --   Docker:      docker exec sql-atlasi bash /atlas/docker/yukle.sh
 --   Docker'sız:  sqlplus system@localhost:1521/FREEPDB1 @kurulum/yukle.sql   (önce NLS_LANG, 0. bölümde)
@@ -795,8 +807,9 @@ END;
 /
 
 """
-    son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;\n"
-    return bas + icerik.kaynak("1-tablolar.sql") + "\n" + icerik.kaynak("2-veri.sql") + "\n" + icerik.kaynak("3-kontrol.sql") + "\n" + katalog_sql(bolumler) + "\n" + son
+    son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM ik_personel) || ' personel, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;\n"
+    parcalar = "\n".join(icerik.kaynak(x) for x in ("1-tablolar.sql", "2-veri.sql", "5-personel-tablolar.sql", "6-personel-veri.sql", "3-kontrol.sql"))
+    return bas + parcalar + "\n" + katalog_sql(bolumler) + "\n" + son
 
 
 def duz_metin(m):

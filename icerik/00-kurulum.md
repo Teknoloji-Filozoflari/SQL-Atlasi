@@ -2,7 +2,7 @@
 no: 0
 ad: Kurulum: Oracle, DBeaver ve örnek veri
 kisim: 0
-ozet: Kendi bilgisayarına ücretsiz Oracle kurar, DBeaver ile bağlanır, örnek kargo şirketini yüklersin. Windows ve Linux için ayrı ayrı.
+ozet: Kendi bilgisayarına ücretsiz Oracle kurar, DBeaver ile bağlanır, örnek veriyi yüklersin. Windows ve Linux için ayrı ayrı.
 ---
 Bu sayfa her şeyi gösterir ama öğrenme asıl DBeaver'da yazınca olur. Kurulumu bir kere yapacaksın. İnternet hızına göre en uzun süren iş Oracle'ı indirmektir.
 
@@ -139,6 +139,8 @@ FROM   sube
 ORDER  BY sube_id;
 ```
 
+Sol listede tablolara bakarsan adı `IK_` ile başlayan 23 tablo da görürsün. Onlar ikinci örnek veri: uydurma bir personel sistemi. [[71]]. bölüme gelene kadar işin yok, öbür bölümler onları kullanmaz.
+
 DBeaver'da en çok kullanacağın üç tuş:
 
 | Tuş | Ne yapar |
@@ -195,7 +197,7 @@ SELECT * FROM ilerleme;
 
 ## Veriyi ilk haline döndürmek
 
-Alıştırmalarda tabloları bozmaktan korkma. Tek komut örnek tabloları ilk haline döndürür, çözdüğün soruların kaydı kalır. DBeaver'da `COMMIT` ya da `ROLLBACK` demediğin bir değişiklik varsa önce onu bitir.
+Alıştırmalarda tabloları bozmaktan korkma. Tek komut örnek tabloları, kargo şirketininkileri de personel sistemininkileri de, ilk haline döndürür. Çözdüğün soruların kaydı kalır. DBeaver'da `COMMIT` ya da `ROLLBACK` demediğin bir değişiklik varsa önce onu bitir.
 
 **Docker** kullanıyorsan:
 
@@ -218,9 +220,12 @@ docker compose up -d
 docker exec sql-atlasi bash /atlas/docker/yukle.sh
 ```
 
-İkinci komut yeni soruları yükler. Oracle'ın açılması biraz sürer; `ORA-` ile başlayan bir hata verirse bir dakika sonra yeniden yaz. 1525 portunda açtıysan ilk komutu 2. adımdaki port satırıyla yaz.
+İkinci komut yeni soruları ve yeni örnek tabloları yükler. Oracle'ın açılması biraz sürer; `ORA-` ile başlayan bir hata verirse bir dakika sonra yeniden yaz. 1525 portunda açtıysan ilk komutu 2. adımdaki port satırıyla yaz.
 
 **Docker kullanmıyorsan** yeni klasörde 3. adımdaki komutları yaz.
+
+> [!dikkat] `ogren` kullanıcısında kendi tabloların varsa
+> Yükleme, örnek tablolarla aynı adı taşıyan tabloyu silip yeniden kurar. Bunlar sekiz kargo tablosu ve `IK_` ile başlayan 23 personel tablosu. Aynı adda kendi tablon varsa önce adını değiştir. Başka adlı tablolarına dokunmaz.
 
 "Çözdüm" işaretlerini indirdiğin `index.html` üzerinde tutuyorsan, önce eskisinde ana sayfadaki **İlerlemeni başka bilgisayara taşı** bölümünden kaydet, sonra yenisinde yükle.
 

@@ -24,6 +24,13 @@
    "yok": [
     {
      "bolumler": [
+      71,
+      72
+     ],
+     "neden": "Bu iki bölüm ikinci örnek veriyi, 23 tablolu personel sistemini kullanıyor. O veri şimdilik yalnızca Oracle'da var. Aynı kalıpların kargo verisiyle anlatıldığı yer: [[70]]."
+    },
+    {
+     "bolumler": [
       23
      ],
      "neden": "`MATCH_RECOGNIZE` PostgreSQL'de yok. Aynı soruların çoğu pencere fonksiyonlarıyla çözülür: [[17]], [[18]] ve [[70]]."
@@ -102,6 +109,13 @@
    "yok": [
     {
      "bolumler": [
+      71,
+      72
+     ],
+     "neden": "Bu iki bölüm ikinci örnek veriyi, 23 tablolu personel sistemini kullanıyor. O veri şimdilik yalnızca Oracle'da var. Aynı kalıpların kargo verisiyle anlatıldığı yer: [[70]]."
+    },
+    {
+     "bolumler": [
       23
      ],
      "neden": "`MATCH_RECOGNIZE` SQL Server'da yok. Aynı soruların çoğu pencere fonksiyonlarıyla çözülür: [[17]], [[18]] ve [[70]]."
@@ -178,6 +192,13 @@
     "Başlangıç": "MySQL'i ve DBeaver'ı kurar, çalışacağın veriyi tanırsın."
    },
    "yok": [
+    {
+     "bolumler": [
+      71,
+      72
+     ],
+     "neden": "Bu iki bölüm ikinci örnek veriyi, 23 tablolu personel sistemini kullanıyor. O veri şimdilik yalnızca Oracle'da var. Aynı kalıpların kargo verisiyle anlatıldığı yer: [[70]]."
+    },
     {
      "bolumler": [
       23
@@ -352,6 +373,14 @@
     {
      "no": 70,
      "ad": "Çok katlı sorgular: o tarihte geçerli kayıt"
+    },
+    {
+     "no": 71,
+     "ad": "Kalabalık veri: 23 tabloda yolunu bulmak"
+    },
+    {
+     "no": 72,
+     "ad": "Uzun sorgu yazmak: katman katman rapor"
     },
     {
      "no": 20,

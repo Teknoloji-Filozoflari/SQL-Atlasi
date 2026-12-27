@@ -1,4 +1,4 @@
--- SQL Atlası: Leylek Kargo tabloları, verisi ve kontrol sistemi.
+-- SQL Atlası: Leylek Kargo ve Martı Belediyesi personel tabloları, verileri ve kontrol sistemi.
 -- Bunu DBeaver'da Alt+X ile çalıştırma, yarıda kalır. Veriyi yüklemek ya da ilk haline döndürmek için:
 --   Docker:      docker exec sql-atlasi bash /atlas/docker/yukle.sh
 --   Docker'sız:  sqlplus system@localhost:1521/FREEPDB1 @kurulum/yukle.sql   (önce NLS_LANG, 0. bölümde)
@@ -604,6 +604,1366 @@ INSERT INTO sikayet (sikayet_id, gonderi_id, konu, acilis, kapanis, puan) VALUES
   (7, 1020, 'Hasar', DATE '2026-02-08', DATE '2026-02-12', 3),
   (8, 1031, 'Kurye davranışı', DATE '2026-02-24', NULL, NULL),
   (9, 1045, 'Gecikme', DATE '2026-03-18', NULL, NULL);
+
+COMMIT;
+
+-- İkinci örnek veri: Martı Belediyesi'nin personel kayıtları (hayali). 71. ve 72. bölümler kullanır.
+-- Bütün tablo adları ik_ ile başlar. Leylek Kargo tablolarına dokunmaz.
+BEGIN
+  FOR n IN (
+    SELECT object_name AS ad
+    FROM   user_objects
+    WHERE  object_name IN ('IK_DEGERLENDIRME', 'IK_CEZA', 'IK_ODUL', 'IK_EGITIM_KAYDI', 'IK_IZIN', 'IK_OGRENIM',
+                           'IK_TERFI', 'IK_GOREVLENDIRME', 'IK_ATAMA', 'IK_PERSONEL', 'IK_BIRIM_AD', 'IK_BIRIM',
+                           'IK_EGITIM', 'IK_OKUL', 'IK_CEZA_TUR', 'IK_ODUL_TUR', 'IK_DUZEY', 'IK_IZIN_TUR',
+                           'IK_ATAMA_TUR', 'IK_KATSAYI', 'IK_DERECE', 'IK_UNVAN', 'IK_IL')
+    AND    object_type = 'TABLE'
+  ) LOOP
+    EXECUTE IMMEDIATE 'DROP TABLE ' || n.ad || ' CASCADE CONSTRAINTS PURGE';
+  END LOOP;
+END;
+/
+
+-- Kod tabloları: numaranın ne demek olduğunu söylerler.
+CREATE TABLE ik_il (
+  il_id  NUMBER(2)          CONSTRAINT ik_il_pk PRIMARY KEY,
+  ad     VARCHAR2(30 CHAR)  NOT NULL
+);
+
+CREATE TABLE ik_unvan (
+  unvan_id  NUMBER(3)          CONSTRAINT ik_unvan_pk PRIMARY KEY,
+  ad        VARCHAR2(40 CHAR)  NOT NULL,
+  yonetici  VARCHAR2(1)        NOT NULL CONSTRAINT ik_unvan_yonetici_ck CHECK (yonetici IN ('E', 'H')),
+  ek_puan   NUMBER(4)          NOT NULL
+);
+
+CREATE TABLE ik_derece (
+  derece       NUMBER(1)  CONSTRAINT ik_derece_pk PRIMARY KEY,
+  puan         NUMBER(4)  NOT NULL,
+  bekleme_yil  NUMBER(1)
+);
+
+CREATE TABLE ik_katsayi (
+  baslama  DATE         CONSTRAINT ik_katsayi_pk PRIMARY KEY,
+  katsayi  NUMBER(6,2)  NOT NULL
+);
+
+CREATE TABLE ik_atama_tur (
+  atama_tur_id  NUMBER(2)          CONSTRAINT ik_atama_tur_pk PRIMARY KEY,
+  ad            VARCHAR2(30 CHAR)  NOT NULL
+);
+
+CREATE TABLE ik_izin_tur (
+  izin_tur_id  NUMBER(2)          CONSTRAINT ik_izin_tur_pk PRIMARY KEY,
+  ad           VARCHAR2(30 CHAR)  NOT NULL,
+  ucretli      VARCHAR2(1)        NOT NULL CONSTRAINT ik_izin_tur_ucretli_ck CHECK (ucretli IN ('E', 'H'))
+);
+
+CREATE TABLE ik_duzey (
+  duzey_id  NUMBER(1)          CONSTRAINT ik_duzey_pk PRIMARY KEY,
+  ad        VARCHAR2(20 CHAR)  NOT NULL
+);
+
+CREATE TABLE ik_odul_tur (
+  odul_tur_id  NUMBER(2)          CONSTRAINT ik_odul_tur_pk PRIMARY KEY,
+  ad           VARCHAR2(30 CHAR)  NOT NULL
+);
+
+CREATE TABLE ik_ceza_tur (
+  ceza_tur_id  NUMBER(2)          CONSTRAINT ik_ceza_tur_pk PRIMARY KEY,
+  ad           VARCHAR2(30 CHAR)  NOT NULL,
+  silinme_yil  NUMBER(1)          NOT NULL
+);
+
+CREATE TABLE ik_okul (
+  okul_id  NUMBER(4)          CONSTRAINT ik_okul_pk PRIMARY KEY,
+  ad       VARCHAR2(60 CHAR)  NOT NULL,
+  il_id    NUMBER(2)          CONSTRAINT ik_okul_il_fk REFERENCES ik_il
+);
+
+CREATE TABLE ik_egitim (
+  egitim_id       NUMBER(3)          CONSTRAINT ik_egitim_pk PRIMARY KEY,
+  ad              VARCHAR2(60 CHAR)  NOT NULL,
+  saat            NUMBER(3)          NOT NULL,
+  zorunlu         VARCHAR2(1)        NOT NULL CONSTRAINT ik_egitim_zorunlu_ck CHECK (zorunlu IN ('E', 'H')),
+  gecerlilik_yil  NUMBER(2)
+);
+
+-- Teşkilat
+CREATE TABLE ik_birim (
+  birim_id      NUMBER(4)          CONSTRAINT ik_birim_pk PRIMARY KEY,
+  ad            VARCHAR2(60 CHAR)  NOT NULL,
+  ust_birim_id  NUMBER(4)          CONSTRAINT ik_birim_ust_fk REFERENCES ik_birim,
+  acilis        DATE               NOT NULL,
+  kapanis       DATE
+);
+
+CREATE TABLE ik_birim_ad (
+  birim_id  NUMBER(4)          NOT NULL CONSTRAINT ik_birim_ad_birim_fk REFERENCES ik_birim,
+  ad        VARCHAR2(60 CHAR)  NOT NULL,
+  baslama   DATE               NOT NULL,
+  bitis     DATE,
+  CONSTRAINT ik_birim_ad_pk PRIMARY KEY (birim_id, baslama)
+);
+
+-- Kişi ve zamana bağlı kayıtları
+CREATE TABLE ik_personel (
+  personel_id     NUMBER(6)          CONSTRAINT ik_personel_pk PRIMARY KEY,
+  sicil_no        VARCHAR2(10)       NOT NULL CONSTRAINT ik_personel_sicil_uk UNIQUE,
+  ad              VARCHAR2(30 CHAR)  NOT NULL,
+  soyad           VARCHAR2(30 CHAR)  NOT NULL,
+  dogum_tarihi    DATE               NOT NULL,
+  dogum_il_id     NUMBER(2)          CONSTRAINT ik_personel_il_fk REFERENCES ik_il,
+  giris           DATE               NOT NULL,
+  ayrilis         DATE,
+  ayrilis_nedeni  VARCHAR2(20 CHAR)
+);
+
+CREATE TABLE ik_atama (
+  atama_id      NUMBER(6)  CONSTRAINT ik_atama_pk PRIMARY KEY,
+  personel_id   NUMBER(6)  NOT NULL CONSTRAINT ik_atama_personel_fk REFERENCES ik_personel,
+  birim_id      NUMBER(4)  NOT NULL CONSTRAINT ik_atama_birim_fk REFERENCES ik_birim,
+  unvan_id      NUMBER(3)  NOT NULL CONSTRAINT ik_atama_unvan_fk REFERENCES ik_unvan,
+  atama_tur_id  NUMBER(2)  NOT NULL CONSTRAINT ik_atama_tur_fk REFERENCES ik_atama_tur,
+  baslama       DATE       NOT NULL,
+  bitis         DATE
+);
+
+CREATE TABLE ik_gorevlendirme (
+  gorevlendirme_id  NUMBER(6)    CONSTRAINT ik_gorevlendirme_pk PRIMARY KEY,
+  personel_id       NUMBER(6)    NOT NULL CONSTRAINT ik_gorevlendirme_personel_fk REFERENCES ik_personel,
+  birim_id          NUMBER(4)    NOT NULL CONSTRAINT ik_gorevlendirme_birim_fk REFERENCES ik_birim,
+  unvan_id          NUMBER(3)    NOT NULL CONSTRAINT ik_gorevlendirme_unvan_fk REFERENCES ik_unvan,
+  vekalet           VARCHAR2(1)  NOT NULL CONSTRAINT ik_gorevlendirme_vekalet_ck CHECK (vekalet IN ('E', 'H')),
+  baslama           DATE         NOT NULL,
+  bitis             DATE
+);
+
+CREATE TABLE ik_terfi (
+  personel_id  NUMBER(6)  NOT NULL CONSTRAINT ik_terfi_personel_fk REFERENCES ik_personel,
+  tarih        DATE       NOT NULL,
+  derece       NUMBER(1)  NOT NULL CONSTRAINT ik_terfi_derece_fk REFERENCES ik_derece,
+  CONSTRAINT ik_terfi_pk PRIMARY KEY (personel_id, tarih)
+);
+
+CREATE TABLE ik_ogrenim (
+  ogrenim_id      NUMBER(6)          CONSTRAINT ik_ogrenim_pk PRIMARY KEY,
+  personel_id     NUMBER(6)          NOT NULL CONSTRAINT ik_ogrenim_personel_fk REFERENCES ik_personel,
+  okul_id         NUMBER(4)          NOT NULL CONSTRAINT ik_ogrenim_okul_fk REFERENCES ik_okul,
+  duzey_id        NUMBER(1)          NOT NULL CONSTRAINT ik_ogrenim_duzey_fk REFERENCES ik_duzey,
+  bolum           VARCHAR2(60 CHAR),
+  mezuniyet_yili  NUMBER(4)          NOT NULL
+);
+
+CREATE TABLE ik_izin (
+  izin_id       NUMBER(6)  CONSTRAINT ik_izin_pk PRIMARY KEY,
+  personel_id   NUMBER(6)  NOT NULL CONSTRAINT ik_izin_personel_fk REFERENCES ik_personel,
+  izin_tur_id   NUMBER(2)  NOT NULL CONSTRAINT ik_izin_tur_fk REFERENCES ik_izin_tur,
+  baslama       DATE       NOT NULL,
+  bitis         DATE       NOT NULL,
+  onaylayan_id  NUMBER(6)  CONSTRAINT ik_izin_onaylayan_fk REFERENCES ik_personel
+);
+
+CREATE TABLE ik_egitim_kaydi (
+  kayit_id     NUMBER(6)  CONSTRAINT ik_egitim_kaydi_pk PRIMARY KEY,
+  personel_id  NUMBER(6)  NOT NULL CONSTRAINT ik_egitim_kaydi_personel_fk REFERENCES ik_personel,
+  egitim_id    NUMBER(3)  NOT NULL CONSTRAINT ik_egitim_kaydi_egitim_fk REFERENCES ik_egitim,
+  tarih        DATE       NOT NULL,
+  puan         NUMBER(3)
+);
+
+CREATE TABLE ik_odul (
+  odul_id      NUMBER(6)  CONSTRAINT ik_odul_pk PRIMARY KEY,
+  personel_id  NUMBER(6)  NOT NULL CONSTRAINT ik_odul_personel_fk REFERENCES ik_personel,
+  odul_tur_id  NUMBER(2)  NOT NULL CONSTRAINT ik_odul_tur_fk REFERENCES ik_odul_tur,
+  tarih        DATE       NOT NULL
+);
+
+CREATE TABLE ik_ceza (
+  ceza_id      NUMBER(6)  CONSTRAINT ik_ceza_pk PRIMARY KEY,
+  personel_id  NUMBER(6)  NOT NULL CONSTRAINT ik_ceza_personel_fk REFERENCES ik_personel,
+  ceza_tur_id  NUMBER(2)  NOT NULL CONSTRAINT ik_ceza_tur_fk REFERENCES ik_ceza_tur,
+  tarih        DATE       NOT NULL,
+  silinme      DATE
+);
+
+CREATE TABLE ik_degerlendirme (
+  personel_id       NUMBER(6)  NOT NULL CONSTRAINT ik_degerlendirme_personel_fk REFERENCES ik_personel,
+  yil               NUMBER(4)  NOT NULL,
+  puan              NUMBER(3)  NOT NULL,
+  degerlendiren_id  NUMBER(6)  CONSTRAINT ik_degerlendirme_amir_fk REFERENCES ik_personel,
+  CONSTRAINT ik_degerlendirme_pk PRIMARY KEY (personel_id, yil)
+);
+
+COMMENT ON TABLE ik_il IS 'Kod: iller (yalnızca kullanılanlar)';
+COMMENT ON TABLE ik_unvan IS 'Kod: unvanlar. Ek puan maaşa eklenir';
+COMMENT ON TABLE ik_derece IS 'Kod: dereceler. 9 giriş, 1 en yüksek. Bekleme yılı: sonraki dereceye kadar geçmesi gereken süre';
+COMMENT ON TABLE ik_katsayi IS 'Maaş katsayısının geçmişi. Her satır, sonraki satıra kadar geçerlidir';
+COMMENT ON TABLE ik_atama_tur IS 'Kod: atamanın türü';
+COMMENT ON TABLE ik_izin_tur IS 'Kod: izin türleri';
+COMMENT ON TABLE ik_duzey IS 'Kod: öğrenim düzeyleri. Büyük numara daha yüksek düzeydir';
+COMMENT ON TABLE ik_odul_tur IS 'Kod: ödül türleri';
+COMMENT ON TABLE ik_ceza_tur IS 'Kod: ceza türleri. Silinme yılı: ceza kaç yıl sonra dosyadan silinir';
+COMMENT ON TABLE ik_okul IS 'Kod: okullar. Yurt dışındaki ve uzaktan okulların ili boştur';
+COMMENT ON TABLE ik_egitim IS 'Kod: hizmet içi eğitimler. Geçerlilik yılı boşsa süresizdir';
+COMMENT ON TABLE ik_birim IS 'Teşkilat ağacı, bugünkü adlarla';
+COMMENT ON TABLE ik_birim_ad IS 'Birimlerin ad geçmişi. Bitiş son gündür, boşsa ad hâlâ geçerlidir';
+COMMENT ON TABLE ik_personel IS 'Kişiler. Ayrılış son iş günüdür, boşsa kişi çalışıyordur';
+COMMENT ON TABLE ik_atama IS 'Kişinin kadrosu: hangi birimde, hangi unvanla. Bitiş son gündür, boşsa sürüyor';
+COMMENT ON TABLE ik_gorevlendirme IS 'Kadrosu değişmeden geçici olarak yaptığı iş. Vekalet E ise yönetici yerine bakıyor';
+COMMENT ON TABLE ik_terfi IS 'Derece geçmişi. Her satır, kişinin sonraki satırına kadar geçerlidir';
+COMMENT ON TABLE ik_ogrenim IS 'Kişinin bitirdiği okullar';
+COMMENT ON TABLE ik_izin IS 'İzinler. İki uç da izne dahildir';
+COMMENT ON TABLE ik_egitim_kaydi IS 'Kim hangi eğitimi ne zaman aldı';
+COMMENT ON TABLE ik_odul IS 'Verilen ödüller';
+COMMENT ON TABLE ik_ceza IS 'Verilen cezalar. Silinme doluysa ceza dosyadan silinmiştir';
+COMMENT ON TABLE ik_degerlendirme IS 'Yıllık değerlendirme puanı';
+
+-- Personel verisi: bütün kişiler, birimler ve okullar uydurma. Bugün 26 Mart 2026.
+INSERT INTO ik_il (il_id, ad) VALUES
+  (1, 'Adana'),
+  (6, 'Ankara'),
+  (7, 'Antalya'),
+  (16, 'Bursa'),
+  (20, 'Denizli'),
+  (25, 'Erzurum'),
+  (26, 'Eskişehir'),
+  (34, 'İstanbul'),
+  (35, 'İzmir'),
+  (42, 'Konya'),
+  (55, 'Samsun'),
+  (61, 'Trabzon');
+
+INSERT INTO ik_unvan (unvan_id, ad, yonetici, ek_puan) VALUES
+  (1, 'Başkan Yardımcısı', 'E', 620),
+  (2, 'Müdür', 'E', 430),
+  (3, 'Şef', 'E', 240),
+  (4, 'Mühendis', 'H', 300),
+  (5, 'Mimar', 'H', 300),
+  (6, 'Tekniker', 'H', 170),
+  (7, 'Memur', 'H', 90),
+  (8, 'Veznedar', 'H', 110),
+  (9, 'Zabıta Memuru', 'H', 150),
+  (10, 'İtfaiye Eri', 'H', 190),
+  (11, 'Programcı', 'H', 280),
+  (12, 'Kütüphaneci', 'H', 140),
+  (13, 'Uzman', 'H', 260),
+  (14, 'Danışman', 'H', 350);
+
+INSERT INTO ik_derece (derece, puan, bekleme_yil) VALUES
+  (1, 1260, NULL),
+  (2, 1130, 5),
+  (3, 1010, 5),
+  (4, 900, 4),
+  (5, 800, 4),
+  (6, 710, 3),
+  (7, 630, 3),
+  (8, 560, 3),
+  (9, 500, 3);
+
+INSERT INTO ik_katsayi (baslama, katsayi) VALUES
+  (DATE '2008-01-01', 1.9),
+  (DATE '2010-01-01', 2.35),
+  (DATE '2012-01-01', 2.8),
+  (DATE '2014-01-01', 3.4),
+  (DATE '2016-01-01', 4.15),
+  (DATE '2018-01-01', 5.2),
+  (DATE '2020-01-01', 7.1),
+  (DATE '2021-01-01', 8.3),
+  (DATE '2022-01-01', 11.6),
+  (DATE '2022-07-01', 15.2),
+  (DATE '2023-01-01', 19.8),
+  (DATE '2023-07-01', 25.4),
+  (DATE '2024-01-01', 34.1),
+  (DATE '2024-07-01', 39.6),
+  (DATE '2025-01-01', 44.2),
+  (DATE '2025-07-01', 49.5),
+  (DATE '2026-01-01', 55.4);
+
+INSERT INTO ik_atama_tur (atama_tur_id, ad) VALUES
+  (1, 'İlk atama'),
+  (2, 'Nakil'),
+  (3, 'Görevde yükselme'),
+  (4, 'Yeniden atama');
+
+INSERT INTO ik_izin_tur (izin_tur_id, ad, ucretli) VALUES
+  (1, 'Yıllık izin', 'E'),
+  (2, 'Mazeret izni', 'E'),
+  (3, 'Hastalık izni', 'E'),
+  (4, 'Ücretsiz izin', 'H'),
+  (5, 'Babalık izni', 'E');
+
+INSERT INTO ik_duzey (duzey_id, ad) VALUES
+  (1, 'Lise'),
+  (2, 'Ön lisans'),
+  (3, 'Lisans'),
+  (4, 'Yüksek lisans'),
+  (5, 'Doktora');
+
+INSERT INTO ik_odul_tur (odul_tur_id, ad) VALUES
+  (1, 'Teşekkür'),
+  (2, 'Başarı belgesi'),
+  (3, 'Ayın çalışanı'),
+  (4, 'Üstün başarı ödülü');
+
+INSERT INTO ik_ceza_tur (ceza_tur_id, ad, silinme_yil) VALUES
+  (1, 'Uyarma', 2),
+  (2, 'Kınama', 4),
+  (3, 'Aylıktan kesme', 6);
+
+INSERT INTO ik_okul (okul_id, ad, il_id) VALUES
+  (1, 'Kuzey Rüzgârı Lisesi', 55),
+  (2, 'Çınaraltı Anadolu Lisesi', 26),
+  (3, 'Mavi Liman Meslek Lisesi', 35),
+  (4, 'Bozkır Teknik Lisesi', 42),
+  (5, 'Poyraz Meslek Yüksekokulu', 61),
+  (6, 'Yıldıztepe Üniversitesi', 6),
+  (7, 'Gölbaşı Teknik Üniversitesi', 16),
+  (8, 'Kıyı Üniversitesi', 35),
+  (9, 'Yedi Tepe Bilim Üniversitesi', 34),
+  (10, 'Alpen Technische Schule', NULL),
+  (11, 'Ada Uzaktan Eğitim Fakültesi', NULL),
+  (12, 'Toros Üniversitesi', 1);
+
+INSERT INTO ik_egitim (egitim_id, ad, saat, zorunlu, gecerlilik_yil) VALUES
+  (1, 'İş Güvenliği', 16, 'E', 3),
+  (2, 'Kişisel Verilerin Korunması', 6, 'E', NULL),
+  (3, 'İlk Yardım', 16, 'H', 3),
+  (4, 'Resmî Yazışma', 12, 'H', NULL),
+  (5, 'Yönetici Geliştirme', 30, 'H', NULL),
+  (6, 'Yangın Güvenliği', 8, 'H', 2),
+  (7, 'Hesap Tablosu', 18, 'H', NULL),
+  (8, 'SQL''e Giriş', 24, 'H', NULL),
+  (9, 'Etkili İletişim', 12, 'H', NULL);
+
+INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis, kapanis) VALUES
+  (1, 'Başkanlık', NULL, DATE '2004-04-01', NULL),
+  (2, 'Teknik Başkan Yardımcılığı', 1, DATE '2004-04-01', NULL),
+  (3, 'İdari Başkan Yardımcılığı', 1, DATE '2004-04-01', NULL),
+  (10, 'Fen İşleri Müdürlüğü', 2, DATE '2004-04-01', NULL),
+  (11, 'Park ve Bahçeler Müdürlüğü', 2, DATE '2004-04-01', NULL),
+  (12, 'Ulaşım Müdürlüğü', 2, DATE '2004-04-01', NULL),
+  (13, 'İtfaiye Müdürlüğü', 2, DATE '2004-04-01', NULL),
+  (20, 'İnsan Kaynakları Müdürlüğü', 3, DATE '2004-04-01', NULL),
+  (21, 'Mali Hizmetler Müdürlüğü', 3, DATE '2004-04-01', NULL),
+  (22, 'Zabıta Müdürlüğü', 3, DATE '2004-04-01', NULL),
+  (23, 'Kültür İşleri Müdürlüğü', 3, DATE '2004-04-01', NULL),
+  (24, 'Bilgi İşlem Müdürlüğü', 3, DATE '2017-01-02', NULL),
+  (101, 'Yol Bakım Şefliği', 10, DATE '2004-04-01', NULL),
+  (102, 'Yapı Kontrol Şefliği', 10, DATE '2008-05-05', NULL),
+  (111, 'Fidanlık Şefliği', 11, DATE '2004-04-01', NULL),
+  (121, 'Sinyalizasyon Şefliği', 12, DATE '2010-02-01', NULL),
+  (131, 'Müdahale Şefliği', 13, DATE '2004-04-01', NULL),
+  (201, 'Özlük Şefliği', 20, DATE '2004-04-01', NULL),
+  (202, 'Eğitim Şefliği', 20, DATE '2012-09-03', NULL),
+  (203, 'Daktilo Şefliği', 20, DATE '2004-04-01', DATE '2017-01-01'),
+  (211, 'Bütçe Şefliği', 21, DATE '2004-04-01', NULL),
+  (212, 'Tahsilat Şefliği', 21, DATE '2004-04-01', NULL),
+  (221, 'Pazar Denetim Şefliği', 22, DATE '2004-04-01', NULL),
+  (231, 'Kütüphane Şefliği', 23, DATE '2009-10-05', NULL),
+  (241, 'Yazılım Şefliği', 24, DATE '2017-01-02', NULL),
+  (242, 'Akıllı Şehir Şefliği', 24, DATE '2026-02-02', NULL);
+
+INSERT INTO ik_birim_ad (birim_id, ad, baslama, bitis) VALUES
+  (1, 'Başkanlık', DATE '2004-04-01', NULL),
+  (2, 'Teknik Başkan Yardımcılığı', DATE '2004-04-01', NULL),
+  (3, 'İdari Başkan Yardımcılığı', DATE '2004-04-01', NULL),
+  (10, 'Fen İşleri Müdürlüğü', DATE '2004-04-01', NULL),
+  (11, 'Park ve Bahçeler Müdürlüğü', DATE '2004-04-01', NULL),
+  (12, 'Trafik Müdürlüğü', DATE '2004-04-01', DATE '2019-06-30'),
+  (12, 'Ulaşım Müdürlüğü', DATE '2019-07-01', NULL),
+  (13, 'İtfaiye Müdürlüğü', DATE '2004-04-01', NULL),
+  (20, 'Personel Müdürlüğü', DATE '2004-04-01', DATE '2018-12-31'),
+  (20, 'İnsan Kaynakları Müdürlüğü', DATE '2019-01-01', NULL),
+  (21, 'Hesap İşleri Müdürlüğü', DATE '2004-04-01', DATE '2012-12-31'),
+  (21, 'Mali İşler Müdürlüğü', DATE '2013-01-01', DATE '2020-02-29'),
+  (21, 'Mali Hizmetler Müdürlüğü', DATE '2020-03-01', NULL),
+  (22, 'Zabıta Müdürlüğü', DATE '2004-04-01', NULL),
+  (23, 'Kültür İşleri Müdürlüğü', DATE '2004-04-01', NULL),
+  (24, 'Bilgi İşlem Müdürlüğü', DATE '2017-01-02', NULL),
+  (101, 'Yol Bakım Şefliği', DATE '2004-04-01', NULL),
+  (102, 'Yapı Kontrol Şefliği', DATE '2008-05-05', NULL),
+  (111, 'Fidanlık Şefliği', DATE '2004-04-01', NULL),
+  (121, 'Trafik Işıkları Şefliği', DATE '2010-02-01', DATE '2019-06-30'),
+  (121, 'Sinyalizasyon Şefliği', DATE '2019-07-01', NULL),
+  (131, 'Müdahale Şefliği', DATE '2004-04-01', NULL),
+  (201, 'Özlük Şefliği', DATE '2004-04-01', NULL),
+  (202, 'Eğitim Şefliği', DATE '2012-09-03', NULL),
+  (203, 'Daktilo Şefliği', DATE '2004-04-01', DATE '2017-01-01'),
+  (211, 'Bütçe Şefliği', DATE '2004-04-01', NULL),
+  (212, 'Tahsilat Şefliği', DATE '2004-04-01', NULL),
+  (221, 'Pazar Denetim Şefliği', DATE '2004-04-01', NULL),
+  (231, 'Okuma Salonu Şefliği', DATE '2009-10-05', DATE '2021-08-31'),
+  (231, 'Kütüphane Şefliği', DATE '2021-09-01', NULL),
+  (241, 'Yazılım Şefliği', DATE '2017-01-02', NULL),
+  (242, 'Akıllı Şehir Şefliği', DATE '2026-02-02', NULL);
+
+INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, dogum_il_id, giris, ayrilis, ayrilis_nedeni) VALUES
+  (501, 'MB-1007', 'Sevgi', 'Akıncı', DATE '1966-02-11', 6, DATE '2004-04-01', NULL, NULL),
+  (502, 'MB-1014', 'Orhun', 'Tezel', DATE '1968-09-30', 34, DATE '2004-04-01', NULL, NULL),
+  (503, 'MB-1021', 'Mehtap', 'Gürsoy', DATE '1975-06-19', 35, DATE '2005-10-03', NULL, NULL),
+  (504, 'MB-1028', 'İlhan', 'Kutlu', DATE '1971-12-05', 42, DATE '2004-09-06', NULL, NULL),
+  (505, 'MB-1035', 'Cevdet', 'Yaman', DATE '1970-04-23', 61, DATE '2004-04-01', NULL, NULL),
+  (506, 'MB-1042', 'Figen', 'Özer', DATE '1977-08-14', 26, DATE '2006-02-06', NULL, NULL),
+  (507, 'MB-1049', 'Tamer', 'Işıklı', DATE '1974-01-27', 16, DATE '2007-05-07', NULL, NULL),
+  (508, 'MB-1056', 'Bülent', 'Şenocak', DATE '1972-10-08', 1, DATE '2004-04-01', NULL, NULL),
+  (509, 'MB-1063', 'Ayfer', 'Doğru', DATE '1965-05-02', 25, DATE '2004-04-01', DATE '2025-12-31', 'Emeklilik'),
+  (510, 'MB-1070', 'Serdar', 'Altın', DATE '1980-03-16', 35, DATE '2010-07-05', NULL, NULL),
+  (511, 'MB-1077', 'Hülya', 'Peker', DATE '1969-11-21', 20, DATE '2004-04-01', DATE '2025-10-31', 'Emeklilik'),
+  (512, 'MB-1084', 'Nail', 'Ergün', DATE '1981-07-07', 55, DATE '2008-06-02', NULL, NULL),
+  (513, 'MB-1091', 'Zeynep', 'Koçak', DATE '1984-04-12', 6, DATE '2009-09-07', NULL, NULL),
+  (514, 'MB-1098', 'Ferhat', 'Duman', DATE '1979-02-28', 34, DATE '2007-11-05', NULL, NULL),
+  (515, 'MB-1105', 'Gülay', 'Tunç', DATE '1983-09-09', 26, DATE '2010-01-04', NULL, NULL),
+  (516, 'MB-1112', 'Kemal', 'Aras', DATE '1976-12-30', 42, DATE '2005-03-07', NULL, NULL),
+  (517, 'MB-1119', 'Yeliz', 'Onat', DATE '1985-05-25', 7, DATE '2011-10-03', NULL, NULL),
+  (518, 'MB-1126', 'Rıfat', 'Sezer', DATE '1978-06-03', 25, DATE '2006-08-07', NULL, NULL),
+  (519, 'MB-1133', 'Meral', 'Uçar', DATE '1982-10-17', 61, DATE '2009-10-05', NULL, NULL),
+  (520, 'MB-1140', 'Alper', 'Taşkın', DATE '1987-01-14', 35, DATE '2012-05-07', NULL, NULL),
+  (521, 'MB-1147', 'Nurhan', 'Bilir', DATE '1981-03-29', 16, DATE '2008-12-01', NULL, NULL),
+  (522, 'MB-1154', 'Deniz', 'Karataş', DATE '1988-08-08', 34, DATE '2013-09-02', NULL, NULL),
+  (523, 'MB-1161', 'Sinem', 'Ateş', DATE '1990-11-02', 26, DATE '2014-02-03', NULL, NULL),
+  (524, 'MB-1168', 'Hasan', 'Yurt', DATE '1973-07-22', 42, DATE '2004-06-07', NULL, NULL),
+  (525, 'MB-1175', 'Emine', 'Çelebi', DATE '1986-02-05', 1, DATE '2010-09-06', NULL, NULL),
+  (526, 'MB-1182', 'Tolga', 'Sarı', DATE '1991-04-18', 35, DATE '2015-06-01', NULL, NULL),
+  (527, 'MB-1189', 'Pelin', 'Gök', DATE '1992-12-12', 6, DATE '2016-03-07', NULL, NULL),
+  (528, 'MB-1196', 'Umut', 'Baran', DATE '1989-06-26', 55, DATE '2013-04-01', NULL, NULL),
+  (529, 'MB-1203', 'Selma', 'Ekinci', DATE '1979-09-15', 20, DATE '2007-02-05', NULL, NULL),
+  (530, 'MB-1210', 'Oğuz', 'Demirel', DATE '1993-03-08', 34, DATE '2017-05-02', NULL, NULL),
+  (531, 'MB-1217', 'Leyla', 'Aydın', DATE '1994-01-31', NULL, DATE '2018-09-03', NULL, NULL),
+  (532, 'MB-1224', 'Mustafa', 'Kaya', DATE '1984-05-11', 42, DATE '2009-03-02', NULL, NULL),
+  (533, 'MB-1231', 'Mustafa', 'Kaya', DATE '1995-08-24', 61, DATE '2019-10-07', NULL, NULL),
+  (534, 'MB-1238', 'Arzu', 'Güneş', DATE '1987-10-04', 7, DATE '2012-01-09', DATE '2021-08-31', 'İstifa'),
+  (535, 'MB-1245', 'Kerem', 'Balcı', DATE '1990-07-19', 16, DATE '2014-11-03', NULL, NULL),
+  (536, 'MB-1252', 'Gizem', 'Tan', DATE '1996-02-29', 35, DATE '2020-02-03', NULL, NULL),
+  (537, 'MB-1259', 'Burhan', 'Koç', DATE '1967-03-03', 25, DATE '2004-04-01', DATE '2022-03-31', 'Emeklilik'),
+  (538, 'MB-1266', 'İrem', 'Sungur', DATE '1997-06-10', 26, DATE '2021-09-01', NULL, NULL),
+  (539, 'MB-1273', 'Volkan', 'Özgür', DATE '1988-09-27', 34, DATE '2013-02-04', NULL, NULL),
+  (540, 'MB-1280', 'Nazlı', 'Er', DATE '1998-04-04', 6, DATE '2022-10-03', NULL, NULL),
+  (541, 'MB-1287', 'Caner', 'Polat', DATE '1995-12-20', NULL, DATE '2021-03-01', NULL, NULL),
+  (542, 'MB-1294', 'Fadime', 'Öz', DATE '1980-01-01', 61, DATE '2006-05-08', NULL, NULL),
+  (543, 'MB-1301', 'Tuncer', 'Yavuz', DATE '1992-05-30', 1, DATE '2016-08-01', NULL, NULL),
+  (544, 'MB-1308', 'Belgin', 'Acar', DATE '1999-09-09', 42, DATE '2023-06-05', NULL, NULL),
+  (545, 'MB-1315', 'Eren', 'Toprak', DATE '2000-03-21', 20, DATE '2024-09-02', NULL, NULL),
+  (546, 'MB-1322', 'Aslı', 'Keser', DATE '1999-07-13', 16, DATE '2025-05-05', NULL, NULL),
+  (547, 'MB-1329', 'Halil', 'Çakır', DATE '1986-11-11', 55, DATE '2011-04-04', NULL, NULL),
+  (548, 'MB-1336', 'Simge', 'Alkan', DATE '2001-02-17', 35, DATE '2026-03-02', NULL, NULL);
+
+INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES
+  (1, 501, 10, 4, 1, DATE '2004-04-01', DATE '2008-03-02'),
+  (2, 501, 10, 2, 3, DATE '2008-03-03', DATE '2016-05-01'),
+  (3, 501, 2, 1, 3, DATE '2016-05-02', NULL),
+  (4, 502, 21, 13, 1, DATE '2004-04-01', DATE '2009-02-01'),
+  (5, 502, 21, 2, 3, DATE '2009-02-02', DATE '2018-01-14'),
+  (6, 502, 3, 1, 3, DATE '2018-01-15', NULL),
+  (7, 503, 101, 4, 1, DATE '2005-10-03', DATE '2011-06-05'),
+  (8, 503, 101, 3, 3, DATE '2011-06-06', DATE '2016-05-01'),
+  (9, 503, 10, 2, 3, DATE '2016-05-02', NULL),
+  (10, 504, 12, 6, 1, DATE '2004-09-06', DATE '2010-01-31'),
+  (11, 504, 121, 6, 2, DATE '2010-02-01', DATE '2014-03-02'),
+  (12, 504, 121, 3, 3, DATE '2014-03-03', DATE '2019-06-30'),
+  (13, 504, 12, 2, 3, DATE '2019-07-01', NULL),
+  (14, 505, 131, 10, 1, DATE '2004-04-01', DATE '2009-05-03'),
+  (15, 505, 131, 3, 3, DATE '2009-05-04', DATE '2015-08-02'),
+  (16, 505, 13, 2, 3, DATE '2015-08-03', NULL),
+  (17, 506, 203, 7, 1, DATE '2006-02-06', DATE '2012-09-02'),
+  (18, 506, 202, 3, 3, DATE '2012-09-03', DATE '2017-01-01'),
+  (19, 506, 20, 2, 3, DATE '2017-01-02', NULL),
+  (20, 507, 211, 13, 1, DATE '2007-05-07', DATE '2013-03-31'),
+  (21, 507, 211, 3, 3, DATE '2013-04-01', DATE '2018-01-14'),
+  (22, 507, 21, 2, 3, DATE '2018-01-15', NULL),
+  (23, 508, 221, 9, 1, DATE '2004-04-01', DATE '2011-01-02'),
+  (24, 508, 221, 3, 3, DATE '2011-01-03', DATE '2017-09-03'),
+  (25, 508, 22, 2, 3, DATE '2017-09-04', NULL),
+  (26, 509, 23, 13, 1, DATE '2004-04-01', DATE '2010-02-28'),
+  (27, 509, 23, 2, 3, DATE '2010-03-01', DATE '2025-12-31'),
+  (28, 510, 211, 11, 1, DATE '2010-07-05', DATE '2017-01-01'),
+  (29, 510, 24, 2, 3, DATE '2017-01-02', NULL),
+  (30, 511, 11, 13, 1, DATE '2004-04-01', DATE '2012-06-03'),
+  (31, 511, 11, 2, 3, DATE '2012-06-04', DATE '2025-10-31'),
+  (32, 512, 111, 6, 1, DATE '2008-06-02', DATE '2015-02-01'),
+  (33, 512, 111, 3, 3, DATE '2015-02-02', NULL),
+  (34, 513, 102, 5, 1, DATE '2009-09-07', DATE '2016-05-01'),
+  (35, 513, 102, 3, 3, DATE '2016-05-02', NULL),
+  (36, 514, 101, 6, 1, DATE '2007-11-05', DATE '2016-05-31'),
+  (37, 514, 101, 3, 3, DATE '2016-06-01', NULL),
+  (38, 515, 201, 7, 1, DATE '2010-01-04', DATE '2017-01-01'),
+  (39, 515, 202, 3, 3, DATE '2017-01-02', NULL),
+  (40, 516, 212, 8, 1, DATE '2005-03-07', DATE '2014-08-31'),
+  (41, 516, 212, 3, 3, DATE '2014-09-01', NULL),
+  (42, 517, 211, 13, 1, DATE '2011-10-03', DATE '2018-01-31'),
+  (43, 517, 211, 3, 3, DATE '2018-02-01', NULL),
+  (44, 518, 131, 10, 1, DATE '2006-08-07', DATE '2015-08-02'),
+  (45, 518, 131, 3, 3, DATE '2015-08-03', NULL),
+  (46, 519, 231, 12, 1, DATE '2009-10-05', DATE '2016-01-31'),
+  (47, 519, 231, 3, 3, DATE '2016-02-01', NULL),
+  (48, 520, 121, 4, 1, DATE '2012-05-07', DATE '2019-06-30'),
+  (49, 520, 121, 3, 3, DATE '2019-07-01', NULL),
+  (50, 521, 221, 9, 1, DATE '2008-12-01', DATE '2017-09-03'),
+  (51, 521, 221, 3, 3, DATE '2017-09-04', NULL),
+  (52, 522, 211, 11, 1, DATE '2013-09-02', DATE '2017-01-01'),
+  (53, 522, 241, 11, 2, DATE '2017-01-02', DATE '2020-10-04'),
+  (54, 522, 241, 3, 3, DATE '2020-10-05', NULL),
+  (55, 523, 203, 7, 1, DATE '2014-02-03', DATE '2017-01-01'),
+  (56, 523, 201, 7, 2, DATE '2017-01-02', DATE '2021-02-28'),
+  (57, 523, 201, 3, 3, DATE '2021-03-01', NULL),
+  (58, 524, 101, 7, 1, DATE '2004-06-07', NULL),
+  (59, 525, 212, 8, 1, DATE '2010-09-06', NULL),
+  (60, 526, 101, 6, 1, DATE '2015-06-01', DATE '2019-02-03'),
+  (61, 526, 102, 6, 2, DATE '2019-02-04', NULL),
+  (62, 527, 102, 4, 1, DATE '2016-03-07', NULL),
+  (63, 528, 131, 10, 1, DATE '2013-04-01', NULL),
+  (64, 529, 111, 7, 1, DATE '2007-02-05', DATE '2013-06-02'),
+  (65, 529, 11, 7, 2, DATE '2013-06-03', DATE '2018-12-31'),
+  (66, 529, 23, 7, 2, DATE '2019-01-01', NULL),
+  (67, 530, 241, 11, 1, DATE '2017-05-02', NULL),
+  (68, 531, 241, 11, 1, DATE '2018-09-03', NULL),
+  (69, 532, 221, 9, 1, DATE '2009-03-02', DATE '2020-01-05'),
+  (70, 532, 221, 9, 2, DATE '2020-01-06', NULL),
+  (71, 533, 131, 10, 1, DATE '2019-10-07', NULL),
+  (72, 534, 231, 12, 1, DATE '2012-01-09', DATE '2021-08-31'),
+  (73, 535, 211, 13, 1, DATE '2014-11-03', DATE '2020-03-01'),
+  (74, 535, 21, 13, 2, DATE '2020-03-02', NULL),
+  (75, 536, 201, 7, 1, DATE '2020-02-03', DATE '2024-03-31'),
+  (76, 536, 202, 7, 2, DATE '2024-04-01', NULL),
+  (77, 537, 22, 9, 1, DATE '2004-04-01', DATE '2022-03-31'),
+  (78, 538, 231, 12, 1, DATE '2021-09-01', NULL),
+  (79, 539, 12, 6, 1, DATE '2013-02-04', DATE '2016-09-04'),
+  (80, 539, 121, 6, 2, DATE '2016-09-05', DATE '2018-08-31'),
+  (81, 539, 121, 6, 4, DATE '2022-05-09', NULL),
+  (82, 540, 211, 13, 1, DATE '2022-10-03', NULL),
+  (83, 541, 102, 5, 1, DATE '2021-03-01', DATE '2023-09-03'),
+  (84, 541, 11, 5, 2, DATE '2023-09-04', NULL),
+  (85, 542, 203, 7, 1, DATE '2006-05-08', DATE '2017-01-01'),
+  (86, 542, 212, 7, 2, DATE '2017-01-02', NULL),
+  (87, 543, 131, 10, 1, DATE '2016-08-01', DATE '2022-05-31'),
+  (88, 543, 13, 10, 2, DATE '2022-06-01', NULL),
+  (89, 544, 24, 11, 1, DATE '2023-06-05', DATE '2026-02-01'),
+  (90, 544, 242, 11, 2, DATE '2026-02-02', NULL),
+  (91, 545, 111, 6, 1, DATE '2024-09-02', NULL),
+  (92, 546, 201, 7, 1, DATE '2025-05-05', NULL),
+  (93, 547, 212, 7, 1, DATE '2011-04-04', DATE '2018-09-02'),
+  (94, 547, 1, 13, 2, DATE '2018-09-03', NULL),
+  (95, 548, 241, 11, 1, DATE '2026-03-02', NULL);
+
+INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama, bitis) VALUES
+  (1, 506, 20, 2, 'E', DATE '2016-07-01', DATE '2016-12-30'),
+  (2, 512, 11, 2, 'E', DATE '2025-11-01', NULL),
+  (3, 510, 12, 13, 'H', DATE '2019-09-02', DATE '2019-12-31'),
+  (4, 522, 24, 2, 'E', DATE '2023-08-07', DATE '2023-08-25'),
+  (5, 527, 101, 3, 'E', DATE '2021-04-05', DATE '2021-06-30'),
+  (6, 526, 101, 6, 'H', DATE '2022-02-01', DATE '2022-05-31'),
+  (7, 535, 211, 3, 'E', DATE '2024-10-07', DATE '2025-02-28'),
+  (8, 536, 23, 7, 'H', DATE '2025-03-03', DATE '2025-05-30'),
+  (9, 543, 131, 10, 'H', DATE '2024-07-01', DATE '2024-09-30'),
+  (10, 547, 21, 13, 'H', DATE '2020-03-02', DATE '2020-08-31'),
+  (11, 529, 231, 3, 'E', DATE '2022-01-10', DATE '2022-04-08'),
+  (12, 531, 242, 3, 'E', DATE '2026-02-02', NULL),
+  (13, 532, 212, 8, 'H', DATE '2026-02-16', DATE '2026-04-30'),
+  (14, 513, 10, 2, 'E', DATE '2022-07-11', DATE '2022-07-29'),
+  (15, 517, 21, 2, 'E', DATE '2025-08-04', DATE '2025-08-22');
+
+INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES
+  (501, DATE '2004-04-01', 4),
+  (501, DATE '2008-05-01', 3),
+  (501, DATE '2013-05-01', 2),
+  (501, DATE '2018-05-01', 1),
+  (502, DATE '2004-04-01', 4),
+  (502, DATE '2008-05-01', 3),
+  (502, DATE '2013-11-01', 2),
+  (502, DATE '2019-05-01', 1),
+  (503, DATE '2005-10-03', 4),
+  (503, DATE '2009-12-03', 3),
+  (503, DATE '2014-12-03', 2),
+  (503, DATE '2019-12-03', 1),
+  (504, DATE '2004-09-06', 5),
+  (504, DATE '2008-10-06', 4),
+  (504, DATE '2013-10-06', 3),
+  (504, DATE '2018-10-06', 2),
+  (504, DATE '2023-10-06', 1),
+  (505, DATE '2004-04-01', 6),
+  (505, DATE '2008-04-01', 5),
+  (505, DATE '2012-04-01', 4),
+  (505, DATE '2016-04-01', 3),
+  (505, DATE '2021-04-01', 2),
+  (506, DATE '2006-02-06', 7),
+  (506, DATE '2009-08-06', 6),
+  (506, DATE '2012-08-06', 5),
+  (506, DATE '2017-02-06', 4),
+  (506, DATE '2021-04-06', 3),
+  (507, DATE '2007-05-07', 7),
+  (507, DATE '2010-05-07', 6),
+  (507, DATE '2013-05-07', 5),
+  (507, DATE '2017-07-07', 4),
+  (507, DATE '2021-07-07', 3),
+  (508, DATE '2004-04-01', 6),
+  (508, DATE '2007-06-01', 5),
+  (508, DATE '2011-08-01', 4),
+  (508, DATE '2015-09-01', 3),
+  (508, DATE '2020-11-01', 2),
+  (508, DATE '2025-11-01', 1),
+  (509, DATE '2004-04-01', 4),
+  (509, DATE '2009-04-01', 3),
+  (509, DATE '2014-04-01', 2),
+  (509, DATE '2020-04-01', 1),
+  (510, DATE '2010-07-05', 6),
+  (510, DATE '2014-07-05', 5),
+  (510, DATE '2018-07-05', 4),
+  (510, DATE '2022-07-05', 3),
+  (511, DATE '2004-04-01', 4),
+  (511, DATE '2008-06-01', 3),
+  (511, DATE '2013-06-01', 2),
+  (511, DATE '2018-06-01', 1),
+  (512, DATE '2008-06-02', 8),
+  (512, DATE '2011-06-02', 7),
+  (512, DATE '2014-06-02', 6),
+  (512, DATE '2017-12-02', 5),
+  (512, DATE '2021-12-02', 4),
+  (512, DATE '2026-01-02', 3),
+  (513, DATE '2009-09-07', 7),
+  (513, DATE '2012-11-07', 6),
+  (513, DATE '2015-11-07', 5),
+  (513, DATE '2020-01-07', 4),
+  (513, DATE '2024-02-07', 3),
+  (514, DATE '2007-11-05', 8),
+  (514, DATE '2011-11-05', 7),
+  (514, DATE '2014-11-05', 6),
+  (514, DATE '2017-12-05', 5),
+  (514, DATE '2021-12-05', 4),
+  (514, DATE '2025-12-05', 3),
+  (515, DATE '2010-01-04', 7),
+  (515, DATE '2014-01-04', 6),
+  (515, DATE '2017-01-04', 5),
+  (515, DATE '2021-03-04', 4),
+  (515, DATE '2025-03-04', 3),
+  (516, DATE '2005-03-07', 6),
+  (516, DATE '2008-09-07', 5),
+  (516, DATE '2012-09-07', 4),
+  (516, DATE '2017-09-07', 3),
+  (516, DATE '2022-09-07', 2),
+  (517, DATE '2011-10-03', 7),
+  (517, DATE '2015-04-03', 6),
+  (517, DATE '2018-10-03', 5),
+  (517, DATE '2022-10-03', 4),
+  (518, DATE '2006-08-07', 9),
+  (518, DATE '2009-08-07', 8),
+  (518, DATE '2012-08-07', 7),
+  (518, DATE '2015-08-07', 6),
+  (518, DATE '2018-08-07', 5),
+  (518, DATE '2023-08-07', 4),
+  (519, DATE '2009-10-05', 7),
+  (519, DATE '2012-12-05', 6),
+  (519, DATE '2015-12-05', 5),
+  (519, DATE '2020-06-05', 4),
+  (519, DATE '2025-06-05', 3),
+  (520, DATE '2012-05-07', 7),
+  (520, DATE '2015-05-07', 6),
+  (520, DATE '2018-05-07', 5),
+  (520, DATE '2022-06-07', 4),
+  (521, DATE '2008-12-01', 9),
+  (521, DATE '2011-12-01', 8),
+  (521, DATE '2015-12-01', 7),
+  (521, DATE '2019-01-01', 6),
+  (521, DATE '2022-01-01', 5),
+  (521, DATE '2026-01-01', 4),
+  (522, DATE '2013-09-02', 7),
+  (522, DATE '2016-09-02', 6),
+  (522, DATE '2019-09-02', 5),
+  (522, DATE '2023-10-02', 4),
+  (523, DATE '2014-02-03', 7),
+  (523, DATE '2017-08-03', 6),
+  (523, DATE '2020-08-03', 5),
+  (523, DATE '2024-08-03', 4),
+  (524, DATE '2004-06-07', 6),
+  (524, DATE '2007-08-07', 5),
+  (524, DATE '2012-02-07', 4),
+  (524, DATE '2016-02-07', 3),
+  (524, DATE '2021-08-07', 2),
+  (525, DATE '2010-09-06', 8),
+  (525, DATE '2013-09-06', 7),
+  (525, DATE '2016-10-06', 6),
+  (525, DATE '2020-04-06', 5),
+  (525, DATE '2024-10-06', 4),
+  (526, DATE '2015-06-01', 8),
+  (526, DATE '2018-06-01', 7),
+  (526, DATE '2021-07-01', 6),
+  (526, DATE '2024-07-01', 5),
+  (527, DATE '2016-03-07', 7),
+  (527, DATE '2019-03-07', 6),
+  (527, DATE '2022-05-07', 5),
+  (528, DATE '2013-04-01', 9),
+  (528, DATE '2016-04-01', 8),
+  (528, DATE '2019-04-01', 7),
+  (528, DATE '2022-04-01', 6),
+  (528, DATE '2025-06-01', 5),
+  (529, DATE '2007-02-05', 9),
+  (529, DATE '2010-02-05', 8),
+  (529, DATE '2014-02-05', 7),
+  (529, DATE '2018-02-05', 6),
+  (529, DATE '2021-03-05', 5),
+  (529, DATE '2025-03-05', 4),
+  (529, DATE '2025-07-05', 5),
+  (530, DATE '2017-05-02', 7),
+  (530, DATE '2020-11-02', 6),
+  (530, DATE '2023-11-02', 5),
+  (531, DATE '2018-09-03', 7),
+  (531, DATE '2022-03-03', 6),
+  (531, DATE '2025-03-03', 5),
+  (532, DATE '2009-03-02', 9),
+  (532, DATE '2012-03-02', 8),
+  (532, DATE '2016-03-02', 7),
+  (532, DATE '2019-09-02', 6),
+  (532, DATE '2022-09-02', 5),
+  (533, DATE '2019-10-07', 8),
+  (533, DATE '2022-11-07', 7),
+  (534, DATE '2012-01-09', 7),
+  (534, DATE '2015-01-09', 6),
+  (534, DATE '2018-02-09', 5),
+  (535, DATE '2014-11-03', 7),
+  (535, DATE '2017-11-03', 6),
+  (535, DATE '2020-11-03', 5),
+  (535, DATE '2024-11-03', 4),
+  (536, DATE '2020-02-03', 7),
+  (536, DATE '2023-08-03', 6),
+  (537, DATE '2004-04-01', 6),
+  (537, DATE '2008-04-01', 5),
+  (537, DATE '2012-10-01', 4),
+  (537, DATE '2016-11-01', 3),
+  (537, DATE '2022-01-01', 2),
+  (538, DATE '2021-09-01', 7),
+  (538, DATE '2024-11-01', 6),
+  (539, DATE '2013-02-04', 8),
+  (539, DATE '2016-03-04', 7),
+  (539, DATE '2022-10-09', 6),
+  (539, DATE '2025-10-09', 5),
+  (540, DATE '2022-10-03', 7),
+  (540, DATE '2025-10-03', 6),
+  (541, DATE '2021-03-01', 7),
+  (541, DATE '2025-03-01', 6),
+  (542, DATE '2006-05-08', 9),
+  (542, DATE '2009-06-08', 8),
+  (542, DATE '2012-06-08', 7),
+  (542, DATE '2015-12-08', 6),
+  (542, DATE '2018-12-08', 5),
+  (542, DATE '2023-01-08', 4),
+  (543, DATE '2016-08-01', 9),
+  (543, DATE '2019-10-01', 8),
+  (543, DATE '2022-10-01', 7),
+  (544, DATE '2023-06-05', 7),
+  (545, DATE '2024-09-02', 8),
+  (546, DATE '2025-05-05', 7),
+  (547, DATE '2011-04-04', 7),
+  (547, DATE '2014-04-04', 6),
+  (547, DATE '2017-04-04', 5),
+  (547, DATE '2021-05-04', 4),
+  (547, DATE '2025-05-04', 3);
+
+INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES
+  (1, 501, 6, 3, 'İnşaat Mühendisliği', 1989),
+  (2, 501, 7, 4, 'Ulaştırma', 1996),
+  (3, 502, 9, 3, 'İktisat', 1991),
+  (4, 503, 8, 3, 'İnşaat Mühendisliği', 1998),
+  (5, 504, 5, 2, 'Elektrik', 1993),
+  (6, 505, 1, 1, NULL, 1988),
+  (7, 506, 2, 1, NULL, 1995),
+  (8, 506, 11, 3, 'Kamu Yönetimi', 2004),
+  (9, 507, 7, 3, 'Maliye', 1997),
+  (10, 508, 3, 1, NULL, 1990),
+  (11, 508, 5, 2, 'Yerel Yönetimler', 2008),
+  (12, 509, 6, 3, 'Edebiyat', 1988),
+  (13, 510, 8, 3, 'Bilgisayar Mühendisliği', 2003),
+  (14, 510, 9, 4, 'Bilişim Sistemleri', 2009),
+  (15, 511, 7, 3, 'Peyzaj', 1992),
+  (16, 512, 5, 2, 'Fidancılık', 2002),
+  (17, 513, 6, 3, 'Mimarlık', 2007),
+  (18, 513, 6, 4, 'Kentsel Tasarım', 2012),
+  (19, 514, 5, 2, 'İnşaat', 2000),
+  (20, 515, 11, 3, 'İşletme', 2006),
+  (21, 516, 4, 1, NULL, 1994),
+  (22, 516, 5, 2, 'Muhasebe', 2009),
+  (23, 517, 12, 3, 'Maliye', 2008),
+  (24, 518, 1, 1, NULL, 1996),
+  (25, 519, 6, 3, 'Kütüphanecilik', 2005),
+  (26, 520, 8, 3, 'Elektrik Mühendisliği', 2010),
+  (27, 520, 8, 4, 'Kontrol Sistemleri', 2014),
+  (28, 521, 3, 1, NULL, 1999),
+  (29, 522, 9, 3, 'Bilgisayar Mühendisliği', 2011),
+  (30, 523, 11, 3, 'Kamu Yönetimi', 2013),
+  (31, 524, 4, 1, NULL, 1991),
+  (32, 525, 5, 2, 'Muhasebe', 2007),
+  (33, 526, 5, 2, 'İnşaat', 2012),
+  (34, 527, 6, 3, 'İnşaat Mühendisliği', 2014),
+  (35, 527, 6, 4, 'Yapı', 2018),
+  (36, 528, 1, 1, NULL, 2007),
+  (37, 529, 2, 1, NULL, 1997),
+  (38, 530, 9, 3, 'Yazılım Mühendisliği', 2015),
+  (39, 530, 10, 4, 'Informatik', 2019),
+  (40, 531, 10, 3, 'Informatik', 2016),
+  (41, 532, 4, 1, NULL, 2002),
+  (42, 533, 1, 1, NULL, 2013),
+  (43, 533, 5, 2, 'İtfaiyecilik', 2017),
+  (44, 534, 12, 3, 'Kütüphanecilik', 2009),
+  (45, 535, 7, 3, 'İktisat', 2012),
+  (46, 536, 11, 3, 'İşletme', 2018),
+  (47, 538, 6, 3, 'Kütüphanecilik', 2019),
+  (48, 539, 5, 2, 'Elektrik', 2009),
+  (49, 540, 9, 3, 'Maliye', 2020),
+  (50, 541, 10, 3, 'Architektur', 2019),
+  (51, 543, 3, 1, NULL, 2010),
+  (52, 544, 12, 3, 'Bilgisayar Mühendisliği', 2021),
+  (53, 545, 5, 2, 'Peyzaj', 2021),
+  (54, 546, 7, 3, 'Çalışma Ekonomisi', 2022),
+  (55, 547, 11, 3, 'İşletme', 2009),
+  (56, 548, 8, 3, 'Yazılım Mühendisliği', 2025);
+
+INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis, onaylayan_id) VALUES
+  (1, 535, 1, DATE '2023-01-10', DATE '2023-01-14', 507),
+  (2, 510, 1, DATE '2023-01-16', DATE '2023-01-25', 502),
+  (3, 528, 3, DATE '2023-01-16', DATE '2023-01-25', 518),
+  (4, 529, 2, DATE '2023-01-23', DATE '2023-01-25', 509),
+  (5, 514, 3, DATE '2023-01-26', DATE '2023-01-28', 503),
+  (6, 521, 3, DATE '2023-01-31', DATE '2023-02-09', 508),
+  (7, 509, 1, DATE '2023-02-13', DATE '2023-02-24', 502),
+  (8, 532, 1, DATE '2023-02-20', DATE '2023-02-27', 521),
+  (9, 512, 1, DATE '2023-02-23', DATE '2023-03-09', 511),
+  (10, 505, 1, DATE '2023-03-10', DATE '2023-03-14', 501),
+  (11, 513, 2, DATE '2023-03-20', DATE '2023-03-20', 503),
+  (12, 514, 3, DATE '2023-03-20', DATE '2023-03-20', 503),
+  (13, 527, 1, DATE '2023-04-10', DATE '2023-04-14', 513),
+  (14, 514, 1, DATE '2023-04-12', DATE '2023-04-23', 503),
+  (15, 541, 1, DATE '2023-04-12', DATE '2023-04-23', 513),
+  (16, 513, 2, DATE '2023-05-15', DATE '2023-05-16', 503),
+  (17, 512, 2, DATE '2023-05-18', DATE '2023-05-20', 511),
+  (18, 516, 1, DATE '2023-05-22', DATE '2023-06-02', 507),
+  (19, 520, 1, DATE '2023-05-29', DATE '2023-06-16', 504),
+  (20, 513, 2, DATE '2023-06-05', DATE '2023-06-05', 503),
+  (21, 502, 1, DATE '2023-06-21', DATE '2023-06-28', NULL),
+  (22, 538, 3, DATE '2023-07-18', DATE '2023-07-19', 519),
+  (23, 538, 1, DATE '2023-08-22', DATE '2023-08-31', 519),
+  (24, 516, 1, DATE '2023-09-01', DATE '2023-09-08', 507),
+  (25, 525, 1, DATE '2023-09-04', DATE '2023-09-08', 516),
+  (26, 504, 2, DATE '2023-10-16', DATE '2023-10-18', 501),
+  (27, 514, 1, DATE '2023-10-23', DATE '2023-10-27', 503),
+  (28, 515, 3, DATE '2023-10-23', DATE '2023-11-01', 506),
+  (29, 510, 1, DATE '2023-10-30', DATE '2023-11-03', 502),
+  (30, 507, 1, DATE '2023-12-04', DATE '2023-12-13', 502),
+  (31, 519, 3, DATE '2023-12-08', DATE '2023-12-09', 509),
+  (32, 526, 2, DATE '2023-12-08', DATE '2023-12-08', 513),
+  (33, 540, 1, DATE '2023-12-13', DATE '2023-12-17', 517),
+  (34, 504, 1, DATE '2023-12-22', DATE '2023-12-26', 501),
+  (35, 528, 3, DATE '2023-12-27', DATE '2023-12-28', 518),
+  (36, 540, 1, DATE '2024-01-04', DATE '2024-01-13', 517),
+  (37, 521, 1, DATE '2024-01-08', DATE '2024-01-17', 508),
+  (38, 522, 1, DATE '2024-01-08', DATE '2024-01-19', 510),
+  (39, 529, 1, DATE '2024-01-12', DATE '2024-01-30', 509),
+  (40, 502, 2, DATE '2024-01-15', DATE '2024-01-17', NULL),
+  (41, 547, 1, DATE '2024-01-15', DATE '2024-01-29', NULL),
+  (42, 541, 1, DATE '2024-01-29', DATE '2024-02-16', 511),
+  (43, 529, 4, DATE '2024-03-04', DATE '2024-05-02', 509),
+  (44, 507, 3, DATE '2024-03-14', DATE '2024-03-15', 502),
+  (45, 532, 1, DATE '2024-04-11', DATE '2024-04-29', 521),
+  (46, 544, 3, DATE '2024-04-22', DATE '2024-04-24', 510),
+  (47, 527, 1, DATE '2024-04-23', DATE '2024-04-27', 513),
+  (48, 523, 1, DATE '2024-05-27', DATE '2024-06-14', 506),
+  (49, 512, 1, DATE '2024-06-05', DATE '2024-06-23', 511),
+  (50, 523, 4, DATE '2024-06-17', DATE '2024-07-16', 506),
+  (51, 535, 1, DATE '2024-07-08', DATE '2024-07-19', 507),
+  (52, 538, 1, DATE '2024-07-08', DATE '2024-07-26', 519),
+  (53, 513, 1, DATE '2024-07-19', DATE '2024-07-28', 503),
+  (54, 527, 3, DATE '2024-08-05', DATE '2024-08-05', 513),
+  (55, 511, 1, DATE '2024-08-13', DATE '2024-08-24', 501),
+  (56, 504, 1, DATE '2024-09-04', DATE '2024-09-22', 501),
+  (57, 509, 1, DATE '2024-09-06', DATE '2024-09-10', 502),
+  (58, 521, 1, DATE '2024-09-10', DATE '2024-09-17', 508),
+  (59, 547, 3, DATE '2024-09-27', DATE '2024-10-03', NULL),
+  (60, 511, 1, DATE '2024-10-03', DATE '2024-10-07', 501),
+  (61, 506, 3, DATE '2024-10-07', DATE '2024-10-13', 502),
+  (62, 524, 2, DATE '2024-10-28', DATE '2024-10-29', 514),
+  (63, 516, 3, DATE '2024-11-25', DATE '2024-11-26', 507),
+  (64, 517, 1, DATE '2024-11-25', DATE '2024-12-06', 507),
+  (65, 521, 4, DATE '2024-11-26', DATE '2025-01-24', 508),
+  (66, 519, 1, DATE '2024-12-02', DATE '2024-12-20', 509),
+  (67, 528, 1, DATE '2024-12-23', DATE '2025-01-10', 518),
+  (68, 544, 2, DATE '2024-12-23', DATE '2024-12-24', 510),
+  (69, 541, 1, DATE '2025-01-10', DATE '2025-01-14', 511),
+  (70, 506, 1, DATE '2025-01-20', DATE '2025-01-24', 502),
+  (71, 526, 1, DATE '2025-01-22', DATE '2025-02-02', 513),
+  (72, 536, 1, DATE '2025-01-27', DATE '2025-02-14', 515),
+  (73, 519, 2, DATE '2025-02-10', DATE '2025-02-10', 509),
+  (74, 541, 2, DATE '2025-02-10', DATE '2025-02-10', 511),
+  (75, 545, 1, DATE '2025-02-11', DATE '2025-02-15', 512),
+  (76, 545, 1, DATE '2025-03-03', DATE '2025-03-10', 512),
+  (77, 526, 3, DATE '2025-03-31', DATE '2025-04-02', 513),
+  (78, 507, 1, DATE '2025-04-21', DATE '2025-04-25', 502),
+  (79, 531, 1, DATE '2025-05-01', DATE '2025-05-05', 522),
+  (80, 510, 1, DATE '2025-05-20', DATE '2025-06-03', 502),
+  (81, 517, 1, DATE '2025-05-28', DATE '2025-06-01', 507),
+  (82, 505, 5, DATE '2025-06-02', DATE '2025-06-11', 501),
+  (83, 525, 1, DATE '2025-06-18', DATE '2025-06-22', 516),
+  (84, 509, 5, DATE '2025-06-30', DATE '2025-07-09', 502),
+  (85, 506, 3, DATE '2025-07-31', DATE '2025-08-02', 502),
+  (86, 522, 1, DATE '2025-09-17', DATE '2025-09-21', 510),
+  (87, 547, 1, DATE '2025-11-03', DATE '2025-11-21', NULL),
+  (88, 516, 1, DATE '2025-11-12', DATE '2025-11-16', 507),
+  (89, 532, 1, DATE '2025-12-01', DATE '2025-12-08', 521),
+  (90, 536, 1, DATE '2025-12-11', DATE '2025-12-25', 515),
+  (91, 525, 1, DATE '2025-12-22', DATE '2026-01-09', 516),
+  (92, 520, 2, DATE '2026-01-02', DATE '2026-01-04', 504),
+  (93, 510, 3, DATE '2026-01-26', DATE '2026-02-01', 502),
+  (94, 524, 1, DATE '2026-01-26', DATE '2026-02-04', 514),
+  (95, 535, 2, DATE '2026-02-16', DATE '2026-02-17', 507),
+  (96, 536, 4, DATE '2026-03-02', DATE '2026-05-29', 515),
+  (97, 524, 1, DATE '2026-03-16', DATE '2026-04-03', 514),
+  (98, 520, 1, DATE '2026-03-23', DATE '2026-03-25', 504),
+  (99, 535, 2, DATE '2026-03-26', DATE '2026-03-27', 507);
+
+INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES
+  (1, 513, 4, DATE '2015-04-23', 99),
+  (2, 529, 6, DATE '2015-05-25', NULL),
+  (3, 525, 4, DATE '2015-06-16', NULL),
+  (4, 518, 5, DATE '2015-09-18', NULL),
+  (5, 534, 5, DATE '2015-09-22', 73),
+  (6, 522, 3, DATE '2015-12-07', NULL),
+  (7, 523, 1, DATE '2016-01-14', 84),
+  (8, 505, 1, DATE '2016-01-18', 88),
+  (9, 515, 1, DATE '2016-01-18', 80),
+  (10, 518, 1, DATE '2016-01-18', 97),
+  (11, 521, 1, DATE '2016-01-19', 90),
+  (12, 508, 1, DATE '2016-01-25', 72),
+  (13, 513, 1, DATE '2016-01-27', 92),
+  (14, 504, 1, DATE '2016-02-12', 99),
+  (15, 526, 1, DATE '2016-02-22', 71),
+  (16, 525, 1, DATE '2016-02-25', 97),
+  (17, 506, 1, DATE '2016-03-10', 97),
+  (18, 539, 1, DATE '2016-03-10', 79),
+  (19, 512, 1, DATE '2016-03-21', 71),
+  (20, 509, 1, DATE '2016-04-04', 79),
+  (21, 528, 1, DATE '2016-04-11', 73),
+  (22, 520, 1, DATE '2016-04-12', 97),
+  (23, 502, 1, DATE '2016-04-21', 74),
+  (24, 511, 1, DATE '2016-05-09', 61),
+  (25, 522, 1, DATE '2016-05-09', 99),
+  (26, 514, 1, DATE '2016-05-13', 86),
+  (27, 535, 1, DATE '2016-05-18', 82),
+  (28, 524, 1, DATE '2016-05-19', 75),
+  (29, 503, 1, DATE '2016-05-20', 75),
+  (30, 507, 1, DATE '2016-05-23', 76),
+  (31, 516, 1, DATE '2016-05-23', 87),
+  (32, 547, 1, DATE '2016-05-24', 81),
+  (33, 510, 1, DATE '2016-05-31', 81),
+  (34, 519, 1, DATE '2016-06-09', 64),
+  (35, 532, 1, DATE '2016-06-13', 92),
+  (36, 537, 1, DATE '2016-06-23', 81),
+  (37, 517, 1, DATE '2016-07-07', 94),
+  (38, 525, 7, DATE '2016-07-07', 89),
+  (39, 534, 1, DATE '2016-07-07', 74),
+  (40, 529, 1, DATE '2016-07-14', 85),
+  (41, 501, 1, DATE '2016-07-18', 81),
+  (42, 542, 1, DATE '2016-07-21', 80),
+  (43, 527, 1, DATE '2016-07-25', 62),
+  (44, 543, 1, DATE '2016-11-22', 65),
+  (45, 515, 8, DATE '2016-12-02', 82),
+  (46, 516, 3, DATE '2017-02-16', 57),
+  (47, 547, 9, DATE '2017-03-08', 78),
+  (48, 530, 1, DATE '2017-06-05', 90),
+  (49, 516, 4, DATE '2017-06-19', 55),
+  (50, 527, 4, DATE '2017-12-05', 86),
+  (51, 521, 8, DATE '2017-12-19', 68),
+  (52, 502, 3, DATE '2018-02-26', 64),
+  (53, 515, 5, DATE '2018-02-26', 93),
+  (54, 512, 8, DATE '2018-03-20', 75),
+  (55, 547, 3, DATE '2018-04-24', 70),
+  (56, 529, 2, DATE '2018-04-30', NULL),
+  (57, 509, 2, DATE '2018-05-15', NULL),
+  (58, 528, 2, DATE '2018-05-24', NULL),
+  (59, 508, 4, DATE '2018-08-14', 64),
+  (60, 532, 2, DATE '2018-08-14', NULL),
+  (61, 503, 2, DATE '2018-08-24', NULL),
+  (62, 525, 5, DATE '2018-09-07', 76),
+  (63, 531, 1, DATE '2018-09-19', 78),
+  (64, 526, 2, DATE '2018-09-27', NULL),
+  (65, 530, 8, DATE '2018-10-02', 55),
+  (66, 522, 2, DATE '2018-10-05', NULL),
+  (67, 523, 2, DATE '2018-10-15', NULL),
+  (68, 534, 5, DATE '2018-10-17', 95),
+  (69, 517, 2, DATE '2018-10-29', NULL),
+  (70, 534, 6, DATE '2018-10-29', 87),
+  (71, 506, 1, DATE '2018-12-05', 63),
+  (72, 504, 4, DATE '2018-12-06', NULL),
+  (73, 531, 2, DATE '2018-12-06', NULL),
+  (74, 547, 2, DATE '2018-12-07', NULL),
+  (75, 512, 1, DATE '2018-12-14', 68),
+  (76, 510, 2, DATE '2018-12-24', NULL),
+  (77, 509, 1, DATE '2018-12-31', 91),
+  (78, 515, 1, DATE '2019-01-11', 94),
+  (79, 521, 1, DATE '2019-01-14', 67),
+  (80, 523, 1, DATE '2019-01-14', 84),
+  (81, 513, 1, DATE '2019-01-21', 91),
+  (82, 504, 1, DATE '2019-02-06', 97),
+  (83, 526, 1, DATE '2019-02-15', 67),
+  (84, 547, 1, DATE '2019-02-18', 69),
+  (85, 507, 2, DATE '2019-02-20', NULL),
+  (86, 510, 1, DATE '2019-02-25', 63),
+  (87, 517, 1, DATE '2019-04-03', 70),
+  (88, 506, 2, DATE '2019-04-11', NULL),
+  (89, 520, 1, DATE '2019-04-12', 65),
+  (90, 502, 1, DATE '2019-04-16', 67),
+  (91, 521, 7, DATE '2019-04-17', 73),
+  (92, 527, 1, DATE '2019-04-22', 68),
+  (93, 523, 3, DATE '2019-04-24', 97),
+  (94, 511, 1, DATE '2019-05-03', 85),
+  (95, 505, 2, DATE '2019-05-20', NULL),
+  (96, 507, 1, DATE '2019-05-21', 91),
+  (97, 519, 1, DATE '2019-06-04', 67),
+  (98, 525, 2, DATE '2019-06-07', NULL),
+  (99, 512, 2, DATE '2019-06-24', NULL),
+  (100, 537, 1, DATE '2019-06-24', 93),
+  (101, 534, 1, DATE '2019-07-08', 94),
+  (102, 529, 1, DATE '2019-07-15', 85),
+  (103, 524, 2, DATE '2019-07-18', NULL),
+  (104, 534, 2, DATE '2019-07-18', NULL),
+  (105, 542, 1, DATE '2019-07-22', 63),
+  (106, 521, 2, DATE '2019-08-28', NULL),
+  (107, 501, 2, DATE '2019-09-05', NULL),
+  (108, 502, 8, DATE '2019-09-13', 65),
+  (109, 512, 5, DATE '2019-09-18', 73),
+  (110, 516, 2, DATE '2019-09-23', NULL),
+  (111, 504, 2, DATE '2019-10-07', NULL),
+  (112, 543, 2, DATE '2019-11-04', NULL),
+  (113, 520, 2, DATE '2019-11-08', NULL),
+  (114, 514, 2, DATE '2019-12-09', NULL),
+  (115, 527, 2, DATE '2019-12-09', NULL),
+  (116, 535, 2, DATE '2019-12-17', NULL),
+  (117, 508, 6, DATE '2019-12-18', 89),
+  (118, 533, 1, DATE '2020-01-15', 66),
+  (119, 515, 2, DATE '2020-02-10', NULL),
+  (120, 536, 1, DATE '2020-03-02', 88),
+  (121, 537, 2, DATE '2020-03-02', NULL),
+  (122, 524, 1, DATE '2020-03-19', 82),
+  (123, 503, 1, DATE '2020-03-20', 91),
+  (124, 516, 1, DATE '2020-03-23', 73),
+  (125, 510, 3, DATE '2020-04-06', 69),
+  (126, 503, 5, DATE '2020-04-16', 60),
+  (127, 501, 1, DATE '2020-05-18', 79),
+  (128, 530, 2, DATE '2020-05-28', NULL),
+  (129, 515, 9, DATE '2020-07-06', 65),
+  (130, 535, 6, DATE '2020-07-29', 83),
+  (131, 528, 9, DATE '2020-08-04', 79),
+  (132, 542, 2, DATE '2020-08-10', NULL),
+  (133, 513, 2, DATE '2020-08-17', NULL),
+  (134, 508, 2, DATE '2020-09-07', NULL),
+  (135, 505, 1, DATE '2020-09-11', 74),
+  (136, 518, 1, DATE '2020-09-14', 69),
+  (137, 505, 9, DATE '2020-09-18', 73),
+  (138, 508, 1, DATE '2020-09-18', 85),
+  (139, 506, 6, DATE '2020-10-19', 68),
+  (140, 525, 1, DATE '2020-10-21', 70),
+  (141, 547, 5, DATE '2020-11-12', 84),
+  (142, 528, 1, DATE '2020-12-07', 97),
+  (143, 522, 1, DATE '2021-01-01', 74),
+  (144, 514, 1, DATE '2021-01-07', 84),
+  (145, 536, 8, DATE '2021-01-08', NULL),
+  (146, 535, 1, DATE '2021-01-12', 84),
+  (147, 532, 1, DATE '2021-02-08', 70),
+  (148, 510, 9, DATE '2021-02-16', 72),
+  (149, 514, 6, DATE '2021-05-21', 58),
+  (150, 541, 1, DATE '2021-05-25', 60),
+  (151, 533, 5, DATE '2021-06-24', 99),
+  (152, 536, 2, DATE '2021-06-25', NULL),
+  (153, 543, 1, DATE '2021-07-19', 66),
+  (154, 502, 5, DATE '2021-09-21', 91),
+  (155, 510, 1, DATE '2021-11-22', 74),
+  (156, 510, 5, DATE '2021-11-22', 70),
+  (157, 542, 5, DATE '2021-11-29', 55),
+  (158, 521, 1, DATE '2022-01-12', 67),
+  (159, 527, 1, DATE '2022-01-14', 81),
+  (160, 513, 1, DATE '2022-01-17', 62),
+  (161, 538, 1, DATE '2022-01-17', 97),
+  (162, 533, 2, DATE '2022-01-26', NULL),
+  (163, 530, 1, DATE '2022-01-28', 83),
+  (164, 504, 1, DATE '2022-02-07', 72),
+  (165, 507, 1, DATE '2022-02-14', 66),
+  (166, 507, 7, DATE '2022-03-07', 78),
+  (167, 517, 1, DATE '2022-03-28', 67),
+  (168, 520, 1, DATE '2022-04-11', 60),
+  (169, 528, 5, DATE '2022-05-23', 87),
+  (170, 519, 1, DATE '2022-06-03', 73),
+  (171, 531, 1, DATE '2022-07-20', 61),
+  (172, 542, 1, DATE '2022-07-20', 61),
+  (173, 538, 2, DATE '2022-08-23', NULL),
+  (174, 512, 1, DATE '2022-10-14', 64),
+  (175, 540, 1, DATE '2022-10-28', 81),
+  (176, 503, 4, DATE '2022-10-31', NULL),
+  (177, 509, 1, DATE '2022-10-31', 82),
+  (178, 515, 1, DATE '2022-11-11', 88),
+  (179, 501, 5, DATE '2022-12-13', 80),
+  (180, 526, 1, DATE '2022-12-16', 64),
+  (181, 547, 1, DATE '2022-12-19', 77),
+  (182, 533, 1, DATE '2023-01-16', 70),
+  (183, 502, 1, DATE '2023-02-14', 69),
+  (184, 536, 1, DATE '2023-02-24', 65),
+  (185, 524, 1, DATE '2023-03-20', 78),
+  (186, 513, 9, DATE '2023-03-23', 84),
+  (187, 541, 2, DATE '2023-04-19', NULL),
+  (188, 529, 1, DATE '2023-05-15', 86),
+  (189, 543, 8, DATE '2023-06-15', 56),
+  (190, 527, 9, DATE '2023-07-04', NULL),
+  (191, 530, 9, DATE '2023-07-06', NULL),
+  (192, 523, 3, DATE '2023-07-24', 59),
+  (193, 540, 2, DATE '2023-07-24', NULL),
+  (194, 506, 1, DATE '2023-08-01', 82),
+  (195, 503, 8, DATE '2023-08-07', NULL),
+  (196, 544, 1, DATE '2023-08-14', 78),
+  (197, 505, 1, DATE '2023-09-06', 61),
+  (198, 523, 1, DATE '2023-09-11', 60),
+  (199, 521, 4, DATE '2023-10-30', 77),
+  (200, 523, 8, DATE '2023-11-28', 85),
+  (201, 511, 1, DATE '2023-12-28', 82),
+  (202, 503, 1, DATE '2024-01-19', 60),
+  (203, 531, 5, DATE '2024-02-01', 72),
+  (204, 532, 6, DATE '2024-06-03', 94),
+  (205, 505, 7, DATE '2024-06-28', 83),
+  (206, 508, 1, DATE '2024-07-19', 64),
+  (207, 539, 1, DATE '2024-09-04', 65),
+  (208, 535, 8, DATE '2024-09-20', 78),
+  (209, 528, 1, DATE '2024-10-07', 90),
+  (210, 538, 1, DATE '2024-10-11', 65),
+  (211, 514, 1, DATE '2024-11-07', 80),
+  (212, 507, 1, DATE '2024-11-11', 88),
+  (213, 535, 1, DATE '2024-11-12', 88),
+  (214, 510, 1, DATE '2024-11-15', 97),
+  (215, 516, 1, DATE '2024-11-15', 82),
+  (216, 532, 1, DATE '2024-12-09', 98),
+  (217, 527, 1, DATE '2025-01-08', 84),
+  (218, 501, 1, DATE '2025-01-13', 82),
+  (219, 521, 1, DATE '2025-01-13', 90),
+  (220, 530, 1, DATE '2025-01-22', 89),
+  (221, 531, 5, DATE '2025-02-20', NULL),
+  (222, 545, 1, DATE '2025-03-10', 71),
+  (223, 541, 1, DATE '2025-03-25', 85),
+  (224, 517, 1, DATE '2025-03-27', 66),
+  (225, 520, 1, DATE '2025-04-07', 78),
+  (226, 518, 1, DATE '2025-05-09', 77),
+  (227, 525, 1, DATE '2025-06-17', 98),
+  (228, 546, 6, DATE '2025-07-07', 64),
+  (229, 546, 1, DATE '2025-08-07', 80),
+  (230, 522, 1, DATE '2025-08-28', 97),
+  (231, 545, 2, DATE '2025-09-03', NULL),
+  (232, 526, 1, DATE '2025-09-11', 60),
+  (233, 512, 1, DATE '2025-10-13', 75),
+  (234, 540, 1, DATE '2025-10-22', 76),
+  (235, 509, 1, DATE '2025-10-29', 61),
+  (236, 504, 1, DATE '2025-12-08', 99),
+  (237, 524, 1, DATE '2025-12-15', 99),
+  (238, 533, 1, DATE '2026-01-08', 97),
+  (239, 502, 1, DATE '2026-02-13', 61),
+  (240, 536, 1, DATE '2026-02-18', 83),
+  (241, 543, 1, DATE '2026-03-16', 92);
+
+INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES
+  (1, 532, 2, DATE '2011-09-21'),
+  (2, 515, 1, DATE '2012-04-24'),
+  (3, 516, 1, DATE '2012-07-02'),
+  (4, 506, 2, DATE '2012-12-26'),
+  (5, 504, 2, DATE '2013-02-22'),
+  (6, 528, 2, DATE '2014-01-20'),
+  (7, 522, 1, DATE '2015-08-17'),
+  (8, 505, 2, DATE '2015-12-07'),
+  (9, 509, 1, DATE '2016-03-14'),
+  (10, 526, 1, DATE '2016-03-31'),
+  (11, 528, 1, DATE '2016-11-23'),
+  (12, 537, 1, DATE '2017-05-15'),
+  (13, 510, 3, DATE '2018-02-05'),
+  (14, 508, 2, DATE '2018-03-05'),
+  (15, 530, 1, DATE '2018-04-09'),
+  (16, 504, 3, DATE '2018-04-16'),
+  (17, 516, 1, DATE '2018-04-20'),
+  (18, 529, 1, DATE '2018-06-07'),
+  (19, 519, 2, DATE '2018-08-14'),
+  (20, 504, 1, DATE '2019-06-30'),
+  (21, 504, 2, DATE '2019-07-01'),
+  (22, 535, 1, DATE '2019-07-08'),
+  (23, 509, 1, DATE '2019-08-08'),
+  (24, 515, 1, DATE '2019-12-04'),
+  (25, 534, 2, DATE '2020-04-20'),
+  (26, 534, 1, DATE '2020-07-01'),
+  (27, 521, 2, DATE '2020-11-18'),
+  (28, 513, 2, DATE '2021-02-12'),
+  (29, 527, 2, DATE '2021-05-19'),
+  (30, 512, 2, DATE '2021-08-27'),
+  (31, 508, 3, DATE '2022-03-01'),
+  (32, 510, 1, DATE '2022-05-11'),
+  (33, 514, 4, DATE '2023-06-05'),
+  (34, 529, 1, DATE '2024-01-08'),
+  (35, 526, 1, DATE '2024-03-26'),
+  (36, 506, 1, DATE '2025-04-15');
+
+INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih, silinme) VALUES
+  (1, 537, 1, DATE '2009-04-06', DATE '2011-04-06'),
+  (2, 516, 2, DATE '2010-03-08', DATE '2014-03-08'),
+  (3, 524, 1, DATE '2012-05-14', DATE '2014-05-14'),
+  (4, 524, 2, DATE '2016-10-10', DATE '2020-10-10'),
+  (5, 532, 2, DATE '2019-11-18', DATE '2023-11-18'),
+  (6, 526, 1, DATE '2021-09-13', DATE '2023-09-13'),
+  (7, 525, 3, DATE '2023-10-16', NULL),
+  (8, 543, 2, DATE '2024-02-05', NULL),
+  (9, 528, 1, DATE '2025-06-16', NULL);
+
+INSERT INTO ik_degerlendirme (personel_id, yil, puan, degerlendiren_id) VALUES
+  (503, 2022, 88, 501),
+  (505, 2022, 90, 501),
+  (506, 2022, 81, 502),
+  (507, 2022, 79, 502),
+  (508, 2022, 65, 502),
+  (509, 2022, 87, 502),
+  (510, 2022, 81, 502),
+  (511, 2022, 79, 501),
+  (512, 2022, 78, 511),
+  (513, 2022, 77, 503),
+  (514, 2022, 71, 503),
+  (515, 2022, 90, 506),
+  (516, 2022, 85, 507),
+  (517, 2022, 76, 507),
+  (518, 2022, 85, 505),
+  (519, 2022, 87, 509),
+  (520, 2022, 77, 504),
+  (521, 2022, 81, 508),
+  (522, 2022, 62, 510),
+  (523, 2022, 71, 506),
+  (524, 2022, 87, 514),
+  (525, 2022, 88, 516),
+  (526, 2022, 89, 513),
+  (527, 2022, 74, 513),
+  (528, 2022, 76, 518),
+  (529, 2022, 75, 509),
+  (530, 2022, 79, 522),
+  (531, 2022, 74, 522),
+  (532, 2022, 83, 521),
+  (533, 2022, 77, 518),
+  (535, 2022, 90, 507),
+  (536, 2022, 85, 523),
+  (538, 2022, 91, 519),
+  (541, 2022, 66, 513),
+  (542, 2022, 99, 516),
+  (543, 2022, 96, 505),
+  (547, 2022, 77, NULL),
+  (504, 2023, 61, 501),
+  (505, 2023, 81, 501),
+  (506, 2023, 80, 502),
+  (507, 2023, 74, 502),
+  (508, 2023, 89, 502),
+  (509, 2023, 65, 502),
+  (510, 2023, 85, 502),
+  (511, 2023, 78, 501),
+  (512, 2023, 84, 511),
+  (513, 2023, 82, 503),
+  (515, 2023, 91, 506),
+  (516, 2023, 93, 507),
+  (517, 2023, 71, 507),
+  (518, 2023, 81, 505),
+  (519, 2023, 73, 509),
+  (520, 2023, 76, 504),
+  (521, 2023, 100, 508),
+  (522, 2023, 93, 510),
+  (523, 2023, 86, 506),
+  (525, 2023, 75, 516),
+  (526, 2023, 84, 513),
+  (527, 2023, 91, 513),
+  (528, 2023, 89, 518),
+  (529, 2023, 76, 509),
+  (530, 2023, 60, 522),
+  (531, 2023, 75, 522),
+  (532, 2023, 76, 521),
+  (533, 2023, 74, 518),
+  (535, 2023, 63, 507),
+  (538, 2023, 78, 519),
+  (539, 2023, 93, 520),
+  (540, 2023, 99, 517),
+  (541, 2023, 99, 511),
+  (542, 2023, 69, 516),
+  (543, 2023, 89, 505),
+  (544, 2023, 86, 510),
+  (547, 2023, 70, NULL),
+  (503, 2024, 75, 501),
+  (504, 2024, 90, 501),
+  (505, 2024, 89, 501),
+  (506, 2024, 74, 502),
+  (507, 2024, 74, 502),
+  (508, 2024, 79, 502),
+  (509, 2024, 76, 502),
+  (510, 2024, 72, 502),
+  (511, 2024, 67, 501),
+  (512, 2024, 77, 511),
+  (513, 2024, 88, 503),
+  (514, 2024, 78, 503),
+  (515, 2024, 74, 506),
+  (516, 2024, 78, 507),
+  (517, 2024, 76, 507),
+  (518, 2024, 87, 505),
+  (519, 2024, 81, 509),
+  (520, 2024, 62, 504),
+  (521, 2024, 66, 508),
+  (522, 2024, 86, 510),
+  (523, 2024, 77, 506),
+  (524, 2024, 76, 514),
+  (525, 2024, 69, 516),
+  (526, 2024, 74, 513),
+  (527, 2024, 92, 513),
+  (528, 2024, 96, 518),
+  (529, 2024, 76, 509),
+  (530, 2024, 89, 522),
+  (531, 2024, 94, 522),
+  (532, 2024, 78, 521),
+  (533, 2024, 99, 518),
+  (535, 2024, 76, 507),
+  (536, 2024, 84, 515),
+  (538, 2024, 88, 519),
+  (539, 2024, 82, 520),
+  (540, 2024, 84, 517),
+  (541, 2024, 78, 511),
+  (542, 2024, 64, 516),
+  (543, 2024, 62, 505),
+  (547, 2024, 77, NULL),
+  (503, 2025, 85, 501),
+  (504, 2025, 86, 501),
+  (505, 2025, 73, 501),
+  (506, 2025, 75, 502),
+  (507, 2025, 74, 502),
+  (508, 2025, 73, 502),
+  (509, 2025, 85, 502),
+  (510, 2025, 81, 502),
+  (512, 2025, 92, 501),
+  (513, 2025, 96, 503),
+  (514, 2025, 79, 503),
+  (515, 2025, 72, 506),
+  (516, 2025, 74, 507),
+  (517, 2025, 78, 507),
+  (518, 2025, 85, 505),
+  (519, 2025, 84, 509),
+  (520, 2025, 93, 504),
+  (521, 2025, 95, 508),
+  (522, 2025, 64, 510),
+  (523, 2025, 80, 506),
+  (524, 2025, 71, 514),
+  (525, 2025, 95, 516),
+  (527, 2025, 94, 513),
+  (528, 2025, 77, 518),
+  (529, 2025, 82, 509),
+  (530, 2025, 66, 522),
+  (531, 2025, 83, 522),
+  (532, 2025, 78, 521),
+  (533, 2025, 73, 518),
+  (535, 2025, 86, 507),
+  (536, 2025, 65, 515),
+  (538, 2025, 78, 519),
+  (539, 2025, 89, 520),
+  (540, 2025, 83, 517),
+  (541, 2025, 92, 501),
+  (542, 2025, 79, 516),
+  (543, 2025, 72, 505),
+  (544, 2025, 87, 510),
+  (545, 2025, 66, 512),
+  (546, 2025, 72, 523),
+  (547, 2025, 88, NULL);
 
 COMMIT;
 
@@ -5436,4 +6796,512 @@ FROM  (SELECT c.calisan_id, c.ad,
 END;
 /
 
-SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 71, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('71.1', 'Kadro listesi', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, p.soyad, u.ad AS unvan, b.ad AS birim, ust.ad AS ust_birim
+FROM   ik_personel p
+JOIN   ik_atama a        ON a.personel_id = p.personel_id
+JOIN   ik_unvan u        ON u.unvan_id    = a.unvan_id
+JOIN   ik_birim b        ON b.birim_id    = a.birim_id
+LEFT   JOIN ik_birim ust ON ust.birim_id  = b.ust_birim_id
+WHERE  a.baslama <= DATE ''2026-03-26''
+AND    (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL)', NULL);
+  ek('71.1', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.1', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'', DATE ''2026-04-05'')');
+  ek('71.1', 3, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 951, 212, 13, 1, DATE ''2026-04-06'')');
+  ek('71.1', 4, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.1', 5, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9503, 952, 1, 13, 1, DATE ''2021-06-01'')');
+  ek('71.1', 6, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris, ayrilis) VALUES (953, ''MB-953'', ''Deneme'', ''Kişi 3'', DATE ''1990-05-08'', DATE ''2020-06-01'', DATE ''2026-03-26'')');
+  ek('71.1', 7, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9504, 953, 211, 13, 1, DATE ''2021-06-01'', DATE ''2026-03-26'')');
+  ek('71.1', 8, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (954, ''MB-954'', ''Deneme'', ''Kişi 4'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.1', 9, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9505, 954, 211, 13, 1, DATE ''2026-03-26'')');
+  yanlis('71.1', 1, 'Geçmişteki atamalar da gelmiş, bazı kişiler birkaç satır. Bugün geçerli olanı tarihle seç.', 'SELECT p.sicil_no, p.soyad, u.ad AS unvan, b.ad AS birim, ust.ad AS ust_birim FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim b ON b.birim_id = a.birim_id LEFT JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id');
+  yanlis('71.1', 2, 'Yalnızca bitişi boş olanlara bakılmış. Bitişi ileri bir tarih olan atama bugün hâlâ geçerlidir, başlangıcı ileri olan ise henüz geçerli değildir.', 'SELECT p.sicil_no, p.soyad, u.ad AS unvan, b.ad AS birim, ust.ad AS ust_birim FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim b ON b.birim_id = a.birim_id LEFT JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id WHERE a.bitis IS NULL');
+  yanlis('71.1', 3, 'Bitiş son gündür ve dahildir. bitis > DATE ''2026-03-26'' bugün son günü olan kişiyi atıyor, >= yaz.', 'SELECT p.sicil_no, p.soyad, u.ad AS unvan, b.ad AS birim, ust.ad AS ust_birim FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim b ON b.birim_id = a.birim_id LEFT JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id WHERE a.baslama <= DATE ''2026-03-26'' AND (a.bitis > DATE ''2026-03-26'' OR a.bitis IS NULL)');
+  yanlis('71.1', 4, 'Üst birimi olmayan birimdeki kişi düştü. İkinci ik_birim için LEFT JOIN gerekir.', 'SELECT p.sicil_no, p.soyad, u.ad AS unvan, b.ad AS birim, ust.ad AS ust_birim FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim b ON b.birim_id = a.birim_id JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id WHERE a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL)');
+  soru('71.2', 'Kimseyi kaybetmeden', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, di.ad AS dogum_ili, d.ad AS duzey, k.ad AS okul, oi.ad AS okul_ili
+FROM   ik_personel p
+LEFT   JOIN ik_il di ON di.il_id = p.dogum_il_id
+LEFT   JOIN (SELECT personel_id, okul_id, duzey_id,
+                    ROW_NUMBER() OVER (PARTITION BY personel_id
+                                       ORDER BY duzey_id DESC, mezuniyet_yili DESC) AS sira
+             FROM   ik_ogrenim) o ON o.personel_id = p.personel_id AND o.sira = 1
+LEFT   JOIN ik_duzey d ON d.duzey_id = o.duzey_id
+LEFT   JOIN ik_okul  k ON k.okul_id  = o.okul_id
+LEFT   JOIN ik_il   oi ON oi.il_id   = k.il_id', NULL);
+  ek('71.2', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris, dogum_il_id) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'', 6)');
+  ek('71.2', 2, 'INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES (9501, 951, 6, 3, ''İktisat'', 2010)');
+  ek('71.2', 3, 'INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES (9502, 951, 8, 3, ''İktisat'', 2014)');
+  ek('71.2', 4, 'INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES (9503, 951, 5, 2, ''İktisat'', 2018)');
+  yanlis('71.2', 1, 'Okulu, doğum ili ya da okulunun ili bilinmeyen kişiler kaybolmuş. Bütün zincir LEFT JOIN olmalı.', 'SELECT p.sicil_no, di.ad AS dogum_ili, d.ad AS duzey, k.ad AS okul, oi.ad AS okul_ili FROM ik_personel p JOIN ik_il di ON di.il_id = p.dogum_il_id JOIN (SELECT personel_id, okul_id, duzey_id, ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY duzey_id DESC, mezuniyet_yili DESC) AS sira FROM ik_ogrenim) o ON o.personel_id = p.personel_id AND o.sira = 1 JOIN ik_duzey d ON d.duzey_id = o.duzey_id JOIN ik_okul k ON k.okul_id = o.okul_id JOIN ik_il oi ON oi.il_id = k.il_id');
+  yanlis('71.2', 2, 'Birden çok okulu olan kişi birkaç satır gelmiş. Kişi başına en yüksek düzeydeki tek öğrenimi seç.', 'SELECT p.sicil_no, di.ad AS dogum_ili, d.ad AS duzey, k.ad AS okul, oi.ad AS okul_ili FROM ik_personel p LEFT JOIN ik_il di ON di.il_id = p.dogum_il_id LEFT JOIN ik_ogrenim o ON o.personel_id = p.personel_id LEFT JOIN ik_duzey d ON d.duzey_id = o.duzey_id LEFT JOIN ik_okul k ON k.okul_id = o.okul_id LEFT JOIN ik_il oi ON oi.il_id = k.il_id');
+  yanlis('71.2', 3, 'En son bitirdiği okul alınmış. İstenen en yüksek düzey. Yüksek lisanstan sonra ön lisans bitiren de var.', 'SELECT p.sicil_no, di.ad AS dogum_ili, d.ad AS duzey, k.ad AS okul, oi.ad AS okul_ili FROM ik_personel p LEFT JOIN ik_il di ON di.il_id = p.dogum_il_id LEFT JOIN (SELECT personel_id, okul_id, duzey_id, ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY mezuniyet_yili DESC) AS sira FROM ik_ogrenim) o ON o.personel_id = p.personel_id AND o.sira = 1 LEFT JOIN ik_duzey d ON d.duzey_id = o.duzey_id LEFT JOIN ik_okul k ON k.okul_id = o.okul_id LEFT JOIN ik_il oi ON oi.il_id = k.il_id');
+  soru('71.3', 'Bugünkü derece', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, t.derece, d.puan, t.tarih
+FROM   ik_personel p
+JOIN   ik_atama a ON a.personel_id = p.personel_id
+                 AND a.baslama <= DATE ''2026-03-26''
+                 AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL)
+LEFT   JOIN (SELECT personel_id, derece, tarih,
+                    ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY tarih DESC) AS sira
+             FROM   ik_terfi
+             WHERE  tarih <= DATE ''2026-03-26'') t ON t.personel_id = p.personel_id AND t.sira = 1
+LEFT   JOIN ik_derece d ON d.derece = t.derece', NULL);
+  ek('71.3', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.3', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('71.3', 3, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2020-06-01'', 7)');
+  ek('71.3', 4, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2023-06-01'', 6)');
+  ek('71.3', 5, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2026-06-01'', 5)');
+  ek('71.3', 6, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.3', 7, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  yanlis('71.3', 1, 'En küçük derece alınmış. Derecesi düzeltilen kişide bugünkü derece o değil, en son tarihli satıra bak.', 'SELECT p.sicil_no, t.derece, d.puan, t.tarih FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) LEFT JOIN (SELECT personel_id, derece, tarih, ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY derece) AS sira FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'') t ON t.personel_id = p.personel_id AND t.sira = 1 LEFT JOIN ik_derece d ON d.derece = t.derece');
+  yanlis('71.3', 2, 'Derece kaydı olmayan kişi kaybolmuş. İşe yeni girenin kaydı henüz yok, LEFT JOIN yaz.', 'SELECT p.sicil_no, t.derece, d.puan, t.tarih FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) JOIN (SELECT personel_id, derece, tarih, ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY tarih DESC) AS sira FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'') t ON t.personel_id = p.personel_id AND t.sira = 1 JOIN ik_derece d ON d.derece = t.derece');
+  yanlis('71.3', 3, 'İleri tarihli bir terfi de sayılmış. Haziranda geçeceği derece bugünkü derecesi değil.', 'SELECT p.sicil_no, t.derece, d.puan, t.tarih FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) LEFT JOIN (SELECT personel_id, derece, tarih, ROW_NUMBER() OVER (PARTITION BY personel_id ORDER BY tarih DESC) AS sira FROM ik_terfi) t ON t.personel_id = p.personel_id AND t.sira = 1 LEFT JOIN ik_derece d ON d.derece = t.derece');
+  soru('71.4', 'Müdürlük mevcudu', 'SORGU', 'H', NULL, 'E', 'SELECT m.ad AS birim, COUNT(a.personel_id) AS kisi
+FROM  (SELECT CONNECT_BY_ROOT birim_id AS kok, birim_id
+       FROM   ik_birim
+       START  WITH ust_birim_id IN (2, 3)
+       CONNECT BY PRIOR birim_id = ust_birim_id) x
+JOIN   ik_birim m ON m.birim_id = x.kok
+LEFT   JOIN ik_atama a ON a.birim_id = x.birim_id
+                      AND a.baslama <= DATE ''2026-03-26''
+                      AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL)
+GROUP  BY m.birim_id, m.ad', NULL);
+  ek('71.4', 1, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (951, ''Deneme Müdürlüğü'', 3, DATE ''2020-06-01'')');
+  ek('71.4', 2, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (952, ''Alt Şeflik'', 211, DATE ''2020-06-01'')');
+  ek('71.4', 3, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (953, ''Alt Büro'', 952, DATE ''2020-06-01'')');
+  ek('71.4', 4, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.4', 5, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 953, 13, 1, DATE ''2020-06-01'')');
+  ek('71.4', 6, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.4', 7, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9502, 952, 20, 13, 1, DATE ''2021-06-01'', DATE ''2026-03-26'')');
+  ek('71.4', 8, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9503, 952, 21, 13, 1, DATE ''2026-03-27'')');
+  ek('71.4', 9, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (953, ''MB-953'', ''Deneme'', ''Kişi 3'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.4', 10, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9504, 953, 20, 13, 1, DATE ''2026-03-26'')');
+  yanlis('71.4', 1, 'Yalnızca birimin kendisinde çalışanlar sayılmış. Altındaki şefliklerin çalışanlarını da kat.', 'SELECT m.ad AS birim, COUNT(a.personel_id) AS kisi FROM ik_birim m LEFT JOIN ik_atama a ON a.birim_id = m.birim_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) WHERE m.ust_birim_id IN (2, 3) GROUP BY m.birim_id, m.ad');
+  yanlis('71.4', 2, 'Boş birim 0 yerine 1 görünüyor ya da satırı kayboluyor. COUNT(*) değil COUNT(a.personel_id).', 'SELECT m.ad AS birim, COUNT(*) AS kisi FROM (SELECT CONNECT_BY_ROOT birim_id AS kok, birim_id FROM ik_birim START WITH ust_birim_id IN (2, 3) CONNECT BY PRIOR birim_id = ust_birim_id) x JOIN ik_birim m ON m.birim_id = x.kok LEFT JOIN ik_atama a ON a.birim_id = x.birim_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) GROUP BY m.birim_id, m.ad');
+  yanlis('71.4', 3, 'Yalnızca bir alt kata bakılmış. Şefliğin altına bir büro açılırsa oradakiler sayılmaz.', 'SELECT m.ad AS birim, COUNT(a.personel_id) AS kisi FROM ik_birim m JOIN ik_birim x ON x.birim_id = m.birim_id OR x.ust_birim_id = m.birim_id LEFT JOIN ik_atama a ON a.birim_id = x.birim_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) WHERE m.ust_birim_id IN (2, 3) GROUP BY m.birim_id, m.ad');
+  soru('71.5', 'Üç ayrı geçmiş, tek satır', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, NVL(o.adet, 0) AS odul, NVL(e.saat, 0) AS egitim_saati, d.ortalama
+FROM   ik_personel p
+JOIN   ik_atama a ON a.personel_id = p.personel_id
+                 AND a.baslama <= DATE ''2026-03-26''
+                 AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL)
+LEFT   JOIN (SELECT personel_id, COUNT(*) AS adet
+             FROM   ik_odul GROUP BY personel_id) o ON o.personel_id = p.personel_id
+LEFT   JOIN (SELECT k.personel_id, SUM(g.saat) AS saat
+             FROM   ik_egitim_kaydi k
+             JOIN   ik_egitim g ON g.egitim_id = k.egitim_id
+             GROUP  BY k.personel_id) e ON e.personel_id = p.personel_id
+LEFT   JOIN (SELECT personel_id, ROUND(AVG(puan)) AS ortalama
+             FROM   ik_degerlendirme GROUP BY personel_id) d ON d.personel_id = p.personel_id', NULL);
+  ek('71.5', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.5', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('71.5', 3, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9501, 951, 1, DATE ''2024-03-04'')');
+  ek('71.5', 4, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9502, 951, 1, DATE ''2025-03-04'')');
+  ek('71.5', 5, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9501, 951, 1, DATE ''2025-02-03'', 80)');
+  ek('71.5', 6, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9502, 951, 3, DATE ''2025-02-03'', NULL)');
+  ek('71.5', 7, 'INSERT INTO ik_degerlendirme (personel_id, yil, puan) VALUES (951, 2024, 60)');
+  ek('71.5', 8, 'INSERT INTO ik_degerlendirme (personel_id, yil, puan) VALUES (951, 2025, 90)');
+  yanlis('71.5', 1, 'Satırlar birbirini çarpmış, sayılar olduğundan büyük. Her geçmişi bağlamadan önce kişi başına tek satıra indir.', 'SELECT p.sicil_no, COUNT(o.odul_id) AS odul, NVL(SUM(g.saat), 0) AS egitim_saati, ROUND(AVG(d.puan)) AS ortalama FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) LEFT JOIN ik_odul o ON o.personel_id = p.personel_id LEFT JOIN ik_egitim_kaydi k ON k.personel_id = p.personel_id LEFT JOIN ik_egitim g ON g.egitim_id = k.egitim_id LEFT JOIN ik_degerlendirme d ON d.personel_id = p.personel_id GROUP BY p.personel_id, p.sicil_no');
+  yanlis('71.5', 2, 'DISTINCT aynı saatteki iki ayrı eğitimi bir sayıyor. Toplamı önce kendi kutusunda al.', 'SELECT p.sicil_no, COUNT(DISTINCT o.odul_id) AS odul, NVL(SUM(DISTINCT g.saat), 0) AS egitim_saati, ROUND(AVG(DISTINCT d.puan)) AS ortalama FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL) LEFT JOIN ik_odul o ON o.personel_id = p.personel_id LEFT JOIN ik_egitim_kaydi k ON k.personel_id = p.personel_id LEFT JOIN ik_egitim g ON g.egitim_id = k.egitim_id LEFT JOIN ik_degerlendirme d ON d.personel_id = p.personel_id GROUP BY p.personel_id, p.sicil_no');
+  soru('71.6', 'Yöneticisi olmayan birimler', 'SORGU', 'H', NULL, 'E', 'SELECT b.ad AS birim, p.soyad AS vekil
+FROM   ik_birim b
+LEFT   JOIN ik_gorevlendirme g ON g.birim_id = b.birim_id
+                              AND g.vekalet  = ''E''
+                              AND g.baslama <= DATE ''2026-03-26''
+                              AND (g.bitis >= DATE ''2026-03-26'' OR g.bitis IS NULL)
+LEFT   JOIN ik_personel p ON p.personel_id = g.personel_id
+WHERE  (b.kapanis IS NULL OR b.kapanis >= DATE ''2026-03-26'')
+AND    NOT EXISTS (SELECT 1
+                   FROM   ik_atama a
+                   JOIN   ik_unvan u ON u.unvan_id = a.unvan_id
+                   WHERE  a.birim_id = b.birim_id
+                   AND    u.yonetici = ''E''
+                   AND    a.baslama <= DATE ''2026-03-26''
+                   AND    (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL))', NULL);
+  ek('71.6', 1, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (951, ''Deneme 1 Şefliği'', 21, DATE ''2020-06-01'')');
+  ek('71.6', 2, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('71.6', 3, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9501, 951, 951, 3, 1, DATE ''2020-06-01'', DATE ''2026-03-01'')');
+  ek('71.6', 4, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9501, 501, 951, 13, ''H'', DATE ''2026-03-02'')');
+  ek('71.6', 5, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (952, ''Deneme 2 Şefliği'', 21, DATE ''2020-06-01'')');
+  ek('71.6', 6, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama, bitis) VALUES (9502, 501, 952, 2, ''E'', DATE ''2025-01-06'', DATE ''2025-02-07'')');
+  ek('71.6', 7, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (953, ''Deneme 3 Şefliği'', 21, DATE ''2020-06-01'')');
+  ek('71.6', 8, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 951, 953, 3, 1, DATE ''2026-03-27'')');
+  ek('71.6', 9, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9503, 501, 953, 2, ''E'', DATE ''2026-03-26'')');
+  ek('71.6', 10, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (954, ''Deneme 4 Şefliği'', 21, DATE ''2020-06-01'')');
+  ek('71.6', 11, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9504, 501, 954, 2, ''E'', DATE ''2026-04-01'')');
+  yanlis('71.6', 1, 'Vekili olmayan birimler kaybolmuş. Vekalet ve tarih koşulları WHERE''de duruyor, ON''a taşı.', 'SELECT b.ad AS birim, p.soyad AS vekil FROM ik_birim b LEFT JOIN ik_gorevlendirme g ON g.birim_id = b.birim_id LEFT JOIN ik_personel p ON p.personel_id = g.personel_id WHERE g.vekalet = ''E'' AND g.baslama <= DATE ''2026-03-26'' AND (g.bitis >= DATE ''2026-03-26'' OR g.bitis IS NULL) AND b.kapanis IS NULL AND NOT EXISTS (SELECT 1 FROM ik_atama a JOIN ik_unvan u ON u.unvan_id = a.unvan_id WHERE a.birim_id = b.birim_id AND u.yonetici = ''E'' AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL))');
+  yanlis('71.6', 2, 'Yıllar önce kapanmış birim de listede. kapanis koşulunu ekle.', 'SELECT b.ad AS birim, p.soyad AS vekil FROM ik_birim b LEFT JOIN ik_gorevlendirme g ON g.birim_id = b.birim_id AND g.vekalet = ''E'' AND g.baslama <= DATE ''2026-03-26'' AND (g.bitis >= DATE ''2026-03-26'' OR g.bitis IS NULL) LEFT JOIN ik_personel p ON p.personel_id = g.personel_id WHERE NOT EXISTS (SELECT 1 FROM ik_atama a JOIN ik_unvan u ON u.unvan_id = a.unvan_id WHERE a.birim_id = b.birim_id AND u.yonetici = ''E'' AND a.baslama <= DATE ''2026-03-26'' AND (a.bitis >= DATE ''2026-03-26'' OR a.bitis IS NULL))');
+  yanlis('71.6', 3, 'Eskiden yöneticisi olmuş birimler listeye girmemiş. NOT EXISTS içindeki atamanın da bugün geçerli olması gerekir.', 'SELECT b.ad AS birim, p.soyad AS vekil FROM ik_birim b LEFT JOIN ik_gorevlendirme g ON g.birim_id = b.birim_id AND g.vekalet = ''E'' AND g.baslama <= DATE ''2026-03-26'' AND (g.bitis >= DATE ''2026-03-26'' OR g.bitis IS NULL) LEFT JOIN ik_personel p ON p.personel_id = g.personel_id WHERE b.kapanis IS NULL AND NOT EXISTS (SELECT 1 FROM ik_atama a JOIN ik_unvan u ON u.unvan_id = a.unvan_id WHERE a.birim_id = b.birim_id AND u.yonetici = ''E'')');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 72, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('72.1', 'Ödül günündeki hali', 'SORGU', 'H', NULL, 'E', 'SELECT o.odul_id, ot.ad AS odul, p.soyad, n.ad AS birim, u.ad AS unvan,
+       (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih)
+        FROM   ik_terfi t
+        WHERE  t.personel_id = o.personel_id
+        AND    t.tarih <= o.tarih) AS derece
+FROM   ik_odul o
+JOIN   ik_odul_tur ot ON ot.odul_tur_id = o.odul_tur_id
+JOIN   ik_personel p  ON p.personel_id  = o.personel_id
+JOIN   ik_atama a     ON a.personel_id  = o.personel_id
+                     AND o.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+JOIN   ik_unvan u     ON u.unvan_id     = a.unvan_id
+JOIN   ik_birim_ad n  ON n.birim_id     = a.birim_id
+                     AND o.tarih BETWEEN n.baslama AND NVL(n.bitis, DATE ''9999-12-31'')', NULL);
+  ek('72.1', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.1', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9501, 951, 20, 7, 1, DATE ''2016-06-01'', DATE ''2020-05-31'')');
+  ek('72.1', 3, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 951, 21, 13, 1, DATE ''2020-06-01'')');
+  ek('72.1', 4, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2016-06-01'', 6)');
+  ek('72.1', 5, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2019-06-01'', 5)');
+  ek('72.1', 6, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2022-06-01'', 6)');
+  ek('72.1', 7, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9501, 951, 1, DATE ''2018-12-31'')');
+  ek('72.1', 8, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9502, 951, 1, DATE ''2020-05-31'')');
+  ek('72.1', 9, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9503, 951, 1, DATE ''2020-06-01'')');
+  yanlis('72.1', 1, 'Bugünkü birim ve unvan gelmiş. Ödül verildiği gün kişi başka yerde olabilir, atamayı ödülün tarihiyle bağla.', 'SELECT o.odul_id, ot.ad AS odul, p.soyad, n.ad AS birim, u.ad AS unvan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = o.personel_id AND t.tarih <= o.tarih) AS derece FROM ik_odul o JOIN ik_odul_tur ot ON ot.odul_tur_id = o.odul_tur_id JOIN ik_personel p ON p.personel_id = o.personel_id JOIN ik_atama a ON a.personel_id = o.personel_id AND a.bitis IS NULL JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim_ad n ON n.birim_id = a.birim_id AND n.bitis IS NULL');
+  yanlis('72.1', 2, 'Birimin bugünkü adı yazılmış. O günkü ad ik_birim_ad tablosunda.', 'SELECT o.odul_id, ot.ad AS odul, p.soyad, n.ad AS birim, u.ad AS unvan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = o.personel_id AND t.tarih <= o.tarih) AS derece FROM ik_odul o JOIN ik_odul_tur ot ON ot.odul_tur_id = o.odul_tur_id JOIN ik_personel p ON p.personel_id = o.personel_id JOIN ik_atama a ON a.personel_id = o.personel_id AND o.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim n ON n.birim_id = a.birim_id');
+  yanlis('72.1', 3, 'Derece sütununda bugünkü derece var. Derece kaydını da ödül tarihiyle sınırla.', 'SELECT o.odul_id, ot.ad AS odul, p.soyad, n.ad AS birim, u.ad AS unvan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = o.personel_id) AS derece FROM ik_odul o JOIN ik_odul_tur ot ON ot.odul_tur_id = o.odul_tur_id JOIN ik_personel p ON p.personel_id = o.personel_id JOIN ik_atama a ON a.personel_id = o.personel_id AND o.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN ik_birim_ad n ON n.birim_id = a.birim_id AND o.tarih BETWEEN n.baslama AND NVL(n.bitis, DATE ''9999-12-31'')');
+  soru('72.2', 'Bugün fiilen ne yapıyor?', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, b.ad AS birim, u.ad AS unvan,
+       NVL2(g.gorevlendirme_id, ''Görevlendirme'', ''Kadro'') AS kaynak
+FROM   ik_personel p
+JOIN   ik_atama a ON a.personel_id = p.personel_id
+                 AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+LEFT   JOIN ik_gorevlendirme g ON g.personel_id = p.personel_id
+                 AND DATE ''2026-03-26'' BETWEEN g.baslama AND NVL(g.bitis, DATE ''9999-12-31'')
+JOIN   ik_birim b ON b.birim_id = NVL(g.birim_id, a.birim_id)
+JOIN   ik_unvan u ON u.unvan_id = NVL(g.unvan_id, a.unvan_id)', NULL);
+  ek('72.2', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.2', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.2', 3, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama, bitis) VALUES (9501, 951, 23, 2, ''E'', DATE ''2026-03-02'', DATE ''2026-03-26'')');
+  ek('72.2', 4, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.2', 5, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.2', 6, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9502, 952, 23, 2, ''E'', DATE ''2026-04-01'')');
+  ek('72.2', 7, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris, ayrilis) VALUES (953, ''MB-953'', ''Deneme'', ''Kişi 3'', DATE ''1990-05-08'', DATE ''2020-06-01'', DATE ''2026-02-27'')');
+  ek('72.2', 8, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9503, 953, 211, 13, 1, DATE ''2020-06-01'', DATE ''2026-02-27'')');
+  ek('72.2', 9, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9503, 953, 23, 2, ''E'', DATE ''2026-01-05'')');
+  yanlis('72.2', 1, 'Görevlendirmesi olmayanlar kaybolmuş. ik_gorevlendirme LEFT JOIN ile gelmeli, tarih koşulu da ON''da durmalı.', 'SELECT p.sicil_no, b.ad AS birim, u.ad AS unvan, ''Görevlendirme'' AS kaynak FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN ik_gorevlendirme g ON g.personel_id = p.personel_id JOIN ik_birim b ON b.birim_id = NVL(g.birim_id, a.birim_id) JOIN ik_unvan u ON u.unvan_id = NVL(g.unvan_id, a.unvan_id) WHERE DATE ''2026-03-26'' BETWEEN g.baslama AND NVL(g.bitis, DATE ''9999-12-31'')');
+  yanlis('72.2', 2, 'Süresi dolmuş görevlendirmeler de sayılmış. Görevlendirmenin de bugün geçerli olması gerekir.', 'SELECT p.sicil_no, b.ad AS birim, u.ad AS unvan, NVL2(g.gorevlendirme_id, ''Görevlendirme'', ''Kadro'') AS kaynak FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN ik_gorevlendirme g ON g.personel_id = p.personel_id JOIN ik_birim b ON b.birim_id = NVL(g.birim_id, a.birim_id) JOIN ik_unvan u ON u.unvan_id = NVL(g.unvan_id, a.unvan_id)');
+  yanlis('72.2', 3, 'Yalnızca bitişi boş görevlendirmelere bakılmış. Nisan sonunda bitecek olan bugün hâlâ geçerli.', 'SELECT p.sicil_no, b.ad AS birim, u.ad AS unvan, NVL2(g.gorevlendirme_id, ''Görevlendirme'', ''Kadro'') AS kaynak FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN ik_gorevlendirme g ON g.personel_id = p.personel_id AND g.bitis IS NULL JOIN ik_birim b ON b.birim_id = NVL(g.birim_id, a.birim_id) JOIN ik_unvan u ON u.unvan_id = NVL(g.unvan_id, a.unvan_id)');
+  soru('72.3', 'Yıl yıl maaş gideri', 'SORGU', 'H', NULL, 'E', 'WITH gun AS (
+  SELECT ADD_MONTHS(DATE ''2022-01-01'', 12 * (LEVEL - 1)) AS tarih
+  FROM   dual
+  CONNECT BY LEVEL <= 5
+),
+kisi AS (
+  SELECT g.tarih, a.personel_id, u.ek_puan,
+         (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih)
+          FROM   ik_terfi t
+          WHERE  t.personel_id = a.personel_id
+          AND    t.tarih <= g.tarih) AS derece,
+         (SELECT MAX(k.katsayi) KEEP (DENSE_RANK LAST ORDER BY k.baslama)
+          FROM   ik_katsayi k
+          WHERE  k.baslama <= g.tarih) AS katsayi
+  FROM   gun g
+  JOIN   ik_atama a ON g.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+  JOIN   ik_unvan u ON u.unvan_id = a.unvan_id
+)
+SELECT k.tarih, COUNT(*) AS kisi, SUM((d.puan + k.ek_puan) * k.katsayi) AS toplam
+FROM   kisi k
+LEFT   JOIN ik_derece d ON d.derece = k.derece
+GROUP  BY k.tarih', NULL);
+  ek('72.3', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.3', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9501, 951, 211, 7, 1, DATE ''2020-06-01'', DATE ''2023-12-31'')');
+  ek('72.3', 3, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9502, 951, 211, 13, 1, DATE ''2024-01-01'', DATE ''2025-06-30'')');
+  ek('72.3', 4, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2020-06-01'', 6)');
+  ek('72.3', 5, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2023-01-01'', 5)');
+  ek('72.3', 6, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2025-03-01'', 6)');
+  yanlis('72.3', 1, 'Her yıla bugünkü katsayı uygulanmış. Katsayıyı da o tarihe göre seç.', 'WITH gun AS (SELECT ADD_MONTHS(DATE ''2022-01-01'', 12 * (LEVEL - 1)) AS tarih FROM dual CONNECT BY LEVEL <= 5), kisi AS (SELECT g.tarih, a.personel_id, u.ek_puan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = a.personel_id AND t.tarih <= g.tarih) AS derece, (SELECT MAX(k.katsayi) KEEP (DENSE_RANK LAST ORDER BY k.baslama) FROM ik_katsayi k) AS katsayi FROM gun g JOIN ik_atama a ON g.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_unvan u ON u.unvan_id = a.unvan_id) SELECT k.tarih, COUNT(*) AS kisi, SUM((d.puan + k.ek_puan) * k.katsayi) AS toplam FROM kisi k LEFT JOIN ik_derece d ON d.derece = k.derece GROUP BY k.tarih');
+  yanlis('72.3', 2, 'Derece her yıl için bugünkü derece. Eski yılların gideri olduğundan yüksek çıkıyor.', 'WITH gun AS (SELECT ADD_MONTHS(DATE ''2022-01-01'', 12 * (LEVEL - 1)) AS tarih FROM dual CONNECT BY LEVEL <= 5), kisi AS (SELECT g.tarih, a.personel_id, u.ek_puan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = a.personel_id) AS derece, (SELECT MAX(k.katsayi) KEEP (DENSE_RANK LAST ORDER BY k.baslama) FROM ik_katsayi k WHERE k.baslama <= g.tarih) AS katsayi FROM gun g JOIN ik_atama a ON g.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_unvan u ON u.unvan_id = a.unvan_id) SELECT k.tarih, COUNT(*) AS kisi, SUM((d.puan + k.ek_puan) * k.katsayi) AS toplam FROM kisi k LEFT JOIN ik_derece d ON d.derece = k.derece GROUP BY k.tarih');
+  yanlis('72.3', 3, '1 Ocak''ta yürürlüğe giren katsayı sayılmamış. O gün de dahil: <=.', 'WITH gun AS (SELECT ADD_MONTHS(DATE ''2022-01-01'', 12 * (LEVEL - 1)) AS tarih FROM dual CONNECT BY LEVEL <= 5), kisi AS (SELECT g.tarih, a.personel_id, u.ek_puan, (SELECT MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) FROM ik_terfi t WHERE t.personel_id = a.personel_id AND t.tarih <= g.tarih) AS derece, (SELECT MAX(k.katsayi) KEEP (DENSE_RANK LAST ORDER BY k.baslama) FROM ik_katsayi k WHERE k.baslama < g.tarih) AS katsayi FROM gun g JOIN ik_atama a ON g.tarih BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_unvan u ON u.unvan_id = a.unvan_id) SELECT k.tarih, COUNT(*) AS kisi, SUM((d.puan + k.ek_puan) * k.katsayi) AS toplam FROM kisi k LEFT JOIN ik_derece d ON d.derece = k.derece GROUP BY k.tarih');
+  soru('72.4', '2025''in izin günleri', 'SORGU', 'H', NULL, 'E', 'SELECT p.sicil_no, NVL(z.gun, 0) AS gun
+FROM   ik_personel p
+JOIN   ik_atama a ON a.personel_id = p.personel_id
+                 AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+LEFT   JOIN (SELECT i.personel_id,
+                    SUM(LEAST(i.bitis, DATE ''2025-12-31'')
+                        - GREATEST(i.baslama, DATE ''2025-01-01'') + 1) AS gun
+             FROM   ik_izin i
+             JOIN   ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id
+             WHERE  t.ucretli  = ''E''
+             AND    i.baslama <= DATE ''2025-12-31''
+             AND    i.bitis   >= DATE ''2025-01-01''
+             GROUP  BY i.personel_id) z ON z.personel_id = p.personel_id', NULL);
+  ek('72.4', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.4', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.4', 3, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9501, 951, 1, DATE ''2024-12-30'', DATE ''2025-01-01'')');
+  ek('72.4', 4, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9502, 951, 1, DATE ''2025-12-31'', DATE ''2026-01-05'')');
+  ek('72.4', 5, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9503, 951, 4, DATE ''2025-03-03'', DATE ''2025-04-01'')');
+  ek('72.4', 6, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.4', 7, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.4', 8, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9504, 952, 1, DATE ''2024-12-02'', DATE ''2026-01-09'')');
+  yanlis('72.4', 1, 'Yıl sınırını aşan iznin bütün günleri sayılmış. LEAST ve GREATEST ile yılın içine kırp.', 'SELECT p.sicil_no, NVL(z.gun, 0) AS gun FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN (SELECT i.personel_id, SUM(i.bitis - i.baslama + 1) AS gun FROM ik_izin i JOIN ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id WHERE t.ucretli = ''E'' AND i.baslama <= DATE ''2025-12-31'' AND i.bitis >= DATE ''2025-01-01'' GROUP BY i.personel_id) z ON z.personel_id = p.personel_id');
+  yanlis('72.4', 2, 'Yalnızca 2025''te başlayan izinler alınmış. 2024''te başlayıp ocakta süren izin kaçıyor.', 'SELECT p.sicil_no, NVL(z.gun, 0) AS gun FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN (SELECT i.personel_id, SUM(LEAST(i.bitis, DATE ''2025-12-31'') - i.baslama + 1) AS gun FROM ik_izin i JOIN ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id WHERE t.ucretli = ''E'' AND EXTRACT(YEAR FROM i.baslama) = 2025 GROUP BY i.personel_id) z ON z.personel_id = p.personel_id');
+  yanlis('72.4', 3, 'Bir gün eksik sayılıyor. İki uç da izne dahil olduğu için farkın sonuna + 1 gerekir.', 'SELECT p.sicil_no, NVL(z.gun, 0) AS gun FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN (SELECT i.personel_id, SUM(LEAST(i.bitis, DATE ''2025-12-31'') - GREATEST(i.baslama, DATE ''2025-01-01'')) AS gun FROM ik_izin i JOIN ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id WHERE t.ucretli = ''E'' AND i.baslama <= DATE ''2025-12-31'' AND i.bitis >= DATE ''2025-01-01'' GROUP BY i.personel_id) z ON z.personel_id = p.personel_id');
+  yanlis('72.4', 4, 'Ücretsiz izinler de toplanmış. İznin türüne bak.', 'SELECT p.sicil_no, NVL(z.gun, 0) AS gun FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') LEFT JOIN (SELECT i.personel_id, SUM(LEAST(i.bitis, DATE ''2025-12-31'') - GREATEST(i.baslama, DATE ''2025-01-01'') + 1) AS gun FROM ik_izin i WHERE i.baslama <= DATE ''2025-12-31'' AND i.bitis >= DATE ''2025-01-01'' GROUP BY i.personel_id) z ON z.personel_id = p.personel_id');
+  soru('72.5', 'Derecesi yükselecekler', 'SORGU', 'H', NULL, 'E', 'WITH son AS (
+  SELECT personel_id, MAX(tarih) AS tarih,
+         MAX(derece) KEEP (DENSE_RANK LAST ORDER BY tarih) AS derece
+  FROM   ik_terfi
+  WHERE  tarih <= DATE ''2026-03-26''
+  GROUP  BY personel_id
+)
+SELECT p.sicil_no, s.derece,
+       ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) AS hak_tarihi,
+       CASE
+         WHEN s.derece = 1 THEN ''Son derece''
+         WHEN EXISTS (SELECT 1
+                      FROM   ik_ceza c
+                      WHERE  c.personel_id = s.personel_id
+                      AND    c.silinme IS NULL
+                      AND    c.tarih > s.tarih) THEN ''Ceza bekletiyor''
+         WHEN ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) <= DATE ''2026-03-26'' THEN ''Hakkı doldu''
+         ELSE ''Bekliyor''
+       END AS durum
+FROM   ik_personel p
+JOIN   ik_atama a  ON a.personel_id = p.personel_id
+                  AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+JOIN   son s       ON s.personel_id = p.personel_id
+JOIN   ik_derece d ON d.derece      = s.derece', NULL);
+  ek('72.5', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.5', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.5', 3, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2020-06-01'', 7)');
+  ek('72.5', 4, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2022-06-01'', 8)');
+  ek('72.5', 5, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih) VALUES (9501, 951, 2, DATE ''2023-01-09'')');
+  ek('72.5', 6, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih) VALUES (9502, 951, 2, DATE ''2024-01-08'')');
+  ek('72.5', 7, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.5', 8, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.5', 9, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (952, DATE ''2023-03-26'', 7)');
+  ek('72.5', 10, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih, silinme) VALUES (9503, 952, 2, DATE ''2024-01-08'', DATE ''2026-01-08'')');
+  ek('72.5', 11, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih) VALUES (9504, 952, 2, DATE ''2022-01-10'')');
+  ek('72.5', 12, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (952, DATE ''2026-03-27'', 6)');
+  ek('72.5', 13, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (953, ''MB-953'', ''Deneme'', ''Kişi 3'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.5', 14, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9503, 953, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.5', 15, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (953, DATE ''2023-03-27'', 7)');
+  yanlis('72.5', 1, 'Silinmiş ya da son dereceden önce verilmiş cezalar da engel sayılmış. İki koşulu da ekle.', 'WITH son AS (SELECT personel_id, MAX(tarih) AS tarih, MAX(derece) KEEP (DENSE_RANK LAST ORDER BY tarih) AS derece FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'' GROUP BY personel_id) SELECT p.sicil_no, s.derece, ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) AS hak_tarihi, CASE WHEN s.derece = 1 THEN ''Son derece'' WHEN EXISTS (SELECT 1 FROM ik_ceza c WHERE c.personel_id = s.personel_id) THEN ''Ceza bekletiyor'' WHEN ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) <= DATE ''2026-03-26'' THEN ''Hakkı doldu'' ELSE ''Bekliyor'' END AS durum FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN son s ON s.personel_id = p.personel_id JOIN ik_derece d ON d.derece = s.derece');
+  yanlis('72.5', 2, 'CASE kollarının sırası yanlış. Hakkı dolmuş ama cezası olan kişi Hakkı doldu diye çıkıyor.', 'WITH son AS (SELECT personel_id, MAX(tarih) AS tarih, MAX(derece) KEEP (DENSE_RANK LAST ORDER BY tarih) AS derece FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'' GROUP BY personel_id) SELECT p.sicil_no, s.derece, ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) AS hak_tarihi, CASE WHEN s.derece = 1 THEN ''Son derece'' WHEN ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) <= DATE ''2026-03-26'' THEN ''Hakkı doldu'' WHEN EXISTS (SELECT 1 FROM ik_ceza c WHERE c.personel_id = s.personel_id AND c.silinme IS NULL AND c.tarih > s.tarih) THEN ''Ceza bekletiyor'' ELSE ''Bekliyor'' END AS durum FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN son s ON s.personel_id = p.personel_id JOIN ik_derece d ON d.derece = s.derece');
+  yanlis('72.5', 3, 'Bugünkü derece diye en küçük derece alınmış. Tarihi en yeni satırın derecesi gerekli.', 'WITH son AS (SELECT personel_id, MAX(tarih) AS tarih, MIN(derece) AS derece FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'' GROUP BY personel_id) SELECT p.sicil_no, s.derece, ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) AS hak_tarihi, CASE WHEN s.derece = 1 THEN ''Son derece'' WHEN EXISTS (SELECT 1 FROM ik_ceza c WHERE c.personel_id = s.personel_id AND c.silinme IS NULL AND c.tarih > s.tarih) THEN ''Ceza bekletiyor'' WHEN ADD_MONTHS(s.tarih, 12 * d.bekleme_yil) <= DATE ''2026-03-26'' THEN ''Hakkı doldu'' ELSE ''Bekliyor'' END AS durum FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN son s ON s.personel_id = p.personel_id JOIN ik_derece d ON d.derece = s.derece');
+  soru('72.6', 'Olmayan kaydı bulmak', 'SORGU', 'H', NULL, 'E', 'WITH gereken AS (
+  SELECT p.personel_id, p.sicil_no, e.egitim_id, e.ad, e.gecerlilik_yil
+  FROM   ik_personel p
+  JOIN   ik_atama a ON a.personel_id = p.personel_id
+                   AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+  CROSS  JOIN ik_egitim e
+  WHERE  e.zorunlu = ''E''
+),
+alinan AS (
+  SELECT personel_id, egitim_id, MAX(tarih) AS son_tarih
+  FROM   ik_egitim_kaydi
+  WHERE  tarih <= DATE ''2026-03-26''
+  GROUP  BY personel_id, egitim_id
+)
+SELECT g.sicil_no, g.ad AS egitim, a.son_tarih,
+       CASE WHEN a.son_tarih IS NULL THEN ''Hiç almadı'' ELSE ''Süresi doldu'' END AS durum
+FROM   gereken g
+LEFT   JOIN alinan a ON a.personel_id = g.personel_id
+                    AND a.egitim_id   = g.egitim_id
+WHERE  a.son_tarih IS NULL
+OR     ADD_MONTHS(a.son_tarih, 12 * g.gecerlilik_yil) <= DATE ''2026-03-26''', NULL);
+  ek('72.6', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.6', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.6', 3, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9501, 951, 1, DATE ''2020-06-15'', 80)');
+  ek('72.6', 4, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9502, 951, 1, DATE ''2023-03-26'', 80)');
+  ek('72.6', 5, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9503, 951, 2, DATE ''2020-06-15'', NULL)');
+  ek('72.6', 6, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.6', 7, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.6', 8, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9504, 952, 1, DATE ''2020-06-15'', 80)');
+  ek('72.6', 9, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9505, 952, 1, DATE ''2025-06-16'', 80)');
+  ek('72.6', 10, 'INSERT INTO ik_egitim_kaydi (kayit_id, personel_id, egitim_id, tarih, puan) VALUES (9506, 951, 1, DATE ''2026-03-27'', 80)');
+  yanlis('72.6', 1, 'Hiç almamış olanlar listede yok. Var olan kayıtlardan yola çıkarsan olmayanı göremezsin, önce CROSS JOIN ile gerekenleri kur.', 'SELECT p.sicil_no, e.ad AS egitim, MAX(k.tarih) AS son_tarih, ''Süresi doldu'' AS durum FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_egitim_kaydi k ON k.personel_id = p.personel_id JOIN ik_egitim e ON e.egitim_id = k.egitim_id AND e.zorunlu = ''E'' GROUP BY p.sicil_no, e.ad, e.gecerlilik_yil HAVING ADD_MONTHS(MAX(k.tarih), 12 * e.gecerlilik_yil) <= DATE ''2026-03-26''');
+  yanlis('72.6', 2, 'Eğitimi yenilemiş kişinin eski kaydı da listelenmiş. Kişi ve eğitim başına yalnızca son tarihe bak.', 'SELECT p.sicil_no, e.ad AS egitim, k.tarih AS son_tarih, CASE WHEN k.tarih IS NULL THEN ''Hiç almadı'' ELSE ''Süresi doldu'' END AS durum FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') CROSS JOIN ik_egitim e LEFT JOIN ik_egitim_kaydi k ON k.personel_id = p.personel_id AND k.egitim_id = e.egitim_id WHERE e.zorunlu = ''E'' AND (k.tarih IS NULL OR ADD_MONTHS(k.tarih, 12 * e.gecerlilik_yil) <= DATE ''2026-03-26'')');
+  soru('72.7', 'Sayı doğru, içi yanlış', 'SORGU', 'H', NULL, 'E', 'WITH gun AS (
+  SELECT DATE ''2018-06-30'' AS tarih FROM dual
+),
+kadro AS (
+  SELECT g.tarih, a.personel_id, a.birim_id, a.unvan_id
+  FROM   gun g
+  JOIN   ik_atama a ON g.tarih BETWEEN a.baslama
+                               AND NVL(a.bitis, DATE ''9999-12-31'')
+),
+son_derece AS (
+  SELECT t.personel_id,
+         MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) AS derece
+  FROM   ik_terfi t
+  JOIN   gun g ON t.tarih <= g.tarih
+  GROUP  BY t.personel_id
+)
+SELECT p.sicil_no, p.soyad, n.ad AS birim, u.ad AS unvan, s.derece
+FROM   kadro k
+JOIN   ik_personel p     ON p.personel_id = k.personel_id
+JOIN   ik_unvan u        ON u.unvan_id    = k.unvan_id
+JOIN   ik_birim_ad n     ON n.birim_id    = k.birim_id
+                        AND k.tarih BETWEEN n.baslama AND NVL(n.bitis, DATE ''9999-12-31'')
+LEFT   JOIN son_derece s ON s.personel_id = k.personel_id', NULL);
+  ek('72.7', 1, 'INSERT INTO ik_birim (birim_id, ad, ust_birim_id, acilis) VALUES (951, ''Yeni Ad Şefliği'', 21, DATE ''2015-01-05'')');
+  ek('72.7', 2, 'INSERT INTO ik_birim_ad (birim_id, ad, baslama, bitis) VALUES (951, ''Eski Ad Şefliği'', DATE ''2015-01-05'', DATE ''2018-06-30'')');
+  ek('72.7', 3, 'INSERT INTO ik_birim_ad (birim_id, ad, baslama) VALUES (951, ''Yeni Ad Şefliği'', DATE ''2018-07-01'')');
+  ek('72.7', 4, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.7', 5, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9501, 951, 951, 13, 1, DATE ''2016-06-01'', DATE ''2018-06-30'')');
+  ek('72.7', 6, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2018-06-30'', 6)');
+  ek('72.7', 7, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2018-07-02'', 5)');
+  ek('72.7', 8, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.7', 9, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9502, 952, 951, 13, 1, DATE ''2018-06-30'', DATE ''2018-07-31'')');
+  yanlis('72.7', 1, 'Derece düzelmiş ama birimin hâlâ bugünkü adı geliyor.', 'WITH gun AS (SELECT DATE ''2018-06-30'' AS tarih FROM dual), son_derece AS (SELECT t.personel_id, MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) AS derece FROM ik_terfi t JOIN gun g ON t.tarih <= g.tarih GROUP BY t.personel_id) SELECT p.sicil_no, p.soyad, b.ad AS birim, u.ad AS unvan, s.derece FROM gun g JOIN ik_atama k ON g.tarih BETWEEN k.baslama AND NVL(k.bitis, DATE ''9999-12-31'') JOIN ik_personel p ON p.personel_id = k.personel_id JOIN ik_unvan u ON u.unvan_id = k.unvan_id JOIN ik_birim b ON b.birim_id = k.birim_id LEFT JOIN son_derece s ON s.personel_id = k.personel_id');
+  yanlis('72.7', 2, 'Birim adı düzelmiş ama derece hâlâ bugünkü derece.', 'WITH gun AS (SELECT DATE ''2018-06-30'' AS tarih FROM dual), son_derece AS (SELECT t.personel_id, MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) AS derece FROM ik_terfi t GROUP BY t.personel_id) SELECT p.sicil_no, p.soyad, n.ad AS birim, u.ad AS unvan, s.derece FROM gun g JOIN ik_atama k ON g.tarih BETWEEN k.baslama AND NVL(k.bitis, DATE ''9999-12-31'') JOIN ik_personel p ON p.personel_id = k.personel_id JOIN ik_unvan u ON u.unvan_id = k.unvan_id JOIN ik_birim_ad n ON n.birim_id = k.birim_id AND g.tarih BETWEEN n.baslama AND NVL(n.bitis, DATE ''9999-12-31'') LEFT JOIN son_derece s ON s.personel_id = k.personel_id');
+  soru('72.8', 'Personel dosyası', 'SORGU', 'H', NULL, 'E', 'WITH gun AS (
+  SELECT DATE ''2026-03-26'' AS bugun,
+         DATE ''2025-01-01'' AS yil_basi,
+         DATE ''2025-12-31'' AS yil_sonu
+  FROM   dual
+),
+katsayi AS (
+  SELECT MAX(k.katsayi) KEEP (DENSE_RANK LAST ORDER BY k.baslama) AS katsayi
+  FROM   ik_katsayi k
+  JOIN   gun g ON k.baslama <= g.bugun
+),
+kadro AS (
+  SELECT a.personel_id, a.birim_id, a.unvan_id
+  FROM   ik_atama a
+  JOIN   gun g ON g.bugun BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'')
+),
+vekil AS (
+  SELECT v.personel_id, b.ad AS birim
+  FROM   ik_gorevlendirme v
+  JOIN   gun g      ON g.bugun BETWEEN v.baslama AND NVL(v.bitis, DATE ''9999-12-31'')
+  JOIN   ik_birim b ON b.birim_id = v.birim_id
+  WHERE  v.vekalet = ''E''
+),
+derece AS (
+  SELECT t.personel_id,
+         MAX(t.derece) KEEP (DENSE_RANK LAST ORDER BY t.tarih) AS derece
+  FROM   ik_terfi t
+  JOIN   gun g ON t.tarih <= g.bugun
+  GROUP  BY t.personel_id
+),
+ogrenim AS (
+  SELECT o.personel_id, d.ad AS duzey, k.ad AS okul,
+         ROW_NUMBER() OVER (PARTITION BY o.personel_id
+                            ORDER BY o.duzey_id DESC, o.mezuniyet_yili DESC) AS sira
+  FROM   ik_ogrenim o
+  JOIN   ik_duzey d ON d.duzey_id = o.duzey_id
+  JOIN   ik_okul  k ON k.okul_id  = o.okul_id
+),
+izin AS (
+  SELECT i.personel_id,
+         SUM(LEAST(i.bitis, g.yil_sonu) - GREATEST(i.baslama, g.yil_basi) + 1) AS gun
+  FROM   ik_izin i
+  JOIN   ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id AND t.ucretli = ''E''
+  JOIN   gun g         ON i.baslama <= g.yil_sonu AND i.bitis >= g.yil_basi
+  GROUP  BY i.personel_id
+),
+odul AS (
+  SELECT personel_id, COUNT(*) AS adet FROM ik_odul GROUP BY personel_id
+),
+ceza AS (
+  SELECT personel_id, COUNT(*) AS adet
+  FROM   ik_ceza
+  WHERE  silinme IS NULL
+  GROUP  BY personel_id
+),
+puan AS (
+  SELECT personel_id, MAX(puan) KEEP (DENSE_RANK LAST ORDER BY yil) AS puan
+  FROM   ik_degerlendirme
+  GROUP  BY personel_id
+)
+SELECT p.sicil_no,
+       p.ad || '' '' || p.soyad AS ad_soyad,
+       b.ad                   AS birim,
+       ust.ad                 AS ust_birim,
+       u.ad                   AS unvan,
+       v.birim                AS vekalet,
+       d.derece,
+       (kd.puan + u.ek_puan) * ks.katsayi AS maas,
+       o.duzey,
+       o.okul,
+       il.ad                  AS dogum_ili,
+       NVL(iz.gun, 0)         AS izin_2025,
+       NVL(od.adet, 0)        AS odul,
+       NVL(cz.adet, 0)        AS ceza,
+       pn.puan                AS son_puan
+FROM   kadro k
+CROSS  JOIN katsayi ks
+JOIN   ik_personel p       ON p.personel_id  = k.personel_id
+JOIN   ik_birim b          ON b.birim_id     = k.birim_id
+LEFT   JOIN ik_birim ust   ON ust.birim_id   = b.ust_birim_id
+JOIN   ik_unvan u          ON u.unvan_id     = k.unvan_id
+LEFT   JOIN vekil v        ON v.personel_id  = k.personel_id
+LEFT   JOIN derece d       ON d.personel_id  = k.personel_id
+LEFT   JOIN ik_derece kd   ON kd.derece      = d.derece
+LEFT   JOIN ogrenim o      ON o.personel_id  = k.personel_id AND o.sira = 1
+LEFT   JOIN ik_il il       ON il.il_id       = p.dogum_il_id
+LEFT   JOIN izin iz        ON iz.personel_id = k.personel_id
+LEFT   JOIN odul od        ON od.personel_id = k.personel_id
+LEFT   JOIN ceza cz        ON cz.personel_id = k.personel_id
+LEFT   JOIN puan pn        ON pn.personel_id = k.personel_id', NULL);
+  ek('72.8', 1, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (951, ''MB-951'', ''Deneme'', ''Kişi 1'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.8', 2, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9501, 951, 1, 13, 1, DATE ''2020-06-01'')');
+  ek('72.8', 3, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2020-06-01'', 6)');
+  ek('72.8', 4, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (951, DATE ''2024-06-01'', 7)');
+  ek('72.8', 5, 'INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES (9501, 951, 6, 3, ''İktisat'', 2010)');
+  ek('72.8', 6, 'INSERT INTO ik_ogrenim (ogrenim_id, personel_id, okul_id, duzey_id, bolum, mezuniyet_yili) VALUES (9502, 951, 8, 3, ''İktisat'', 2014)');
+  ek('72.8', 7, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9501, 951, 1, DATE ''2024-12-30'', DATE ''2025-01-02'')');
+  ek('72.8', 8, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9501, 951, 1, DATE ''2024-03-04'')');
+  ek('72.8', 9, 'INSERT INTO ik_odul (odul_id, personel_id, odul_tur_id, tarih) VALUES (9502, 951, 1, DATE ''2025-03-04'')');
+  ek('72.8', 10, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih) VALUES (9501, 951, 2, DATE ''2025-03-03'')');
+  ek('72.8', 11, 'INSERT INTO ik_ceza (ceza_id, personel_id, ceza_tur_id, tarih, silinme) VALUES (9502, 951, 2, DATE ''2021-03-01'', DATE ''2025-03-01'')');
+  ek('72.8', 12, 'INSERT INTO ik_degerlendirme (personel_id, yil, puan) VALUES (951, 2024, 95)');
+  ek('72.8', 13, 'INSERT INTO ik_degerlendirme (personel_id, yil, puan) VALUES (951, 2025, 60)');
+  ek('72.8', 14, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (952, ''MB-952'', ''Deneme'', ''Kişi 2'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.8', 15, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9502, 952, 211, 13, 1, DATE ''2020-06-01'')');
+  ek('72.8', 16, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9501, 952, 23, 2, ''H'', DATE ''2026-03-02'')');
+  ek('72.8', 17, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (953, ''MB-953'', ''Deneme'', ''Kişi 3'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.8', 18, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama) VALUES (9503, 953, 211, 13, 1, DATE ''2026-03-26'')');
+  ek('72.8', 19, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama) VALUES (9502, 953, 23, 2, ''E'', DATE ''2026-03-26'')');
+  ek('72.8', 20, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (953, DATE ''2026-03-26'', 6)');
+  ek('72.8', 21, 'INSERT INTO ik_terfi (personel_id, tarih, derece) VALUES (953, DATE ''2026-03-27'', 5)');
+  ek('72.8', 22, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9502, 953, 1, DATE ''2025-12-31'', DATE ''2025-12-31'')');
+  ek('72.8', 23, 'INSERT INTO ik_izin (izin_id, personel_id, izin_tur_id, baslama, bitis) VALUES (9503, 953, 1, DATE ''2024-12-31'', DATE ''2025-01-01'')');
+  ek('72.8', 24, 'INSERT INTO ik_personel (personel_id, sicil_no, ad, soyad, dogum_tarihi, giris) VALUES (954, ''MB-954'', ''Deneme'', ''Kişi 4'', DATE ''1990-05-08'', DATE ''2020-06-01'')');
+  ek('72.8', 25, 'INSERT INTO ik_atama (atama_id, personel_id, birim_id, unvan_id, atama_tur_id, baslama, bitis) VALUES (9504, 954, 211, 13, 1, DATE ''2020-06-01'', DATE ''2026-03-26'')');
+  ek('72.8', 26, 'INSERT INTO ik_gorevlendirme (gorevlendirme_id, personel_id, birim_id, unvan_id, vekalet, baslama, bitis) VALUES (9503, 954, 23, 2, ''E'', DATE ''2026-03-02'', DATE ''2026-03-26'')');
+  yanlis('72.8', 1, 'Okulu, derecesi ya da doğum ili bilinmeyen kişiler düşmüş. Satır sayısı 44 olmalı, kadro dışındaki katmanlar LEFT JOIN ile bağlanır.', 'WITH d AS (SELECT personel_id, MAX(derece) KEEP (DENSE_RANK LAST ORDER BY tarih) AS derece FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'' GROUP BY personel_id), o AS (SELECT o.personel_id, d.ad AS duzey, k.ad AS okul, ROW_NUMBER() OVER (PARTITION BY o.personel_id ORDER BY o.duzey_id DESC, o.mezuniyet_yili DESC) AS sira FROM ik_ogrenim o JOIN ik_duzey d ON d.duzey_id = o.duzey_id JOIN ik_okul k ON k.okul_id = o.okul_id) SELECT p.sicil_no, p.ad || '' '' || p.soyad AS ad_soyad, b.ad AS birim, ust.ad AS ust_birim, u.ad AS unvan, (SELECT x.ad FROM ik_gorevlendirme g JOIN ik_birim x ON x.birim_id = g.birim_id WHERE g.personel_id = p.personel_id AND g.vekalet = ''E'' AND DATE ''2026-03-26'' BETWEEN g.baslama AND NVL(g.bitis, DATE ''9999-12-31'')) AS vekalet, d.derece, (kd.puan + u.ek_puan) * (SELECT MAX(katsayi) KEEP (DENSE_RANK LAST ORDER BY baslama) FROM ik_katsayi WHERE baslama <= DATE ''2026-03-26'') AS maas, o.duzey, o.okul, il.ad AS dogum_ili, NVL((SELECT SUM(LEAST(i.bitis, DATE ''2025-12-31'') - GREATEST(i.baslama, DATE ''2025-01-01'') + 1) FROM ik_izin i JOIN ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id AND t.ucretli = ''E'' WHERE i.personel_id = p.personel_id AND i.baslama <= DATE ''2025-12-31'' AND i.bitis >= DATE ''2025-01-01''), 0) AS izin_2025, (SELECT COUNT(*) FROM ik_odul x WHERE x.personel_id = p.personel_id) AS odul, (SELECT COUNT(*) FROM ik_ceza x WHERE x.personel_id = p.personel_id AND x.silinme IS NULL) AS ceza, (SELECT MAX(puan) KEEP (DENSE_RANK LAST ORDER BY yil) FROM ik_degerlendirme x WHERE x.personel_id = p.personel_id) AS son_puan FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_birim b ON b.birim_id = a.birim_id JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id JOIN d ON d.personel_id = p.personel_id JOIN ik_derece kd ON kd.derece = d.derece JOIN o ON o.personel_id = p.personel_id AND o.sira = 1 JOIN ik_il il ON il.il_id = p.dogum_il_id');
+  yanlis('72.8', 2, 'Silinmiş cezalar da sayılmış. silinme boş olanlar dosyada durur.', 'WITH d AS (SELECT personel_id, MAX(derece) KEEP (DENSE_RANK LAST ORDER BY tarih) AS derece FROM ik_terfi WHERE tarih <= DATE ''2026-03-26'' GROUP BY personel_id), o AS (SELECT o.personel_id, d.ad AS duzey, k.ad AS okul, ROW_NUMBER() OVER (PARTITION BY o.personel_id ORDER BY o.duzey_id DESC, o.mezuniyet_yili DESC) AS sira FROM ik_ogrenim o JOIN ik_duzey d ON d.duzey_id = o.duzey_id JOIN ik_okul k ON k.okul_id = o.okul_id) SELECT p.sicil_no, p.ad || '' '' || p.soyad AS ad_soyad, b.ad AS birim, ust.ad AS ust_birim, u.ad AS unvan, (SELECT x.ad FROM ik_gorevlendirme g JOIN ik_birim x ON x.birim_id = g.birim_id WHERE g.personel_id = p.personel_id AND g.vekalet = ''E'' AND DATE ''2026-03-26'' BETWEEN g.baslama AND NVL(g.bitis, DATE ''9999-12-31'')) AS vekalet, d.derece, (kd.puan + u.ek_puan) * (SELECT MAX(katsayi) KEEP (DENSE_RANK LAST ORDER BY baslama) FROM ik_katsayi WHERE baslama <= DATE ''2026-03-26'') AS maas, o.duzey, o.okul, il.ad AS dogum_ili, NVL((SELECT SUM(LEAST(i.bitis, DATE ''2025-12-31'') - GREATEST(i.baslama, DATE ''2025-01-01'') + 1) FROM ik_izin i JOIN ik_izin_tur t ON t.izin_tur_id = i.izin_tur_id AND t.ucretli = ''E'' WHERE i.personel_id = p.personel_id AND i.baslama <= DATE ''2025-12-31'' AND i.bitis >= DATE ''2025-01-01''), 0) AS izin_2025, (SELECT COUNT(*) FROM ik_odul x WHERE x.personel_id = p.personel_id) AS odul, (SELECT COUNT(*) FROM ik_ceza x WHERE x.personel_id = p.personel_id) AS ceza, (SELECT MAX(puan) KEEP (DENSE_RANK LAST ORDER BY yil) FROM ik_degerlendirme x WHERE x.personel_id = p.personel_id) AS son_puan FROM ik_personel p JOIN ik_atama a ON a.personel_id = p.personel_id AND DATE ''2026-03-26'' BETWEEN a.baslama AND NVL(a.bitis, DATE ''9999-12-31'') JOIN ik_birim b ON b.birim_id = a.birim_id LEFT JOIN ik_birim ust ON ust.birim_id = b.ust_birim_id JOIN ik_unvan u ON u.unvan_id = a.unvan_id LEFT JOIN d ON d.personel_id = p.personel_id LEFT JOIN ik_derece kd ON kd.derece = d.derece LEFT JOIN o ON o.personel_id = p.personel_id AND o.sira = 1 LEFT JOIN ik_il il ON il.il_id = p.dogum_il_id');
+  COMMIT;
+END;
+/
+
+SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM ik_personel) || ' personel, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

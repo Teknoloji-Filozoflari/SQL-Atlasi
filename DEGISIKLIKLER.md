@@ -1,5 +1,15 @@
 # Değişiklikler
 
+## Yayınlanmadı (27 Aralık 2026)
+
+**İkinci örnek veri: personel sistemi (yalnızca Oracle).** Çok tablolu, uzun sorgulara alışmak için hayali bir belediyenin personel kayıtları eklendi: 23 tablo, 48 kişi, 1.099 satır.
+
+- 71. bölüm: tabloların haritası, hangi tablonun neye bağlandığını bulmak, her `JOIN`'den sonra satır saymak. 6 alıştırma.
+- 72. bölüm: uzun bir raporu katman katman yazmak. 8 alıştırma, sonuncusu 17 tablodan personel dosyası çıkarıyor.
+- Yeni tabloların adı `IK_` ile başlıyor. Aynı kurulum komutuyla yükleniyor, aynı komutla ilk haline dönüyor.
+- Eski sürümden geliyorsan 0. bölümdeki **Yeni sürüme geçmek** başlığını izle. Çözdüğün soruların kaydı kalır.
+- Kargo verisi, eski bölümler, alıştırma numaraları ve "Çözdüm" işaretlerin değişmedi. PostgreSQL, SQL Server ve MySQL içeriği de aynı.
+
 ## 1.1 (26 Aralık 2026)
 
 **MySQL desteği.** Dördüncü veritabanı olarak MySQL seçilebiliyor; örnekler, alıştırmalar, cevap kontrolü ve kurulum ona göre değişiyor.

@@ -136,18 +136,18 @@ def dosya_kos(c, yol):
 
 
 def fazlalar(k):
-    """Şemadaki, Leylek Kargo ve kontrol sistemi dışında kalan her şey: (tür, ad)."""
+    """Şemadaki, Leylek Kargo, personel verisi (ik_) ve kontrol sistemi dışında kalan her şey: (tür, ad)."""
     k.execute("""
           SELECT object_type, object_name FROM user_objects
           WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM','PROPERTY GRAPH')
-          AND NOT REGEXP_LIKE(object_name, '^(KONTROL|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD|ORA\\$|AQ\\$)')
+          AND NOT REGEXP_LIKE(object_name, '^(KONTROL|IK_|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD|ORA\\$|AQ\\$)')
           AND object_name NOT IN ('SUBE','CALISAN','MUSTERI','TARIFE','GONDERI','HAREKET','ODEME','SIKAYET')
           ORDER BY DECODE(object_type,'JOB',0,'PROPERTY GRAPH',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
     return k.fetchall()
 
 
 def temizle(c):
-    """Bölümün bıraktığı her şeyi siler (Leylek Kargo ve kontrol sistemi dışında)."""
+    """Bölümün bıraktığı her şeyi siler (Leylek Kargo, personel verisi ve kontrol sistemi dışında)."""
     with c.cursor() as k:
         # Assertion ve kuyruk DROP TABLE ile silinmez, önce onlar (yoksa ya da eski sürümse geç)
         for sorgu, sil in (("SELECT assertion_name FROM user_assertions", 'DROP ASSERTION "{}"'),
@@ -183,9 +183,13 @@ def sifirla():
     dosya_kos(c, KOK / "kaynak" / "1-tablolar.sql")
     dosya_kos(c, KOK / "kaynak" / "2-veri.sql")
     dosya_kos(c, KOK / "kaynak" / "3-kontrol.sql")
+    dosya_kos(c, KOK / "kaynak" / "5-personel-tablolar.sql")
+    dosya_kos(c, KOK / "kaynak" / "6-personel-veri.sql")
     with c.cursor() as k:
         k.execute("DELETE FROM kontrol_gunluk")
-        for t in ("SUBE", "CALISAN", "MUSTERI", "TARIFE", "GONDERI", "HAREKET", "ODEME", "SIKAYET"):
+        k.execute("SELECT table_name FROM user_tables WHERE table_name LIKE 'IK\\_%' ESCAPE '\\'")
+        personel = [t for (t,) in k.fetchall()]
+        for t in ["SUBE", "CALISAN", "MUSTERI", "TARIFE", "GONDERI", "HAREKET", "ODEME", "SIKAYET"] + personel:
             k.execute("BEGIN dbms_stats.gather_table_stats(USER, :1); END;", [t])
     c.commit()
     c.close()

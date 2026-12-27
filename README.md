@@ -4,7 +4,7 @@ SQL'i ilk `SELECT`'ten başlayıp Türkçe, adım adım öğreten ücretsiz bir 
 
 | Veritabanı | İçinde ne var? |
 |---|---|
-| **Oracle** | 71 bölüm, 237 alıştırma: SQL, PL/SQL, performans, yönetim |
+| **Oracle** | 73 bölüm, 251 alıştırma: SQL, PL/SQL, performans, yönetim |
 | **PostgreSQL** | 31 bölüm, 127 alıştırma: kurulumdan uzun sorgulara, tablo kurmaya kadar ortak SQL konuları |
 | **SQL Server** | 31 bölüm, 127 alıştırma: aynı ortak konular, T-SQL yazımıyla |
 | **MySQL** | 31 bölüm, 127 alıştırma: aynı ortak konular, MySQL yazımıyla |
@@ -18,7 +18,7 @@ SQL'i ilk `SELECT`'ten başlayıp Türkçe, adım adım öğreten ücretsiz bir 
 - **Yazarak:** Alıştırmaları DBeaver'da, kendi bilgisayarındaki veritabanında çözersin.
 - **Kontrol ederek:** `SELECT * FROM kontrol('12.1');` (SQL Server'da `EXEC kontrol '12.1';`, MySQL'de `CALL kontrol('12.1');`) yazınca veritabanı cevabının doğru olup olmadığını, yanlışsa neyin farklı olduğunu söyler.
 
-Örneklerin hepsi hayali bir kargo şirketinden: 60 kargo, 10 şube, 26 çalışan.
+Örnekler hayali bir kargo şirketinden: 60 kargo, 10 şube, 26 çalışan. Oracle'da bir de hayali bir belediyenin personel sistemi var: 23 tablo, 48 kişi, yirmi yılı aşan atama ve derece geçmişi. Uzun sorgular onun üstünde yazılıyor (71 ve 72. bölümler).
 
 ## Başla
 
@@ -57,7 +57,7 @@ Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçme
 | **Başlangıç** | 0. Kurulum: Oracle, DBeaver ve örnek veri<br>1. Veritabanının içine ilk bakış |
 | **Tek tablodan okumak** | 2. SELECT: hangi sütunlar?<br>3. WHERE, AND, OR: hangi satırlar?<br>4. NULL: bilinmeyen değer<br>5. ORDER BY ve FETCH FIRST: sıra ve sınır<br>6. Metin ve sayı fonksiyonları<br>7. Tarih ve zaman<br>8. CASE WHEN: satıra göre karar vermek |
 | **Tabloları ve sorguları birleştirmek** | 9. GROUP BY ve HAVING: özet çıkarmak<br>10. INNER JOIN: iki tabloyu eşleştirmek<br>11. LEFT JOIN: eşi olmayanı da tutmak<br>12. İç içe SELECT: önce içteki çalışır<br>13. İç içe SELECT: her satır için yeniden<br>14. WITH: sorguyu adım adım adlandırmak<br>15. UNION, INTERSECT, MINUS: sonuçları birleştirmek<br>16. Uzun bir sorguyu sökmek |
-| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, PIVOT, LISTAGG: rapor biçimleri<br>70. Çok katlı sorgular: o tarihte geçerli kayıt<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML<br>23. MATCH_RECOGNIZE: satırlar arasında desen aramak |
+| **Analiz sorguları** | 17. Pencere fonksiyonları: sıra numarası ve toplam<br>18. Pencere fonksiyonları: önceki satır ve çerçeve<br>19. ROLLUP, PIVOT, LISTAGG: rapor biçimleri<br>70. Çok katlı sorgular: o tarihte geçerli kayıt<br>71. Kalabalık veri: 23 tabloda yolunu bulmak<br>72. Uzun sorgu yazmak: katman katman rapor<br>20. Hiyerarşi: ağaç gibi veriyi gezmek<br>21. Düzenli ifadeler: metinde desen aramak<br>22. JSON ve XML<br>23. MATCH_RECOGNIZE: satırlar arasında desen aramak |
 | **Veriyi değiştirmek ve tablo kurmak** | 24. INSERT, UPDATE, DELETE<br>25. MERGE: varsa güncelle, yoksa ekle<br>26. Transaction, kilit ve geçmişe bakmak<br>27. Tablo kurmak: veri tipleri ve kurallar<br>28. Tabloyu değiştirmek, numara üretmek, hesaplanan sütun<br>29. View, materialized view ve synonym<br>30. Veri sözlüğü: veritabanına kendini sormak |
 | **PL/SQL** | 31. İlk PL/SQL bloğu<br>32. IF, CASE ve döngüler<br>33. PL/SQL içinde SQL<br>34. Cursor: satırları tek tek işlemek<br>35. Hata yönetimi<br>36. Prosedür ve fonksiyon<br>37. Paket<br>38. Trigger<br>39. Record ve koleksiyonlar<br>40. BULK COLLECT ve FORALL<br>41. Dinamik SQL ve SQL injection<br>42. Tablo döndüren fonksiyonlar, SQL macro ve nesne tipleri<br>43. Hazır paketler ve zamanlanmış işler<br>44. Sağlam PL/SQL: yetki, kayıt, test ve ölçüm |
 | **Performans** | 45. Index: aradığını taramadan bulmak<br>46. Çalışma planını okumak<br>47. İstatistik, bind değişkeni ve hint<br>48. Partition: büyük tabloyu bölmek<br>49. Yavaş sorguyu bulmak |
@@ -121,7 +121,7 @@ Bu bölümler **MySQL 9.7** ile yazıldı. MySQL'de karşılığı olmayan özel
 - Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19, SQL Server 2025 (Developer, Linux) ve MySQL 9.7 üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
 - Dört Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
-- DBeaver adımları dört veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. SQL Server'da ve MySQL'de 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.
+- DBeaver adımları dört veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. Oracle'da personel verisinin iki bölümü (71 ve 72) da orada denendi, 14 çözümün hepsi doğru çıktı. SQL Server'da ve MySQL'de 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.
 - Windows'a doğrudan Oracle, PostgreSQL, SQL Server ve MySQL kurma adımları kendi belgelerinden yazıldı, gerçek bir Windows'ta denenmedi.
 
 Bir adım sende farklıysa ya da bir soru yanlış değerlendirildiyse [buradan haber ver](https://github.com/Teknoloji-Filozoflari/SQL-Atlasi/issues/new/choose). Form hangi bölüm, hangi komut ve hangi hata olduğunu sorar.
