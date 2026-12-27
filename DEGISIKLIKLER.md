@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayınlanmadı (27 Aralık 2026)
+## 1.2 (27 Aralık 2026)
 
 **Dört ileri performans bölümü (yalnızca Oracle).** 49. bölümden sonra geliyorlar, 21 yeni alıştırmayla Oracle içeriği 77 bölüm ve 272 alıştırma oldu.
 
