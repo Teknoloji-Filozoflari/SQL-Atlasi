@@ -1,0 +1,1488 @@
+{
+"1": {
+"ozut": "bcb6fb3c9d69",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"11": {
+"ozut": "d4139b5d8a75",
+"plan": [
+{
+"blok": 49,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 49,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "VIEW",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": "SN=1",
+"tah": 40,
+"ust": 0
+},
+{
+"blok": 49,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 1,
+"islem": "WINDOW SORT PUSHED RANK",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": "ROW_NUMBER() OVER ( PARTITION BY MUSTERI_ID ORDER BY KABUL_TARIHI DESC )<=1",
+"tah": 40,
+"ust": 1
+},
+{
+"blok": 49,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 47,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 3,
+"suzgec": null,
+"tah": 40,
+"ust": 2
+},
+{
+"blok": 2,
+"bol": null,
+"d": 4,
+"erisim": "MUSTERI_ID=42",
+"ger": 47,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_MUSTERI_IX",
+"no": 4,
+"suzgec": null,
+"tah": 40,
+"ust": 3
+}
+],
+"satir": 1
+},
+"13": {
+"ozut": "4047d63d7b25",
+"plan": [
+{
+"blok": 3282,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 47,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 47,
+"islem": "VIEW",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": "MUSTERI_ID=42",
+"tah": 200000,
+"ust": 0
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 200000,
+"islem": "WINDOW SORT",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": 200000,
+"ust": 1
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 3,
+"suzgec": null,
+"tah": 200000,
+"ust": 2
+}
+],
+"satir": 47
+},
+"15": {
+"ozut": "6d1cbff09143",
+"plan": [
+{
+"blok": 81,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 2,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 81,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 2,
+"islem": "NESTED LOOPS OUTER",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 3,
+"ust": 0
+},
+{
+"blok": 7,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 2,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "MUSTERI",
+"no": 2,
+"suzgec": "M.SEHIR='Bursa'",
+"tah": 3,
+"ust": 1
+},
+{
+"blok": 74,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 2,
+"islem": "VIEW PUSHED PREDICATE",
+"kez": 2,
+"nesne": null,
+"no": 3,
+"suzgec": null,
+"tah": 1,
+"ust": 1
+},
+{
+"blok": 74,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 2,
+"islem": "SORT GROUP BY",
+"kez": 2,
+"nesne": null,
+"no": 4,
+"suzgec": null,
+"tah": 1,
+"ust": 3
+},
+{
+"blok": 74,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 70,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 2,
+"nesne": "ARSIV",
+"no": 5,
+"suzgec": null,
+"tah": 40,
+"ust": 4
+},
+{
+"blok": 4,
+"bol": null,
+"d": 5,
+"erisim": "MUSTERI_ID=M.MUSTERI_ID",
+"ger": 70,
+"islem": "INDEX RANGE SCAN",
+"kez": 2,
+"nesne": "ARSIV_MUSTERI_IX",
+"no": 6,
+"suzgec": null,
+"tah": 40,
+"ust": 5
+}
+],
+"satir": 2
+},
+"17": {
+"ozut": "5f093aeac54f",
+"sonuc": [
+{
+"kolon": [
+"COUNT(*)"
+],
+"satir": [
+[
+"99793"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"19": {
+"ozut": "8e4f53025f3f",
+"plan": [
+{
+"blok": 6564,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 6564,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 6564,
+"bol": null,
+"d": 2,
+"erisim": "ITEM_1=A.MUSTERI_ID",
+"ger": 99793,
+"islem": "HASH JOIN",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": "A.UCRET>AVG(B.UCRET)",
+"tah": 10000,
+"ust": 1
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 5000,
+"islem": "VIEW",
+"kez": 1,
+"nesne": "VW_SQ_1",
+"no": 3,
+"suzgec": null,
+"tah": 5000,
+"ust": 2
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 5000,
+"islem": "HASH GROUP BY",
+"kez": 1,
+"nesne": null,
+"no": 4,
+"suzgec": null,
+"tah": 5000,
+"ust": 3
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 5,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 5,
+"suzgec": null,
+"tah": 200000,
+"ust": 4
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 6,
+"suzgec": null,
+"tah": 200000,
+"ust": 2
+}
+],
+"satir": 1
+},
+"21": {
+"ozut": "e80be685376a",
+"sonuc": [
+{
+"kolon": [
+"COUNT(*)"
+],
+"satir": [
+[
+"99793"
+]
+],
+"tip": [
+"s"
+],
+"toplam": 1
+}
+]
+},
+"23": {
+"ozut": "c73e823d5673",
+"plan": [
+{
+"blok": 15296,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 15296,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 15296,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 142,
+"islem": "FILTER",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": "A.UCRET>",
+"tah": null,
+"ust": 1
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 300,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 3,
+"suzgec": "A.ARSIV_ID<=300",
+"tah": 300,
+"ust": 2
+},
+{
+"blok": 12014,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 289,
+"islem": "SORT AGGREGATE",
+"kez": 289,
+"nesne": null,
+"no": 4,
+"suzgec": null,
+"tah": 1,
+"ust": 2
+},
+{
+"blok": 12014,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 11770,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 289,
+"nesne": "ARSIV",
+"no": 5,
+"suzgec": null,
+"tah": 40,
+"ust": 4
+},
+{
+"blok": 313,
+"bol": null,
+"d": 5,
+"erisim": "B.MUSTERI_ID=:B1",
+"ger": 11770,
+"islem": "INDEX RANGE SCAN",
+"kez": 289,
+"nesne": "ARSIV_MUSTERI_IX",
+"no": 6,
+"suzgec": null,
+"tah": 40,
+"ust": 5
+}
+],
+"satir": 1
+},
+"25": {
+"ozut": "3056cf129f28",
+"plan": [
+{
+"blok": 7,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 60,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 7,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 60,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "GONDERI",
+"no": 1,
+"suzgec": null,
+"tah": 60,
+"ust": 0
+}
+],
+"satir": 60
+},
+"27": {
+"ozut": "c7e8fe1f7524",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"28": {
+"ozut": "f21696433d22",
+"plan": [
+{
+"blok": 5,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 6,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 5,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 6,
+"islem": "HASH GROUP BY",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 10,
+"ust": 0
+},
+{
+"blok": 5,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 360,
+"islem": "MERGE JOIN",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": 360,
+"ust": 1
+},
+{
+"blok": 2,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 10,
+"islem": "TABLE ACCESS BY INDEX ROWID",
+"kez": 1,
+"nesne": "SUBE",
+"no": 3,
+"suzgec": null,
+"tah": 10,
+"ust": 2
+},
+{
+"blok": 1,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 10,
+"islem": "INDEX FULL SCAN",
+"kez": 1,
+"nesne": "SUBE_PK",
+"no": 4,
+"suzgec": null,
+"tah": 10,
+"ust": 3
+},
+{
+"blok": 3,
+"bol": null,
+"d": 3,
+"erisim": "S.SUBE_ID=ARSIV_AYLIK_MV.SUBE_ID",
+"ger": 360,
+"islem": "SORT JOIN",
+"kez": 10,
+"nesne": null,
+"no": 5,
+"suzgec": "S.SUBE_ID=ARSIV_AYLIK_MV.SUBE_ID",
+"tah": 360,
+"ust": 2
+},
+{
+"blok": 3,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 360,
+"islem": "MAT_VIEW REWRITE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV_AYLIK_MV",
+"no": 6,
+"suzgec": null,
+"tah": 360,
+"ust": 5
+}
+],
+"satir": 6
+},
+"3": {
+"ozut": "12c93e0ea49a",
+"plan": [
+{
+"blok": 50,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 42,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 50,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 42,
+"islem": "TABLE ACCESS BY INDEX ROWID BATCHED",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 1,
+"suzgec": "(DURUM<>'KAYIP' AND UCRET>100 AND ARSIV_ID>1000)",
+"tah": 26,
+"ust": 0
+},
+{
+"blok": 3,
+"bol": null,
+"d": 2,
+"erisim": "MUSTERI_ID=42",
+"ger": 47,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_MUSTERI_IX",
+"no": 2,
+"suzgec": null,
+"tah": 40,
+"ust": 1
+}
+],
+"satir": 42
+},
+"30": {
+"ozut": "3f6bde1ce41f",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"kolon": [
+"PLAN_TABLE_OUTPUT"
+],
+"satir": [
+[
+"Plan hash value: 2540623889"
+],
+[
+" "
+],
+[
+"------------------------------------"
+],
+[
+"| Id  | Operation          | Name  |"
+],
+[
+"------------------------------------"
+],
+[
+"|   0 | SELECT STATEMENT   |       |"
+],
+[
+"|   1 |  HASH GROUP BY     |       |"
+],
+[
+"|   2 |   TABLE ACCESS FULL| ARSIV |"
+],
+[
+"------------------------------------"
+]
+],
+"tip": [
+"m"
+],
+"toplam": 9
+}
+]
+},
+"32": {
+"ozut": "4d13216e97b0",
+"sonuc": [
+{
+"adet": 1
+},
+{
+"tamam": true
+}
+]
+},
+"33": {
+"ozut": "83a3d00ae0c6",
+"plan": [
+{
+"blok": 3282,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 6,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 6,
+"islem": "HASH GROUP BY",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 6,
+"ust": 0
+},
+{
+"blok": 3282,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 2,
+"suzgec": null,
+"tah": 200000,
+"ust": 1
+}
+],
+"satir": 6
+},
+"34": {
+"ozut": "792d6a5c993b",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"35": {
+"ozut": "efa03fe9c60a",
+"plan": [
+{
+"blok": 3,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 6,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 6,
+"islem": "HASH GROUP BY",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 6,
+"ust": 0
+},
+{
+"blok": 3,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 360,
+"islem": "MAT_VIEW REWRITE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV_AYLIK_MV",
+"no": 2,
+"suzgec": null,
+"tah": 360,
+"ust": 1
+}
+],
+"satir": 6
+},
+"37": {
+"ozut": "8eb3193cd9b7",
+"sonuc": [
+{
+"tamam": true
+}
+]
+},
+"39": {
+"ozut": "1a16e682f517",
+"sonuc": [
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+},
+{
+"tamam": true
+}
+]
+},
+"40": {
+"ozut": "134c556d5603",
+"plan": [
+{
+"blok": 2552,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 2552,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 2552,
+"bol": null,
+"d": 2,
+"erisim": "D.DURUM_ID=F.DURUM_ID AND S.SUBE_ID=F.SUBE_ID AND T.GUN=F.GUN",
+"ger": 8,
+"islem": "HASH JOIN",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": 524,
+"ust": 1
+},
+{
+"blok": 16,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 732,
+"islem": "MERGE JOIN CARTESIAN",
+"kez": 1,
+"nesne": null,
+"no": 3,
+"suzgec": null,
+"tah": 86,
+"ust": 2
+},
+{
+"blok": 8,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 2,
+"islem": "MERGE JOIN CARTESIAN",
+"kez": 1,
+"nesne": null,
+"no": 4,
+"suzgec": null,
+"tah": 1,
+"ust": 3
+},
+{
+"blok": 2,
+"bol": null,
+"d": 5,
+"erisim": null,
+"ger": 1,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "DURUM_TUR",
+"no": 5,
+"suzgec": "D.AD='KAYIP'",
+"tah": 1,
+"ust": 4
+},
+{
+"blok": 6,
+"bol": null,
+"d": 5,
+"erisim": null,
+"ger": 2,
+"islem": "BUFFER SORT",
+"kez": 1,
+"nesne": null,
+"no": 6,
+"suzgec": null,
+"tah": 1,
+"ust": 4
+},
+{
+"blok": 6,
+"bol": null,
+"d": 6,
+"erisim": null,
+"ger": 2,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "SUBE",
+"no": 7,
+"suzgec": "S.SEHIR='Ankara'",
+"tah": 1,
+"ust": 6
+},
+{
+"blok": 8,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 732,
+"islem": "BUFFER SORT",
+"kez": 2,
+"nesne": null,
+"no": 8,
+"suzgec": null,
+"tah": 60,
+"ust": 3
+},
+{
+"blok": 8,
+"bol": null,
+"d": 5,
+"erisim": null,
+"ger": 366,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "TAKVIM",
+"no": 9,
+"suzgec": "(T.AY>='2024-01' AND T.AY<='2024-12')",
+"tah": 60,
+"ust": 8
+},
+{
+"blok": 2536,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "SATIS",
+"no": 10,
+"suzgec": null,
+"tah": 6,
+"ust": 2
+}
+],
+"satir": 1
+},
+"42": {
+"ozut": "5fbdf1d7f5bc",
+"plan": [
+{
+"blok": 410,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 410,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT AGGREGATE",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 1,
+"ust": 0
+},
+{
+"blok": 410,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 8,
+"islem": "VIEW",
+"kez": 1,
+"nesne": "VW_ST_1D888B91",
+"no": 2,
+"suzgec": null,
+"tah": 367,
+"ust": 1
+},
+{
+"blok": 410,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 8,
+"islem": "NESTED LOOPS",
+"kez": 1,
+"nesne": null,
+"no": 3,
+"suzgec": null,
+"tah": 367,
+"ust": 2
+},
+{
+"blok": 402,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 8,
+"islem": "BITMAP CONVERSION TO ROWIDS",
+"kez": 1,
+"nesne": null,
+"no": 4,
+"suzgec": null,
+"tah": 366,
+"ust": 3
+},
+{
+"blok": 402,
+"bol": null,
+"d": 5,
+"erisim": null,
+"ger": 1,
+"islem": "BITMAP AND",
+"kez": 1,
+"nesne": null,
+"no": 5,
+"suzgec": null,
+"tah": null,
+"ust": 4
+},
+{
+"blok": 16,
+"bol": null,
+"d": 6,
+"erisim": null,
+"ger": 1,
+"islem": "BITMAP MERGE",
+"kez": 1,
+"nesne": null,
+"no": 6,
+"suzgec": null,
+"tah": null,
+"ust": 5
+},
+{
+"blok": 16,
+"bol": null,
+"d": 7,
+"erisim": null,
+"ger": 9,
+"islem": "BITMAP KEY ITERATION",
+"kez": 1,
+"nesne": null,
+"no": 7,
+"suzgec": null,
+"tah": null,
+"ust": 6
+},
+{
+"blok": 6,
+"bol": null,
+"d": 8,
+"erisim": null,
+"ger": 2,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "SUBE",
+"no": 8,
+"suzgec": "S.SEHIR='Ankara'",
+"tah": 1,
+"ust": 7
+},
+{
+"blok": 10,
+"bol": null,
+"d": 8,
+"erisim": "F.SUBE_ID=S.SUBE_ID",
+"ger": 9,
+"islem": "BITMAP INDEX RANGE SCAN",
+"kez": 2,
+"nesne": "SATIS_SUBE_BX",
+"no": 9,
+"suzgec": null,
+"tah": null,
+"ust": 7
+},
+{
+"blok": 4,
+"bol": null,
+"d": 6,
+"erisim": null,
+"ger": 1,
+"islem": "BITMAP MERGE",
+"kez": 1,
+"nesne": null,
+"no": 10,
+"suzgec": null,
+"tah": null,
+"ust": 5
+},
+{
+"blok": 4,
+"bol": null,
+"d": 7,
+"erisim": null,
+"ger": 1,
+"islem": "BITMAP KEY ITERATION",
+"kez": 1,
+"nesne": null,
+"no": 11,
+"suzgec": null,
+"tah": null,
+"ust": 10
+},
+{
+"blok": 2,
+"bol": null,
+"d": 8,
+"erisim": null,
+"ger": 1,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "DURUM_TUR",
+"no": 12,
+"suzgec": "D.AD='KAYIP'",
+"tah": 1,
+"ust": 11
+},
+{
+"blok": 2,
+"bol": null,
+"d": 8,
+"erisim": "F.DURUM_ID=D.DURUM_ID",
+"ger": 1,
+"islem": "BITMAP INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "SATIS_DURUM_BX",
+"no": 13,
+"suzgec": null,
+"tah": null,
+"ust": 11
+},
+{
+"blok": 382,
+"bol": null,
+"d": 6,
+"erisim": null,
+"ger": 1,
+"islem": "BITMAP MERGE",
+"kez": 1,
+"nesne": null,
+"no": 14,
+"suzgec": null,
+"tah": null,
+"ust": 5
+},
+{
+"blok": 382,
+"bol": null,
+"d": 7,
+"erisim": null,
+"ger": 366,
+"islem": "BITMAP KEY ITERATION",
+"kez": 1,
+"nesne": null,
+"no": 15,
+"suzgec": null,
+"tah": null,
+"ust": 14
+},
+{
+"blok": 8,
+"bol": null,
+"d": 8,
+"erisim": null,
+"ger": 366,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "TAKVIM",
+"no": 16,
+"suzgec": "(T.AY>='2024-01' AND T.AY<='2024-12')",
+"tah": 60,
+"ust": 15
+},
+{
+"blok": 374,
+"bol": null,
+"d": 8,
+"erisim": "F.GUN=T.GUN",
+"ger": 366,
+"islem": "BITMAP INDEX RANGE SCAN",
+"kez": 366,
+"nesne": "SATIS_GUN_BX",
+"no": 17,
+"suzgec": null,
+"tah": null,
+"ust": 15
+},
+{
+"blok": 8,
+"bol": null,
+"d": 4,
+"erisim": null,
+"ger": 8,
+"islem": "TABLE ACCESS BY USER ROWID",
+"kez": 8,
+"nesne": "SATIS",
+"no": 18,
+"suzgec": null,
+"tah": 1,
+"ust": 3
+}
+],
+"satir": 1
+},
+"44": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "500f339426b1"
+},
+"45": {
+"mesaj": "4 testin hepsi geçti.",
+"ozut": "e70e0db48570"
+},
+"46": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "fbf5c3c3e276"
+},
+"47": {
+"mesaj": "2 testin hepsi geçti.",
+"ozut": "0b415e2922f0"
+},
+"48": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "9a0cc2191732"
+},
+"49": {
+"mesaj": "3 testin hepsi geçti.",
+"ozut": "51d3bf08b3cf"
+},
+"5": {
+"ozut": "8e65d072f817",
+"plan": [
+{
+"blok": 3283,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 47,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 3283,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 47,
+"islem": "VIEW",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": "MUSTERI_ID=42",
+"tah": 200000,
+"ust": 0
+},
+{
+"blok": 3283,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 200000,
+"islem": "COUNT",
+"kez": 1,
+"nesne": null,
+"no": 2,
+"suzgec": null,
+"tah": null,
+"ust": 1
+},
+{
+"blok": 3283,
+"bol": null,
+"d": 3,
+"erisim": null,
+"ger": 200000,
+"islem": "TABLE ACCESS FULL",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 3,
+"suzgec": null,
+"tah": 200000,
+"ust": 2
+}
+],
+"satir": 47
+},
+"9": {
+"ozut": "ed095d36e823",
+"plan": [
+{
+"blok": 49,
+"bol": null,
+"d": 0,
+"erisim": null,
+"ger": 1,
+"islem": "SELECT STATEMENT",
+"kez": 1,
+"nesne": null,
+"no": 0,
+"suzgec": null,
+"tah": null,
+"ust": null
+},
+{
+"blok": 49,
+"bol": null,
+"d": 1,
+"erisim": null,
+"ger": 1,
+"islem": "SORT GROUP BY NOSORT",
+"kez": 1,
+"nesne": null,
+"no": 1,
+"suzgec": null,
+"tah": 40,
+"ust": 0
+},
+{
+"blok": 49,
+"bol": null,
+"d": 2,
+"erisim": null,
+"ger": 47,
+"islem": "TABLE ACCESS BY INDEX ROWID",
+"kez": 1,
+"nesne": "ARSIV",
+"no": 2,
+"suzgec": null,
+"tah": 40,
+"ust": 1
+},
+{
+"blok": 2,
+"bol": null,
+"d": 3,
+"erisim": "MUSTERI_ID=42",
+"ger": 47,
+"islem": "INDEX RANGE SCAN",
+"kez": 1,
+"nesne": "ARSIV_MUSTERI_IX",
+"no": 3,
+"suzgec": null,
+"tah": 40,
+"ust": 2
+}
+],
+"satir": 1
+}
+}

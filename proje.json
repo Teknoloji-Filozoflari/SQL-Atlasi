@@ -60,7 +60,11 @@
       46,
       47,
       48,
-      49
+      49,
+      73,
+      74,
+      75,
+      76
      ],
      "neden": "Index ve çalışma planı PostgreSQL'de de var ama plan çıktısı, index türleri ve ayar yolları farklı. Buradaki komutlar ve sayılar yalnızca Oracle için geçerli."
     },
@@ -145,7 +149,11 @@
       46,
       47,
       48,
-      49
+      49,
+      73,
+      74,
+      75,
+      76
      ],
      "neden": "Index ve çalışma planı SQL Server'da da var ama tablonun diskte duruşu, plan çıktısı ve ayar yolları farklı. Buradaki komutlar ve sayılar yalnızca Oracle için geçerli."
     },
@@ -230,7 +238,11 @@
       46,
       47,
       48,
-      49
+      49,
+      73,
+      74,
+      75,
+      76
      ],
      "neden": "Index ve çalışma planı MySQL'de de var ama tablonun diskte duruşu, plan çıktısı ve ayar yolları farklı. Buradaki komutlar ve sayılar yalnızca Oracle için geçerli."
     },
@@ -519,6 +531,22 @@
     {
      "no": 49,
      "ad": "Yavaş sorguyu bulmak"
+    },
+    {
+     "no": 73,
+     "ad": "Index okuma yolları: tablosuz cevap, sıralı okuma, dağınıklık"
+    },
+    {
+     "no": 74,
+     "ad": "Özel index ve tablolar: bitmap, IOT, cluster"
+    },
+    {
+     "no": 75,
+     "ad": "Sorgu dönüşümü: Oracle yazdığını değil, eşdeğerini çalıştırır"
+    },
+    {
+     "no": 76,
+     "ad": "Tahminler ve plan satırları: Oracle kaç satır bekliyordu?"
     }
    ]
   },

@@ -7304,4 +7304,169 @@ LEFT   JOIN puan pn        ON pn.personel_id = k.personel_id', NULL);
 END;
 /
 
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 73, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('73.1', 'Saymak için tabloyu okuma', 'NESNE', 'H', 'ODEV_73_KARGO', 'E', NULL, 'kontrol_motor.dogru(''Sayı index''''ten gelmeli'', kontrol_motor.plan_metni(''SELECT COUNT(*) FROM odev_73_kargo'') LIKE ''%INDEX FAST FULL SCAN ODEV_73_MUSTERI_IX%'');
+kontrol_motor.esit(''Index sayısı değişmemeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE table_name = ''ODEV_73_KARGO'']''), 1);
+kontrol_motor.esit(''Satırlar yerinde durmalı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_73_kargo''), 200000);');
+  soru('73.2', 'Sıralamadan sıralı', 'NESNE', 'H', 'ODEV_73_LISTE_IX', 'E', NULL, 'kontrol_motor.dogru(''Bu index kullanılmalı'', kontrol_motor.plan_metni(''SELECT kabul_tarihi, musteri_id, ucret FROM odev_73_liste WHERE sube_id = 5 ORDER BY kabul_tarihi'') LIKE ''%ODEV_73_LISTE_IX%'');
+kontrol_motor.dogru(''Tabloya gidilmemeli'', kontrol_motor.plan_metni(''SELECT kabul_tarihi, musteri_id, ucret FROM odev_73_liste WHERE sube_id = 5 ORDER BY kabul_tarihi'') NOT LIKE ''%TABLE ACCESS%'');
+kontrol_motor.dogru(''Sıralama yapılmamalı'', kontrol_motor.plan_metni(''SELECT kabul_tarihi, musteri_id, ucret FROM odev_73_liste WHERE sube_id = 5 ORDER BY kabul_tarihi'') NOT LIKE ''%SORT%'');');
+  soru('73.3', 'Dağınıklığı kendin say', 'SORGU', 'H', NULL, 'E', 'SELECT COUNT(CASE WHEN onceki IS NULL OR onceki <> blok THEN 1 END) AS blok_degisimi
+FROM  (SELECT blok,
+              LAG(blok) OVER (ORDER BY musteri_id, adres) AS onceki
+       FROM  (SELECT musteri_id,
+                     ROWID AS adres,
+                     DBMS_ROWID.ROWID_BLOCK_NUMBER(ROWID) AS blok
+              FROM   odev_73_olcum))', NULL);
+  kosul('73.3', 1, 'H', 'CLUSTERING_FACTOR', 'Sayıyı sözlükten okuma, kendin hesapla');
+  yanlis('73.3', 1, 'Bu, tablonun kaç blok olduğunu sayar. Index sırasıyla yürüyüp değişimleri saymalısın', 'SELECT COUNT(DISTINCT DBMS_ROWID.ROWID_BLOCK_NUMBER(ROWID)) AS blok_degisimi FROM odev_73_olcum');
+  yanlis('73.3', 2, 'İlk satır unutulmuş', 'SELECT COUNT(CASE WHEN onceki <> blok THEN 1 END) AS blok_degisimi
+FROM  (SELECT blok, LAG(blok) OVER (ORDER BY musteri_id, adres) AS onceki
+       FROM  (SELECT musteri_id, ROWID AS adres, DBMS_ROWID.ROWID_BLOCK_NUMBER(ROWID) AS blok FROM odev_73_olcum))');
+  soru('73.4', 'Raporun istediği sıra', 'NESNE', 'H', 'ODEV_73_RAPOR', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_73_rapor''), 200000);
+kontrol_motor.esit(''Kaynakla farkı olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT * FROM odev_73_kaynak MINUS SELECT * FROM odev_73_rapor)''), 0);
+kontrol_motor.dogru(''Rapor index''''i kullanmalı'', kontrol_motor.plan_metni(''SELECT * FROM odev_73_rapor WHERE musteri_id BETWEEN 1 AND 250'') LIKE ''%INDEX RANGE SCAN ODEV_73_RAPOR_IX%'');');
+  soru('73.5', 'Hangi index gereksiz?', 'NESNE', 'H', 'ODEV_73_DM_IX', 'E', NULL, 'kontrol_motor.esit(''Tek index kalmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE table_name = ''ODEV_73_DEPO'']''), 1);
+kontrol_motor.dogru(''Şube sorgusu index kullanmalı'', kontrol_motor.plan_metni(''SELECT COUNT(*) FROM odev_73_depo WHERE sube_id = 5'') LIKE ''%INDEX RANGE SCAN%'');
+kontrol_motor.dogru(''Müşteri sorgusu index kullanmalı'', kontrol_motor.plan_metni(''SELECT * FROM odev_73_depo WHERE musteri_id = 42'') LIKE ''%INDEX%SCAN%'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 74, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('74.1', 'Hep numarayla okunan tablo', 'NESNE', 'H', 'ODEV_74_OLAY', 'E', NULL, 'kontrol_motor.esit(''Tablo IOT olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE table_name = ''ODEV_74_OLAY'' AND iot_type = ''IOT'']''), 1);
+kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_74_olay''), 100000);
+kontrol_motor.esit(''Kaynakla farkı olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT * FROM odev_74_kaynak MINUS SELECT takip_no, sira, olay, zaman FROM odev_74_olay)''), 0);
+kontrol_motor.esit(''Anahtarın ilk sütunu takip_no olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_constraints c JOIN user_cons_columns k ON k.constraint_name = c.constraint_name WHERE c.table_name = ''ODEV_74_OLAY'' AND c.constraint_type = ''P'' AND k.position = 1 AND k.column_name = ''TAKIP_NO'']''), 1);');
+  soru('74.2', 'Kaç sütun sıkışsın?', 'NESNE', 'H', 'ODEV_74_SIKISIK_IX', 'E', NULL, 'kontrol_motor.esit(''Üç sütun da verilen sırada olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_ind_columns WHERE index_name = ''ODEV_74_SIKISIK_IX'' AND (column_position, column_name) IN ((1, ''SUBE_ID''), (2, ''DURUM''), (3, ''TAKIP_NO''))]''), 3);
+kontrol_motor.esit(''Ortak sayılan sütun'', kontrol_motor.say(q''[SELECT NVL(prefix_length, 0) FROM user_indexes WHERE index_name = ''ODEV_74_SIKISIK_IX'']''), 2);');
+  soru('74.3', 'Ters index''in kurbanı', 'NESNE', 'H', 'ODEV_74_FATURA_UX', 'E', NULL, 'kontrol_motor.dogru(''Aralık sorgusu bu index''''i kullanmalı'', kontrol_motor.plan_metni(''SELECT * FROM odev_74_fatura WHERE fatura_no BETWEEN 5000 AND 5050'') LIKE ''%INDEX RANGE SCAN ODEV_74_FATURA_UX%'');
+kontrol_motor.esit(''Tek index olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE table_name = ''ODEV_74_FATURA'']''), 1);
+kontrol_motor.esit(''Numara benzersiz kalmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE index_name = ''ODEV_74_FATURA_UX'' AND uniqueness = ''UNIQUE'']''), 1);');
+  soru('74.4', 'Serbest birleşen şartlar', 'NESNE', 'H', 'ODEV_74_AMBAR', 'E', NULL, 'kontrol_motor.esit(''Tek sütunlu bitmap index konan sütun sayısı'', kontrol_motor.say(q''[SELECT COUNT(DISTINCT k.column_name) FROM user_ind_columns k JOIN user_indexes i ON i.index_name = k.index_name WHERE i.table_name = ''ODEV_74_AMBAR'' AND i.index_type = ''BITMAP'' AND k.column_name IN (''DURUM'', ''SUBE_ID'', ''UCRET'') AND (SELECT COUNT(*) FROM user_ind_columns s WHERE s.index_name = k.index_name) = 1]''), 3);
+kontrol_motor.dogru(''Durum ve şube: iki liste birleşmeli, tabloya gidilmemeli'', kontrol_motor.plan_metni(q''[SELECT COUNT(*) FROM odev_74_ambar WHERE durum = ''IADE'' AND sube_id = 5]'') LIKE ''%BITMAP AND%'' AND kontrol_motor.plan_metni(q''[SELECT COUNT(*) FROM odev_74_ambar WHERE durum = ''IADE'' AND sube_id = 5]'') NOT LIKE ''%TABLE ACCESS%'');
+kontrol_motor.dogru(''Şube ve ücret: iki liste birleşmeli, tabloya gidilmemeli'', kontrol_motor.plan_metni(''SELECT COUNT(*) FROM odev_74_ambar WHERE sube_id = 5 AND ucret = 100'') LIKE ''%BITMAP AND%'' AND kontrol_motor.plan_metni(''SELECT COUNT(*) FROM odev_74_ambar WHERE sube_id = 5 AND ucret = 100'') NOT LIKE ''%TABLE ACCESS%'');');
+  soru('74.5', 'Fiş ve kalemleri aynı blokta', 'NESNE', 'H', 'ODEV_74_FIS', 'E', NULL, 'kontrol_motor.esit(''İki tablo da cluster içinde olmalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tables WHERE cluster_name = ''ODEV_74_CL'' AND table_name IN (''ODEV_74_FIS'', ''ODEV_74_KALEM'')]''), 2);
+kontrol_motor.esit(''Fiş sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_74_fis''), 5000);
+kontrol_motor.esit(''Kalem sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_74_kalem''), 20000);
+kontrol_motor.dogru(''Fişle kalem cluster üzerinden birleşmeli'', kontrol_motor.plan_metni(''SELECT * FROM odev_74_fis f JOIN odev_74_kalem k ON k.fis_id = f.fis_id WHERE f.fis_id = 1234'') LIKE ''%TABLE ACCESS CLUSTER%'');');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 75, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('75.1', 'Kapıyı kapatan ifade', 'NESNE', 'H', 'ODEV_75_SIRA', 'E', NULL, 'kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_sira''), 200000);
+kontrol_motor.esit(''Numaralar değişmemeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_75_sira v JOIN (SELECT arsiv_id, ROW_NUMBER() OVER (PARTITION BY musteri_id, sube_id ORDER BY kabul_tarihi, arsiv_id) AS n FROM odev_75_kargo) d ON d.arsiv_id = v.arsiv_id AND d.n = v.kacinci]''), 200000);
+kontrol_motor.dogru(''Müşteri şartı index''''e inmeli'', kontrol_motor.plan_metni(''SELECT * FROM odev_75_sira WHERE musteri_id = 42'') LIKE ''%INDEX RANGE SCAN ODEV_75_KARGO_IX%'');');
+  soru('75.2', 'Kimsenin bakmadığı sütun', 'NESNE', 'H', 'ODEV_75_LISTE', 'E', NULL, 'kontrol_motor.esit(''Sütun sayısı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_columns WHERE table_name = ''ODEV_75_LISTE'' AND column_name IN (''ARSIV_ID'', ''MUSTERI_ID'', ''UCRET'', ''KABUL_TARIHI'')]''), 4);
+kontrol_motor.esit(''sira sütunu kalmamalı'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_columns WHERE table_name = ''ODEV_75_LISTE'' AND column_name = ''SIRA'']''), 0);
+kontrol_motor.esit(''Satır sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_liste''), 200000);
+kontrol_motor.dogru(''Müşteri şartı index''''e inmeli'', kontrol_motor.plan_metni(''SELECT * FROM odev_75_liste WHERE musteri_id = 42'') LIKE ''%INDEX RANGE SCAN ODEV_75_KARGO_IX%'');');
+  soru('75.3', 'Satır satır çalışan alt sorgu', 'NESNE', 'H', 'ODEV_75_SON', 'E', NULL, 'kontrol_motor.esit(''Müşteri başına tek satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_son''), kontrol_motor.say(''SELECT COUNT(DISTINCT musteri_id) FROM odev_75_kucuk''));
+kontrol_motor.esit(''Doğru kargolar'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_son s WHERE EXISTS (SELECT 1 FROM odev_75_kucuk k WHERE k.arsiv_id = s.arsiv_id AND k.musteri_id = s.musteri_id AND k.ucret = s.ucret) AND NOT EXISTS (SELECT 1 FROM odev_75_kucuk k JOIN odev_75_kucuk b ON b.arsiv_id = s.arsiv_id WHERE k.musteri_id = s.musteri_id AND (k.kabul_tarihi > b.kabul_tarihi OR (k.kabul_tarihi = b.kabul_tarihi AND k.arsiv_id > b.arsiv_id)))''), kontrol_motor.say(''SELECT COUNT(DISTINCT musteri_id) FROM odev_75_kucuk''));
+kontrol_motor.esit(''Tablo planda kaç kez okunuyor'', REGEXP_COUNT(kontrol_motor.plan_metni(''SELECT * FROM odev_75_son''), ''ODEV_75_KUCUK''), 1);');
+  soru('75.4', 'İki rapora bir özet', 'NESNE', 'H', 'ODEV_75_MV', 'E', NULL, 'kontrol_motor.dogru(''Şube toplamı özete yönlenmeli'', kontrol_motor.plan_metni(''SELECT sube_id, SUM(ucret) FROM odev_75_kargo GROUP BY sube_id'') LIKE ''%MAT_VIEW REWRITE ACCESS%ODEV_75_MV%'');
+kontrol_motor.dogru(''Aylık ortalama özete yönlenmeli'', kontrol_motor.plan_metni(''SELECT TRUNC(kabul_tarihi, ''''MM''''), AVG(ucret) FROM odev_75_kargo GROUP BY TRUNC(kabul_tarihi, ''''MM'''')'') LIKE ''%MAT_VIEW REWRITE ACCESS%ODEV_75_MV%'');');
+  soru('75.5', 'Söylenmemiş ilişki', 'NESNE', 'H', 'ODEV_75_FIS', 'E', NULL, 'kontrol_motor.dogru(''Firma tablosuna bakılmamalı'', kontrol_motor.plan_metni(''SELECT SUM(tutar) FROM odev_75_rapor'') NOT LIKE ''%ODEV_75_FIRMA%'');
+kontrol_motor.esit(''Toplam değişmemeli'', kontrol_motor.say(''SELECT SUM(tutar) FROM odev_75_rapor''), 2490000);
+kontrol_motor.esit(''Görünüm firmayı hâlâ göstermeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_tab_columns WHERE table_name = ''ODEV_75_RAPOR'' AND column_name = ''FIRMA'']''), 1);');
+  soru('75.6', 'Beş SELECT''ten bire', 'NESNE', 'H', 'ODEV_75_OZET', 'E', NULL, 'kontrol_motor.esit(''Müşteri sayısı'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_ozet''), kontrol_motor.say(''SELECT COUNT(*) FROM odev_75_beklenen WHERE kayip > 0''));
+kontrol_motor.esit(''Tutmayan satır olmamalı'', kontrol_motor.say(''SELECT COUNT(*) FROM (SELECT musteri_id, kargo, ciro, kayip, son_tarih FROM odev_75_ozet MINUS SELECT * FROM odev_75_beklenen)''), 0);
+kontrol_motor.esit(''Tablo planda kaç kez okunuyor'', REGEXP_COUNT(kontrol_motor.plan_metni(''SELECT * FROM odev_75_ozet''), ''ODEV_75_KARGO''), 1);');
+  COMMIT;
+END;
+/
+
+DECLARE
+  PROCEDURE soru(p_no VARCHAR2, p_baslik VARCHAR2, p_tur VARCHAR2, p_sirali VARCHAR2, p_nesne VARCHAR2,
+                 p_ek VARCHAR2, p_cozum VARCHAR2, p_test VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_soru VALUES (p_no, 76, p_baslik, p_tur, p_sirali, p_cozum, p_nesne, p_test, p_ek);
+  END;
+  PROCEDURE yanlis(p_no VARCHAR2, p_sira NUMBER, p_aciklama VARCHAR2, p_sorgu VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_yanlis VALUES (p_no, p_sira, p_sorgu, p_aciklama);
+  END;
+  PROCEDURE kosul(p_no VARCHAR2, p_sira NUMBER, p_gerekli VARCHAR2, p_desen VARCHAR2, p_mesaj VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_sart VALUES (p_no, p_sira, p_gerekli, p_desen, p_mesaj);
+  END;
+  PROCEDURE ek(p_no VARCHAR2, p_sira NUMBER, p_komut VARCHAR2) IS
+  BEGIN
+    INSERT INTO kontrol_ek VALUES (p_no, p_sira, p_komut);
+  END;
+BEGIN
+  soru('76.1', 'Unvan ile sınıf', 'NESNE', 'H', 'ODEV_76_KADRO', 'E', NULL, 'kontrol_motor.esit(''Satırlar duruyor'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_76_kadro''), 60000);
+kontrol_motor.dogru(''Sorgu planlanabilmeli'', kontrol_motor.plan_metni(q''[SELECT * FROM odev_76_kadro WHERE unvan = ''Unvan 07'' AND sinif = ''Sınıf 3'']'') IS NOT NULL);
+kontrol_motor.esit(''Beklenen satır sayısı'', kontrol_motor.say(q''[SELECT cardinality FROM plan_table WHERE statement_id = ''ATLAS'' AND id = 0]''), 1000);');
+  soru('76.2', 'Fonksiyonun arkasındaki sütun', 'NESNE', 'H', 'ODEV_76_UYE', 'E', NULL, 'kontrol_motor.esit(''Veri değişmemeli'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_76_uye WHERE durum = ''Aktif'']''), 20000);
+kontrol_motor.dogru(''Sorgu planlanabilmeli'', kontrol_motor.plan_metni(q''[SELECT * FROM odev_76_uye WHERE UPPER(durum) = ''AKTIF'']'') IS NOT NULL);
+kontrol_motor.dogru(''Beklenen satır sayısı 45.000''''e yakın olmalı'', kontrol_motor.say(q''[SELECT cardinality FROM plan_table WHERE statement_id = ''ATLAS'' AND id = 0]'') BETWEEN 44000 AND 46000);');
+  soru('76.3', 'İki uç birden', 'NESNE', 'H', 'ODEV_76_SINIR', 'E', NULL, 'kontrol_motor.esit(''Tek satır'', kontrol_motor.say(''SELECT COUNT(*) FROM odev_76_sinir''), 1);
+kontrol_motor.esit(''İlk ve son gün'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_76_sinir WHERE ilk = DATE ''2020-01-01'' AND son = DATE ''2020-01-01'' + 1999]''), 1);
+kontrol_motor.esit(''Index''''in ucuna kaç kez gidiliyor'', REGEXP_COUNT(kontrol_motor.plan_metni(''SELECT * FROM odev_76_sinir''), ''FULL SCAN \(MIN/MAX\)''), 2);');
+  soru('76.4', 'Var mı, yok mu?', 'NESNE', 'H', 'ODEV_76_ISIK', 'E', NULL, 'kontrol_motor.esit(''Işıklar'', kontrol_motor.say(q''[SELECT COUNT(*) FROM odev_76_isik WHERE acil_var = ''E'' AND hasar_var = ''H'']''), 1);
+kontrol_motor.dogru(''Kuyruğa bakılmalı'', kontrol_motor.plan_metni(''SELECT * FROM odev_76_isik'') LIKE ''%ODEV_76_KUYRUK%'');
+kontrol_motor.dogru(''Kayıtlar sayılmamalı'', NOT REGEXP_LIKE(kontrol_motor.plan_metni(''SELECT * FROM odev_76_isik''), ''SORT AGGREGATE; (TABLE|INDEX)''));');
+  soru('76.5', 'Sıralamadan kurtul', 'NESNE', 'H', 'ODEV_76_HAREKET', 'E', NULL, 'kontrol_motor.esit(''Tek index'', kontrol_motor.say(q''[SELECT COUNT(*) FROM user_indexes WHERE table_name = ''ODEV_76_HAREKET'']''), 1);
+kontrol_motor.dogru(''Index şubeyi bularak okunmalı'', kontrol_motor.plan_metni(''SELECT hareket_id, zaman FROM odev_76_hareket WHERE sube_id = 4 ORDER BY zaman DESC FETCH FIRST 10 ROWS ONLY'') LIKE ''%INDEX RANGE SCAN%'');
+kontrol_motor.dogru(''Sıralama kalmamalı'', NOT REGEXP_LIKE(kontrol_motor.plan_metni(''SELECT hareket_id, zaman FROM odev_76_hareket WHERE sube_id = 4 ORDER BY zaman DESC FETCH FIRST 10 ROWS ONLY''), ''SORT ORDER BY|WINDOW SORT''));');
+  COMMIT;
+END;
+/
+
 SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM ik_personel) || ' personel, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;

@@ -199,7 +199,7 @@ WHERE  maas > (SELECT AVG(maas)
 1: `FILTER`: dış satır, alt sorgunun cevabıyla karşılaştırılıyor. `FILTER` altında iki çocuk görürsen ikincisi döngüdedir.
 ```
 
-26 satırda bunun önemi yok. Dış taraf milyon satır ve milyon farklı değer olsaydı alt sorgu bir milyon kez çalışırdı. Böyle bir planda çare, alt sorguyu gruplanmış bir `JOIN`'e ya da `AVG(…) OVER (PARTITION BY …)`'e çevirmektir ([[18]]. bölüm).
+26 satırda bunun önemi yok. Dış taraf milyon satır ve milyon farklı değer olsaydı alt sorgu bir milyon kez çalışırdı. Böyle bir planda çare, alt sorguyu gruplanmış bir `JOIN`'e ya da `AVG(…) OVER (PARTITION BY …)`'e çevirmektir ([[18]]. bölüm). Oracle'ın bu tür çevirileri ne zaman yapıp ne zaman yapamadığı [[75]]. bölümün konusu.
 
 ## OR planda ne olur?
 
@@ -233,7 +233,7 @@ OR     fis_no = '623456'
 
 Plana bakarken şu üç soruyu sor:
 
-1. **Tahmin ile gerçek nerede ayrılıyor?** Yukarıdaki iade sorgusunda Oracle 66.667 satır bekledi, 4 bin geldi. Optimizer bütün kararlarını bu tahminlere göre verir. Tahmin yüz kat yanılıyorsa seçtiği yol da büyük ihtimalle yanlıştır. Sebebi ve çaresi [[47]]. bölümde.
+1. **Tahmin ile gerçek nerede ayrılıyor?** Yukarıdaki iade sorgusunda Oracle 66.667 satır bekledi, 4 bin geldi. Optimizer bütün kararlarını bu tahminlere göre verir. Tahmin yüz kat yanılıyorsa seçtiği yol da büyük ihtimalle yanlıştır. Sebebi ve çaresi [[47]]. ve [[76]]. bölümlerde.
 2. **Çok okunup az kalan bir yer var mı?** Bir satır 200 bin okuyup 5 veriyorsa orada bir index düşün.
 3. **Kez sütunu nerede büyük?** Tek başına ucuz bir iş, yüz bin kez yapılınca pahalıdır.
 

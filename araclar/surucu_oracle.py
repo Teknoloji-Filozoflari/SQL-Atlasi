@@ -139,10 +139,10 @@ def fazlalar(k):
     """Şemadaki, Leylek Kargo, personel verisi (ik_) ve kontrol sistemi dışında kalan her şey: (tür, ad)."""
     k.execute("""
           SELECT object_type, object_name FROM user_objects
-          WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM','PROPERTY GRAPH')
+          WHERE object_type IN ('TABLE','VIEW','MATERIALIZED VIEW','SEQUENCE','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','TYPE','SYNONYM','DOMAIN','JOB','SCHEDULE','PROGRAM','PROPERTY GRAPH','CLUSTER')
           AND NOT REGEXP_LIKE(object_name, '^(KONTROL|IK_|ILERLEME$|SYS_|BIN\\$|ISEQ\\$|MLOG|RUPD|ORA\\$|AQ\\$)')
           AND object_name NOT IN ('SUBE','CALISAN','MUSTERI','TARIFE','GONDERI','HAREKET','ODEME','SIKAYET')
-          ORDER BY DECODE(object_type,'JOB',0,'PROPERTY GRAPH',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,5)""")
+          ORDER BY DECODE(object_type,'JOB',0,'PROPERTY GRAPH',0,'MATERIALIZED VIEW',1,'VIEW',2,'TRIGGER',3,'TABLE',4,'CLUSTER',6,5)""")
     return k.fetchall()
 
 
@@ -166,7 +166,7 @@ def temizle(c):
                 elif t in ("SCHEDULE", "PROGRAM"):
                     k.execute(f"BEGIN dbms_scheduler.drop_{t.lower()}(:1, force=>TRUE); END;", [ad])
                 else:
-                    k.execute(f'DROP {t} "{ad}"' + {"TABLE": " CASCADE CONSTRAINTS PURGE", "TYPE": " FORCE", "DOMAIN": " FORCE"}.get(t, ""))
+                    k.execute(f'DROP {t} "{ad}"' + {"TABLE": " CASCADE CONSTRAINTS PURGE", "TYPE": " FORCE", "DOMAIN": " FORCE", "CLUSTER": " INCLUDING TABLES CASCADE CONSTRAINTS"}.get(t, ""))
             except oracledb.Error:
                 pass
         try:  # metin arama ayarları (yalnızca Oracle Text olan kurulumda)
@@ -229,6 +229,8 @@ def plan_kos(c, blok):
     """Sorguyu ölçerek çalıştırır, gerçek planını satır satır verir."""
     with c.cursor() as k:
         k.execute("ALTER SESSION SET statistics_level = ALL")
+        # yoksa ikinci çalıştırma ilkinden öğrenir ve sayfada okuyanın ilk seferde göreceği tahmin çıkmaz
+        k.execute('ALTER SESSION SET "_optimizer_use_feedback" = FALSE')
         try:
             k.arraysize = 1000
             for _ in range(2):      # ikinci çalıştırma: bloklar bellekte, ölçüm kararlı
@@ -246,6 +248,7 @@ def plan_kos(c, blok):
             return dict(hata=hata_metni(h))
         finally:
             k.execute("ALTER SESSION SET statistics_level = TYPICAL")
+            k.execute('ALTER SESSION SET "_optimizer_use_feedback" = TRUE')
     # uyarlanabilir planlarda kullanılmayan satırlar gösterilmez
     harita = {}
     for m in re.finditer(r"<row ([^>]*)/>", xml.split("<display_map>")[1].split("</display_map>")[0] if "<display_map>" in xml else ""):

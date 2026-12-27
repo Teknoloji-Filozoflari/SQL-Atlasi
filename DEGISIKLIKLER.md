@@ -2,6 +2,14 @@
 
 ## Yayınlanmadı (27 Aralık 2026)
 
+**Dört ileri performans bölümü (yalnızca Oracle).** 49. bölümden sonra geliyorlar, 21 yeni alıştırmayla Oracle içeriği 77 bölüm ve 272 alıştırma oldu.
+
+- 73. bölüm: index'i baştan sona okumak, tabloya hiç gitmemek, skip scan, iki index'i birleştirmek ve clustering factor. 5 alıştırma.
+- 74. bölüm: bitmap ve bitmap join index, ters çevrilmiş index, index sıkıştırma, index-organized table ve cluster. 5 alıştırma.
+- 75. bölüm: Oracle iç içe sorguyu nasıl düzleştiriyor, şart ne zaman içeri iniyor, hazır özet ve yıldız sorgular. 6 alıştırma.
+- 76. bölüm: tahminin hesabı, birbirine bağlı sütunlar, yolda değişen planlar ve adından anlaşılmayan plan satırları. 5 alıştırma.
+- Yalnızca Enterprise Edition'da çalışan özellikler bölümlerin içinde işaretli.
+
 **İkinci örnek veri: personel sistemi (yalnızca Oracle).** Çok tablolu, uzun sorgulara alışmak için hayali bir belediyenin personel kayıtları eklendi: 23 tablo, 48 kişi, 1.099 satır.
 
 - 71. bölüm: tabloların haritası, hangi tablonun neye bağlandığını bulmak, her `JOIN`'den sonra satır saymak. 6 alıştırma.
