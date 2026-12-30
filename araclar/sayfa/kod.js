@@ -224,6 +224,7 @@ var rotalar=[
   };
 });
 function say(){
+  document.dispatchEvent(new Event('atlas-ilerleme'));
   rotalar.forEach(function(guncelle){guncelle()});
   $$('.harita a[data-sorular]').forEach(function(a){
     var s=a.dataset.sorular?a.dataset.sorular.split(' '):[],n=s.filter(function(x){return kayit.cozulen[x]}).length,k=$('.kac',a);
