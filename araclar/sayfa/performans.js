@@ -66,7 +66,7 @@ const olcumYontemleri={
   oracle:{
     birim:'Mantıksal okuma',kaynak:'Oracle · Kendi ölçümünü gir',
     nasil:'Sorgunun tüm satırlarını getir. Aynı oturumda hemen ardından DISPLAY_CURSOR komutunu çalıştır. En üst işlemdeki Buffers değerini al. Planı okumak için ilgili V$ görünümlerine erişim gerekir. Kayıtlı örnek için 46. bölümdeki planlara bak.',
-    komut:q=>q.replace(/^SELECT /,'SELECT /*+ gather_plan_statistics */ ')+"\n\nSELECT * FROM TABLE(\n  DBMS_XPLAN.DISPLAY_CURSOR(NULL, NULL, 'ALLSTATS LAST')\n);"
+    komut:q=>q.replace(/^SELECT(?=\s)/,'SELECT /*+ gather_plan_statistics */')+"\n\nSELECT * FROM TABLE(\n  DBMS_XPLAN.DISPLAY_CURSOR(NULL, NULL, 'ALLSTATS LAST')\n);"
   },
   sqlserver:{
     birim:'Mantıksal okuma',kaynak:'SQL Server · Kendi ölçümünü gir',
