@@ -64,7 +64,7 @@ function ara(){
   sonuc.scrollTop=0;
 }
 arama.oninput=function(){
-  if(/^(ora|\d)/i.test(this.value.trim()))tur.selectedIndex=1;
+  if(/^(ora[ \d-]|\d)/i.test(this.value.trim()))tur.selectedIndex=1;
   else if(this.value&&fonksiyonlar.some(f=>f[0]===this.value.toUpperCase()))tur.selectedIndex=0;
   ara();
 };
@@ -154,6 +154,12 @@ seviye.onchange=soruSec;bul('#meydan button').onclick=soruSec;
 bul('#meydan').ontoggle=soruSec;
 window.addEventListener('hashchange',()=>{if(!bul('#ana').hidden&&bul('#meydan').open)soruSec()});
 
+// PL/SQL bloğu tek başına / satırıyla biter. Öğrenci silmişse indirilen dosyaya eklenir.
+function blokSonu(sql){
+  const son=sql.split(/^[ \t]*\/[ \t]*$/m).pop();
+  const blok=/^\s*(begin|declare|create\s+(or\s+replace\s+)?((non)?editionable\s+)?(procedure|function|package|trigger|type\s+body))\b/im;
+  return blok.test(son)&&/\bend(\s+[\w$#"]+)?\s*;(\s*--.*)*$/i.test(son)?'\n/':'';
+}
 // Taslaklar cihazda kalır. SQL yalnızca öğrencinin kendi ortamında çalışır.
 function editorKur(){
   const b=bul('.bolum[data-vt="oracle"]:not([hidden])');
@@ -180,7 +186,7 @@ function editorKur(){
     };
     guncelle();
     indir.onclick=function(){
-      const sql=t.value.trim()+'\n\n'+s.querySelector('.kontrol').textContent+'\n';
+      const taslak=t.value.trim(),sql=taslak+blokSonu(taslak)+'\n\n'+s.querySelector('.kontrol').textContent+'\n';
       const a=oge('a');a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain;charset=utf-8'}));
       a.download='oracle-'+s.dataset.soru+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
