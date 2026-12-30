@@ -6,13 +6,13 @@ const { resolve } = require('node:path');
 const { readFile } = require('node:fs/promises');
 
 async function denetle() {
-  const browser = await chromium.launch({ channel: process.env.ATLAS_TARAYICI || undefined });
+  const browser = await chromium.launch({ executablePath: process.env.ATLAS_CHROMIUM, channel: process.env.ATLAS_TARAYICI || undefined });
   try {
     const p = await browser.newPage();
     const hatalar = [];
     p.on('pageerror', e => hatalar.push(e.message));
     p.setDefaultTimeout(6000);
-    const adres = pathToFileURL(resolve(__dirname, '../index.html')).href;
+    const adres = process.env.ATLAS_TEST_URL || pathToFileURL(resolve(__dirname, '../index.html')).href;
     await p.goto(adres);
     assert.equal(await p.locator('.rota').count(), 4);
     await p.locator('.rota .dugme').first().click();
@@ -51,10 +51,58 @@ async function denetle() {
     }
     await p.click('.vt-secim [data-vt=oracle]');
     await p.click('#rehber > summary');
-    await p.fill('#rehber input', 'ora-00904');
-    assert.equal(await p.locator('.eslesmeler a').count(), 1);
-    await p.fill('#rehber input', 'NVL');
-    assert.equal(await p.locator('.eslesmeler pre').count(), 1);
+    const kartlar = p.locator('.eslesmeler details');
+    const rehber = p.locator('#rehber input');
+    for (const [tur,adet,kategori] of [[0,122,10],[1,107,5]]) {
+      await p.selectOption('#rehber select:first-child',{index:tur});
+      assert.equal(await p.locator('#konu option').count(),kategori+1);
+      const adlar = await kartlar.evaluateAll(liste=>liste.map(d=>{
+        if(!document.querySelector(d.querySelector('a').hash))throw Error('Ders bulunamadı: '+d.innerText);
+        return d.querySelector('summary').textContent.split(' · ')[0];
+      }));
+      assert.equal(adlar.length,adet);
+      assert.equal(new Set(adlar).size,adet);
+      if(!tur)assert(await kartlar.evaluateAll(liste=>liste.every(d=>{
+        const sql=d.querySelector('pre').textContent;
+        return sql.startsWith('SELECT ') && sql.endsWith(';') &&
+          sql===d.querySelector('button').dataset.metin && d.innerText!=='' &&
+          d.textContent.includes('Beklenen sonuç — ');
+      })));
+      let toplam=0;
+      for(let index=1;index<=kategori;index++){
+        await p.selectOption('#konu',{index});
+        const sayi=await kartlar.count();
+        assert(sayi>0);
+        toplam+=sayi;
+      }
+      assert.equal(toplam,adet);
+      await p.selectOption('#konu',{index:0});
+    }
+    for(const kod of ['ora-00904','ORA 00904','00904']){
+      await rehber.fill(kod);
+      assert.equal(await kartlar.count(),1);
+      assert.match(await kartlar.locator('summary').innerText(),/^ORA-00904/);
+    }
+    await rehber.fill('NVL');
+    assert.equal(await kartlar.count(),2);
+    assert.equal(await kartlar.first().getAttribute('open'),'');
+    assert.equal(await kartlar.first().locator('pre').textContent(),'SELECT NVL(NULL, 0) FROM dual;');
+    await p.selectOption('#konu','Pencere fonksiyonları');
+    assert.equal(await kartlar.count(),0);
+    await rehber.fill('onceki');
+    assert.match(await kartlar.first().innerText(),/LAG/);
+    await p.setViewportSize({width:375,height:760});
+    await rehber.fill('LAST_VALUE');
+    assert(await p.locator('#rehber').evaluate(d=>d.scrollWidth<=d.clientWidth));
+    await p.setViewportSize({width:1280,height:720});
+    await p.click('#isler > summary');
+    assert.equal(await p.locator('#isler details').count(),10);
+    const kapanis=p.locator('#isler details').filter({hasText:'Ay sonu kapanışı'});
+    await kapanis.locator('summary').click();
+    await kapanis.locator('a').first().click();
+    await p.check('#soru-18-2 .cozdum input');
+    await p.goBack();
+    assert.match(await kapanis.locator('summary').textContent(),/1\/3 tamamlandı/);
     await p.click('#esleme summary');
     await p.selectOption('#esleme select:first-child', {index:1});
     for (const [index, adet] of [4,3,1].entries()) {

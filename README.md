@@ -61,6 +61,10 @@ Defter yedeği dört veritabanındaki favorileri ve notları tek bir JSON dosyas
 
 Ana sayfada Oracle seçiliyken fonksiyon adı veya hata kodu ara, iş senaryosu seç, JOIN filtrelerini değiştir veya 46. bölümün kaydedilmiş çalışma planlarını karşılaştır. SQL Challenge seçtiğin seviyedeki çözülmemiş sorulardan birini açar.
 
+**İş senaryoları** bölümünde ay sonu kapanışından plan tahminlerine kadar 10 görev dizisi var. Her senaryo ilgili derslerde çözdüğün soruları otomatik sayar.
+
+**Oracle rehberinde** 10 kategoride 122 fonksiyon ve SQL ifadesi, 5 kategoride 107 hata kodu var. Kategori seçebilir, Türkçe açıklamada arayabilir veya doğrudan `NVL`, `ORA-00904` ya da `00904` yazabilirsin. Her kayıttan ilgili derse geçebilirsin. Sözlükteki kopyalanabilir sorgular yalnızca DUAL kullanır. Beklenen sonuçlar örnek olarak yazıldı. Tarih, saat ve sayı gösterimi oturum ayarlarına bağlıdır.
+
 Oracle sorularında **SQL taslağını yaz** alanı kodu yalnızca bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirdiğin .sql dosyası taslağı ve kontrol komutunu içerir. Gerekli hazırlıkları dersten takip et, komutları yerel eğitim veritabanında DBeaver ile çalıştır. Tarayıcı Oracle'a bağlanmaz.
 
 ## Bölümler
