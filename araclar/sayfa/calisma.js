@@ -17,12 +17,14 @@ function kategorileriYukle(){
 }
 function ara(){
   const q=aramaTerimi().replace(/^ora[ -]?(\d+)/,'ora-$1');
+  // ORA-942 yazan da ORA-00942 kaydını bulsun.
+  const tamAd=q.replace(/^ora-(\d+)$/,(_,no)=>'ora-'+no.padStart(5,'0'));
   const kaynak=tur.selectedIndex?hatalar:fonksiyonlar;
   const liste=kaynak.filter(f=>
     (!konu.value||konu.value===f.kategori) &&
-    sade([f.ad,f.metin,f.kategori].join(' ')).includes(q)
+    [q,tamAd].some(t=>sade([f.ad,f.metin,f.kategori].join(' ')).includes(t))
   );
-  const tam=liste.find(f=>sade(f.ad)===q);
+  const tam=liste.find(f=>sade(f.ad)===tamAd);
   if(tam)liste.sort((a,b)=>Number(b===tam)-Number(a===tam));
   sonuc.replaceChildren();
   for(const kayit of liste){
@@ -52,7 +54,7 @@ function aramaTerimi(){
 arama.oninput=function(){
   const q=aramaTerimi();
   const onceki=tur.selectedIndex;
-  if(hatalar.some(h=>sade(h.ad)===q)||/^(ora(?:[ -]?\d*)|\d+)$/.test(q))tur.selectedIndex=1;
+  if(hatalar.some(h=>sade(h.ad)===q)||/^(ora(?:-| ?\d)\d*|\d+)$/.test(q))tur.selectedIndex=1;
   else if(q&&fonksiyonlar.some(f=>sade(f.ad)===q))tur.selectedIndex=0;
   if(onceki!==tur.selectedIndex)kategorileriYukle();
   ara();
@@ -214,6 +216,12 @@ seviye.onchange=soruSec;bul('#meydan button').onclick=soruSec;
 bul('#meydan').ontoggle=soruSec;
 window.addEventListener('hashchange',()=>{if(!bul('#ana').hidden&&bul('#meydan').open)soruSec()});
 
+// PL/SQL bloğu tek başına / satırıyla biter. Öğrenci silmişse indirilen dosyaya eklenir.
+function blokSonu(sql){
+  const son=sql.split(/^[ \t]*\/[ \t]*$/m).pop();
+  const blok=/^\s*(begin|declare|create\s+(or\s+replace\s+)?((non)?editionable\s+)?(procedure|function|package|trigger|type\s+body))\b/im;
+  return blok.test(son)&&/\bend(\s+[\w$#"]+)?\s*;(\s*--.*)*$/i.test(son)?'\n/':'';
+}
 // Taslaklar cihazda kalır. SQL yalnızca öğrencinin kendi ortamında çalışır.
 function editorKur(){
   const b=bul('.bolum:not([hidden])');
@@ -242,7 +250,8 @@ function editorKur(){
     indir.onclick=function(){
       // T-SQL yordam tanımı ile EXEC farklı komut gruplarında çalışmalı.
       const ayirac=b.dataset.vt==='sqlserver'?'\nGO\n\n':'\n\n';
-      const sql=t.value.trim()+ayirac+s.querySelector('.kontrol').textContent+'\n';
+      const taslak=t.value.trim(),bitis=b.dataset.vt==='oracle'?blokSonu(taslak):'';
+      const sql=taslak+bitis+ayirac+s.querySelector('.kontrol').textContent+'\n';
       const a=oge('a');a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain;charset=utf-8'}));
       a.download=b.dataset.vt+'-'+s.dataset.soru.split(':').pop()+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
