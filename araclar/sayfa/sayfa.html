@@ -35,7 +35,7 @@
     <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
     <p>{{AD}}, SQL'i ilk SELECT'ten başlayarak Türkçe anlatır. Sayfada izlersin, DBeaver'da kendin yazarsın, cevabın doğru mu veritabanının kendisi söyler.</p>
     <div class="vt-secim" role="group" aria-labelledby="vt-soru"><p id="vt-soru">Hangi veritabanıyla çalışacaksın?</p>{{VT_SECIM}}</div>
-    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#tablo-haritasi">Tablo haritası</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
   </section>
   <section id="defter" hidden aria-labelledby="defter-ad">
     <h2 id="defter-ad">Favorilerim ve notlarım</h2>
@@ -97,6 +97,35 @@
         <p><strong>Beklenen sonuç</strong> · <span class="kiyas-sonuc"></span></p>
         <p class="kiyas-not"></p>
       </div>
+    </details>
+    <details id="tablo-haritasi">
+      <summary>Tablo ilişki haritası</summary>
+      <div class="eylem sema-filtre">
+        <label>Veri kümesi <select class="sema-kume"></select></label>
+        <label>Tablo veya sütun ara <input class="sema-ara" type="search" placeholder="gonderi veya sube_id"></label>
+      </div>
+      <p class="sema-sayac" role="status"></p>
+      <div class="eylem sema-tablolar" role="group" aria-label="Tablolar"></div>
+      <div class="sema-odak">
+        <div class="sema-kart">
+          <h3 tabindex="-1"></h3>
+          <div class="kaydir"><table class="veri"><thead><tr><th>Sütun</th><th>Tür</th><th>Anahtar</th><th>NULL</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="sema-baglar">
+          <h3>İlişkiler</h3>
+          <p>Ok, yabancı anahtardan başvurulan anahtara gider. Bir ilişkiyi seçerek JOIN örneğini aç.</p>
+          <ul></ul>
+        </div>
+      </div>
+      <div class="sema-join" hidden>
+        <div class="eylem">
+          <label>Birleştirme <select><option>INNER JOIN</option><option>LEFT JOIN</option></select></label>
+          <button class="dugme sema-yon">Tabloların sırasını değiştir</button>
+        </div>
+        <p class="sema-join-aciklama"></p>
+        <div class="kod etiketli"><div class="kod-ust"><button class="kopya">Kopyala</button></div><pre></pre></div>
+      </div>
+      <p><a class="sema-ders"></a></p>
     </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
@@ -245,6 +274,7 @@
 </main>
 </div>
 <p class="gizli duyuru" role="status"></p>
+<script id="sema-verisi" type="application/json">{{SEMA}}</script>
 <script>
 {{KOD}}
 (function(){

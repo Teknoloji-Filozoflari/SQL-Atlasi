@@ -381,7 +381,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&x.id==='mulakat')x.open=true;
+  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'))x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));

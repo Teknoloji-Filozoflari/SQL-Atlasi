@@ -370,3 +370,18 @@ details>:nth-child(2){margin-top:.4em}
 .ip-hafta{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr))}
 .ip-hafta>li[data-calisildi=true]{background:var(--yesil-ac);color:var(--yesil)}
 .ip-hafta span,.ip-rozetler span{display:block;font-size:.88rem}
+.sema-filtre label{display:grid;gap:.15rem;min-width:0}
+.sema-tablolar .dugme{font-family:var(--kod);font-size:.9rem;overflow-wrap:anywhere}
+#tablo-haritasi [aria-pressed=true]{background:var(--mavi-ac);border-color:var(--mavi)}
+.sema-odak{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.85rem}
+.sema-kart,.sema-baglar{padding:.75rem;border:1px solid var(--cizgi);border-radius:10px;background:var(--zemin)}
+.sema-kart h3,.sema-baglar h3{margin:0;font-size:1.1rem}
+.sema-kart tbody th{text-align:left;font-family:var(--kod);font-weight:500}
+.sema-baglar p{font-size:.95rem}
+.sema-baglar ul{list-style:none;padding:0 0 0 .65rem;margin:0;border-left:2px solid var(--cizgi)}
+.sema-baglar li+li{margin-top:.6rem}
+.sema-baglar li>.dugme:first-child{font:500 .88rem/1.4 var(--kod);width:100%;text-align:left;overflow-wrap:anywhere}
+.sema-baglar .dugme.sade{font-size:.85rem;padding:.3rem}
+.sema-join{margin-top:1rem}
+.sema-join pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.sema-odak{grid-template-columns:minmax(0,1fr)}}

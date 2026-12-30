@@ -384,6 +384,21 @@ details>:nth-child(2){margin-top:.4em}
 .ip-hafta{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr))}
 .ip-hafta>li[data-calisildi=true]{background:var(--yesil-ac);color:var(--yesil)}
 .ip-hafta span,.ip-rozetler span{display:block;font-size:.88rem}
+.sema-filtre label{display:grid;gap:.15rem;min-width:0}
+.sema-tablolar .dugme{font-family:var(--kod);font-size:.9rem;overflow-wrap:anywhere}
+#tablo-haritasi [aria-pressed=true]{background:var(--mavi-ac);border-color:var(--mavi)}
+.sema-odak{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.85rem}
+.sema-kart,.sema-baglar{padding:.75rem;border:1px solid var(--cizgi);border-radius:10px;background:var(--zemin)}
+.sema-kart h3,.sema-baglar h3{margin:0;font-size:1.1rem}
+.sema-kart tbody th{text-align:left;font-family:var(--kod);font-weight:500}
+.sema-baglar p{font-size:.95rem}
+.sema-baglar ul{list-style:none;padding:0 0 0 .65rem;margin:0;border-left:2px solid var(--cizgi)}
+.sema-baglar li+li{margin-top:.6rem}
+.sema-baglar li>.dugme:first-child{font:500 .88rem/1.4 var(--kod);width:100%;text-align:left;overflow-wrap:anywhere}
+.sema-baglar .dugme.sade{font-size:.85rem;padding:.3rem}
+.sema-join{margin-top:1rem}
+.sema-join pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.sema-odak{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 <script>
@@ -437,7 +452,7 @@ details>:nth-child(2){margin-top:.4em}
     <p class="eylem"><span data-yalniz="oracle"><a class="dugme ana" href="#bolum-0">Kurulumla başla</a></span>
 <span data-yalniz="postgresql" hidden><a class="dugme ana" href="#postgresql-bolum-0">Kurulumla başla</a></span>
 <span data-yalniz="sqlserver" hidden><a class="dugme ana" href="#sqlserver-bolum-0">Kurulumla başla</a></span>
-<span data-yalniz="mysql" hidden><a class="dugme ana" href="#mysql-bolum-0">Kurulumla başla</a></span><a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+<span data-yalniz="mysql" hidden><a class="dugme ana" href="#mysql-bolum-0">Kurulumla başla</a></span><a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#tablo-haritasi">Tablo haritası</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
   </section>
   <section id="defter" hidden aria-labelledby="defter-ad">
     <h2 id="defter-ad">Favorilerim ve notlarım</h2>
@@ -499,6 +514,35 @@ details>:nth-child(2){margin-top:.4em}
         <p><strong>Beklenen sonuç</strong> · <span class="kiyas-sonuc"></span></p>
         <p class="kiyas-not"></p>
       </div>
+    </details>
+    <details id="tablo-haritasi">
+      <summary>Tablo ilişki haritası</summary>
+      <div class="eylem sema-filtre">
+        <label>Veri kümesi <select class="sema-kume"></select></label>
+        <label>Tablo veya sütun ara <input class="sema-ara" type="search" placeholder="gonderi veya sube_id"></label>
+      </div>
+      <p class="sema-sayac" role="status"></p>
+      <div class="eylem sema-tablolar" role="group" aria-label="Tablolar"></div>
+      <div class="sema-odak">
+        <div class="sema-kart">
+          <h3 tabindex="-1"></h3>
+          <div class="kaydir"><table class="veri"><thead><tr><th>Sütun</th><th>Tür</th><th>Anahtar</th><th>NULL</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="sema-baglar">
+          <h3>İlişkiler</h3>
+          <p>Ok, yabancı anahtardan başvurulan anahtara gider. Bir ilişkiyi seçerek JOIN örneğini aç.</p>
+          <ul></ul>
+        </div>
+      </div>
+      <div class="sema-join" hidden>
+        <div class="eylem">
+          <label>Birleştirme <select><option>INNER JOIN</option><option>LEFT JOIN</option></select></label>
+          <button class="dugme sema-yon">Tabloların sırasını değiştir</button>
+        </div>
+        <p class="sema-join-aciklama"></p>
+        <div class="kod etiketli"><div class="kod-ust"><button class="kopya">Kopyala</button></div><pre></pre></div>
+      </div>
+      <p><a class="sema-ders"></a></p>
     </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
@@ -27913,6 +27957,7 @@ ORDER  BY bagli_tablo, sutun;">Kopyala</button><pre><span class="duz"><i class="
 </main>
 </div>
 <p class="gizli duyuru" role="status"></p>
+<script id="sema-verisi" type="application/json">{"oracle": {"kargo": {"tablolar": {"sube": {"sutunlar": {"sube_id": {"ad": "sube_id", "tur": "NUMBER(4)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(40 CHAR)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "bolge": {"ad": "bolge", "tur": "VARCHAR2(20 CHAR)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "ust_sube_id": {"ad": "ust_sube_id", "tur": "NUMBER(4)", "zorunlu": false}}, "anahtar": ["sube_id"]}, "calisan": {"sutunlar": {"calisan_id": {"ad": "calisan_id", "tur": "NUMBER(6)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "soyad": {"ad": "soyad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "gorev": {"ad": "gorev", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "NUMBER(4)", "zorunlu": true}, "yonetici_id": {"ad": "yonetici_id", "tur": "NUMBER(6)", "zorunlu": false}, "maas": {"ad": "maas", "tur": "NUMBER(9,2)", "zorunlu": true}, "prim": {"ad": "prim", "tur": "NUMBER(9,2)", "zorunlu": false}, "ise_giris": {"ad": "ise_giris", "tur": "DATE", "zorunlu": true}, "ayrilis": {"ad": "ayrilis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["calisan_id"]}, "musteri": {"sutunlar": {"musteri_id": {"ad": "musteri_id", "tur": "NUMBER(6)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "tip": {"ad": "tip", "tur": "VARCHAR2(10)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "telefon": {"ad": "telefon", "tur": "VARCHAR2(20)", "zorunlu": false}, "eposta": {"ad": "eposta", "tur": "VARCHAR2(80)", "zorunlu": false}, "kayit_tarihi": {"ad": "kayit_tarihi", "tur": "DATE", "zorunlu": true}}, "anahtar": ["musteri_id"]}, "tarife": {"sutunlar": {"hizmet": {"ad": "hizmet", "tur": "VARCHAR2(10)", "zorunlu": true}, "desi_alt": {"ad": "desi_alt", "tur": "NUMBER(3)", "zorunlu": true}, "desi_ust": {"ad": "desi_ust", "tur": "NUMBER(3)", "zorunlu": true}, "fiyat": {"ad": "fiyat", "tur": "NUMBER(8,2)", "zorunlu": true}}, "anahtar": ["hizmet", "desi_alt"]}, "gonderi": {"sutunlar": {"gonderi_id": {"ad": "gonderi_id", "tur": "NUMBER(8)", "zorunlu": true}, "takip_no": {"ad": "takip_no", "tur": "VARCHAR2(12)", "zorunlu": true}, "gonderen_id": {"ad": "gonderen_id", "tur": "NUMBER(6)", "zorunlu": true}, "alici_ad": {"ad": "alici_ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "cikis_sube_id": {"ad": "cikis_sube_id", "tur": "NUMBER(4)", "zorunlu": true}, "varis_sube_id": {"ad": "varis_sube_id", "tur": "NUMBER(4)", "zorunlu": true}, "kurye_id": {"ad": "kurye_id", "tur": "NUMBER(6)", "zorunlu": false}, "hizmet": {"ad": "hizmet", "tur": "VARCHAR2(10)", "zorunlu": true}, "agirlik": {"ad": "agirlik", "tur": "NUMBER(6,1)", "zorunlu": true}, "desi": {"ad": "desi", "tur": "NUMBER(3)", "zorunlu": true}, "durum": {"ad": "durum", "tur": "VARCHAR2(10)", "zorunlu": true}, "kabul_tarihi": {"ad": "kabul_tarihi", "tur": "DATE", "zorunlu": true}, "soz_tarihi": {"ad": "soz_tarihi", "tur": "DATE", "zorunlu": true}, "teslim_tarihi": {"ad": "teslim_tarihi", "tur": "DATE", "zorunlu": false}, "ucret": {"ad": "ucret", "tur": "NUMBER(8,2)", "zorunlu": true}}, "anahtar": ["gonderi_id"]}, "hareket": {"sutunlar": {"hareket_id": {"ad": "hareket_id", "tur": "NUMBER(10)", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "NUMBER(8)", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "NUMBER(4)", "zorunlu": true}, "islem": {"ad": "islem", "tur": "VARCHAR2(10)", "zorunlu": true}, "zaman": {"ad": "zaman", "tur": "DATE", "zorunlu": true}}, "anahtar": ["hareket_id"]}, "odeme": {"sutunlar": {"odeme_id": {"ad": "odeme_id", "tur": "NUMBER(8)", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "NUMBER(8)", "zorunlu": true}, "yontem": {"ad": "yontem", "tur": "VARCHAR2(10)", "zorunlu": true}, "tutar": {"ad": "tutar", "tur": "NUMBER(8,2)", "zorunlu": true}, "odeme_tarihi": {"ad": "odeme_tarihi", "tur": "DATE", "zorunlu": true}}, "anahtar": ["odeme_id"]}, "sikayet": {"sutunlar": {"sikayet_id": {"ad": "sikayet_id", "tur": "NUMBER(6)", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "NUMBER(8)", "zorunlu": true}, "konu": {"ad": "konu", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "kapanis": {"ad": "kapanis", "tur": "DATE", "zorunlu": false}, "puan": {"ad": "puan", "tur": "NUMBER(1)", "zorunlu": false}}, "anahtar": ["sikayet_id"]}}, "iliskiler": [{"kaynak": "sube", "sutunlar": ["ust_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": true}, {"kaynak": "calisan", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "calisan", "sutunlar": ["yonetici_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "gonderi", "sutunlar": ["gonderen_id"], "hedef": "musteri", "hedefSutunlar": ["musteri_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["cikis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["varis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["kurye_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "hareket", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "hareket", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "odeme", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "sikayet", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}]}, "personel": {"tablolar": {"ik_il": {"sutunlar": {"il_id": {"ad": "il_id", "tur": "NUMBER(2)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}}, "anahtar": ["il_id"]}, "ik_unvan": {"sutunlar": {"unvan_id": {"ad": "unvan_id", "tur": "NUMBER(3)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(40 CHAR)", "zorunlu": true}, "yonetici": {"ad": "yonetici", "tur": "VARCHAR2(1)", "zorunlu": true}, "ek_puan": {"ad": "ek_puan", "tur": "NUMBER(4)", "zorunlu": true}}, "anahtar": ["unvan_id"]}, "ik_derece": {"sutunlar": {"derece": {"ad": "derece", "tur": "NUMBER(1)", "zorunlu": true}, "puan": {"ad": "puan", "tur": "NUMBER(4)", "zorunlu": true}, "bekleme_yil": {"ad": "bekleme_yil", "tur": "NUMBER(1)", "zorunlu": false}}, "anahtar": ["derece"]}, "ik_katsayi": {"sutunlar": {"baslama": {"ad": "baslama", "tur": "DATE", "zorunlu": true}, "katsayi": {"ad": "katsayi", "tur": "NUMBER(6,2)", "zorunlu": true}}, "anahtar": ["baslama"]}, "ik_atama_tur": {"sutunlar": {"atama_tur_id": {"ad": "atama_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}}, "anahtar": ["atama_tur_id"]}, "ik_izin_tur": {"sutunlar": {"izin_tur_id": {"ad": "izin_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "ucretli": {"ad": "ucretli", "tur": "VARCHAR2(1)", "zorunlu": true}}, "anahtar": ["izin_tur_id"]}, "ik_duzey": {"sutunlar": {"duzey_id": {"ad": "duzey_id", "tur": "NUMBER(1)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(20 CHAR)", "zorunlu": true}}, "anahtar": ["duzey_id"]}, "ik_odul_tur": {"sutunlar": {"odul_tur_id": {"ad": "odul_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}}, "anahtar": ["odul_tur_id"]}, "ik_ceza_tur": {"sutunlar": {"ceza_tur_id": {"ad": "ceza_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "silinme_yil": {"ad": "silinme_yil", "tur": "NUMBER(1)", "zorunlu": true}}, "anahtar": ["ceza_tur_id"]}, "ik_okul": {"sutunlar": {"okul_id": {"ad": "okul_id", "tur": "NUMBER(4)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "il_id": {"ad": "il_id", "tur": "NUMBER(2)", "zorunlu": false}}, "anahtar": ["okul_id"]}, "ik_egitim": {"sutunlar": {"egitim_id": {"ad": "egitim_id", "tur": "NUMBER(3)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "saat": {"ad": "saat", "tur": "NUMBER(3)", "zorunlu": true}, "zorunlu": {"ad": "zorunlu", "tur": "VARCHAR2(1)", "zorunlu": true}, "gecerlilik_yil": {"ad": "gecerlilik_yil", "tur": "NUMBER(2)", "zorunlu": false}}, "anahtar": ["egitim_id"]}, "ik_birim": {"sutunlar": {"birim_id": {"ad": "birim_id", "tur": "NUMBER(4)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "ust_birim_id": {"ad": "ust_birim_id", "tur": "NUMBER(4)", "zorunlu": false}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "kapanis": {"ad": "kapanis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["birim_id"]}, "ik_birim_ad": {"sutunlar": {"birim_id": {"ad": "birim_id", "tur": "NUMBER(4)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(60 CHAR)", "zorunlu": true}, "baslama": {"ad": "baslama", "tur": "DATE", "zorunlu": true}, "bitis": {"ad": "bitis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["birim_id", "baslama"]}, "ik_personel": {"sutunlar": {"personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "sicil_no": {"ad": "sicil_no", "tur": "VARCHAR2(10)", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "soyad": {"ad": "soyad", "tur": "VARCHAR2(30 CHAR)", "zorunlu": true}, "dogum_tarihi": {"ad": "dogum_tarihi", "tur": "DATE", "zorunlu": true}, "dogum_il_id": {"ad": "dogum_il_id", "tur": "NUMBER(2)", "zorunlu": false}, "giris": {"ad": "giris", "tur": "DATE", "zorunlu": true}, "ayrilis": {"ad": "ayrilis", "tur": "DATE", "zorunlu": false}, "ayrilis_nedeni": {"ad": "ayrilis_nedeni", "tur": "VARCHAR2(20 CHAR)", "zorunlu": false}}, "anahtar": ["personel_id"]}, "ik_atama": {"sutunlar": {"atama_id": {"ad": "atama_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "birim_id": {"ad": "birim_id", "tur": "NUMBER(4)", "zorunlu": true}, "unvan_id": {"ad": "unvan_id", "tur": "NUMBER(3)", "zorunlu": true}, "atama_tur_id": {"ad": "atama_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "baslama": {"ad": "baslama", "tur": "DATE", "zorunlu": true}, "bitis": {"ad": "bitis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["atama_id"]}, "ik_gorevlendirme": {"sutunlar": {"gorevlendirme_id": {"ad": "gorevlendirme_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "birim_id": {"ad": "birim_id", "tur": "NUMBER(4)", "zorunlu": true}, "unvan_id": {"ad": "unvan_id", "tur": "NUMBER(3)", "zorunlu": true}, "vekalet": {"ad": "vekalet", "tur": "VARCHAR2(1)", "zorunlu": true}, "baslama": {"ad": "baslama", "tur": "DATE", "zorunlu": true}, "bitis": {"ad": "bitis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["gorevlendirme_id"]}, "ik_terfi": {"sutunlar": {"personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "tarih": {"ad": "tarih", "tur": "DATE", "zorunlu": true}, "derece": {"ad": "derece", "tur": "NUMBER(1)", "zorunlu": true}}, "anahtar": ["personel_id", "tarih"]}, "ik_ogrenim": {"sutunlar": {"ogrenim_id": {"ad": "ogrenim_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "okul_id": {"ad": "okul_id", "tur": "NUMBER(4)", "zorunlu": true}, "duzey_id": {"ad": "duzey_id", "tur": "NUMBER(1)", "zorunlu": true}, "bolum": {"ad": "bolum", "tur": "VARCHAR2(60 CHAR)", "zorunlu": false}, "mezuniyet_yili": {"ad": "mezuniyet_yili", "tur": "NUMBER(4)", "zorunlu": true}}, "anahtar": ["ogrenim_id"]}, "ik_izin": {"sutunlar": {"izin_id": {"ad": "izin_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "izin_tur_id": {"ad": "izin_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "baslama": {"ad": "baslama", "tur": "DATE", "zorunlu": true}, "bitis": {"ad": "bitis", "tur": "DATE", "zorunlu": true}, "onaylayan_id": {"ad": "onaylayan_id", "tur": "NUMBER(6)", "zorunlu": false}}, "anahtar": ["izin_id"]}, "ik_egitim_kaydi": {"sutunlar": {"kayit_id": {"ad": "kayit_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "egitim_id": {"ad": "egitim_id", "tur": "NUMBER(3)", "zorunlu": true}, "tarih": {"ad": "tarih", "tur": "DATE", "zorunlu": true}, "puan": {"ad": "puan", "tur": "NUMBER(3)", "zorunlu": false}}, "anahtar": ["kayit_id"]}, "ik_odul": {"sutunlar": {"odul_id": {"ad": "odul_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "odul_tur_id": {"ad": "odul_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "tarih": {"ad": "tarih", "tur": "DATE", "zorunlu": true}}, "anahtar": ["odul_id"]}, "ik_ceza": {"sutunlar": {"ceza_id": {"ad": "ceza_id", "tur": "NUMBER(6)", "zorunlu": true}, "personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "ceza_tur_id": {"ad": "ceza_tur_id", "tur": "NUMBER(2)", "zorunlu": true}, "tarih": {"ad": "tarih", "tur": "DATE", "zorunlu": true}, "silinme": {"ad": "silinme", "tur": "DATE", "zorunlu": false}}, "anahtar": ["ceza_id"]}, "ik_degerlendirme": {"sutunlar": {"personel_id": {"ad": "personel_id", "tur": "NUMBER(6)", "zorunlu": true}, "yil": {"ad": "yil", "tur": "NUMBER(4)", "zorunlu": true}, "puan": {"ad": "puan", "tur": "NUMBER(3)", "zorunlu": true}, "degerlendiren_id": {"ad": "degerlendiren_id", "tur": "NUMBER(6)", "zorunlu": false}}, "anahtar": ["personel_id", "yil"]}}, "iliskiler": [{"kaynak": "ik_okul", "sutunlar": ["il_id"], "hedef": "ik_il", "hedefSutunlar": ["il_id"], "istegeBagli": true}, {"kaynak": "ik_birim", "sutunlar": ["ust_birim_id"], "hedef": "ik_birim", "hedefSutunlar": ["birim_id"], "istegeBagli": true}, {"kaynak": "ik_birim_ad", "sutunlar": ["birim_id"], "hedef": "ik_birim", "hedefSutunlar": ["birim_id"], "istegeBagli": false}, {"kaynak": "ik_personel", "sutunlar": ["dogum_il_id"], "hedef": "ik_il", "hedefSutunlar": ["il_id"], "istegeBagli": true}, {"kaynak": "ik_atama", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_atama", "sutunlar": ["birim_id"], "hedef": "ik_birim", "hedefSutunlar": ["birim_id"], "istegeBagli": false}, {"kaynak": "ik_atama", "sutunlar": ["unvan_id"], "hedef": "ik_unvan", "hedefSutunlar": ["unvan_id"], "istegeBagli": false}, {"kaynak": "ik_atama", "sutunlar": ["atama_tur_id"], "hedef": "ik_atama_tur", "hedefSutunlar": ["atama_tur_id"], "istegeBagli": false}, {"kaynak": "ik_gorevlendirme", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_gorevlendirme", "sutunlar": ["birim_id"], "hedef": "ik_birim", "hedefSutunlar": ["birim_id"], "istegeBagli": false}, {"kaynak": "ik_gorevlendirme", "sutunlar": ["unvan_id"], "hedef": "ik_unvan", "hedefSutunlar": ["unvan_id"], "istegeBagli": false}, {"kaynak": "ik_terfi", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_terfi", "sutunlar": ["derece"], "hedef": "ik_derece", "hedefSutunlar": ["derece"], "istegeBagli": false}, {"kaynak": "ik_ogrenim", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_ogrenim", "sutunlar": ["okul_id"], "hedef": "ik_okul", "hedefSutunlar": ["okul_id"], "istegeBagli": false}, {"kaynak": "ik_ogrenim", "sutunlar": ["duzey_id"], "hedef": "ik_duzey", "hedefSutunlar": ["duzey_id"], "istegeBagli": false}, {"kaynak": "ik_izin", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_izin", "sutunlar": ["izin_tur_id"], "hedef": "ik_izin_tur", "hedefSutunlar": ["izin_tur_id"], "istegeBagli": false}, {"kaynak": "ik_izin", "sutunlar": ["onaylayan_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": true}, {"kaynak": "ik_egitim_kaydi", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_egitim_kaydi", "sutunlar": ["egitim_id"], "hedef": "ik_egitim", "hedefSutunlar": ["egitim_id"], "istegeBagli": false}, {"kaynak": "ik_odul", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_odul", "sutunlar": ["odul_tur_id"], "hedef": "ik_odul_tur", "hedefSutunlar": ["odul_tur_id"], "istegeBagli": false}, {"kaynak": "ik_ceza", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_ceza", "sutunlar": ["ceza_tur_id"], "hedef": "ik_ceza_tur", "hedefSutunlar": ["ceza_tur_id"], "istegeBagli": false}, {"kaynak": "ik_degerlendirme", "sutunlar": ["personel_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": false}, {"kaynak": "ik_degerlendirme", "sutunlar": ["degerlendiren_id"], "hedef": "ik_personel", "hedefSutunlar": ["personel_id"], "istegeBagli": true}]}}, "postgresql": {"kargo": {"tablolar": {"sube": {"sutunlar": {"sube_id": {"ad": "sube_id", "tur": "INTEGER", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(40)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR(30)", "zorunlu": true}, "bolge": {"ad": "bolge", "tur": "VARCHAR(20)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "ust_sube_id": {"ad": "ust_sube_id", "tur": "INTEGER", "zorunlu": false}}, "anahtar": ["sube_id"]}, "calisan": {"sutunlar": {"calisan_id": {"ad": "calisan_id", "tur": "INTEGER", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(30)", "zorunlu": true}, "soyad": {"ad": "soyad", "tur": "VARCHAR(30)", "zorunlu": true}, "gorev": {"ad": "gorev", "tur": "VARCHAR(30)", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INTEGER", "zorunlu": true}, "yonetici_id": {"ad": "yonetici_id", "tur": "INTEGER", "zorunlu": false}, "maas": {"ad": "maas", "tur": "NUMERIC(9,2)", "zorunlu": true}, "prim": {"ad": "prim", "tur": "NUMERIC(9,2)", "zorunlu": false}, "ise_giris": {"ad": "ise_giris", "tur": "DATE", "zorunlu": true}, "ayrilis": {"ad": "ayrilis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["calisan_id"]}, "musteri": {"sutunlar": {"musteri_id": {"ad": "musteri_id", "tur": "INTEGER", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(60)", "zorunlu": true}, "tip": {"ad": "tip", "tur": "VARCHAR(10)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR(30)", "zorunlu": true}, "telefon": {"ad": "telefon", "tur": "VARCHAR(20)", "zorunlu": false}, "eposta": {"ad": "eposta", "tur": "VARCHAR(80)", "zorunlu": false}, "kayit_tarihi": {"ad": "kayit_tarihi", "tur": "DATE", "zorunlu": true}}, "anahtar": ["musteri_id"]}, "tarife": {"sutunlar": {"hizmet": {"ad": "hizmet", "tur": "VARCHAR(10)", "zorunlu": true}, "desi_alt": {"ad": "desi_alt", "tur": "INTEGER", "zorunlu": true}, "desi_ust": {"ad": "desi_ust", "tur": "INTEGER", "zorunlu": true}, "fiyat": {"ad": "fiyat", "tur": "NUMERIC(8,2)", "zorunlu": true}}, "anahtar": ["hizmet", "desi_alt"]}, "gonderi": {"sutunlar": {"gonderi_id": {"ad": "gonderi_id", "tur": "INTEGER", "zorunlu": true}, "takip_no": {"ad": "takip_no", "tur": "VARCHAR(12)", "zorunlu": true}, "gonderen_id": {"ad": "gonderen_id", "tur": "INTEGER", "zorunlu": true}, "alici_ad": {"ad": "alici_ad", "tur": "VARCHAR(60)", "zorunlu": true}, "cikis_sube_id": {"ad": "cikis_sube_id", "tur": "INTEGER", "zorunlu": true}, "varis_sube_id": {"ad": "varis_sube_id", "tur": "INTEGER", "zorunlu": true}, "kurye_id": {"ad": "kurye_id", "tur": "INTEGER", "zorunlu": false}, "hizmet": {"ad": "hizmet", "tur": "VARCHAR(10)", "zorunlu": true}, "agirlik": {"ad": "agirlik", "tur": "NUMERIC(6,1)", "zorunlu": true}, "desi": {"ad": "desi", "tur": "INTEGER", "zorunlu": true}, "durum": {"ad": "durum", "tur": "VARCHAR(10)", "zorunlu": true}, "kabul_tarihi": {"ad": "kabul_tarihi", "tur": "TIMESTAMP", "zorunlu": true}, "soz_tarihi": {"ad": "soz_tarihi", "tur": "DATE", "zorunlu": true}, "teslim_tarihi": {"ad": "teslim_tarihi", "tur": "TIMESTAMP", "zorunlu": false}, "ucret": {"ad": "ucret", "tur": "NUMERIC(8,2)", "zorunlu": true}}, "anahtar": ["gonderi_id"]}, "hareket": {"sutunlar": {"hareket_id": {"ad": "hareket_id", "tur": "INTEGER", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INTEGER", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INTEGER", "zorunlu": true}, "islem": {"ad": "islem", "tur": "VARCHAR(10)", "zorunlu": true}, "zaman": {"ad": "zaman", "tur": "TIMESTAMP", "zorunlu": true}}, "anahtar": ["hareket_id"]}, "odeme": {"sutunlar": {"odeme_id": {"ad": "odeme_id", "tur": "INTEGER", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INTEGER", "zorunlu": true}, "yontem": {"ad": "yontem", "tur": "VARCHAR(10)", "zorunlu": true}, "tutar": {"ad": "tutar", "tur": "NUMERIC(8,2)", "zorunlu": true}, "odeme_tarihi": {"ad": "odeme_tarihi", "tur": "TIMESTAMP", "zorunlu": true}}, "anahtar": ["odeme_id"]}, "sikayet": {"sutunlar": {"sikayet_id": {"ad": "sikayet_id", "tur": "INTEGER", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INTEGER", "zorunlu": true}, "konu": {"ad": "konu", "tur": "VARCHAR(30)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "kapanis": {"ad": "kapanis", "tur": "DATE", "zorunlu": false}, "puan": {"ad": "puan", "tur": "INTEGER", "zorunlu": false}}, "anahtar": ["sikayet_id"]}}, "iliskiler": [{"kaynak": "sube", "sutunlar": ["ust_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": true}, {"kaynak": "calisan", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "calisan", "sutunlar": ["yonetici_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "gonderi", "sutunlar": ["gonderen_id"], "hedef": "musteri", "hedefSutunlar": ["musteri_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["cikis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["varis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["kurye_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "hareket", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "hareket", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "odeme", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "sikayet", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}]}}, "sqlserver": {"kargo": {"tablolar": {"sube": {"sutunlar": {"sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "NVARCHAR(40)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "NVARCHAR(30)", "zorunlu": true}, "bolge": {"ad": "bolge", "tur": "NVARCHAR(20)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "ust_sube_id": {"ad": "ust_sube_id", "tur": "INT", "zorunlu": false}}, "anahtar": ["sube_id"]}, "calisan": {"sutunlar": {"calisan_id": {"ad": "calisan_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "NVARCHAR(30)", "zorunlu": true}, "soyad": {"ad": "soyad", "tur": "NVARCHAR(30)", "zorunlu": true}, "gorev": {"ad": "gorev", "tur": "NVARCHAR(30)", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "yonetici_id": {"ad": "yonetici_id", "tur": "INT", "zorunlu": false}, "maas": {"ad": "maas", "tur": "DECIMAL(9,2)", "zorunlu": true}, "prim": {"ad": "prim", "tur": "DECIMAL(9,2)", "zorunlu": false}, "ise_giris": {"ad": "ise_giris", "tur": "DATE", "zorunlu": true}, "ayrilis": {"ad": "ayrilis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["calisan_id"]}, "musteri": {"sutunlar": {"musteri_id": {"ad": "musteri_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "NVARCHAR(60)", "zorunlu": true}, "tip": {"ad": "tip", "tur": "NVARCHAR(10)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "NVARCHAR(30)", "zorunlu": true}, "telefon": {"ad": "telefon", "tur": "NVARCHAR(20)", "zorunlu": false}, "eposta": {"ad": "eposta", "tur": "NVARCHAR(80)", "zorunlu": false}, "kayit_tarihi": {"ad": "kayit_tarihi", "tur": "DATE", "zorunlu": true}}, "anahtar": ["musteri_id"]}, "tarife": {"sutunlar": {"hizmet": {"ad": "hizmet", "tur": "NVARCHAR(10)", "zorunlu": true}, "desi_alt": {"ad": "desi_alt", "tur": "INT", "zorunlu": true}, "desi_ust": {"ad": "desi_ust", "tur": "INT", "zorunlu": true}, "fiyat": {"ad": "fiyat", "tur": "DECIMAL(8,2)", "zorunlu": true}}, "anahtar": ["hizmet", "desi_alt"]}, "gonderi": {"sutunlar": {"gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "takip_no": {"ad": "takip_no", "tur": "NVARCHAR(12)", "zorunlu": true}, "gonderen_id": {"ad": "gonderen_id", "tur": "INT", "zorunlu": true}, "alici_ad": {"ad": "alici_ad", "tur": "NVARCHAR(60)", "zorunlu": true}, "cikis_sube_id": {"ad": "cikis_sube_id", "tur": "INT", "zorunlu": true}, "varis_sube_id": {"ad": "varis_sube_id", "tur": "INT", "zorunlu": true}, "kurye_id": {"ad": "kurye_id", "tur": "INT", "zorunlu": false}, "hizmet": {"ad": "hizmet", "tur": "NVARCHAR(10)", "zorunlu": true}, "agirlik": {"ad": "agirlik", "tur": "DECIMAL(6,1)", "zorunlu": true}, "desi": {"ad": "desi", "tur": "INT", "zorunlu": true}, "durum": {"ad": "durum", "tur": "NVARCHAR(10)", "zorunlu": true}, "kabul_tarihi": {"ad": "kabul_tarihi", "tur": "DATETIME2(0)", "zorunlu": true}, "soz_tarihi": {"ad": "soz_tarihi", "tur": "DATE", "zorunlu": true}, "teslim_tarihi": {"ad": "teslim_tarihi", "tur": "DATETIME2(0)", "zorunlu": false}, "ucret": {"ad": "ucret", "tur": "DECIMAL(8,2)", "zorunlu": true}}, "anahtar": ["gonderi_id"]}, "hareket": {"sutunlar": {"hareket_id": {"ad": "hareket_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "islem": {"ad": "islem", "tur": "NVARCHAR(10)", "zorunlu": true}, "zaman": {"ad": "zaman", "tur": "DATETIME2(0)", "zorunlu": true}}, "anahtar": ["hareket_id"]}, "odeme": {"sutunlar": {"odeme_id": {"ad": "odeme_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "yontem": {"ad": "yontem", "tur": "NVARCHAR(10)", "zorunlu": true}, "tutar": {"ad": "tutar", "tur": "DECIMAL(8,2)", "zorunlu": true}, "odeme_tarihi": {"ad": "odeme_tarihi", "tur": "DATETIME2(0)", "zorunlu": true}}, "anahtar": ["odeme_id"]}, "sikayet": {"sutunlar": {"sikayet_id": {"ad": "sikayet_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "konu": {"ad": "konu", "tur": "NVARCHAR(30)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "kapanis": {"ad": "kapanis", "tur": "DATE", "zorunlu": false}, "puan": {"ad": "puan", "tur": "INT", "zorunlu": false}}, "anahtar": ["sikayet_id"]}}, "iliskiler": [{"kaynak": "sube", "sutunlar": ["ust_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": true}, {"kaynak": "calisan", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "calisan", "sutunlar": ["yonetici_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "gonderi", "sutunlar": ["gonderen_id"], "hedef": "musteri", "hedefSutunlar": ["musteri_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["cikis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["varis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["kurye_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "hareket", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "hareket", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "odeme", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "sikayet", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}]}}, "mysql": {"kargo": {"tablolar": {"sube": {"sutunlar": {"sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(40)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR(30)", "zorunlu": true}, "bolge": {"ad": "bolge", "tur": "VARCHAR(20)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "ust_sube_id": {"ad": "ust_sube_id", "tur": "INT", "zorunlu": false}}, "anahtar": ["sube_id"]}, "calisan": {"sutunlar": {"calisan_id": {"ad": "calisan_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(30)", "zorunlu": true}, "soyad": {"ad": "soyad", "tur": "VARCHAR(30)", "zorunlu": true}, "gorev": {"ad": "gorev", "tur": "VARCHAR(30)", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "yonetici_id": {"ad": "yonetici_id", "tur": "INT", "zorunlu": false}, "maas": {"ad": "maas", "tur": "DECIMAL(9,2)", "zorunlu": true}, "prim": {"ad": "prim", "tur": "DECIMAL(9,2)", "zorunlu": false}, "ise_giris": {"ad": "ise_giris", "tur": "DATE", "zorunlu": true}, "ayrilis": {"ad": "ayrilis", "tur": "DATE", "zorunlu": false}}, "anahtar": ["calisan_id"]}, "musteri": {"sutunlar": {"musteri_id": {"ad": "musteri_id", "tur": "INT", "zorunlu": true}, "ad": {"ad": "ad", "tur": "VARCHAR(60)", "zorunlu": true}, "tip": {"ad": "tip", "tur": "VARCHAR(10)", "zorunlu": true}, "sehir": {"ad": "sehir", "tur": "VARCHAR(30)", "zorunlu": true}, "telefon": {"ad": "telefon", "tur": "VARCHAR(20)", "zorunlu": false}, "eposta": {"ad": "eposta", "tur": "VARCHAR(80)", "zorunlu": false}, "kayit_tarihi": {"ad": "kayit_tarihi", "tur": "DATE", "zorunlu": true}}, "anahtar": ["musteri_id"]}, "tarife": {"sutunlar": {"hizmet": {"ad": "hizmet", "tur": "VARCHAR(10)", "zorunlu": true}, "desi_alt": {"ad": "desi_alt", "tur": "INT", "zorunlu": true}, "desi_ust": {"ad": "desi_ust", "tur": "INT", "zorunlu": true}, "fiyat": {"ad": "fiyat", "tur": "DECIMAL(8,2)", "zorunlu": true}}, "anahtar": ["hizmet", "desi_alt"]}, "gonderi": {"sutunlar": {"gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "takip_no": {"ad": "takip_no", "tur": "VARCHAR(12)", "zorunlu": true}, "gonderen_id": {"ad": "gonderen_id", "tur": "INT", "zorunlu": true}, "alici_ad": {"ad": "alici_ad", "tur": "VARCHAR(60)", "zorunlu": true}, "cikis_sube_id": {"ad": "cikis_sube_id", "tur": "INT", "zorunlu": true}, "varis_sube_id": {"ad": "varis_sube_id", "tur": "INT", "zorunlu": true}, "kurye_id": {"ad": "kurye_id", "tur": "INT", "zorunlu": false}, "hizmet": {"ad": "hizmet", "tur": "VARCHAR(10)", "zorunlu": true}, "agirlik": {"ad": "agirlik", "tur": "DECIMAL(6,1)", "zorunlu": true}, "desi": {"ad": "desi", "tur": "INT", "zorunlu": true}, "durum": {"ad": "durum", "tur": "VARCHAR(10)", "zorunlu": true}, "kabul_tarihi": {"ad": "kabul_tarihi", "tur": "DATETIME", "zorunlu": true}, "soz_tarihi": {"ad": "soz_tarihi", "tur": "DATE", "zorunlu": true}, "teslim_tarihi": {"ad": "teslim_tarihi", "tur": "DATETIME", "zorunlu": false}, "ucret": {"ad": "ucret", "tur": "DECIMAL(8,2)", "zorunlu": true}}, "anahtar": ["gonderi_id"]}, "hareket": {"sutunlar": {"hareket_id": {"ad": "hareket_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "sube_id": {"ad": "sube_id", "tur": "INT", "zorunlu": true}, "islem": {"ad": "islem", "tur": "VARCHAR(10)", "zorunlu": true}, "zaman": {"ad": "zaman", "tur": "DATETIME", "zorunlu": true}}, "anahtar": ["hareket_id"]}, "odeme": {"sutunlar": {"odeme_id": {"ad": "odeme_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "yontem": {"ad": "yontem", "tur": "VARCHAR(10)", "zorunlu": true}, "tutar": {"ad": "tutar", "tur": "DECIMAL(8,2)", "zorunlu": true}, "odeme_tarihi": {"ad": "odeme_tarihi", "tur": "DATETIME", "zorunlu": true}}, "anahtar": ["odeme_id"]}, "sikayet": {"sutunlar": {"sikayet_id": {"ad": "sikayet_id", "tur": "INT", "zorunlu": true}, "gonderi_id": {"ad": "gonderi_id", "tur": "INT", "zorunlu": true}, "konu": {"ad": "konu", "tur": "VARCHAR(30)", "zorunlu": true}, "acilis": {"ad": "acilis", "tur": "DATE", "zorunlu": true}, "kapanis": {"ad": "kapanis", "tur": "DATE", "zorunlu": false}, "puan": {"ad": "puan", "tur": "INT", "zorunlu": false}}, "anahtar": ["sikayet_id"]}}, "iliskiler": [{"kaynak": "sube", "sutunlar": ["ust_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": true}, {"kaynak": "calisan", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "calisan", "sutunlar": ["yonetici_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "gonderi", "sutunlar": ["gonderen_id"], "hedef": "musteri", "hedefSutunlar": ["musteri_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["cikis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["varis_sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "gonderi", "sutunlar": ["kurye_id"], "hedef": "calisan", "hedefSutunlar": ["calisan_id"], "istegeBagli": true}, {"kaynak": "hareket", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "hareket", "sutunlar": ["sube_id"], "hedef": "sube", "hedefSutunlar": ["sube_id"], "istegeBagli": false}, {"kaynak": "odeme", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}, {"kaynak": "sikayet", "sutunlar": ["gonderi_id"], "hedef": "gonderi", "hedefSutunlar": ["gonderi_id"], "istegeBagli": false}]}}}</script>
 <script>
 (function(){
 'use strict';
@@ -28297,7 +28342,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&x.id==='mulakat')x.open=true;
+  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'))x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));
@@ -30001,6 +30046,135 @@ function ilerlemePaneliKur(){
   goster();
 }
 
+function semaKur(){
+  const panel=bul('#tablo-haritasi'),alan=s=>panel.querySelector(s);
+  const veriler=JSON.parse(bul('#sema-verisi').textContent);
+  const kumeler=alan('.sema-kume'),arama=alan('.sema-ara'),tablolar=alan('.sema-tablolar');
+  const odak=alan('.sema-odak'),baglar=alan('.sema-baglar ul'),join=alan('.sema-join');
+  const yontem=join.querySelector('select'),ders=alan('.sema-ders');
+  const adlar={kargo:'Leylek Kargo',personel:'Martı Belediyesi'};
+  const tercihler=new Map();
+  let sema,tablo,iliski,ters=false;
+
+  function dugme(metin,islem){
+    const b=oge('button',metin);
+    b.type='button';
+    b.className='dugme';
+    b.onclick=islem;
+    return b;
+  }
+
+  function joinGoster(){
+    join.hidden=!iliski;
+    if(!iliski)return;
+    const {kaynak,hedef,sutunlar,hedefSutunlar,istegeBagli}=iliski;
+    const sol=ters?hedef:kaynak,sag=ters?kaynak:hedef;
+    const solSutunlar=ters?hedefSutunlar:sutunlar;
+    const sagSutunlar=ters?sutunlar:hedefSutunlar;
+    const esitlik=solSutunlar.map((ad,i)=>'a.'+ad+' = b.'+sagSutunlar[i]).join('\n AND ');
+    // Anahtarları göster ve self join sırasında sonuç sütunlarına ayrı ad ver.
+    const secilen=['a','b'].flatMap((takma,i)=>{
+      const adlar=sema.tablolar[i?sag:sol].anahtar;
+      return adlar.map(ad=>takma+'.'+ad+' AS '+takma+'_'+ad);
+    });
+    join.querySelector('pre').textContent='SELECT '+secilen.join(',\n       ')+'\nFROM '+sol+' a\n'+
+      yontem.value+' '+sag+' b\n  ON '+esitlik+';';
+    alan('.sema-join-aciklama').textContent=(istegeBagli?'Yabancı anahtar NULL olabilir. ':'Yabancı anahtar zorunlu. ')+
+      (yontem.selectedIndex?'LEFT JOIN, eşleşme olmasa da soldaki '+sol+' satırlarını korur.':'INNER JOIN yalnızca eşleşen satırları getirir.');
+  }
+
+  function odagiGoster(){
+    odak.hidden=!tablo;
+    join.hidden=true;
+    iliski=null;
+    if(!tablo)return;
+    alan('.sema-kart h3').textContent=tablo;
+    const tbody=alan('.sema-kart tbody');
+    tbody.replaceChildren();
+    const {sutunlar,anahtar}=sema.tablolar[tablo];
+    const ilgili=sema.iliskiler.filter(b=>b.kaynak===tablo||b.hedef===tablo);
+    for(const s of Object.values(sutunlar)){
+      const roller=[];
+      if(anahtar.includes(s.ad))roller.push('PK');
+      if(ilgili.some(b=>b.kaynak===tablo&&b.sutunlar.includes(s.ad)))roller.push('FK');
+      const satir=tbody.insertRow(),baslik=oge('th',s.ad);
+      baslik.scope='row';
+      satir.append(baslik);
+      for(const metin of [s.tur,roller.join(' / ')||'—',s.zorunlu?'Hayır':'Evet']){
+        satir.insertCell().textContent=metin;
+      }
+    }
+    baglar.replaceChildren();
+    if(!ilgili.length)baglar.append(oge('li','Tanımlı yabancı anahtar ilişkisi yok.'));
+    for(const bag of ilgili){
+      const li=oge('li');
+      const uzak=bag.kaynak===tablo?bag.hedef:bag.kaynak;
+      const etiket=bag.kaynak+'.'+bag.sutunlar.join(', ')+' → '+bag.hedef+'.'+bag.hedefSutunlar.join(', ');
+      const b=dugme(etiket,()=>{
+        iliski=bag;ters=false;yontem.selectedIndex=0;
+        for(const secim of baglar.querySelectorAll('[aria-pressed]')){
+          secim.setAttribute('aria-pressed',String(secim===b));
+        }
+        joinGoster();
+      });
+      b.setAttribute('aria-pressed','false');
+      li.append(b);
+      if(uzak!==tablo){
+        const git=dugme(uzak+' tablosunu aç',()=>{
+          arama.value='';
+          listele(uzak);
+          alan('.sema-kart h3').focus();
+        });
+        git.classList.add('sade');
+        li.append(git);
+      }
+      baglar.append(li);
+    }
+  }
+
+  function listele(istenen=tablo){
+    const terim=sade(arama.value.trim());
+    const eslesen=Object.entries(sema.tablolar).filter(([ad,t])=>
+      sade([ad,...Object.keys(t.sutunlar)].join(' ')).includes(terim));
+    tablo=eslesen.some(([ad])=>ad===istenen)?istenen:eslesen[0]?.[0];
+    tablolar.replaceChildren();
+    for(const [ad] of eslesen){
+      const b=dugme(ad,()=>{
+        listele(ad);
+        tablolar.querySelector('[aria-pressed=true]').focus();
+      });
+      b.setAttribute('aria-pressed',String(ad===tablo));
+      tablolar.append(b);
+    }
+    alan('.sema-sayac').textContent=eslesen.length?
+      eslesen.length+' / '+Object.keys(sema.tablolar).length+' tablo · '+sema.iliskiler.length+' ilişki':
+      'Eşleşen tablo veya sütun bulunamadı.';
+    odagiGoster();
+  }
+
+  function kumeSec(){
+    tercihler.set(vt,kumeler.value);
+    sema=veriler[vt][kumeler.value];
+    arama.value='';
+    const personel=kumeler.value==='personel';
+    ders.href='#'+onek+'bolum-'+(personel?'71':'10');
+    ders.textContent=personel?'Personel tabloları dersine git':'INNER JOIN dersine git';
+    listele(personel?'ik_personel':'gonderi');
+  }
+
+  function veritabaniSec(){
+    kumeler.replaceChildren(...Object.keys(veriler[vt]).map(k=>new Option(adlar[k],k)));
+    kumeler.value=tercihler.get(vt)??'kargo';
+    kumeSec();
+  }
+  arama.oninput=()=>listele();
+  kumeler.onchange=kumeSec;
+  yontem.onchange=joinGoster;
+  alan('.sema-yon').onclick=()=>{ters=!ters;joinGoster()};
+  document.addEventListener('atlas-veritabani',veritabaniSec);
+  veritabaniSec();
+}
+
 const bul=s=>document.querySelector(s);
 function oge(t,m){
   const e=document.createElement(t);
@@ -30355,6 +30529,7 @@ araclariKur();
 karsilastirmaKur();
 ilerlemePaneliKur();
 mulakatKur();
+semaKur();
 
 })();
 </script>

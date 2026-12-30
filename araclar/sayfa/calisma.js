@@ -352,3 +352,4 @@ araclariKur();
 karsilastirmaKur();
 ilerlemePaneliKur();
 mulakatKur();
+semaKur();

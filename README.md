@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### Tablo ilişki haritası
+
+Ana sayfadaki **Tablo haritası** bağlantısından Leylek Kargo şemasını aç. Oracle’da Martı Belediyesi personel şemasını da seçebilirsin. Tablo veya sütun adıyla ara. Seçilen tablonun sütun türleri, anahtarları ve NULL durumu kurulum SQL dosyalarından gelir.
+
+Bir ilişkiye tıklayıp **INNER JOIN** veya **LEFT JOIN** örneğini kopyalayabilirsin. Ok yabancı anahtardan başvurulan anahtara gider. Tabloların sırasını değiştirerek LEFT JOIN’de hangi satırların korunduğunu incele. Örneği ilgili eğitim şemasında çalıştır.
+
 ### Kişisel ilerleme
 
 Ana sayfadaki **İlerlemem** bağlantısı seçili veritabanının ders ve mülakat durumunu açar. Çözülen her ders sorusu 10 XP, son tamamlanan denemede doğru cevaplanan her farklı mülakat sorusu 5 XP değerindedir. Her 100 XP bir seviye eder.

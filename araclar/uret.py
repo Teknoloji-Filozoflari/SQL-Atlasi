@@ -12,6 +12,7 @@ import sys
 
 import icerik
 import cizim
+import sema
 
 KOK = icerik.KOK
 SAYFA = KOK / "araclar" / "sayfa"
@@ -941,7 +942,8 @@ def sayfa_yaz(parcalar):
                     f'<span>{k(p["vt"]["ozet"])}</span><small>{p["sayi"]}. Denendiği sürüm: {k(p["vt"]["surum"])}.</small></button>' for i, p in enumerate(parcalar))
     degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
                     KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"),
-                    ARACLAR="\n".join((SAYFA / ad).read_text(encoding="utf-8") for ad in ("oracle.js", "lehceler.js", "performans.js", "karsilastirma.js", "mulakat-sorular.js", "mulakat.js", "ilerleme.js", "calisma.js")),
+                    SEMA=json.dumps(sema.veriler(KOK), ensure_ascii=False).replace("<", "\\u003c"),
+                    ARACLAR="\n".join((SAYFA / ad).read_text(encoding="utf-8") for ad in ("oracle.js", "lehceler.js", "performans.js", "karsilastirma.js", "mulakat-sorular.js", "mulakat.js", "ilerleme.js", "sema.js", "calisma.js")),
                     MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
                     KURULUM=hepsi("kurulum", "span"), VT_SECENEK=secenek, VT_SECIM=secim, BOLUMLER="\n".join(p["bolumler"] for p in parcalar))
     kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], (SAYFA / "sayfa.html").read_text(encoding="utf-8"))
