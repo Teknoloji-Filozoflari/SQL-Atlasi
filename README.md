@@ -74,6 +74,23 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
 
+### Performans laboratuvarı
+
+Ana sayfada **Performans laboratuvarı** bölümünü aç. Dört veritabanında aynı beş deneyi yapabilirsin. Tekil anahtarla aramayı, iki sayımı birleştirmeyi, ay aralığıyla süzmeyi, gönderi başına hareket sayısını ve UNION ALL kullanımını karşılaştır.
+
+1. A ve B sorgularını önce ölçüm komutları kapalıyken yerel eğitim veritabanında çalıştır. Sonuçların aynı olduğunu kontrol et.
+2. **Ölçüm komutlarını göster** seçeneğini aç. İki sorguyu aynı veride birkaç kez çalıştır. **Nasıl ölçerim?** bölümündeki yöntemi izle.
+3. İki ölçümü de kutulara yaz. Çubuklar büyük değere göre ölçeklenir. Yüzde farkı A üzerinden hesaplanır. A sıfırsa yalnızca mutlak fark gösterilir. Kendi girişlerin geçicidir ve deney değiştiğinde temizlenir.
+
+| Sistem | Ölçüm | Örneğin kaynağı |
+| --- | --- | --- |
+| PostgreSQL 19 | En üst plan işlemindeki shared hit ve read toplamı | Beş deneyde EXPLAIN ANALYZE |
+| MySQL 9.7 | Oturumun Handler_read sayaçları toplamındaki artış | Beş deneyde sorgu öncesi ve sonrası sayaçlar |
+| Oracle | En üst işlemdeki Buffers | Beş deneyde kendi ölçümün ve ek olarak 45. bölümdeki kayıtlı tarih indeksi deneyi |
+| SQL Server | STATISTICS IO çıktısındaki logical reads toplamı | Kendi ölçümün |
+
+Aynı sistemde karşılaştır. Örneğin gönderi başına hareket sayısı deneyinde iki sorgu da 60 gönderi için toplam 281 hareket buldu. PostgreSQL’de 182 ve 7 blok erişimi, MySQL’de ise her iki sorguda 403 okuma isteği kaydedildi. Bunlar farklı sayaçlardır. Sorgunun hızını değerlendirmek için aynı koşullarda geçen süreyi de ölç.
+
 ## Bölümler
 
 ### Oracle

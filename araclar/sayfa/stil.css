@@ -304,3 +304,18 @@ details>:nth-child(2){margin-top:.4em}
 
 #plan-lab select{width:100%}
 #plan-lab .kod[hidden]{display:none}
+#performans .eylem{align-items:center}
+#performans details{margin:1rem 0}
+#performans .deney-soru{font-weight:650}
+#performans .olcum-kaynak{font-size:.95rem;color:var(--soluk)}
+.deneyler{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+.deney{min-width:0;display:flex;flex-direction:column;--renk:var(--mavi)}
+.deney+.deney{--renk:var(--yesil)}
+.deney .kod-ust{left:16px;justify-content:space-between;color:var(--renk)}
+.deney .kod{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
+.deney .kod pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.deney label{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.deney input{width:9rem;min-width:0}
+.olcum-cubuk{height:.65rem;margin-top:.6rem;border-radius:1rem;overflow:hidden;background:var(--cizgi2)}
+.olcum-cubuk span{display:block;height:100%;background:var(--renk)}
+.deney-secim button[aria-pressed=true]{color:var(--mavi);background:var(--mavi-ac);border-color:var(--mavi)}
