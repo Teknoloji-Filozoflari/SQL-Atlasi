@@ -35,7 +35,7 @@
     <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
     <p>{{AD}}, SQL'i ilk SELECT'ten başlayarak Türkçe anlatır. Sayfada izlersin, DBeaver'da kendin yazarsın, cevabın doğru mu veritabanının kendisi söyler.</p>
     <div class="vt-secim" role="group" aria-labelledby="vt-soru"><p id="vt-soru">Hangi veritabanıyla çalışacaksın?</p>{{VT_SECIM}}</div>
-    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#tablo-haritasi">Tablo haritası</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
   </section>
   <section id="defter" hidden aria-labelledby="defter-ad">
     <h2 id="defter-ad">Favorilerim ve notlarım</h2>
@@ -52,7 +52,102 @@
       <p role="status"></p>
     </details>
   </section>
+  <section id="kisisel-ilerleme" aria-labelledby="ip-baslik">
+    <header><h2 id="ip-baslik">Kişisel ilerleme</h2><p class="ip-veritabani"></p></header>
+    <p class="ilerleme-uyari" role="status" hidden>Günlük etkinlik bu sekmede tutuluyor. Tarayıcıya kaydedilemedi.</p>
+    <dl class="ip-sayilar">
+      <div><dt>Çözülen ders soruları</dt><dd class="ip-ders"></dd></div>
+      <div><dt>Doğru mülakat soruları</dt><dd class="ip-mulakat"></dd></div>
+      <div><dt>Çalışma serisi</dt><dd class="ip-seri"></dd></div>
+    </dl>
+    <div class="ip-puan">
+      <strong class="ip-xp"></strong><progress class="ip-seviye" max="100" aria-label="Bir sonraki seviyeye ilerleme"></progress>
+      <span class="ip-sonraki"></span>
+    </div>
+    <div class="eylem">
+      <a class="dugme ana ip-devam"></a>
+      <a class="dugme ip-tekrar" href="#mulakat">Mülakata git</a>
+    </div>
+    <div class="ip-gunluk">
+      <div><h3>Bugünkü görevler</h3><ul class="ip-gorevler"></ul></div>
+      <div><h3>Son 7 gün</h3><ul class="ip-hafta"></ul></div>
+    </div>
+    <h3>Rozetler</h3><ul class="ip-rozetler"></ul>
+    <details><summary>XP ve çalışma serisi nasıl hesaplanır?</summary>
+      <p>Çözdüm işareti olan her ders sorusu 10 XP, son denemede doğru cevapladığın her farklı mülakat sorusu 5 XP getirir. Her 100 XP bir seviye eder. Cevabın veya işaretin değişirse XP de güncellenir.</p>
+      <p>İşaretlediğin ders soruları ve en az bir cevapla bitirdiğin denemeler çalışma gününü kaydeder. İçe aktarılan ders ilerlemesi XP’ye katılır. Günlük etkinlikler cihazının yerel saatine göre hesaplanır ve seçili veritabanı için bu tarayıcıda tutulur.</p>
+    </details>
+  </section>
   <section id="sql-arac" aria-label="SQL araçları">
+    <details id="karsilastirma">
+      <summary>SQL karşılaştırma</summary>
+      <p>Aynı işlemi iki, üç veya dört veritabanında incele. Karşılaştırma seçimleri derslerini değiştirmez.</p>
+      <div class="eylem">
+        <input type="search" aria-label="İşlem veya SQL komutu ara" placeholder="Ay sonu, NVL, LIMIT…">
+        <select class="kiyas-tur" aria-label="Karşılaştırma kategorisi"><option value="">Tüm kategoriler</option></select>
+        <button class="dugme kiyas-temizle">Sıfırla</button>
+      </div>
+      <div class="eylem">
+        <select class="kiyas-islem" aria-label="Karşılaştırılacak işlem"></select>
+        <span role="status"></span>
+      </div>
+      <div class="eylem kiyas-sistemler" role="group" aria-label="Karşılaştırılacak veritabanları, en az iki tane seç"></div>
+      <div class="kiyas-icerik">
+        <div class="kiyas-kartlar"></div>
+        <p><strong>Beklenen sonuç</strong> · <span class="kiyas-sonuc"></span></p>
+        <p class="kiyas-not"></p>
+      </div>
+    </details>
+    <details id="tablo-haritasi">
+      <summary>Tablo ilişki haritası</summary>
+      <div class="eylem sema-filtre">
+        <label>Veri kümesi <select class="sema-kume"></select></label>
+        <label>Tablo veya sütun ara <input class="sema-ara" type="search" placeholder="gonderi veya sube_id"></label>
+      </div>
+      <p class="sema-sayac" role="status"></p>
+      <div class="eylem sema-tablolar" role="group" aria-label="Tablolar"></div>
+      <div class="sema-odak">
+        <div class="sema-kart">
+          <h3 tabindex="-1"></h3>
+          <div class="kaydir"><table class="veri"><thead><tr><th>Sütun</th><th>Tür</th><th>Anahtar</th><th>NULL</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="sema-baglar">
+          <h3>İlişkiler</h3>
+          <p>Ok, yabancı anahtardan başvurulan anahtara gider. Bir ilişkiyi seçerek JOIN örneğini aç.</p>
+          <ul></ul>
+        </div>
+      </div>
+      <div class="sema-join" hidden>
+        <div class="eylem">
+          <label>Birleştirme <select><option>INNER JOIN</option><option>LEFT JOIN</option></select></label>
+          <button class="dugme sema-yon">Tabloların sırasını değiştir</button>
+        </div>
+        <p class="sema-join-aciklama"></p>
+        <div class="kod etiketli"><div class="kod-ust"><button class="kopya">Kopyala</button></div><pre></pre></div>
+      </div>
+      <p><a class="sema-ders"></a></p>
+    </details>
+    <details id="sql-bicimlendirici">
+      <summary>SQL biçimlendirici</summary>
+      <form>
+        <div class="eylem bicim-secimler">
+          <label>SQL lehçesi <select name="lehce"></select></label>
+          <label>Girinti <select name="girinti"><option value="2">2 boşluk</option><option value="4">4 boşluk</option><option value="tab">Sekme</option></select></label>
+          <label>Anahtar sözcükler <select name="yazim"><option value="upper">Büyük harf</option><option value="lower">Küçük harf</option><option value="preserve">Olduğu gibi</option></select></label>
+        </div>
+        <div class="bicim-yan-yana">
+          <label>Kaynak SQL <textarea name="kaynak" rows="10" maxlength="50000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <label>Biçimlendirilmiş SQL <textarea name="sonuc" rows="10" readonly spellcheck="false"></textarea></label>
+        </div>
+        <div class="eylem">
+          <button class="dugme ana" type="submit">Biçimlendir</button>
+          <button class="dugme bicim-ornek" type="button">Örnek yükle</button>
+          <button class="dugme kopya" type="button" disabled>Sonucu kopyala</button>
+        </div>
+      </form>
+      <p class="bicim-durum" role="status"></p>
+      <p>Metin bu sayfada işlenir. Biçimlendirici sorguyu çalıştırmaz. Sonuçta boşluk, satır sonu ve anahtar sözcüklerin harf boyu dışında bir fark oluşursa sonucu göstermez. Yordamlar ve birden çok komut içeren betiklerde çıktıyı çalıştırmadan önce gözden geçir.</p>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>
@@ -109,6 +204,60 @@
       <p class="deney-cevap" role="status"></p>
       <a></a>
     </details>
+    <details id="mulakat">
+      <summary>SQL mülakatı</summary>
+      <p class="m-bilgi"></p>
+      <p class="m-uyari" role="alert" hidden>Tarayıcıya kayıt yapılamadı. Bu sayfayı kapatırsan denemen kaybolabilir.</p>
+      <details class="m-gecmis"><summary>Konu ilerlemem</summary>
+        <p>Her sorunun son tamamlanan denemedeki cevabı sayılır. Aynı soruyu tekrar çözmek toplamı şişirmez.</p>
+        <div class="m-dagilim"></div>
+        <div class="m-son-bes"><strong>Son beş deneme</strong><ol class="m-turlar"></ol></div>
+      </details>
+      <div class="m-ayar">
+        <div class="eylem">
+          <label>Seviye <select name="seviye"><option value="">Karışık</option></select></label>
+          <label>Konu <select name="konu"><option value="">Tüm konular</option></select></label>
+          <label>Soru <select name="adet"><option>5</option><option selected>10</option><option>20</option></select></label>
+          <label>Süre <select name="sure"><option value="0">Süresiz</option><option value="5">5 dakika</option><option value="10">10 dakika</option><option value="20">20 dakika</option></select></label>
+        </div>
+        <p class="m-havuz" role="status"></p>
+        <div class="eylem">
+          <button class="dugme ana m-basla">Denemeyi başlat</button>
+          <button class="dugme m-tekrar">Yanlış ve boşları çöz</button>
+        </div>
+        <p>Süreli denemede sayfadan ayrılsan da sayaç devam eder. Sonuçları bitirdiğinde görürsün. Süresiz çalışmada her cevabın ardından açıklama gelir. Tekrar modu tüm konulardaki yanlış ve boş soruları süresiz açar.</p>
+      </div>
+      <div class="m-oyun" hidden>
+        <div class="m-baslik"><strong tabindex="-1"></strong><span role="timer"></span></div>
+        <progress aria-label="Mülakat ilerlemesi"></progress>
+        <div class="m-grid">
+          <div class="kaydir"><table class="veri"><caption>satis</caption><thead></thead><tbody></tbody></table></div>
+          <div>
+            <p>Bu sorgu hangi değeri döndürür?</p>
+            <div class="kod"><pre></pre></div>
+            <button class="dugme kopya">Veriyle birlikte kopyala</button>
+            <div class="m-yanitlar"></div>
+          </div>
+        </div>
+        <p class="m-aciklama" role="status"></p>
+        <div class="eylem">
+          <button class="dugme ana m-ileri">Sonraki soru</button>
+          <button class="dugme m-bitir">Erken bitir</button>
+        </div>
+        <div class="eylem m-onay" hidden>
+          <span>Cevaplanmayan sorular boş sayılacak.</span>
+          <button class="dugme m-evet">Sonucu göster</button>
+          <button class="dugme m-hayir">Devam et</button>
+        </div>
+      </div>
+      <div class="m-rapor" hidden>
+        <h3 tabindex="-1"></h3>
+        <p class="m-ozet"></p>
+        <button class="dugme m-yeni">Yeni deneme</button>
+        <button class="dugme m-duzelt">Yanlış ve boşları tekrar çöz</button>
+        <div class="m-incele"></div>
+      </div>
+    </details>
     <details id="meydan"><summary>Oracle SQL Challenge</summary>
       <p>Seviyeni seç ve henüz çözmediğin bir soru al. DBeaver’da kontrol ettikten sonra Çözdüm kutusunu işaretle.</p>
       <div class="eylem"><select aria-label="Zorluk"><option>Başlangıç</option><option>Orta</option><option>İleri</option></select>
@@ -146,6 +295,10 @@
 </main>
 </div>
 <p class="gizli duyuru" role="status"></p>
+<script>
+{{BICIM_BETIK}}
+</script>
+<script id="sema-verisi" type="application/json">{{SEMA}}</script>
 <script>
 {{KOD}}
 (function(){

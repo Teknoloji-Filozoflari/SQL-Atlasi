@@ -54,6 +54,74 @@ async function performansiDenetle(p,vt){
   await lab.locator(':scope > summary').click();
 }
 
+async function karsilastirmayiDenetle(p){
+  const panel=p.locator('#karsilastirma');
+  await panel.locator('summary').click();
+  const ara=panel.locator('input'),islem=panel.locator('.kiyas-islem');
+  const kartlar=panel.locator('article');
+  assert.equal(await islem.locator('option').count(),32);
+  assert(await panel.evaluate(d=>{
+    const s=d.querySelector('.kiyas-islem');
+    return [...s.options].every(o=>{
+      s.value=o.value;s.dispatchEvent(new Event('change'));
+      const liste=[...d.querySelectorAll('article')];
+      return liste.length===4&&liste.every(k=>{
+        const b=document.querySelector(k.querySelector('a').hash);
+        return b?.dataset.vt===k.dataset.sistem&&b.querySelector('.soru')&&
+          /^SELECT [^;]+;$/.test(k.querySelector('pre').textContent);
+      });
+    });
+  }));
+  await ara.fill('listagg');
+  assert.equal(await islem.locator('option').count(),1);
+  assert.match(await kartlar.last().innerText(),/GROUP_CONCAT/);
+  await panel.locator('.kiyas-tur').selectOption('Metin');
+  assert.equal(await kartlar.count(),0);
+  assert(await islem.isDisabled());
+  await panel.locator('.kiyas-temizle').click();
+  await ara.fill('ayin son');
+  assert.match(await panel.locator('.kiyas-sonuc').innerText(),/29 Şubat/);
+  await panel.locator('button[value=mysql]').click();
+  await panel.locator('button[value=postgresql]').click();
+  assert.equal(await kartlar.count(),2);
+  assert(await panel.locator('button[value=oracle]').isDisabled());
+  assert.equal(await p.locator('.vt select').inputValue(),'oracle');
+  await kartlar.last().locator('a').click();
+  await p.waitForSelector('#sqlserver-bolum-7:not([hidden])');
+  await p.goBack();
+  await panel.locator('.kiyas-temizle').click();
+  await p.setViewportSize({width:360,height:800});
+  await ara.fill('string_agg');
+  assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await panel.locator('summary').click();
+  await p.click('.vt-secim [data-vt=oracle]');
+  await p.setViewportSize({width:1280,height:720});
+}
+
+async function taslagiDenetle(kutu){
+  const soru=kutu.locator('..');
+  const ilk=await kutu.inputValue();
+  const kod='SELECT 1\nFROM ornek\nWHERE id = 2';
+  const baslik=soru.locator('.taslak-arac');
+  await kutu.fill(kod);
+  await kutu.evaluate(t=>t.setSelectionRange(0,9));
+  await baslik.getByText('Girintile',{exact:true}).click();
+  assert.equal(await kutu.inputValue(),'  '+kod);
+  await baslik.getByText('Girintiyi azalt').click();
+  assert.equal(await kutu.inputValue(),kod);
+  await kutu.press('Control+/');
+  assert.equal(await kutu.inputValue(),'-- '+kod);
+  await baslik.getByText('Yorum aç / kapat').click();
+  assert.equal(await kutu.inputValue(),kod);
+  assert.equal(await baslik.locator('.kopya').getAttribute('data-metin'),'SELECT 1');
+  await baslik.getByText('Genişlet').click();
+  await baslik.getByText('Daralt').click();
+  await baslik.getByText('Başlangıca dön').click();
+  assert.equal(await kutu.inputValue(),ilk);
+  await baslik.getByText('Taslağı geri getir').click();
+  assert.equal(await kutu.inputValue(),kod);
+}
+
 // Oracle ölçümünde ipucu ilk SELECT sözcüğünden hemen sonra ve bir kez yazılmalı.
 async function ipucunuDenetle(p){
   const komutlar=await p.evaluate(()=>{
@@ -146,7 +214,7 @@ async function indirmeyiDenetle(p){
     URL.createObjectURL=b=>{dosya=b;return 'blob:deneme'};
     HTMLAnchorElement.prototype.click=()=>{};
     t.value=m;t.dispatchEvent(new Event('input'));
-    bul().querySelector('.eylem button:last-child').click();
+    [...bul().querySelectorAll('button')].find(b=>b.textContent==='.sql indir').click();
     URL.createObjectURL=eski;HTMLAnchorElement.prototype.click=tikla;
     return dosya.text();
   },metin);
@@ -169,6 +237,7 @@ async function denetle() {
     p.setDefaultTimeout(6000);
     const adres = process.env.ATLAS_TEST_URL || pathToFileURL(resolve(__dirname, '../index.html')).href;
     await p.goto(adres);
+    await karsilastirmayiDenetle(p);
     assert.equal(await p.locator('.rota').count(), 4);
     await p.locator('.rota .dugme').first().click();
     await p.check('#soru-2-1 .cozdum input');
@@ -217,7 +286,7 @@ async function denetle() {
         const adlar=await p.locator('.eslesmeler summary').allTextContents();
         assert(adlar.length>=100);
         assert.equal(new Set(adlar.map(ad=>ad.split(' · ')[0])).size,adlar.length);
-        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac a[href],.rota a')].every(a=>
+        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac > details:not(#karsilastirma) a[href],.rota a')].every(a=>
           a.hash.startsWith('#'+v+'-')&&document.getElementById(a.hash.slice(1))&&!a.textContent.includes('undefined')),vt));
       }
       await p.fill('#rehber input',fonksiyon);
@@ -250,10 +319,11 @@ async function denetle() {
       await soru.locator('.taslak summary').click();
       const kutu=soru.locator('.taslak textarea');
       assert((await kutu.inputValue()).startsWith(baslangic));
+      await taslagiDenetle(kutu);
       const metin='SELECT 1; -- '+vt;
       await kutu.fill(metin);
       const indirme=p.waitForEvent('download');
-      await soru.locator('.taslak button:last-child').click();
+      await soru.getByRole('button',{name:'.sql indir',exact:true}).click();
       const dosya=await indirme;
       assert.equal(dosya.suggestedFilename(),vt+'-2.1.sql');
       assert.equal(await readFile(await dosya.path(),'utf8'),metin+(vt==='sqlserver'?'\nGO\n\n':'\n\n')+kontrol+'\n');
@@ -342,9 +412,10 @@ async function denetle() {
     const editor = p.locator('#soru-11-2 .taslak textarea');
     assert((await editor.inputValue()).includes('VIEW cevap'));
     const sql = 'CREATE OR REPLACE VIEW cevap AS SELECT 1 AS n FROM dual;';
+    await taslagiDenetle(editor);
     await editor.fill(sql);
     const indirme = p.waitForEvent('download');
-    await p.click('#soru-11-2 .taslak button:last-child');
+    await p.locator('#soru-11-2').getByRole('button',{name:'.sql indir',exact:true}).click();
     assert.equal(await readFile(await (await indirme).path(),'utf8'),sql+"\n\nSELECT * FROM kontrol('11.2');\n");
     await p.reload();
     assert.equal(await editor.inputValue(),sql);

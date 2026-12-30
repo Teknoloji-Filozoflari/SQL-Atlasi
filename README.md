@@ -74,6 +74,50 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
 
+Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
+
+### SQL biçimlendirici
+
+Ana sayfadaki **SQL biçimlendirici** bölümünde sorguyu yapıştır, lehçe ve girinti seç, ardından **Biçimlendir** düğmesine bas. Kaynak metin ve kopyalanabilir çıktı ayrı alanlarda görünür. `Ctrl+Enter` veya Mac’te `⌘+Enter` de biçimlendirmeyi başlatır. İşlem tek dosyalık sayfanın içinde, çevrimdışı çalışır.
+
+Biçimlendirme için [SQL Formatter 15.10.1](https://github.com/sql-formatter-org/sql-formatter/tree/v15.10.1) kullanılıyor. Paket ve MIT lisansı `araclar/sayfa/ucuncu-taraf/` altında, lisans metni üretilen sayfanın içinde de bulunuyor.
+
+### Tablo ilişki haritası
+
+Ana sayfadaki **Tablo haritası** bağlantısından Leylek Kargo şemasını aç. Oracle’da Martı Belediyesi personel şemasını da seçebilirsin. Tablo veya sütun adıyla ara. Seçilen tablonun sütun türleri, anahtarları ve NULL durumu kurulum SQL dosyalarından gelir.
+
+Bir ilişkiye tıklayıp **INNER JOIN** veya **LEFT JOIN** örneğini kopyalayabilirsin. Ok yabancı anahtardan başvurulan anahtara gider. Tabloların sırasını değiştirerek LEFT JOIN’de hangi satırların korunduğunu incele. Örneği ilgili eğitim şemasında çalıştır.
+
+### Kişisel ilerleme
+
+Ana sayfadaki **İlerlemem** bağlantısı seçili veritabanının ders ve mülakat durumunu açar. Çözülen her ders sorusu 10 XP, son tamamlanan denemede doğru cevaplanan her farklı mülakat sorusu 5 XP değerindedir. Her 100 XP bir seviye eder.
+
+Günlük görevlerde üç farklı ders sorusu ve en az bir cevapla tamamlanan bir mülakat denemesi hedeflenir. Çalışma serisi, bugün veya dün biten ardışık çalışma günlerini sayar. Önceki ilerleme kayıtları XP’ye katılır. Günlük etkinlikler bu tarayıcıda veritabanı başına tutulur ve yeni etkinliklerle birikir.
+
+### SQL mülakatı
+
+Ana sayfada veritabanını seçip **SQL mülakatı** bölümünü aç. Dört sistem aynı 200 soruyu paylaşır. Her soru altı satırlık bir satış tablosundan tek bir değer istiyor. **Veriyle birlikte kopyala** düğmesi geçici sorgu ifadesini (CTE) ve soruyu birlikte kopyalar. Kalıcı tablo kurmadan DBeaver’da çalıştırabilirsin.
+
+| Seviye | Soru | Örnek konular |
+| --- | ---: | --- |
+| Başlangıç | 50 | Filtreleme, NULL, CASE, fonksiyonlar |
+| Orta | 75 | Gruplama, alt sorgular, JOIN |
+| İleri | 50 | Pencere çerçeveleri, ilişkili alt sorgular, çoğalan satırlar |
+| Uzman | 25 | Analitik hesapları süzme, iç içe toplama |
+
+- 5, 10 veya 20 soru seçebilirsin. Filtreye daha az soru uyarsa o kadar soru gelir.
+- Süresiz çalışmada ilk cevabın ardından açıklama açılır. 5, 10 veya 20 dakikalık denemede cevabını sonraki soruya geçene kadar değiştirebilirsin. Süre, sayfa kapalıyken de ilerler.
+- Puan, doğru sayısının toplam soru sayısına oranıdır. Süre dolunca veya erken bitirince cevapsız sorular boş sayılır. Sonuç ekranında yanlış ve boş soruları süresiz tekrar çözebilirsin.
+- **Konu ilerlemem** tamamladığın denemelerde her soruya verdiğin son cevabı ve son beş denemenin özetini gösterir. Denemeler, cevaplar ve tekrar listesi bu tarayıcıda her veritabanı için ayrı saklanır. Derslerin Çözdüm kutularını değiştirmez ve defter yedeğine dahil edilmez.
+
+Cevaplar PostgreSQL 19 ve MySQL 9.7 üzerinde doğrulandı. Oracle ve SQL Server sorguları söz dizimi kontrolünden geçti. Tarayıcı cevap anahtarını kullanır. Playwright kuruluysa mülakat testleri için `node araclar/mulakat_test.cjs` çalıştır. Biçimlendiricinin kod testleri tarayıcı istemez: `node araclar/bicimlendirici_kod_test.cjs`.
+
+### SQL karşılaştırma
+
+Ana sayfadaki **SQL karşılaştırma** ekranında 32 işlem için Oracle, PostgreSQL, SQL Server ve MySQL sorgularını yan yana görebilirsin. Örneğin `LISTAGG` ara ve PostgreSQL ile SQL Server’daki `STRING_AGG` yazımlarını karşılaştır. Kategoriyle süzebilir, iki veya daha fazla sistemi görünür tutabilir ve her sorguyu ayrı kopyalayabilirsin. **Bölüme git** bağlantısı seçtiğin sistemdeki dersi açar.
+
+Sorgular projenin eğitim verileri ve belirtilen sürümler için hazırlandı. PostgreSQL 19 ve MySQL 9.7 örnekleri çalıştırıldı. Oracle ve SQL Server örnekleri söz dizimi kontrolünden geçti. Beklenen sonuçlar tarih, saat dilimi ve sayı gösterimine göre farklı görünebilir.
+
 ### Performans laboratuvarı
 
 Ana sayfada **Performans laboratuvarı** bölümünü aç. Dört veritabanında aynı beş deneyi yapabilirsin. Tekil anahtarla aramayı, iki sayımı birleştirmeyi, ay aralığıyla süzmeyi, gönderi başına hareket sayısını ve UNION ALL kullanımını karşılaştır.
