@@ -215,7 +215,19 @@ function say(){
   });
 }
 var kutu={};
-$$('.soru').forEach(function(s){var c=$('.cozdum input',s),n=s.dataset.soru;kutu[n]=c;c.checked=!!kayit.cozulen[n];c.addEventListener('change',function(){if(c.checked)kayit.cozulen[n]=1;else delete kayit.cozulen[n];sakla();say();listeYaz()})});
+$$('.soru').forEach(function(s){
+  var c=$('.cozdum input',s),n=s.dataset.soru;
+  kutu[n]=c;
+  c.checked=!!kayit.cozulen[n];
+  c.addEventListener('change',function(){
+    if(c.checked)kayit.cozulen[n]=1;
+    else delete kayit.cozulen[n];
+    sakla();say();listeYaz();
+    if(c.checked)document.dispatchEvent(new CustomEvent('atlas-ders-cozuldu',{
+      detail:{kod:s.closest('.bolum').dataset.vt,soru:n}
+    }));
+  });
+});
 say();
 
 /* ilerlemeyi dosyayla ya da kopyalayarak taşıma: soru numaralarından oluşan düz bir liste. Oracle 12.1, ötekiler postgresql:12.1 diye yazılır */
@@ -369,6 +381,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
+  if(x&&x.id==='mulakat')x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));

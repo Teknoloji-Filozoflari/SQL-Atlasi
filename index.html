@@ -371,6 +371,19 @@ details>:nth-child(2){margin-top:.4em}
 .m-gecmis{padding:.65rem;background:var(--zemin);border-radius:10px;margin-bottom:.8rem}
 .m-dagilim>div{display:grid;grid-template-columns:minmax(7rem,auto) 1fr auto;align-items:center;gap:.75rem;font-size:.95rem;margin:.4rem 0}
 @media(max-width:760px){.m-dagilim>div{grid-template-columns:1fr auto;gap:.25rem}.m-dagilim progress{grid-row:2;grid-column:1/-1}}
+#kisisel-ilerleme{padding:clamp(.85rem,3vw,1.6rem);margin:1rem 0 1.5rem;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px}
+#kisisel-ilerleme header{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+#kisisel-ilerleme h2,#kisisel-ilerleme header p{margin:0}
+#kisisel-ilerleme header p,.ip-sonraki,.ip-hafta span,.ip-rozetler span{color:var(--soluk)}
+.ip-sayilar,.ip-rozetler,.ip-hafta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem;padding:0;list-style:none}
+.ip-sayilar>div,.ip-rozetler>li,.ip-hafta>li{padding:.55rem .75rem;background:var(--zemin);border-radius:8px;border:1px solid var(--cizgi)}
+.ip-sayilar dd{margin:0;font-weight:700;font-size:1.35rem}
+.ip-puan{display:grid;gap:.2rem;margin-bottom:1rem}
+.ip-puan progress{width:100%;height:.65rem;accent-color:var(--mavi)}
+.ip-gunluk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
+.ip-hafta{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr))}
+.ip-hafta>li[data-calisildi=true]{background:var(--yesil-ac);color:var(--yesil)}
+.ip-hafta span,.ip-rozetler span{display:block;font-size:.88rem}
 
 </style>
 <script>
@@ -424,7 +437,7 @@ details>:nth-child(2){margin-top:.4em}
     <p class="eylem"><span data-yalniz="oracle"><a class="dugme ana" href="#bolum-0">Kurulumla başla</a></span>
 <span data-yalniz="postgresql" hidden><a class="dugme ana" href="#postgresql-bolum-0">Kurulumla başla</a></span>
 <span data-yalniz="sqlserver" hidden><a class="dugme ana" href="#sqlserver-bolum-0">Kurulumla başla</a></span>
-<span data-yalniz="mysql" hidden><a class="dugme ana" href="#mysql-bolum-0">Kurulumla başla</a></span><a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+<span data-yalniz="mysql" hidden><a class="dugme ana" href="#mysql-bolum-0">Kurulumla başla</a></span><a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
   </section>
   <section id="defter" hidden aria-labelledby="defter-ad">
     <h2 id="defter-ad">Favorilerim ve notlarım</h2>
@@ -439,6 +452,32 @@ details>:nth-child(2){margin-top:.4em}
       <p>Kayıtlar bu tarayıcıda saklanır. Yedek tüm veritabanlarındaki favorileri ve notları düz metin olarak içerir. Yüklerken mevcut notlar korunur. Çözülen sorular için konu haritasındaki ilerleme dosyasını kullan.</p>
       <div class="eylem"><button class="dugme yedekle">Yedeği indir</button><button class="dugme geri-al">Yedek yükle</button><input type="file" accept=".json,application/json" hidden></div>
       <p role="status"></p>
+    </details>
+  </section>
+  <section id="kisisel-ilerleme" aria-labelledby="ip-baslik">
+    <header><h2 id="ip-baslik">Kişisel ilerleme</h2><p class="ip-veritabani"></p></header>
+    <p class="ilerleme-uyari" role="status" hidden>Günlük etkinlik bu sekmede tutuluyor. Tarayıcıya kaydedilemedi.</p>
+    <dl class="ip-sayilar">
+      <div><dt>Çözülen ders soruları</dt><dd class="ip-ders"></dd></div>
+      <div><dt>Doğru mülakat soruları</dt><dd class="ip-mulakat"></dd></div>
+      <div><dt>Çalışma serisi</dt><dd class="ip-seri"></dd></div>
+    </dl>
+    <div class="ip-puan">
+      <strong class="ip-xp"></strong><progress class="ip-seviye" max="100" aria-label="Bir sonraki seviyeye ilerleme"></progress>
+      <span class="ip-sonraki"></span>
+    </div>
+    <div class="eylem">
+      <a class="dugme ana ip-devam"></a>
+      <a class="dugme ip-tekrar" href="#mulakat">Mülakata git</a>
+    </div>
+    <div class="ip-gunluk">
+      <div><h3>Bugünkü görevler</h3><ul class="ip-gorevler"></ul></div>
+      <div><h3>Son 7 gün</h3><ul class="ip-hafta"></ul></div>
+    </div>
+    <h3>Rozetler</h3><ul class="ip-rozetler"></ul>
+    <details><summary>XP ve çalışma serisi nasıl hesaplanır?</summary>
+      <p>Çözdüm işareti olan her ders sorusu 10 XP, son denemede doğru cevapladığın her farklı mülakat sorusu 5 XP getirir. Her 100 XP bir seviye eder. Cevabın veya işaretin değişirse XP de güncellenir.</p>
+      <p>İşaretlediğin ders soruları ve en az bir cevapla bitirdiğin denemeler çalışma gününü kaydeder. İçe aktarılan ders ilerlemesi XP’ye katılır. Günlük etkinlikler cihazının yerel saatine göre hesaplanır ve seçili veritabanı için bu tarayıcıda tutulur.</p>
     </details>
   </section>
   <section id="sql-arac" aria-label="SQL araçları">
@@ -28092,7 +28131,19 @@ function say(){
   });
 }
 var kutu={};
-$$('.soru').forEach(function(s){var c=$('.cozdum input',s),n=s.dataset.soru;kutu[n]=c;c.checked=!!kayit.cozulen[n];c.addEventListener('change',function(){if(c.checked)kayit.cozulen[n]=1;else delete kayit.cozulen[n];sakla();say();listeYaz()})});
+$$('.soru').forEach(function(s){
+  var c=$('.cozdum input',s),n=s.dataset.soru;
+  kutu[n]=c;
+  c.checked=!!kayit.cozulen[n];
+  c.addEventListener('change',function(){
+    if(c.checked)kayit.cozulen[n]=1;
+    else delete kayit.cozulen[n];
+    sakla();say();listeYaz();
+    if(c.checked)document.dispatchEvent(new CustomEvent('atlas-ders-cozuldu',{
+      detail:{kod:s.closest('.bolum').dataset.vt,soru:n}
+    }));
+  });
+});
 say();
 
 /* ilerlemeyi dosyayla ya da kopyalayarak taşıma: soru numaralarından oluşan düz bir liste. Oracle 12.1, ötekiler postgresql:12.1 diye yazılır */
@@ -28246,6 +28297,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
+  if(x&&x.id==='mulakat')x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));
@@ -29721,6 +29773,11 @@ function mulakatKur(){
     });
     ayarla();
   }
+  function ilerlemeBildir(tamamlandi=false){
+    document.dispatchEvent(new CustomEvent('atlas-mulakat-ilerleme',{
+      detail:{kod:vt,dogru:new Set(kayit.dogru).size,tekrar:kayit.tekrar.length,tamamlandi}
+    }));
+  }
   function bitir(zaman=false){
     if(!deneme||deneme.bitti)return;
     clearInterval(saat);
@@ -29739,6 +29796,7 @@ function mulakatKur(){
     kayit.gecmis.unshift({adet,dogru:adet-eksik.length,tip:deneme.tip,tarih:Date.now()});
     kayit.gecmis=kayit.gecmis.slice(0,5);
     sakla();rapor();
+    ilerlemeBildir(deneme.sorular.some(s=>s.yanit!==null));
     if(panel.open&&!bul('#ana').hidden)al('.m-rapor h3').focus();
   }
   function sayac(){
@@ -29820,9 +29878,127 @@ function mulakatKur(){
     if(!deneme)gorunum('ayar');
     else if(deneme.bitti)rapor();
     else oyna();
+    ilerlemeBildir();
   }
   document.addEventListener('atlas-veritabani',secildi);
   secildi();
+}
+
+// Yerel takvim günlerini kullan. Gün farkı yaz ve kış saati geçişlerinden etkilenmez.
+function ilerlemeGunu(tarih=new Date()){
+  return Math.floor(Date.UTC(tarih.getFullYear(),tarih.getMonth(),tarih.getDate())/86400000);
+}
+
+function ilerlemePaneliKur(){
+  const panel=bul('#kisisel-ilerleme'),alan=s=>panel.querySelector(s);
+  const bicim=new Intl.NumberFormat('tr-TR');
+  const gunBicimi=new Intl.DateTimeFormat('tr-TR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+  const bellek=new Map();
+  const mulakat=new Map();
+  const gecici=new Set();
+  const bolumler=[...document.querySelectorAll('.bolum[data-vt]')].map(b=>({
+    el:b,sorular:[...b.querySelectorAll('.soru')].map(s=>({el:s,kutu:s.querySelector('.cozdum input')}))
+  })).filter(b=>b.sorular.length);
+  let sonGun=ilerlemeGunu();
+
+  function etkinlikler(kod){
+    if(gecici.has(kod))return bellek.get(kod);
+    try{
+      const veri=JSON.parse(localStorage.getItem('sql-atlasi-gunluk-v1-'+kod));
+      if(veri&&typeof veri==='object'&&!Array.isArray(veri))bellek.set(kod,veri);
+    }catch(e){}
+    if(!bellek.has(kod))bellek.set(kod,{});
+    return bellek.get(kod);
+  }
+
+  function etkinlikEkle(kod,soru){
+    const veri=etkinlikler(kod);
+    const gun=ilerlemeGunu();
+    const kayit=veri[gun]??{ders:[],deneme:false};
+    if(soru)kayit.ders=[...new Set([...kayit.ders,soru])];
+    else kayit.deneme=true;
+    veri[gun]=kayit;
+    try{
+      localStorage.setItem('sql-atlasi-gunluk-v1-'+kod,JSON.stringify(veri));
+      gecici.delete(kod);
+    }catch(e){gecici.add(kod)}
+  }
+
+  function goster(){
+    const bugun=ilerlemeGunu();
+    sonGun=bugun;
+    const liste=bolumler.filter(b=>b.el.dataset.vt===vt);
+    const sorular=liste.flatMap(b=>b.sorular);
+    const cozulen=sorular.filter(s=>s.kutu.checked).length;
+    const bilgi=mulakat.get(vt)??{dogru:0,tekrar:0};
+    const xp=cozulen*10+bilgi.dogru*5;
+    const seviye=Math.floor(xp/100)+1;
+    const gunler=etkinlikler(vt);
+    const bugununKaydi=gunler[bugun]??{ders:[],deneme:false};
+    let seri=0;
+    for(let gun=gunler[bugun]?bugun:bugun-1;gunler[gun];gun--)seri++;
+    const tamamlanan=liste.filter(b=>b.sorular.every(s=>s.kutu.checked)).length;
+    const rozetler=[
+      ['İlk çözüm',cozulen>=1,'1 ders sorusu'],
+      ['Ders tamamlandı',tamamlanan>=1,'Bir dersteki tüm sorular'],
+      ['Mülakat hazırlığı',bilgi.dogru>=10,'10 doğru mülakat sorusu'],
+      ['Üç gün üst üste',seri>=3,'3 günlük çalışma serisi']
+    ];
+
+    alan('.ilerleme-uyari').hidden=!gecici.has(vt);
+    alan('.ip-veritabani').textContent=secim.selectedOptions[0].textContent;
+    alan('.ip-ders').textContent=cozulen+' / '+sorular.length;
+    alan('.ip-mulakat').textContent=bilgi.dogru+' / 200';
+    alan('.ip-seri').textContent=seri+' gün';
+    alan('.ip-xp').textContent=bicim.format(xp)+' XP · Seviye '+seviye;
+    alan('.ip-seviye').value=xp%100;
+    alan('.ip-sonraki').textContent=(100-xp%100)+' XP sonra seviye '+(seviye+1);
+    const siradaki=sorular.find(s=>!s.kutu.checked);
+    const devam=alan('.ip-devam');
+    devam.href=siradaki?'#'+siradaki.el.id:'#harita';
+    devam.textContent=siradaki?'İlk eksik soru · '+siradaki.el.querySelector('h3').textContent:'Konu haritasına git';
+    alan('.ip-tekrar').textContent=bilgi.tekrar?'Mülakata git · '+bilgi.tekrar+' tekrar':'Mülakata git';
+
+    const gorevler=alan('.ip-gorevler');
+    gorevler.replaceChildren(
+      oge('li','3 farklı ders sorusu çöz · '+Math.min(3,bugununKaydi.ders.length)+'/3'),
+      oge('li','En az bir soruyu cevapladığın bir denemeyi tamamla · '+Number(bugununKaydi.deneme)+'/1')
+    );
+    const hafta=alan('.ip-hafta');
+    hafta.replaceChildren();
+    for(let gun=bugun-6;gun<=bugun;gun++){
+      const tarih=gunBicimi.format(new Date(gun*86400000));
+      const li=oge('li',(gunler[gun]?'✓ ':'')+tarih);
+      li.dataset.calisildi=String(!!gunler[gun]);
+      li.append(oge('span',gunler[gun]?'Çalışıldı':'Kayıt yok'));
+      hafta.append(li);
+    }
+    alan('.ip-rozetler').replaceChildren(...rozetler.map(([ad,kazanildi,sart])=>{
+      const li=oge('li');
+      li.append(oge('strong',ad),oge('span',(kazanildi?'✓ Kazanıldı':'Hedef')+' · '+sart));
+      return li;
+    }));
+  }
+
+  document.addEventListener('atlas-ilerleme',goster);
+  document.addEventListener('atlas-veritabani',goster);
+  document.addEventListener('atlas-ders-cozuldu',e=>{
+    etkinlikEkle(e.detail.kod,e.detail.soru);
+    goster();
+  });
+  document.addEventListener('atlas-mulakat-ilerleme',e=>{
+    const bilgi=e.detail;
+    mulakat.set(bilgi.kod,bilgi);
+    if(bilgi.tamamlandi)etkinlikEkle(bilgi.kod);
+    goster();
+  });
+  function gunKontrol(){
+    if(sonGun!==ilerlemeGunu())goster();
+  }
+  window.addEventListener('focus',gunKontrol);
+  document.addEventListener('visibilitychange',gunKontrol);
+  setInterval(gunKontrol,30000);
+  goster();
 }
 
 const bul=s=>document.querySelector(s);
@@ -30177,6 +30353,7 @@ function araclariKur(){
 document.addEventListener('atlas-veritabani',araclariKur);
 araclariKur();
 karsilastirmaKur();
+ilerlemePaneliKur();
 mulakatKur();
 
 })();

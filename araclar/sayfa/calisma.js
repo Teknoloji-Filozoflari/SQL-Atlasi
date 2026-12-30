@@ -350,4 +350,5 @@ function araclariKur(){
 document.addEventListener('atlas-veritabani',araclariKur);
 araclariKur();
 karsilastirmaKur();
+ilerlemePaneliKur();
 mulakatKur();

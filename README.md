@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### Kişisel ilerleme
+
+Ana sayfadaki **İlerlemem** bağlantısı seçili veritabanının ders ve mülakat durumunu açar. Çözülen her ders sorusu 10 XP, son tamamlanan denemede doğru cevaplanan her farklı mülakat sorusu 5 XP değerindedir. Her 100 XP bir seviye eder.
+
+Günlük görevlerde üç farklı ders sorusu ve en az bir cevapla tamamlanan bir mülakat denemesi hedeflenir. Çalışma serisi, bugün veya dün biten ardışık çalışma günlerini sayar. Önceki ilerleme kayıtları XP’ye katılır. Günlük etkinlikler bu tarayıcıda veritabanı başına tutulur ve yeni etkinliklerle birikir.
+
 ### SQL mülakatı
 
 Ana sayfada veritabanını seçip **SQL mülakatı** bölümünü aç. Dört sistem aynı 200 soruyu paylaşır. Her soru altı satırlık bir satış tablosundan tek bir değer istiyor. **Veriyle birlikte kopyala** düğmesi geçici sorgu ifadesini (CTE) ve soruyu birlikte kopyalar. Kalıcı tablo kurmadan DBeaver’da çalıştırabilirsin.

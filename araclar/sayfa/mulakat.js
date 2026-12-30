@@ -109,6 +109,11 @@ function mulakatKur(){
     });
     ayarla();
   }
+  function ilerlemeBildir(tamamlandi=false){
+    document.dispatchEvent(new CustomEvent('atlas-mulakat-ilerleme',{
+      detail:{kod:vt,dogru:new Set(kayit.dogru).size,tekrar:kayit.tekrar.length,tamamlandi}
+    }));
+  }
   function bitir(zaman=false){
     if(!deneme||deneme.bitti)return;
     clearInterval(saat);
@@ -127,6 +132,7 @@ function mulakatKur(){
     kayit.gecmis.unshift({adet,dogru:adet-eksik.length,tip:deneme.tip,tarih:Date.now()});
     kayit.gecmis=kayit.gecmis.slice(0,5);
     sakla();rapor();
+    ilerlemeBildir(deneme.sorular.some(s=>s.yanit!==null));
     if(panel.open&&!bul('#ana').hidden)al('.m-rapor h3').focus();
   }
   function sayac(){
@@ -208,6 +214,7 @@ function mulakatKur(){
     if(!deneme)gorunum('ayar');
     else if(deneme.bitti)rapor();
     else oyna();
+    ilerlemeBildir();
   }
   document.addEventListener('atlas-veritabani',secildi);
   secildi();

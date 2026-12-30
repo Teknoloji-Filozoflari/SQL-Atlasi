@@ -35,7 +35,7 @@
     <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
     <p>{{AD}}, SQL'i ilk SELECT'ten başlayarak Türkçe anlatır. Sayfada izlersin, DBeaver'da kendin yazarsın, cevabın doğru mu veritabanının kendisi söyler.</p>
     <div class="vt-secim" role="group" aria-labelledby="vt-soru"><p id="vt-soru">Hangi veritabanıyla çalışacaksın?</p>{{VT_SECIM}}</div>
-    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#kisisel-ilerleme">İlerlemem</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
   </section>
   <section id="defter" hidden aria-labelledby="defter-ad">
     <h2 id="defter-ad">Favorilerim ve notlarım</h2>
@@ -50,6 +50,32 @@
       <p>Kayıtlar bu tarayıcıda saklanır. Yedek tüm veritabanlarındaki favorileri ve notları düz metin olarak içerir. Yüklerken mevcut notlar korunur. Çözülen sorular için konu haritasındaki ilerleme dosyasını kullan.</p>
       <div class="eylem"><button class="dugme yedekle">Yedeği indir</button><button class="dugme geri-al">Yedek yükle</button><input type="file" accept=".json,application/json" hidden></div>
       <p role="status"></p>
+    </details>
+  </section>
+  <section id="kisisel-ilerleme" aria-labelledby="ip-baslik">
+    <header><h2 id="ip-baslik">Kişisel ilerleme</h2><p class="ip-veritabani"></p></header>
+    <p class="ilerleme-uyari" role="status" hidden>Günlük etkinlik bu sekmede tutuluyor. Tarayıcıya kaydedilemedi.</p>
+    <dl class="ip-sayilar">
+      <div><dt>Çözülen ders soruları</dt><dd class="ip-ders"></dd></div>
+      <div><dt>Doğru mülakat soruları</dt><dd class="ip-mulakat"></dd></div>
+      <div><dt>Çalışma serisi</dt><dd class="ip-seri"></dd></div>
+    </dl>
+    <div class="ip-puan">
+      <strong class="ip-xp"></strong><progress class="ip-seviye" max="100" aria-label="Bir sonraki seviyeye ilerleme"></progress>
+      <span class="ip-sonraki"></span>
+    </div>
+    <div class="eylem">
+      <a class="dugme ana ip-devam"></a>
+      <a class="dugme ip-tekrar" href="#mulakat">Mülakata git</a>
+    </div>
+    <div class="ip-gunluk">
+      <div><h3>Bugünkü görevler</h3><ul class="ip-gorevler"></ul></div>
+      <div><h3>Son 7 gün</h3><ul class="ip-hafta"></ul></div>
+    </div>
+    <h3>Rozetler</h3><ul class="ip-rozetler"></ul>
+    <details><summary>XP ve çalışma serisi nasıl hesaplanır?</summary>
+      <p>Çözdüm işareti olan her ders sorusu 10 XP, son denemede doğru cevapladığın her farklı mülakat sorusu 5 XP getirir. Her 100 XP bir seviye eder. Cevabın veya işaretin değişirse XP de güncellenir.</p>
+      <p>İşaretlediğin ders soruları ve en az bir cevapla bitirdiğin denemeler çalışma gününü kaydeder. İçe aktarılan ders ilerlemesi XP’ye katılır. Günlük etkinlikler cihazının yerel saatine göre hesaplanır ve seçili veritabanı için bu tarayıcıda tutulur.</p>
     </details>
   </section>
   <section id="sql-arac" aria-label="SQL araçları">
