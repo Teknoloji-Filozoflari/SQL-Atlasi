@@ -53,6 +53,25 @@
     </details>
   </section>
   <section id="sql-arac" aria-label="SQL araçları">
+    <details id="karsilastirma">
+      <summary>SQL karşılaştırma</summary>
+      <p>Aynı işlemi iki, üç veya dört veritabanında incele. Karşılaştırma seçimleri derslerini değiştirmez.</p>
+      <div class="eylem">
+        <input type="search" aria-label="İşlem veya SQL komutu ara" placeholder="Ay sonu, NVL, LIMIT…">
+        <select class="kiyas-tur" aria-label="Karşılaştırma kategorisi"><option value="">Tüm kategoriler</option></select>
+        <button class="dugme kiyas-temizle">Sıfırla</button>
+      </div>
+      <div class="eylem">
+        <select class="kiyas-islem" aria-label="Karşılaştırılacak işlem"></select>
+        <span role="status"></span>
+      </div>
+      <div class="eylem kiyas-sistemler" role="group" aria-label="Karşılaştırılacak veritabanları, en az iki tane seç"></div>
+      <div class="kiyas-icerik">
+        <div class="kiyas-kartlar"></div>
+        <p><strong>Beklenen sonuç</strong> · <span class="kiyas-sonuc"></span></p>
+        <p class="kiyas-not"></p>
+      </div>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>

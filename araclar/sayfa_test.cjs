@@ -54,6 +54,50 @@ async function performansiDenetle(p,vt){
   await lab.locator(':scope > summary').click();
 }
 
+async function karsilastirmayiDenetle(p){
+  const panel=p.locator('#karsilastirma');
+  await panel.locator('summary').click();
+  const ara=panel.locator('input'),islem=panel.locator('.kiyas-islem');
+  const kartlar=panel.locator('article');
+  assert.equal(await islem.locator('option').count(),32);
+  assert(await panel.evaluate(d=>{
+    const s=d.querySelector('.kiyas-islem');
+    return [...s.options].every(o=>{
+      s.value=o.value;s.dispatchEvent(new Event('change'));
+      const liste=[...d.querySelectorAll('article')];
+      return liste.length===4&&liste.every(k=>{
+        const b=document.querySelector(k.querySelector('a').hash);
+        return b?.dataset.vt===k.dataset.sistem&&b.querySelector('.soru')&&
+          /^SELECT [^;]+;$/.test(k.querySelector('pre').textContent);
+      });
+    });
+  }));
+  await ara.fill('listagg');
+  assert.equal(await islem.locator('option').count(),1);
+  assert.match(await kartlar.last().innerText(),/GROUP_CONCAT/);
+  await panel.locator('.kiyas-tur').selectOption('Metin');
+  assert.equal(await kartlar.count(),0);
+  assert(await islem.isDisabled());
+  await panel.locator('.kiyas-temizle').click();
+  await ara.fill('ayin son');
+  assert.match(await panel.locator('.kiyas-sonuc').innerText(),/29 Şubat/);
+  await panel.locator('button[value=mysql]').click();
+  await panel.locator('button[value=postgresql]').click();
+  assert.equal(await kartlar.count(),2);
+  assert(await panel.locator('button[value=oracle]').isDisabled());
+  assert.equal(await p.locator('.vt select').inputValue(),'oracle');
+  await kartlar.last().locator('a').click();
+  await p.waitForSelector('#sqlserver-bolum-7:not([hidden])');
+  await p.goBack();
+  await panel.locator('.kiyas-temizle').click();
+  await p.setViewportSize({width:360,height:800});
+  await ara.fill('string_agg');
+  assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await panel.locator('summary').click();
+  await p.click('.vt-secim [data-vt=oracle]');
+  await p.setViewportSize({width:1280,height:720});
+}
+
 async function denetle() {
   const browser = await chromium.launch({ executablePath: process.env.ATLAS_CHROMIUM, channel: process.env.ATLAS_TARAYICI || undefined });
   try {
@@ -63,6 +107,7 @@ async function denetle() {
     p.setDefaultTimeout(6000);
     const adres = process.env.ATLAS_TEST_URL || pathToFileURL(resolve(__dirname, '../index.html')).href;
     await p.goto(adres);
+    await karsilastirmayiDenetle(p);
     assert.equal(await p.locator('.rota').count(), 4);
     await p.locator('.rota .dugme').first().click();
     await p.check('#soru-2-1 .cozdum input');
@@ -111,7 +156,7 @@ async function denetle() {
         const adlar=await p.locator('.eslesmeler summary').allTextContents();
         assert(adlar.length>=100);
         assert.equal(new Set(adlar.map(ad=>ad.split(' · ')[0])).size,adlar.length);
-        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac a[href],.rota a')].every(a=>
+        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac > details:not(#karsilastirma) a[href],.rota a')].every(a=>
           a.hash.startsWith('#'+v+'-')&&document.getElementById(a.hash.slice(1))&&!a.textContent.includes('undefined')),vt));
       }
       await p.fill('#rehber input',fonksiyon);

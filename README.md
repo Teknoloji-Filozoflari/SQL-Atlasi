@@ -74,6 +74,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
 
+### SQL karşılaştırma
+
+Ana sayfadaki **SQL karşılaştırma** ekranında 32 işlem için Oracle, PostgreSQL, SQL Server ve MySQL sorgularını yan yana görebilirsin. Örneğin `LISTAGG` ara ve PostgreSQL ile SQL Server’daki `STRING_AGG` yazımlarını karşılaştır. Kategoriyle süzebilir, iki veya daha fazla sistemi görünür tutabilir ve her sorguyu ayrı kopyalayabilirsin. **Bölüme git** bağlantısı seçtiğin sistemdeki dersi açar.
+
+Sorgular projenin eğitim verileri ve belirtilen sürümler için hazırlandı. PostgreSQL 19 ve MySQL 9.7 örnekleri çalıştırıldı. Oracle ve SQL Server örnekleri söz dizimi kontrolünden geçti. Beklenen sonuçlar tarih, saat dilimi ve sayı gösterimine göre farklı görünebilir.
+
 ### Performans laboratuvarı
 
 Ana sayfada **Performans laboratuvarı** bölümünü aç. Dört veritabanında aynı beş deneyi yapabilirsin. Tekil anahtarla aramayı, iki sayımı birleştirmeyi, ay aralığıyla süzmeyi, gönderi başına hareket sayısını ve UNION ALL kullanımını karşılaştır.
