@@ -504,7 +504,7 @@ def alistirma_html(b, a, r):
     if a["hazirlik"].count("\n") > 9:
         haz = f'<details><summary>Önce bunu çalıştır</summary>{kod_kutusu(a["hazirlik"])}</details>'
     basla = baslangic(a)
-    baslangic_html = kod_kutusu(basla, "baslangic" if icerik.oracle_mi() else "") if basla else ""
+    baslangic_html = kod_kutusu(basla, "baslangic") if basla else ""
     cozum = a["cozum"]
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
     return (f'<section class="soru" id="{onek()}soru-{a["no"].replace(".", "-")}" data-soru="{soru_anahtari(a["no"])}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
@@ -940,7 +940,8 @@ def sayfa_yaz(parcalar):
     secim = "".join(f'<button type="button" data-vt="{p["vt"]["kod"]}" aria-pressed="{"false" if i else "true"}"><strong>{k(p["vt"]["ad"])}</strong>'
                     f'<span>{k(p["vt"]["ozet"])}</span><small>{p["sayi"]}. Denendiği sürüm: {k(p["vt"]["surum"])}.</small></button>' for i, p in enumerate(parcalar))
     degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
-                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), ORACLE_JS=(SAYFA / "oracle.js").read_text(encoding="utf-8"),
+                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"),
+                    ARACLAR="\n".join((SAYFA / ad).read_text(encoding="utf-8") for ad in ("oracle.js", "lehceler.js", "calisma.js")),
                     MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
                     KURULUM=hepsi("kurulum", "span"), VT_SECENEK=secenek, VT_SECIM=secim, BOLUMLER="\n".join(p["bolumler"] for p in parcalar))
     kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], (SAYFA / "sayfa.html").read_text(encoding="utf-8"))

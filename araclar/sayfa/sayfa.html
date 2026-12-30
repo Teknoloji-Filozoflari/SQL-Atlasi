@@ -52,11 +52,12 @@
       <p role="status"></p>
     </details>
   </section>
-  <section id="oracle-arac" data-yalniz="oracle" hidden aria-label="Oracle araçları">
+  <section id="sql-arac" aria-label="SQL araçları">
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
+      <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>
       <select id="konu" aria-label="Rehber kategorisi"><option value="">Tüm kategoriler</option></select>
-      <input type="search" placeholder="NVL, tarih, ORA-00904…" aria-label="Oracle rehberinde ara"></div>
+      <input type="search" placeholder="NVL, tarih, ORA-00904…" aria-label="Rehberde ara"></div>
       <p role="status"></p><div class="eslesmeler"></div>
     </details>
     <details id="isler"><summary>İş senaryoları</summary>
@@ -74,6 +75,7 @@
     <details id="plan-lab"><summary>Çalışma planı laboratuvarı</summary>
       <p>46. bölümde kaydedilmiş Oracle planlarını incele. Her satırda tahmin ile gerçek satır sayısını karşılaştır. Birden çok kez çalışan adımlarda tahmin, çalışma sayısıyla çarpılır.</p>
       <select aria-label="Örnek sorgu"></select>
+      <div class="kod" hidden><pre></pre><button class="kopya">Kopyala</button></div>
       <div class="kaydir"><table class="veri"><thead><tr><th>İşlem</th><th>Tahmin × kez</th><th>Gerçek</th><th>Blok</th></tr></thead><tbody></tbody></table></div>
       <p role="status"></p><a>Planı adım adım izle</a>
     </details>
@@ -84,7 +86,7 @@
       <p role="status"></p><a></a>
     </details>
   </section>
-  <section id="oracle-rota" data-yalniz="oracle" hidden aria-labelledby="rota-baslik">
+  <section id="sql-rota" aria-labelledby="rota-baslik">
     <h2 id="rota-baslik">İş hayatında Oracle</h2>
     <p>Bir hedef seç. Konuları sırayla açabilir veya ilk çözmediğin soruya geçebilirsin. Alıştırmaları kendi bilgisayarındaki örnek veritabanında yap.</p>
     <div class="rotalar"></div>
@@ -116,7 +118,10 @@
 <p class="gizli duyuru" role="status"></p>
 <script>
 {{KOD}}
-{{ORACLE_JS}}
+(function(){
+'use strict';
+{{ARACLAR}}
+})();
 </script>
 </body>
 </html>

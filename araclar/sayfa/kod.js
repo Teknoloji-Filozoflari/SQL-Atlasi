@@ -194,20 +194,31 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('.ara'))$('.ara-sonuc').hidden=true;
   if(menu.classList.contains('acik')&&!e.target.closest('.menu')&&!e.target.closest('.menu-ac'))menuKapa();
 });
-/* Bölüm adları ve soru sırası doğrudan Oracle derslerinden gelir. */
-var rotalar=[
-  ['Günlük sorgular', 'Tarih aralığına göre gönderileri bul, eksik değerleri ayırt et ve müşteri bilgilerini eşleştir.', [2,3,4,5,7,8,10,11]],
+/* Rotalar yalnızca seçilen veritabanının derslerini kullanır. */
+var rotalar=[];
+function rotaKur(v){
+  var oracle=v==='oracle',onek=oracle?'':v+'-';
+  $('.rotalar').replaceChildren();
+  $('#rota-baslik').textContent='İş hayatında '+vtD.selectedOptions[0].textContent;
+  var gunluk=['Günlük sorgular','Tarihe göre gönderileri bul, eksik değerleri ayırt et ve müşterileri eşleştir.',[2,3,4,5,7,8,10,11]];
+  rotalar=(oracle?[
+    gunluk,
   ['Aylık raporlama', 'Şube toplamlarını hesapla, önceki ayla karşılaştır ve çok katmanlı bir personel raporu hazırla.', [9,12,14,16,17,18,19,70,71,72]],
   ['PL/SQL ile otomasyon', 'Bir sorguyu prosedüre dönüştür, hataları yönet ve kodu bir pakette topla.', [31,32,33,34,35,36,37]],
   ['Yavaş sorgu analizi', 'Çalışma planını oku, index kullanımını incele ve tahminleri gerçek satır sayılarıyla karşılaştır.', [45,46,47,49,75,76]]
-].map(function(r){
+]:[
+  gunluk,
+  ['Aylık raporlama','Şube toplamlarını hesapla, önceki ayla karşılaştır ve son hareketleri bul.',[9,12,14,16,17,18,19,70]],
+  ['Veri kalitesi','Metinleri temizle, alt sorguları birleştir, hiyerarşi ve JSON verisini incele.',[6,13,15,20,21,22]],
+  ['Tablo ve işlem yönetimi','Kayıtları güncelle, işlemleri geri al ve tablolar için kısıtlar tanımla.',[24,25,26,27,28,29,30]]
+]).map(function(r){
   var kart=el('div','rota'),baslik=el('h3'),aciklama=el('p'),durum=el('span'),cubuk=el('progress'),
       ayrinti=el('details'),ozet=el('summary'),liste=el('ul'),git=el('a','dugme'),sorular=[];
   baslik.textContent=r[0];aciklama.textContent=r[1];
   cubuk.setAttribute('aria-label',r[0]+' ilerlemesi');
   ozet.textContent=r[2].length+' bölüm';
   r[2].forEach(function(no){
-    var b=$('#bolum-'+no),li=el('li'),a=el('a');
+    var b=$('#'+onek+'bolum-'+no),li=el('li'),a=el('a');
     a.href='#'+b.id;a.textContent=no+'. '+b.dataset.ad;
     li.append(a);liste.append(li);
     sorular=sorular.concat($$('.soru',b));
@@ -218,11 +229,13 @@ var rotalar=[
     var kalan=sorular.filter(function(s){return !kayit.cozulen[s.dataset.soru]});
     cubuk.value=sorular.length-kalan.length;
     durum.textContent=kalan.length?cubuk.value+' / '+cubuk.max+' soru çözüldü':'Tüm sorular çözüldü ✓';
-    git.href=kalan.length?'#'+kalan[0].id:'#bolum-'+r[2][0];
-    git.textContent=kalan.length?'Soru '+kalan[0].dataset.soru+' →':'Baştan gözden geçir';
+    git.href=kalan.length?'#'+kalan[0].id:'#'+onek+'bolum-'+r[2][0];
+    git.textContent=kalan.length?'Soru '+kalan[0].dataset.soru.split(':').pop()+' →':'Baştan gözden geçir';
     git.setAttribute('aria-label',r[0]+' · '+git.textContent);
   };
 });
+  rotalar.forEach(function(guncelle){guncelle()});
+}
 function say(){
   document.dispatchEvent(new Event('atlas-ilerleme'));
   rotalar.forEach(function(guncelle){guncelle()});
@@ -356,6 +369,11 @@ var vtD=$('.vt select'),vt=$$('option',vtD).some(function(o){return o.value===ka
 function vtYaz(v){
   if(v!==vt){vt=v;kayit.vt=v;sakla()}
   vtD.value=v;
+  if($('#sql-arac').dataset.vt!==v){
+    $('#sql-arac').dataset.vt=v;
+    rotaKur(v);
+    document.dispatchEvent(new Event('atlas-veritabani'));
+  }
   defterYaz();
   $$('[data-yalniz]').forEach(function(x){x.hidden=x.dataset.yalniz!==v});
   $$('.vt-secim button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===v)});
