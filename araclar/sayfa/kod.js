@@ -1,9 +1,41 @@
 (function(){
 'use strict';
 var $=function(s,k){return (k||document).querySelector(s)}, $$=function(s,k){return Array.prototype.slice.call((k||document).querySelectorAll(s))};
-var ANAHTAR='sql-atlasi', kayit={cozulen:{}};
-try{kayit=Object.assign(kayit,JSON.parse(localStorage.getItem(ANAHTAR)||'{}'))}catch(e){}
-function sakla(){try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit));return true}catch(e){return false}}
+var ANAHTAR='sql-atlasi', kayit={cozulen:{}}, sonKayit=oku()||{};
+Object.assign(kayit,oku());
+function oku(){try{return JSON.parse(localStorage.getItem(ANAHTAR)||'{}')||{}}catch(e){return null}}
+/* Sayfa iki sekmede açık olabilir. Bu sekmede son okumadan beri değişmeyen her değer tarayıcıdaki kayıttan alınır.
+   Böylece öteki sekmenin yazdığı kaybolmaz, orada silinen de geri gelmez. */
+function uclu(bizim,once,oteki){
+  var s={};
+  Object.keys(Object.assign({},oteki,bizim)).forEach(function(k){
+    var d=JSON.stringify(bizim[k])===JSON.stringify(once[k])?oteki[k]:bizim[k];
+    if(d!==undefined)s[k]=d;
+  });
+  return s;
+}
+function birlestir(oteki){
+  var s=uclu(kayit,sonKayit,oteki);
+  ['cozulen','defter'].forEach(function(k){s[k]=uclu(kayit[k]||{},sonKayit[k]||{},oteki[k]||{})});
+  return s;
+}
+function yerlestir(s){
+  /* notlar değişkeni kayit.defter nesnesini gösterir. Nesne aynı kalır, içi yenilenir. */
+  ['cozulen','defter'].forEach(function(k){
+    var h=kayit[k]=kayit[k]||{};
+    Object.keys(h).forEach(function(n){delete h[n]});
+    s[k]=Object.assign(h,s[k]);
+  });
+  Object.assign(kayit,s);
+}
+function sakla(){
+  try{
+    var s=birlestir(oku()||sonKayit),metin=JSON.stringify(s);
+    localStorage.setItem(ANAHTAR,metin);
+    sonKayit=JSON.parse(metin);yerlestir(s);
+    return true;
+  }catch(e){return false}
+}
 var sakin=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function el(ad,sinif,ic){var e=document.createElement(ad);if(sinif)e.className=sinif;if(ic!=null)e.innerHTML=ic;return e}
 var duyuruP=$('.duyuru'),duyuruZ;
@@ -303,6 +335,20 @@ yedekGirdi.onchange=async function(){
     yedekDurum.textContent=adet+' kayıt okundu. '+korunan+' farklı yerel not korundu.';
   }catch(e){yedekDurum.textContent='Geçerli bir SQL Atlası defter yedeği seç.'}
 };
+
+/* Öteki sekmede yapılan değişiklik burada da görünsün */
+function esitle(){
+  var o=oku();if(!o)return;
+  var temiz=liste.value===cozulenler().join(', ');
+  yerlestir(birlestir(o));sonKayit=o;
+  Object.keys(kutu).forEach(function(n){kutu[n].checked=!!kayit.cozulen[n]});
+  if(temiz)listeYaz();
+  say();
+  hedefler.forEach(function(h){if(h.yenile)h.yenile()});
+  defterYaz();
+}
+addEventListener('storage',function(e){if(e.key===ANAHTAR||e.key===null)esitle()});
+addEventListener('pageshow',function(e){if(e.persisted)esitle()});
 
 /* veritabanı seçimi: adresteki bölüm hangisininse o, yoksa son seçilen */
 var vtD=$('.vt select'),vt=$$('option',vtD).some(function(o){return o.value===kayit.vt})?kayit.vt:vtD.value;

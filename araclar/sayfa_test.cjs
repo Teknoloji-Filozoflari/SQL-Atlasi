@@ -5,6 +5,94 @@ const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { readFile } = require('node:fs/promises');
 
+// Aynı tarayıcıda açık iki sekme birbirinin kaydını silmemeli.
+async function ikiSekmeyiDenetle(baglam,adres){
+  let a=await baglam.newPage();
+  const b=await baglam.newPage();
+  const isaretle=(p,no)=>p.evaluate(n=>document.querySelector('#soru-'+n+' .cozdum input').click(),no);
+  const notYaz=(p,no,metin)=>p.evaluate(async ([n,m])=>{
+    location.hash='soru-'+n;
+    const bul=()=>document.querySelector('#soru-'+n+' .not-kutu textarea');
+    while(!bul())await new Promise(r=>setTimeout(r,20));
+    bul().value=m;
+    bul().dispatchEvent(new Event('input',{bubbles:true}));
+  },[no,metin]);
+  const kayit=()=>a.evaluate(()=>JSON.parse(localStorage.getItem('sql-atlasi')));
+  // Sekmeler önceki ziyaretten kalan kayıtla açılsın.
+  await a.goto(adres);
+  await isaretle(a,'1-1');
+  await notYaz(a,'1-1','eski not');
+  await a.close();
+  a=await baglam.newPage();
+  await a.goto(adres);await b.goto(adres);
+  await notYaz(b,'2-2','ilk hâli');
+  await notYaz(a,'2-1','birinci sekme');
+  await isaretle(a,'3-1');
+  await isaretle(b,'5-1');
+  let k=await kayit();
+  assert.equal(k.defter['soru-2-1'].not,'birinci sekme');
+  assert.equal(k.defter['soru-2-2'].not,'ilk hâli');
+  assert.deepEqual(Object.keys(k.cozulen).sort(),['1.1','3.1','5.1']);
+  await b.waitForFunction(()=>document.querySelector('#soru-3-1 .cozdum input').checked);
+  await notYaz(b,'2-1','birinci sekme, ikincide düzeltildi');
+  await a.waitForFunction(()=>document.querySelector('#soru-2-1 .not-kutu textarea').value.endsWith('düzeltildi'));
+  // Silinen not ve kaldırılan işaret, öteki sekme kaydedince geri gelmemeli.
+  await notYaz(a,'2-1','');
+  await isaretle(a,'3-1');
+  await isaretle(b,'7-1');
+  k=await kayit();
+  assert.equal(k.defter['soru-2-1'],undefined);
+  assert.equal(k.defter['soru-1-1'].not,'eski not');
+  assert.equal(k.defter['soru-2-2'].not,'ilk hâli');
+  assert.deepEqual(Object.keys(k.cozulen).sort(),['1.1','5.1','7.1']);
+  await b.waitForFunction(()=>document.querySelector('#soru-2-1 .not-kutu textarea').value===''&&
+    !document.querySelector('#soru-3-1 .cozdum input').checked);
+  await a.close();await b.close();
+}
+
+// Rehbere harf harf yazar, seçili listeyi ve bulunan adları verir.
+function rehberdeAra(p,terim){
+  return p.evaluate(m=>{
+    const kutu=document.querySelector('#rehber input'),tur=document.querySelector('#rehber select');
+    tur.selectedIndex=0;tur.dispatchEvent(new Event('change'));
+    for(let i=1;i<=m.length;i++){kutu.value=m.slice(0,i);kutu.dispatchEvent(new Event('input'))}
+    return {hata:tur.selectedIndex===1,adlar:[...document.querySelectorAll('.eslesmeler summary')].map(s=>s.textContent.split(' · ')[0])};
+  },terim);
+}
+async function aramayiDenetle(p){
+  for(const sozcuk of ['oran','ora','oracle'])assert.equal((await rehberdeAra(p,sozcuk)).hata,false,sozcuk);
+  for(const kod of ['ORA-942','ora 942','ORA-00942','ora00942','942']){
+    const s=await rehberdeAra(p,kod);
+    assert.equal(s.hata,true,kod);
+    assert(s.adlar.includes('ORA-00942'),kod);
+  }
+}
+
+// İndirilen dosyada PL/SQL bloğu ile kontrol komutu birbirine karışmamalı.
+async function indirmeyiDenetle(p){
+  const indir=metin=>p.evaluate(async m=>{
+    location.hash='soru-31-1';
+    const bul=()=>document.querySelector('#soru-31-1 .taslak');
+    while(!bul())await new Promise(r=>setTimeout(r,20));
+    const t=bul().querySelector('textarea'),eski=URL.createObjectURL,tikla=HTMLAnchorElement.prototype.click;
+    let dosya;
+    URL.createObjectURL=b=>{dosya=b;return 'blob:deneme'};
+    HTMLAnchorElement.prototype.click=()=>{};
+    t.value=m;t.dispatchEvent(new Event('input'));
+    bul().querySelector('.eylem button:last-child').click();
+    URL.createObjectURL=eski;HTMLAnchorElement.prototype.click=tikla;
+    return dosya.text();
+  },metin);
+  const kontrol="\n\nSELECT * FROM kontrol('31.1');\n";
+  for(const blok of ['BEGIN\n  NULL;\nEND;','CREATE OR REPLACE PROCEDURE p IS\nBEGIN\n  NULL;\nEND p;\n-- bitti']){
+    assert.equal(await indir(blok),blok+'\n/'+kontrol);
+    assert.equal(await indir(blok+'\n/'),blok+'\n/'+kontrol);
+  }
+  for(const sorgu of ['SELECT 1 AS n FROM dual;','SELECT durum FROM gonderi\nORDER BY CASE WHEN durum IS NULL THEN 1 END;','BEGIN\n  NULL;\nEND;\n/\nSELECT 1 AS n FROM dual;']){
+    assert.equal(await indir(sorgu),sorgu+kontrol);
+  }
+}
+
 async function denetle() {
   const browser = await chromium.launch({ channel: process.env.ATLAS_TARAYICI || undefined });
   try {
@@ -84,6 +172,11 @@ async function denetle() {
     assert.equal(await readFile(await (await indirme).path(),'utf8'),sql+"\n\nSELECT * FROM kontrol('11.2');\n");
     await p.reload();
     assert.equal(await editor.inputValue(),sql);
+    await aramayiDenetle(p);
+    await indirmeyiDenetle(p);
+    const baglam=await browser.newContext();
+    await ikiSekmeyiDenetle(baglam,adres);
+    await baglam.close();
     assert.deepEqual(hatalar,[]);
     console.log('Sayfa testleri geçti.');
   } finally {
