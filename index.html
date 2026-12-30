@@ -404,6 +404,29 @@ details>:nth-child(2){margin-top:.4em}
 .bicim-yan-yana textarea{width:100%;padding:.7rem;resize:vertical;background:var(--zemin);color:inherit;border:1px solid var(--cizgi);border-radius:8px;font-size:.95rem;line-height:1.5;tab-size:4}
 .bicim-durum:empty{display:none}
 @media(max-width:760px){.bicim-yan-yana{grid-template-columns:minmax(0,1fr)}}
+.adim-ayar label{display:grid;gap:.25rem;min-width:0}
+.adim-sec .dugme{font-family:var(--kod);font-size:.85rem;overflow-wrap:anywhere}
+.adim-sec [aria-current=step]{background:var(--mavi-ac);border-color:var(--mavi)}
+.adim-icerik{background:var(--zemin);border:1px solid var(--cizgi);border-radius:10px;padding:.85rem;margin:.7rem 0}
+.adim-icerik h3,.adim-icerik .adim-sira{margin:.2rem 0}
+.adim-sira{color:var(--soluk);font-size:.9rem}
+.adim-icerik pre,.adim-sql pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.adim-sonuc caption{text-align:left;color:var(--soluk);font-size:.9rem}
+.adim-sql{margin:.8rem 0}
+
+.adim-girdi{margin:.7rem 0}
+.adim-veri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.7rem}
+.adim-veri caption{text-align:left;font:600 .9rem var(--kod)}
+.islem-tuslar .dugme{font-size:.9rem}
+.islem-stok caption{text-align:left;color:var(--soluk);font-size:.95rem}
+.islem-stok tbody tr:last-child{font-weight:700}
+.islem-durum:empty{display:none}
+.islem-kod pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.yordam-ayar label{display:grid;gap:.25rem;min-width:0}
+.yordam-yerlesim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.85rem}
+.yordam-yerlesim h3{margin:.35rem 0}
+.yordam-kod .kod pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:1rem}
+.yordam-akis{background:var(--zemin);border:1px solid var(--cizgi);border-radius:10px;padding:.85rem}
 
 </style>
 <script>
@@ -569,6 +592,83 @@ details>:nth-child(2){margin-top:.4em}
       </form>
       <p class="bicim-durum" role="status"></p>
       <p>Metin bu sayfada işlenir. Biçimlendirici sorguyu çalıştırmaz. Sonuçta boşluk, satır sonu ve anahtar sözcüklerin harf boyu dışında bir fark oluşursa sonucu göstermez. Yordamlar ve birden çok komut içeren betiklerde çıktıyı çalıştırmadan önce gözden geçir.</p>
+    </details>
+    <details id="sorgu-adimlari">
+      <summary>SQL sorgusu adım adım</summary>
+      <p>Teslim edilen gönderileri müşteri bazında say. Her adımda hangi satırların kaldığını incele. Bu örnek sorgunun mantıksal sırasını gösterir. Veritabanının fiziksel planı değişebilir.</p>
+      <details class="adim-girdi"><summary>Örnek tablolar</summary><div class="adim-veri"></div></details>
+      <div class="eylem adim-ayar">
+        <label>Teslim filtresi <select name="filtre"><option value="on">JOIN koşulunda</option><option value="where">WHERE içinde</option></select></label>
+        <label>Sayım <select name="sayim"><option value="gonderi">COUNT(g.id)</option><option value="satir">COUNT(*)</option></select></label>
+        <label>En az adet <select name="esik"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+      </div>
+      <div class="eylem adim-sec" role="group" aria-label="Sorgunun mantıksal adımları"></div>
+      <div class="adim-icerik">
+        <div role="status">
+          <p class="adim-sira"></p>
+          <h3 class="adim-baslik"></h3>
+          <p class="adim-aciklama"></p>
+        </div>
+        <pre class="tek adim-parca"></pre>
+        <div class="kaydir"><table class="veri adim-sonuc"><caption></caption><thead></thead><tbody></tbody></table></div>
+        <div class="eylem"><button class="dugme adim-geri">Önceki adım</button><button class="dugme ana adim-ileri">Sonraki adım</button></div>
+      </div>
+      <details class="adim-sql"><summary>Sorgunun tamamı</summary>
+        <div class="kod"><pre></pre></div>
+        <button class="dugme kopya">Örnek veriyle kopyala</button>
+      </details>
+    </details>
+    <details id="islem-lab">
+      <summary>İşlem laboratuvarı</summary>
+      <p>Merkezden şubeye 10 ürün aktar. Çıkış ve girişi ayrı ayrı uygula. Ardından değişiklikleri kaydet veya geri al.</p>
+      <div class="eylem islem-tuslar">
+        <button class="dugme ana" data-islem="basla">İşlemi başlat</button>
+        <button class="dugme" data-islem="cikar">Merkezden 10 çıkar</button>
+        <button class="dugme" data-islem="ekle">Şubeye 10 ekle</button>
+        <button class="dugme" data-islem="kaydet">Kayıt noktası koy</button>
+        <button class="dugme" data-islem="don">Kayıt noktasına dön</button>
+        <button class="dugme" data-islem="onay">COMMIT</button>
+        <button class="dugme" data-islem="geri">ROLLBACK</button>
+      </div>
+      <div class="kaydir"><table class="veri islem-stok">
+        <caption class="islem-ozet"></caption>
+        <thead><tr><th>Depo</th><th>Bu işlemdeki stok</th><th>Son kaydedilen stok</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="islem-durum" role="status"></p>
+      <div class="eylem">
+        <button class="dugme islem-sifirla">Örneği sıfırla</button>
+        <a class="islem-ders">İşlemler dersine git</a>
+      </div>
+      <details class="islem-kod">
+        <summary>Oturum komutları</summary>
+        <p>Bu tarayıcı örneği stok değişikliklerini hesaplar. Kopyalanan betik, kurulum ve seçtiğin komutları içerir. Yeni bir eğitim bağlantısında tek oturumda çalıştır. İşlem açık kaldıysa COMMIT veya ROLLBACK ile kapat.</p>
+        <p class="islem-istemci"></p>
+        <div class="kod"><pre></pre></div>
+        <button class="dugme kopya">Kurulumla birlikte kopyala</button>
+      </details>
+    </details>
+    <details id="yordam-lab">
+      <summary>PL/SQL ve yordam laboratuvarı</summary>
+      <p>Koşul, döngü ve hata yakalamayı adım adım incele. Örnek, ana sayfada seçtiğin veritabanına göre uyarlanır.</p>
+      <div class="eylem yordam-ayar">
+        <label>Örnek <select name="ornek"><option value="ucret">Sipariş indirimi</option><option value="toplam">Döngüyle toplam</option><option value="stok">Yetersiz stok hatası</option></select></label>
+        <label>Girdi <select name="girdi"></select></label>
+      </div>
+      <div class="yordam-yerlesim">
+        <div class="yordam-kod">
+          <h3 class="yordam-dil"></h3>
+          <div class="kod"><pre></pre></div>
+          <button class="dugme kopya">Betiği kopyala</button>
+        </div>
+        <div class="yordam-akis">
+          <div role="status"><h3 class="yordam-adim"></h3><p class="yordam-aciklama"></p></div>
+          <div class="eylem"><button class="dugme yordam-geri">Önceki adım</button><button class="dugme ana yordam-ileri">Sonraki adım</button></div>
+        </div>
+      </div>
+      <p class="yordam-istemci"></p>
+      <p>Tarayıcı örneğin beklenen akışını gösterir. Betiği yerel eğitim veritabanında çalıştırabilirsin.</p>
+      <a class="yordam-ders"></a>
     </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
@@ -28442,7 +28542,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'))x.open=true;
+  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'||x.id==='sorgu-adimlari'||x.id==='islem-lab'||x.id==='yordam-lab'))x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));
@@ -30502,6 +30602,368 @@ function bicimlendiriciKur(){
   guncelle();
 }
 
+const adimMusterileri=[[1,'Ada'],[2,'Ece'],[3,'Can'],[4,'Deniz']];
+const adimGonderileri=[[101,1,'TESLIM'],[102,1,'TESLIM'],[103,1,'YOLDA'],[104,2,'TESLIM'],[105,4,'YOLDA']];
+
+function sorguAdimlari(veritabani,filtre,sayim,esik){
+  const kosul="g.durum = 'TESLIM'";
+  const kolon=sayim==='satir'?'*':'g.id';
+  const on='ON g.musteri_id = m.id'+(filtre==='on'?' AND '+kosul:'');
+  const tik=(ad,m,parca,baslik,satirlar)=>({ad,m,parca,baslik,satirlar});
+
+  const eslesmeler=adimMusterileri.flatMap(([id,ad])=>{
+    const liste=adimGonderileri.filter(g=>g[1]===id&&(filtre!=='on'||g[2]==='TESLIM'));
+    if(!liste.length)return [[id,ad,null,null]];
+    return liste.map(g=>[id,ad,g[0],g[2]]);
+  });
+  const suzulen=eslesmeler.filter(s=>filtre!=='where'||s[3]==='TESLIM');
+  const gruplar=new Map();
+  for(const [id,ad,gonderi] of suzulen){
+    if(!gruplar.has(id))gruplar.set(id,{ad,adet:0,satir:0});
+    const grup=gruplar.get(id);
+    grup.satir++;
+    if(sayim==='satir'||gonderi!==null)grup.adet++;
+  }
+  const toplu=[...gruplar].map(([id,g])=>[id,g.ad,g.satir,g.adet]);
+  const kalan=toplu.filter(s=>s[3]>=esik);
+  const secilen=kalan.map(([id,ad,,adet])=>[id,ad,adet]);
+  const sirali=secilen.slice().sort((a,b)=>b[2]-a[2]||a[0]-b[0]);
+  const birlesikBaslik=['Müşteri no','Müşteri','Gönderi no','Durum'];
+  const grupBaslik=['Müşteri no','Müşteri','Gruptaki satır','Adet'];
+  const sonucBaslik=['Müşteri no','Müşteri','Adet'];
+
+  const tsql=veritabani==='sqlserver';
+  const son=tsql?'TOP (3)':veritabani==='oracle'?'FETCH FIRST 3 ROWS ONLY':'LIMIT 3';
+  const sec='SELECT '+(tsql?son+' ':'')+'m.id, m.ad, COUNT('+kolon+') AS adet';
+  const sorgu=[
+    sec,'FROM musteri_ornek m','LEFT JOIN gonderi_ornek g '+on,
+    filtre==='where'?'WHERE '+kosul:'',
+    'GROUP BY m.id, m.ad','HAVING COUNT('+kolon+') >= '+esik,
+    'ORDER BY adet DESC, m.id'+(tsql?';':''),
+    tsql?'':son+';'
+  ].filter(Boolean).join('\n');
+  return {sorgu,adimlar:[
+    tik('FROM','Müşteri tablosu satırlarıyla başla. Gönderiler sonraki adımda eşleşecek.',
+      'FROM musteri_ornek m',['Müşteri no','Müşteri'],adimMusterileri),
+    tik('JOIN','Sol taraftaki her müşteri korunur. Eşleşme yoksa gönderi sütunları NULL olur.',
+      'LEFT JOIN gonderi_ornek g '+on,birlesikBaslik,eslesmeler),
+    tik('WHERE',filtre==='on'?'Durum filtresi JOIN koşulunda uygulandı. Bu aşamada ek filtre yok.':
+      'Yalnızca TESLIM olan satırlar kalır. Gönderi durumu NULL gelen müşteriler de elenir.',
+      filtre==='on'?'—':'WHERE '+kosul,birlesikBaslik,suzulen),
+    tik('GROUP BY','Aynı müşterinin satırları tek grupta toplanır. '+
+      (sayim==='satir'?'COUNT(*) boş eşleşme satırını da sayar.':'COUNT(g.id), gönderi kimliği NULL olan satırı saymaz.'),
+      'GROUP BY m.id, m.ad',grupBaslik,toplu),
+    tik('HAVING','Sayım eşik değerini karşılamayan müşteri grupları elenir.',
+      'HAVING COUNT('+kolon+') >= '+esik,grupBaslik,kalan),
+    tik('SELECT','Çıktıya girecek sütunlar seçilir. Adet, sayımın takma adıdır.',
+      sec.replace('TOP (3) ',''),sonucBaslik,secilen),
+    tik('ORDER BY','Adet azalan sırada gelir. Eşitlikte müşteri numarası küçük olan öne çıkar.',
+      'ORDER BY adet DESC, m.id',sonucBaslik,sirali),
+    tik(son,'Sıralanan sonuçtaki ilk üç satır alınır.',son,sonucBaslik,sirali.slice(0,3))
+  ]};
+}
+
+function adimOrnekVerisi(vt){
+  const tablo=(ad,sutunlar,veri)=>ad+' ('+sutunlar+') AS (\n'+veri.map(s=>
+    '  SELECT '+s.map(x=>typeof x==='string'?"'"+x+"'":x).join(', ')+(vt==='oracle'?' FROM dual':'')
+  ).join('\n  UNION ALL\n')+'\n)';
+  return 'WITH '+tablo('musteri_ornek','id, ad',adimMusterileri)+',\n'+
+    tablo('gonderi_ornek','id, musteri_id, durum',adimGonderileri)+'\n';
+}
+
+function sorguAdimlariKur(){
+  const panel=bul('#sorgu-adimlari'),alan=s=>panel.querySelector(s);
+  const filtre=alan('[name=filtre]'),sayim=alan('[name=sayim]'),esik=alan('[name=esik]');
+  const gecis=alan('.adim-sec'),geri=alan('.adim-geri'),ileri=alan('.adim-ileri');
+  let model,indis=0;
+  for(const [ad,sutunlar,kayitlar] of [
+    ['musteri_ornek',['id','ad'],adimMusterileri],
+    ['gonderi_ornek',['id','musteri_id','durum'],adimGonderileri]
+  ]){
+    const kutu=oge('div'),tablo=oge('table');
+    kutu.className='kaydir';tablo.className='veri';
+    tablo.createCaption().textContent=ad;
+    const baslik=tablo.createTHead().insertRow();
+    for(const sutun of sutunlar){
+      const th=oge('th',sutun);
+      th.scope='col';baslik.append(th);
+    }
+    const govde=tablo.createTBody();
+    for(const s of kayitlar)satir(govde,s,false);
+    kutu.append(tablo);alan('.adim-veri').append(kutu);
+  }
+  function sec(i){
+    indis=i;
+    const adim=model.adimlar[i];
+    const baslik=alan('.adim-baslik');
+    baslik.textContent=adim.ad;
+    alan('.adim-sira').textContent=(i+1)+' / '+model.adimlar.length;
+    alan('.adim-aciklama').textContent=adim.m;
+    alan('.adim-parca').textContent=adim.parca;
+    const tablo=alan('.adim-sonuc'),ust=oge('tr');
+    for(const ad of adim.baslik){
+      const th=oge('th',ad);
+      th.scope='col';ust.append(th);
+    }
+    tablo.querySelector('caption').textContent=adim.satirlar.length+' satır';
+    tablo.querySelector('thead').replaceChildren(ust);
+    const tbody=tablo.querySelector('tbody');
+    tbody.replaceChildren();
+    for(const s of adim.satirlar)satir(tbody,s.map(x=>x??'NULL'),false);
+    for(const [j,b] of [...gecis.children].entries()){
+      if(j===i)b.setAttribute('aria-current','step');
+      else b.removeAttribute('aria-current');
+    }
+    geri.disabled=i===0;
+    ileri.disabled=i===model.adimlar.length-1;
+  }
+  function yenile(){
+    model=sorguAdimlari(vt,filtre.value,sayim.value,Number(esik.value));
+    alan('.adim-sql pre').textContent=model.sorgu;
+    alan('.adim-sql .kopya').dataset.metin=adimOrnekVerisi(vt)+model.sorgu;
+    gecis.replaceChildren(...model.adimlar.map((a,i)=>{
+      const b=oge('button',a.ad);
+      b.type='button';b.className='dugme';
+      b.onclick=()=>sec(i);
+      return b;
+    }));
+    sec(indis);
+  }
+  function yonlendir(i,dugme){
+    sec(i);
+    if(dugme.disabled)gecis.children[i].focus();
+  }
+  geri.onclick=()=>yonlendir(indis-1,geri);
+  ileri.onclick=()=>yonlendir(indis+1,ileri);
+  filtre.onchange=sayim.onchange=esik.onchange=yenile;
+  document.addEventListener('atlas-veritabani',yenile);
+  yenile();
+}
+
+function islemLehcesi(vt){
+  const tablo={oracle:'ora_ptt_atlas_islem',postgresql:'atlas_islem',mysql:'atlas_islem',sqlserver:'#atlas_islem'}[vt];
+  const olustur={
+    oracle:'CREATE PRIVATE TEMPORARY TABLE',postgresql:'CREATE TEMP TABLE',
+    mysql:'CREATE TEMPORARY TABLE',sqlserver:'CREATE TABLE'
+  }[vt];
+  const son={oracle:' ON COMMIT PRESERVE DEFINITION',postgresql:'',mysql:' ENGINE=InnoDB',sqlserver:''}[vt];
+  const komutlar={
+    oracle:['SET TRANSACTION READ WRITE;','SAVEPOINT aktarim;','ROLLBACK TO aktarim;'],
+    postgresql:['BEGIN;','SAVEPOINT aktarim;','ROLLBACK TO SAVEPOINT aktarim;'],
+    mysql:['START TRANSACTION;','SAVEPOINT aktarim;','ROLLBACK TO SAVEPOINT aktarim;'],
+    sqlserver:['BEGIN TRANSACTION;','SAVE TRANSACTION aktarim;','ROLLBACK TRANSACTION aktarim;']
+  }[vt];
+  const [basla,kaydet,don]=komutlar;
+  const kurulum=[
+    olustur+' '+tablo+' (depo_id INTEGER, stok INTEGER)'+son+';',
+    'INSERT INTO '+tablo+' (depo_id, stok) VALUES (1, 40);',
+    'INSERT INTO '+tablo+' (depo_id, stok) VALUES (2, 20);'
+  ];
+  if(vt==='oracle')kurulum.push('COMMIT;');
+  return {
+    kurulum:kurulum.join('\n'),
+    oku:'SELECT depo_id, stok FROM '+tablo+' ORDER BY depo_id;',
+    komut:{
+      basla,kaydet,don,
+      cikar:'UPDATE '+tablo+' SET stok = stok - 10 WHERE depo_id = 1 AND stok >= 10;',
+      ekle:'UPDATE '+tablo+' SET stok = stok + 10 WHERE depo_id = 2;',
+      onay:'COMMIT;',geri:'ROLLBACK;'
+    }
+  };
+}
+
+function islemLabKur(){
+  const panel=bul('#islem-lab'),alan=s=>panel.querySelector(s);
+  const tuslar=[...panel.querySelectorAll('[data-islem]')];
+  const durum=alan('.islem-durum'),merkez=alan('.islem-stok tbody');
+  let kalici,stok,kayit,acik,gunluk,sql,bilgi;
+  function secilebilir(ad){
+    if(ad==='basla')return !acik;
+    if(!acik)return false;
+    if(ad==='don')return kayit!==null;
+    if(ad==='cikar')return stok[0]>=10;
+    return true;
+  }
+  function goster(){
+    merkez.replaceChildren();
+    for(const [i,ad] of ['Merkez','Şube'].entries())satir(merkez,[ad,stok[i],kalici[i]],stok[i]!==kalici[i]);
+    const toplam=stok[0]+stok[1];
+    satir(merkez,['Toplam',toplam,kalici[0]+kalici[1]],false);
+    for(const b of tuslar)b.disabled=!secilebilir(b.dataset.islem);
+    alan('.islem-ozet').textContent=(acik?'İşlem açık':'İşlem kapalı')+
+      (kayit?' · Kayıt noktası '+kayit[0]+' / '+kayit[1]:'');
+    durum.textContent=bilgi+(toplam===60?'':' Stok toplamı 60’tan farklı. Aktarımın iki tarafını kontrol et.');
+    alan('.islem-kod pre').textContent=[...gunluk,sql.oku].join('\n');
+    alan('.islem-kod .kopya').dataset.metin=sql.kurulum+'\n\n'+[...gunluk,sql.oku].join('\n');
+    alan('.islem-ders').href='#'+onek+'bolum-26';
+  }
+  function uygula(ad){
+    if(!secilebilir(ad))return;
+    if(ad==='basla'){
+      acik=true;
+      bilgi='İşlem başladı. Değişiklikler son kaydedilen stoka henüz yansımaz.';
+    }else if(ad==='cikar'){
+      stok[0]-=10;
+      bilgi='Merkez deposundan 10 ürün çıkarıldı.';
+    }else if(ad==='ekle'){
+      stok[1]+=10;
+      bilgi='Şube deposuna 10 ürün eklendi.';
+    }else if(ad==='kaydet'){
+      kayit=stok.slice();
+      bilgi='Kayıt noktası oluşturuldu. İşlem açık.';
+    }else if(ad==='don'){
+      stok=kayit.slice();
+      bilgi='Kayıt noktasından sonraki değişiklikler geri alındı. İşlem açık.';
+    }else{
+      if(ad==='onay')kalici=stok.slice();
+      else stok=kalici.slice();
+      acik=false;kayit=null;
+      bilgi=ad==='onay'?'İşlem kaydedildi.':'İşlemin tamamı geri alındı.';
+    }
+    gunluk.push(sql.komut[ad]);
+    goster();
+  }
+  function sifirla(){
+    kalici=[40,20];stok=kalici.slice();
+    acik=false;kayit=null;gunluk=[];bilgi='';
+    sql=islemLehcesi(vt);
+    alan('.islem-istemci').textContent=vt==='oracle'?
+      'DBeaver’da otomatik kaydı kapat. Kurulumun sonundaki COMMIT başlangıç stokunu kaydeder.':
+      'Bu örnek işlemi açık bir başlatma komutuyla açar. DBeaver’da Auto modunda tek bağlantıda çalıştır.';
+    goster();
+  }
+  for(const b of tuslar)b.onclick=()=>{
+    uygula(b.dataset.islem);
+    if(b.disabled)tuslar.find(t=>!t.disabled)?.focus();
+  };
+  alan('.islem-sifirla').onclick=sifirla;
+  document.addEventListener('atlas-veritabani',sifirla);
+  sifirla();
+}
+
+const yordamDilleri={
+  oracle:'Oracle PL/SQL',postgresql:'PostgreSQL PL/pgSQL',sqlserver:'SQL Server T-SQL',mysql:'MySQL yordamı'
+};
+
+function yordamOrnegi(vt,ornek,girdi){
+  const pg=vt==='postgresql',ms=vt==='sqlserver',my=vt==='mysql';
+  const ad=my?'atlas_lab_'+ornek:'';
+  const bildirim=(isim,deger)=>{
+    if(ms)return 'DECLARE @'+isim+' int = '+deger+';';
+    if(my)return '  DECLARE '+isim+' INT DEFAULT '+deger+';';
+    return '  '+isim+' INTEGER := '+deger+';';
+  };
+  const degisken=isim=>ms?'@'+isim:isim;
+  const yaz=isim=>ms||my?'SELECT '+degisken(isim)+' AS sonuc;':
+    pg?"RAISE NOTICE 'Sonuç %', "+isim+';':'DBMS_OUTPUT.PUT_LINE('+isim+');';
+  const ata=(isim,deger)=>ms||my?'SET '+degisken(isim)+' = '+deger+';':isim+' := '+deger+';';
+  const kod=[];
+  let adimlar,ders,sonuc;
+  if(ornek==='ucret'){
+    const indirim=girdi>=100;
+    sonuc=indirim?girdi-10:girdi;
+    ders=32;
+    adimlar=[
+      ['Başlangıç','Sipariş tutarı '+girdi+', sonuç başlangıçta aynı tutar.'],
+      ['Koşul','Tutar ≥ 100 karşılaştırması '+(indirim?'doğru':'yanlış')+'.'],
+      ['Atama',indirim?'Sonuçtan 10 çıkarılır.':'İndirim ataması atlanır.'],
+      ['Çıktı',String(sonuc)]
+    ];
+    kod.push(bildirim('tutar',girdi),bildirim('sonuc',girdi));
+    const kosul=degisken('tutar')+' >= 100',islem=ata('sonuc',degisken('tutar')+' - 10');
+    kod.push(ms?'IF '+kosul+'\n  '+islem:'  IF '+kosul+' THEN\n    '+islem+'\n  END IF;');
+  }else if(ornek==='toplam'){
+    sonuc=girdi*(girdi+1)/2;
+    ders=32;
+    adimlar=[['Başlangıç','Sayaç 1, toplam 0.']];
+    let toplam=0;
+    for(let i=1;i<=girdi;i++){
+      adimlar.push(['Tur '+i,toplam+' + '+i+' = '+(toplam+i)]);
+      toplam+=i;
+    }
+    adimlar.push(['Çıktı',String(sonuc)]);
+    kod.push(bildirim('sinir',girdi),bildirim('sayac',1),bildirim('sonuc',0));
+    const kosul=degisken('sayac')+' <= '+degisken('sinir');
+    const ekle=ata('sonuc',degisken('sonuc')+' + '+degisken('sayac'));
+    const artir=ata('sayac',degisken('sayac')+' + 1');
+    kod.push(ms?'WHILE '+kosul+'\nBEGIN\n  '+ekle+'\n  '+artir+'\nEND;':
+      '  WHILE '+kosul+(my?' DO':' LOOP')+'\n    '+ekle+'\n    '+artir+'\n  END '+(my?'WHILE':'LOOP')+';');
+  }else{
+    const kabul=girdi<=5;
+    sonuc=kabul?5-girdi:-1;ders=35;
+    adimlar=[
+      ['Başlangıç','Stok 5, istenen adet '+girdi+'.'],
+      ['Kontrol',kabul?'Stok isteği karşılıyor.':'İstek stoku aşıyor. Beklenen hata tetiklenir.'],
+      [kabul?'Atama':'Hata yakalama',kabul?'İstenen miktar stoktan çıkarılır.':'Hata işleyicisi sonuç değerini -1 yapar.'],
+      ['Çıktı',String(sonuc)]
+    ];
+    const kosul=degisken('istenen')+' > 5';
+    kod.push(bildirim('istenen',girdi),bildirim('sonuc',5));
+    if(ms)kod.push('BEGIN TRY\n  IF '+kosul+"\n  BEGIN\n    THROW 50001, 'Yetersiz stok', 1;\n  END;\n  "+
+      ata('sonuc','5 - @istenen')+'\nEND TRY\nBEGIN CATCH\n  IF ERROR_NUMBER() <> 50001\n  BEGIN\n    THROW;\n  END;\n  '+ata('sonuc','-1')+'\nEND CATCH;');
+    else if(my)kod.push("  DECLARE CONTINUE HANDLER FOR SQLSTATE '45000'\n    SET sonuc = -1;\n  IF "+kosul+" THEN\n    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Yetersiz stok';\n  ELSE\n    "+ata('sonuc','5 - istenen')+'\n  END IF;');
+    else if(pg)kod.push("  BEGIN\n    IF "+kosul+" THEN\n      RAISE SQLSTATE 'P1001';\n    END IF;\n    "+ata('sonuc','5 - istenen')+"\n  EXCEPTION WHEN SQLSTATE 'P1001' THEN\n    "+ata('sonuc','-1')+'\n  END;');
+    else{
+      kod.push('  yetersiz EXCEPTION;');
+      kod.push('  BEGIN\n    IF '+kosul+' THEN\n      RAISE yetersiz;\n    END IF;\n    '+ata('sonuc','5 - istenen')+'\n  EXCEPTION WHEN yetersiz THEN\n    '+ata('sonuc','-1')+'\n  END;');
+    }
+  }
+  const govde=kod.pop();
+  const tanim=kod.join('\n');
+  let sql;
+  if(ms)sql=tanim+'\n\n'+govde+'\n'+yaz('sonuc');
+  else if(my)sql='DELIMITER //\nCREATE PROCEDURE '+ad+'()\nBEGIN\n'+tanim+'\n'+govde+'\n  '+yaz('sonuc')+
+    '\nEND//\nDELIMITER ;\nCALL '+ad+'();\nDROP PROCEDURE '+ad+';';
+  else sql=(pg?'DO $atlas$\n':'')+'DECLARE\n'+tanim+'\nBEGIN\n'+govde+'\n  '+yaz('sonuc')+'\nEND;\n'+(pg?'$atlas$;':'/');
+  return {sql,adimlar,ders};
+}
+
+function yordamLabKur(){
+  const panel=bul('#yordam-lab'),alan=s=>panel.querySelector(s);
+  const ornek=alan('[name=ornek]'),girdi=alan('[name=girdi]');
+  const geri=alan('.yordam-geri'),ileri=alan('.yordam-ileri');
+  let model,adim;
+  function goster(){
+    const [baslik,aciklama]=model.adimlar[adim];
+    alan('.yordam-adim').textContent=(adim+1)+' / '+model.adimlar.length+' · '+baslik;
+    alan('.yordam-aciklama').textContent=aciklama;
+    geri.disabled=adim===0;
+    ileri.disabled=adim===model.adimlar.length-1;
+  }
+  function yenile(){
+    model=yordamOrnegi(vt,ornek.value,Number(girdi.value));
+    adim=0;
+    alan('.yordam-dil').textContent=yordamDilleri[vt];
+    alan('.yordam-kod pre').textContent=model.sql;
+    alan('.yordam-kod .kopya').dataset.metin=model.sql;
+    const ders=alan('.yordam-ders');
+    ders.href=vt==='oracle'?'#bolum-'+model.ders:'#'+onek+'bolum-8';
+    ders.textContent=vt==='oracle'?'İlgili PL/SQL dersine git':'CASE dersine git';
+    alan('.yordam-istemci').textContent={
+      oracle:'DBMS Output’u aç ve bloğu çalıştır. SQL*Plus’ta önce SET SERVEROUTPUT ON komutunu kullan.',
+      postgresql:'DO bloğunu çalıştır. RAISE NOTICE çıktısı istemcinin mesaj alanında görünür.',
+      sqlserver:'Betiği tek komut grubu olarak çalıştır. SELECT çıktısı sonuç tablosunda görünür.',
+      mysql:'DELIMITER komutlarını destekleyen mysql istemcisiyle yeni bir eğitim şemasında çalıştır. Betik örnek yordamı oluşturur, çağırır ve siler.'
+    }[vt];
+    goster();
+  }
+  function girdileriYukle(){
+    const degerler={ucret:[80,100,120],toplam:[1,3,5],stok:[2,5,8]}[ornek.value];
+    girdi.replaceChildren(...degerler.map(n=>new Option(n,n)));
+    yenile();
+  }
+  function ilerlet(yon,tus){
+    adim+=yon;goster();
+    if(tus.disabled)(yon>0?geri:ileri).focus();
+  }
+  geri.onclick=()=>ilerlet(-1,geri);
+  ileri.onclick=()=>ilerlet(1,ileri);
+  ornek.onchange=girdileriYukle;
+  girdi.onchange=yenile;
+  document.addEventListener('atlas-veritabani',yenile);
+  girdileriYukle();
+}
+
 const bul=s=>document.querySelector(s);
 function oge(t,m){
   const e=document.createElement(t);
@@ -30867,6 +31329,9 @@ ilerlemePaneliKur();
 mulakatKur();
 semaKur();
 bicimlendiriciKur();
+sorguAdimlariKur();
+islemLabKur();
+yordamLabKur();
 
 })();
 </script>

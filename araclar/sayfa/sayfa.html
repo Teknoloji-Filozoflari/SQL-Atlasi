@@ -148,6 +148,83 @@
       <p class="bicim-durum" role="status"></p>
       <p>Metin bu sayfada işlenir. Biçimlendirici sorguyu çalıştırmaz. Sonuçta boşluk, satır sonu ve anahtar sözcüklerin harf boyu dışında bir fark oluşursa sonucu göstermez. Yordamlar ve birden çok komut içeren betiklerde çıktıyı çalıştırmadan önce gözden geçir.</p>
     </details>
+    <details id="sorgu-adimlari">
+      <summary>SQL sorgusu adım adım</summary>
+      <p>Teslim edilen gönderileri müşteri bazında say. Her adımda hangi satırların kaldığını incele. Bu örnek sorgunun mantıksal sırasını gösterir. Veritabanının fiziksel planı değişebilir.</p>
+      <details class="adim-girdi"><summary>Örnek tablolar</summary><div class="adim-veri"></div></details>
+      <div class="eylem adim-ayar">
+        <label>Teslim filtresi <select name="filtre"><option value="on">JOIN koşulunda</option><option value="where">WHERE içinde</option></select></label>
+        <label>Sayım <select name="sayim"><option value="gonderi">COUNT(g.id)</option><option value="satir">COUNT(*)</option></select></label>
+        <label>En az adet <select name="esik"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+      </div>
+      <div class="eylem adim-sec" role="group" aria-label="Sorgunun mantıksal adımları"></div>
+      <div class="adim-icerik">
+        <div role="status">
+          <p class="adim-sira"></p>
+          <h3 class="adim-baslik"></h3>
+          <p class="adim-aciklama"></p>
+        </div>
+        <pre class="tek adim-parca"></pre>
+        <div class="kaydir"><table class="veri adim-sonuc"><caption></caption><thead></thead><tbody></tbody></table></div>
+        <div class="eylem"><button class="dugme adim-geri">Önceki adım</button><button class="dugme ana adim-ileri">Sonraki adım</button></div>
+      </div>
+      <details class="adim-sql"><summary>Sorgunun tamamı</summary>
+        <div class="kod"><pre></pre></div>
+        <button class="dugme kopya">Örnek veriyle kopyala</button>
+      </details>
+    </details>
+    <details id="islem-lab">
+      <summary>İşlem laboratuvarı</summary>
+      <p>Merkezden şubeye 10 ürün aktar. Çıkış ve girişi ayrı ayrı uygula. Ardından değişiklikleri kaydet veya geri al.</p>
+      <div class="eylem islem-tuslar">
+        <button class="dugme ana" data-islem="basla">İşlemi başlat</button>
+        <button class="dugme" data-islem="cikar">Merkezden 10 çıkar</button>
+        <button class="dugme" data-islem="ekle">Şubeye 10 ekle</button>
+        <button class="dugme" data-islem="kaydet">Kayıt noktası koy</button>
+        <button class="dugme" data-islem="don">Kayıt noktasına dön</button>
+        <button class="dugme" data-islem="onay">COMMIT</button>
+        <button class="dugme" data-islem="geri">ROLLBACK</button>
+      </div>
+      <div class="kaydir"><table class="veri islem-stok">
+        <caption class="islem-ozet"></caption>
+        <thead><tr><th>Depo</th><th>Bu işlemdeki stok</th><th>Son kaydedilen stok</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="islem-durum" role="status"></p>
+      <div class="eylem">
+        <button class="dugme islem-sifirla">Örneği sıfırla</button>
+        <a class="islem-ders">İşlemler dersine git</a>
+      </div>
+      <details class="islem-kod">
+        <summary>Oturum komutları</summary>
+        <p>Bu tarayıcı örneği stok değişikliklerini hesaplar. Kopyalanan betik, kurulum ve seçtiğin komutları içerir. Yeni bir eğitim bağlantısında tek oturumda çalıştır. İşlem açık kaldıysa COMMIT veya ROLLBACK ile kapat.</p>
+        <p class="islem-istemci"></p>
+        <div class="kod"><pre></pre></div>
+        <button class="dugme kopya">Kurulumla birlikte kopyala</button>
+      </details>
+    </details>
+    <details id="yordam-lab">
+      <summary>PL/SQL ve yordam laboratuvarı</summary>
+      <p>Koşul, döngü ve hata yakalamayı adım adım incele. Örnek, ana sayfada seçtiğin veritabanına göre uyarlanır.</p>
+      <div class="eylem yordam-ayar">
+        <label>Örnek <select name="ornek"><option value="ucret">Sipariş indirimi</option><option value="toplam">Döngüyle toplam</option><option value="stok">Yetersiz stok hatası</option></select></label>
+        <label>Girdi <select name="girdi"></select></label>
+      </div>
+      <div class="yordam-yerlesim">
+        <div class="yordam-kod">
+          <h3 class="yordam-dil"></h3>
+          <div class="kod"><pre></pre></div>
+          <button class="dugme kopya">Betiği kopyala</button>
+        </div>
+        <div class="yordam-akis">
+          <div role="status"><h3 class="yordam-adim"></h3><p class="yordam-aciklama"></p></div>
+          <div class="eylem"><button class="dugme yordam-geri">Önceki adım</button><button class="dugme ana yordam-ileri">Sonraki adım</button></div>
+        </div>
+      </div>
+      <p class="yordam-istemci"></p>
+      <p>Tarayıcı örneğin beklenen akışını gösterir. Betiği yerel eğitim veritabanında çalıştırabilirsin.</p>
+      <a class="yordam-ders"></a>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>

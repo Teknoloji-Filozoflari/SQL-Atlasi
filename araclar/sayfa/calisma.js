@@ -363,3 +363,6 @@ ilerlemePaneliKur();
 mulakatKur();
 semaKur();
 bicimlendiriciKur();
+sorguAdimlariKur();
+islemLabKur();
+yordamLabKur();

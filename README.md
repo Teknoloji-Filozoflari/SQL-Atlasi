@@ -76,6 +76,24 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### PL/SQL ve yordam laboratuvarı
+
+**PL/SQL ve yordam laboratuvarı** bölümünde sipariş indirimi, döngüyle toplam ve yetersiz stok örneklerini incele. Girdiyi değiştirip hangi adımların çalıştığını ve beklenen çıktıyı gör. Örnekler Oracle PL/SQL, PostgreSQL PL/pgSQL, SQL Server T-SQL ve MySQL sözdizimiyle kopyalanabilir.
+
+Tarayıcı örnek akışı gösterir. Betiği çalıştırmak için seçtiğin veritabanının eğitim bağlantısını kullan. Oracle’da DBMS Output, PostgreSQL’de istemcinin mesaj alanı sonucu gösterir. MySQL betiği `DELIMITER` destekleyen mysql istemcisinde bir örnek yordam oluşturur, çağırır ve siler.
+
+### İşlem laboratuvarı
+
+Ana sayfadaki **İşlem laboratuvarı** bölümünde iki depo arasında ürün aktar. Çıkış ve giriş hareketlerini ayrı ayrı uygula. Tabloda işlem içindeki stok ve son kaydedilen stok yan yana görünür. Bir kayıt noktası koyup sonraki değişiklikleri geri alabilir, ardından işlemi COMMIT veya ROLLBACK ile kapatabilirsin.
+
+**Kurulumla birlikte kopyala** seçili sisteme uygun geçici tabloyu ve oturum komutlarını alır. Betiği yeni bir eğitim bağlantısında çalıştır. Oracle’da özel geçici tablo için varsayılan `ORA_PTT_` öneki kullanılır. SQL Server kayıt noktası için `SAVE TRANSACTION`, diğer sistemler `SAVEPOINT` kullanır. Laboratuvar bir oturumdaki stok değişikliklerini modeller.
+
+### SQL sorgusu adım adım
+
+Ana sayfada **SQL sorgusu adım adım** bölümünü aç. Örnek gönderi raporunda `FROM` ile başlayan ve satır sınırıyla biten sekiz mantıksal adımı incele. Filtreyi `ON` ile `WHERE` arasında taşı, `COUNT(g.id)` ile `COUNT(*)` sonuçlarını karşılaştır ve `HAVING` eşiğini değiştir. Ara tablolar seçtiğin ayarlara göre güncellenir.
+
+**Örnek veriyle kopyala** düğmesi sorguyu iki geçici tablo ifadesiyle birlikte kopyalar. SQL Server `TOP`, Oracle `FETCH FIRST`, PostgreSQL ve MySQL `LIMIT` kullanır. Tarayıcı örnek adımları hesaplar. Fiziksel plan için çalışma planı laboratuvarına bak.
+
 ### SQL biçimlendirici
 
 Ana sayfadaki **SQL biçimlendirici** bölümünde sorguyu yapıştır, lehçe ve girinti seç, ardından **Biçimlendir** düğmesine bas. Kaynak metin ve kopyalanabilir çıktı ayrı alanlarda görünür. `Ctrl+Enter` veya Mac’te `⌘+Enter` de biçimlendirmeyi başlatır. İşlem tek dosyalık sayfanın içinde, çevrimdışı çalışır.
