@@ -79,6 +79,36 @@
       <div class="kaydir"><table class="veri"><thead><tr><th>İşlem</th><th>Tahmin × kez</th><th>Gerçek</th><th>Blok</th></tr></thead><tbody></tbody></table></div>
       <p role="status"></p><a>Planı adım adım izle</a>
     </details>
+    <details id="performans"><summary>Performans laboratuvarı</summary>
+      <div class="eylem">
+        <select aria-label="Performans deneyi"></select>
+        <label><input type="checkbox"> Ölçüm komutlarını göster</label>
+      </div>
+      <p class="deney-sonuc"></p>
+      <p class="olcum-kaynak"></p>
+      <div class="deneyler">
+        <div class="deney">
+          <div class="kod etiketli"><div class="kod-ust"><strong>Sorgu A</strong><button class="kopya" aria-label="A sorgusunu kopyala">Kopyala</button></div><pre></pre></div>
+          <label><span></span><input type="number" min="0" step="1" required placeholder="Ölçüm"></label>
+          <div class="olcum-cubuk" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="deney">
+          <div class="kod etiketli"><div class="kod-ust"><strong>Sorgu B</strong><button class="kopya" aria-label="B sorgusunu kopyala">Kopyala</button></div><pre></pre></div>
+          <label><span></span><input type="number" min="0" step="1" required placeholder="Ölçüm"></label>
+          <div class="olcum-cubuk" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+      <p class="olcum-sonuc" role="status"></p>
+      <button class="dugme olcum-sifirla"></button>
+      <details><summary>Nasıl ölçerim?</summary>
+        <p>Önce iki sorguyu yerel eğitim veritabanında çalıştır ve sonuçları karşılaştır. Ölçüm komutlarını açıp her sorguyu aynı koşullarda birkaç kez çalıştır. Her iki alanı da kendi ölçümlerinle doldur.</p>
+        <p class="olcum-yontem"></p>
+      </details>
+      <p class="deney-soru"></p>
+      <div class="eylem deney-secim"><button class="dugme"></button><button class="dugme"></button></div>
+      <p class="deney-cevap" role="status"></p>
+      <a></a>
+    </details>
     <details id="meydan"><summary>Oracle SQL Challenge</summary>
       <p>Seviyeni seç ve henüz çözmediğin bir soru al. DBeaver’da kontrol ettikten sonra Çözdüm kutusunu işaretle.</p>
       <div class="eylem"><select aria-label="Zorluk"><option>Başlangıç</option><option>Orta</option><option>İleri</option></select>

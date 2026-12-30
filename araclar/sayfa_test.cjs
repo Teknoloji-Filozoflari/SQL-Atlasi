@@ -5,6 +5,72 @@ const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { readFile } = require('node:fs/promises');
 
+async function performansiDenetle(p,vt){
+  const lab=p.locator('#performans');
+  const komut={oracle:'DBMS_XPLAN.DISPLAY_CURSOR',postgresql:'EXPLAIN (ANALYZE, BUFFERS)',sqlserver:'SET STATISTICS IO ON',mysql:'SHOW SESSION STATUS'}[vt];
+  const alan=lab.locator('input[type=number]'),kip=lab.locator('input[type=checkbox]');
+  const sonuc=lab.locator('.olcum-sonuc');
+  await lab.locator(':scope > summary').click();
+  assert.equal(await kip.isChecked(),false);
+  const adet=vt==='oracle'?6:5;
+  assert.equal(await lab.locator('option').count(),adet);
+  if(vt==='oracle'){
+    assert.deepEqual(await alan.evaluateAll(es=>es.map(e=>e.value)),['3283','62']);
+    assert.match(await sonuc.innerText(),/3.221 daha az/);
+  }
+  await kip.check();
+  for(let index=0;index<adet;index++){
+    await lab.locator('select').selectOption({index});
+    const sql=await lab.locator('pre').allTextContents();
+    assert.equal(sql.length,2);
+    assert(sql.every(q=>q.includes(komut)));
+    assert.notEqual(sql[0],sql[1]);
+    assert.equal(await lab.locator('.deney-cevap').textContent(),'');
+    assert(await lab.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  }
+  await kip.uncheck();
+  await lab.locator('select').selectOption({index:3});
+  assert((await lab.locator('pre').allTextContents()).every(q=>q.startsWith('SELECT ')&&!q.includes(komut)));
+  const degerler=()=>alan.evaluateAll(es=>es.map(e=>e.value));
+  const kayit={postgresql:['182','7'],mysql:['403','403']}[vt]||['',''];
+  assert.deepEqual(await degerler(),kayit);
+  await alan.first().fill('100');
+  await alan.last().fill('25');
+  assert.match(await sonuc.innerText(),/75 daha az.*%75/);
+  assert.equal(await lab.locator('.olcum-cubuk span').last().evaluate(e=>e.style.width),'25%');
+  await alan.first().fill('0');
+  assert.match(await sonuc.innerText(),/25 daha fazla/);
+  assert.doesNotMatch(await sonuc.innerText(),/Infinity|NaN|%/);
+  for(const gecersiz of ['-1','1.5','']){
+    await alan.first().fill(gecersiz);
+    assert.match(await sonuc.innerText(),/tam sayı/);
+  }
+  await lab.locator('.olcum-sifirla').click();
+  assert.deepEqual(await degerler(),kayit);
+  await lab.locator('.deney-secim button').first().click();
+  assert.match(await lab.locator('.deney-cevap').innerText(),/^Tekrar/);
+  await lab.locator('.deney-secim button').last().click();
+  assert.match(await lab.locator('.deney-cevap').innerText(),/^Doğru/);
+  await lab.locator(':scope > summary').click();
+}
+
+// Oracle ölçümünde ipucu ilk SELECT sözcüğünden hemen sonra ve bir kez yazılmalı.
+async function ipucunuDenetle(p){
+  const komutlar=await p.evaluate(()=>{
+    const lab=document.querySelector('#performans'),sec=lab.querySelector('select'),kip=lab.querySelector('input[type=checkbox]');
+    const degis=e=>e.dispatchEvent(new Event('change',{bubbles:true}));
+    lab.open=true;kip.checked=true;degis(kip);
+    const s=[...sec.options].map((o,i)=>{sec.selectedIndex=i;degis(sec);return [...lab.querySelectorAll('pre')].map(x=>x.textContent)});
+    kip.checked=false;degis(kip);sec.selectedIndex=0;degis(sec);
+    return s.flat();
+  });
+  assert.equal(komutlar.length,12);
+  for(const komut of komutlar){
+    assert.match(komut,/^SELECT \/\*\+ gather_plan_statistics \*\/\s/);
+    assert.equal(komut.split('gather_plan_statistics').length,2);
+  }
+}
+
 // Aynı tarayıcıda açık iki sekme birbirinin kaydını silmemeli.
 async function ikiSekmeyiDenetle(baglam,adres){
   let a=await baglam.newPage();
@@ -135,6 +201,7 @@ async function denetle() {
     assert.equal(await p.locator('#defter li b').count(), 0);
     for (const vt of ['mysql','sqlserver','postgresql']) {
       await p.click('.vt-secim [data-vt='+vt+']');
+      await performansiDenetle(p,vt);
       assert.equal(await p.locator('#defter li').count(), 0);
       assert.equal(await p.locator('.rota').count(),4);
       assert.equal(await p.locator('#isler details').count(),10);
@@ -198,6 +265,7 @@ async function denetle() {
       assert.equal(await p.evaluate(v=>localStorage.getItem('sql-atlasi-taslak-'+v+'-soru-2-1'),vt),'SELECT 1; -- '+vt);
     }
     await p.click('.vt-secim [data-vt=oracle]');
+    await performansiDenetle(p,'oracle');
     await p.click('#rehber > summary');
     const kartlar = p.locator('.eslesmeler details');
     const rehber = p.locator('#rehber input');
@@ -281,6 +349,7 @@ async function denetle() {
     await p.reload();
     assert.equal(await editor.inputValue(),sql);
     await aramayiDenetle(p);
+    await ipucunuDenetle(p);
     await indirmeyiDenetle(p);
     const baglam=await browser.newContext();
     await ikiSekmeyiDenetle(baglam,adres);

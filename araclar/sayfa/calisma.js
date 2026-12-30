@@ -278,6 +278,7 @@ function araclariKur(){
   bul('#esleme a').href='#'+onek+'bolum-11';
   isleriKur();
   planKur();
+  performansKur(vt,onek);
   soruSec();
 }
 document.addEventListener('atlas-veritabani',araclariKur);
