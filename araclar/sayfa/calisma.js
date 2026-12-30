@@ -353,3 +353,4 @@ karsilastirmaKur();
 ilerlemePaneliKur();
 mulakatKur();
 semaKur();
+bicimlendiriciKur();

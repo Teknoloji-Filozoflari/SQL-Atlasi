@@ -940,10 +940,16 @@ def sayfa_yaz(parcalar):
     secenek = "".join(f'<option value="{p["vt"]["kod"]}">{k(p["vt"]["ad"])}</option>' for p in parcalar)
     secim = "".join(f'<button type="button" data-vt="{p["vt"]["kod"]}" aria-pressed="{"false" if i else "true"}"><strong>{k(p["vt"]["ad"])}</strong>'
                     f'<span>{k(p["vt"]["ozet"])}</span><small>{p["sayi"]}. Denendiği sürüm: {k(p["vt"]["surum"])}.</small></button>' for i, p in enumerate(parcalar))
-    degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
+    bicim_dizini = SAYFA / "ucuncu-taraf"
+    bicim_kodu = (bicim_dizini / "sql-formatter-15.10.1.min.cjs").read_text(encoding="utf-8")
+    bicim_lisans = (bicim_dizini / "sql-formatter.LICENSE").read_text(encoding="utf-8")
+    bicim_betik = "/*! sql-formatter 15.10.1\n" + bicim_lisans + "*/\n" + bicim_kodu.split("\n//# sourceMappingURL=")[0]
+    if "</script" in bicim_betik.lower():
+        raise ValueError("SQL biçimlendirici betiği HTML içinde güvenle gömülemiyor.")
+    degisken = dict(BICIM_BETIK=bicim_betik, AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
                     KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"),
                     SEMA=json.dumps(sema.veriler(KOK), ensure_ascii=False).replace("<", "\\u003c"),
-                    ARACLAR="\n".join((SAYFA / ad).read_text(encoding="utf-8") for ad in ("oracle.js", "lehceler.js", "performans.js", "karsilastirma.js", "mulakat-sorular.js", "mulakat.js", "ilerleme.js", "sema.js", "calisma.js")),
+                    ARACLAR="\n".join((SAYFA / ad).read_text(encoding="utf-8") for ad in ("oracle.js", "lehceler.js", "performans.js", "karsilastirma.js", "mulakat-sorular.js", "mulakat.js", "ilerleme.js", "sema.js", "bicimlendirici.js", "calisma.js")),
                     MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
                     KURULUM=hepsi("kurulum", "span"), VT_SECENEK=secenek, VT_SECIM=secim, BOLUMLER="\n".join(p["bolumler"] for p in parcalar))
     kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], (SAYFA / "sayfa.html").read_text(encoding="utf-8"))

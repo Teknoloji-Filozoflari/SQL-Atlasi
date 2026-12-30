@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### SQL biçimlendirici
+
+Ana sayfadaki **SQL biçimlendirici** bölümünde sorguyu yapıştır, lehçe ve girinti seç, ardından **Biçimlendir** düğmesine bas. Kaynak metin ve kopyalanabilir çıktı ayrı alanlarda görünür. `Ctrl+Enter` veya Mac’te `⌘+Enter` de biçimlendirmeyi başlatır. İşlem tek dosyalık sayfanın içinde, çevrimdışı çalışır.
+
+Biçimlendirme için [SQL Formatter 15.10.1](https://github.com/sql-formatter-org/sql-formatter/tree/v15.10.1) kullanılıyor. Paket ve MIT lisansı `araclar/sayfa/ucuncu-taraf/` altında, lisans metni üretilen sayfanın içinde de bulunuyor.
+
 ### Tablo ilişki haritası
 
 Ana sayfadaki **Tablo haritası** bağlantısından Leylek Kargo şemasını aç. Oracle’da Martı Belediyesi personel şemasını da seçebilirsin. Tablo veya sütun adıyla ara. Seçilen tablonun sütun türleri, anahtarları ve NULL durumu kurulum SQL dosyalarından gelir.

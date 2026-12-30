@@ -127,6 +127,27 @@
       </div>
       <p><a class="sema-ders"></a></p>
     </details>
+    <details id="sql-bicimlendirici">
+      <summary>SQL biçimlendirici</summary>
+      <form>
+        <div class="eylem bicim-secimler">
+          <label>SQL lehçesi <select name="lehce"></select></label>
+          <label>Girinti <select name="girinti"><option value="2">2 boşluk</option><option value="4">4 boşluk</option><option value="tab">Sekme</option></select></label>
+          <label>Anahtar sözcükler <select name="yazim"><option value="upper">Büyük harf</option><option value="lower">Küçük harf</option><option value="preserve">Olduğu gibi</option></select></label>
+        </div>
+        <div class="bicim-yan-yana">
+          <label>Kaynak SQL <textarea name="kaynak" rows="10" maxlength="50000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <label>Biçimlendirilmiş SQL <textarea name="sonuc" rows="10" readonly spellcheck="false"></textarea></label>
+        </div>
+        <div class="eylem">
+          <button class="dugme ana" type="submit">Biçimlendir</button>
+          <button class="dugme bicim-ornek" type="button">Örnek yükle</button>
+          <button class="dugme kopya" type="button" disabled>Sonucu kopyala</button>
+        </div>
+      </form>
+      <p class="bicim-durum" role="status"></p>
+      <p>Metin bu sayfada işlenir. Biçimlendirici sorguyu çalıştırmaz. Yordamlar ve birden çok komut içeren betiklerde çıktıyı çalıştırmadan önce gözden geçir.</p>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>
@@ -274,6 +295,9 @@
 </main>
 </div>
 <p class="gizli duyuru" role="status"></p>
+<script>
+{{BICIM_BETIK}}
+</script>
 <script id="sema-verisi" type="application/json">{{SEMA}}</script>
 <script>
 {{KOD}}
