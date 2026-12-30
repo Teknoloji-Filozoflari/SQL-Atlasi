@@ -72,9 +72,18 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **Çalışma planı laboratuvarında** PostgreSQL ve MySQL için 60 gönderilik eğitim verisinden alınan satır sayıları gösterilir. Eğitim veritabanında aynı sorguyu çalıştırarak planı karşılaştırabilirsin. İstatistikler ve sürümler planı değiştirebilir. SQL Server örneklerinde kendi planını görmek için SHOWPLAN yetkisi gerekir.
 
-**SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
+**SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Yerel Oracle oturumunda taslağını isteğe bağlı olarak canlı sorgu alanına aktarabilirsin.
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
+
+### Oracle’da canlı sorgu çalıştırma
+
+1. Yerel Oracle eğitim veritabanını aç ve Leylek Kargo verisini yükle. Docker kullanıyorsan `docker compose up -d` komutu bunu yapar.
+2. Yerel `FREEPDB1` servisine yönetici olarak bağlan. [Okuyucu hesabı kurulum dosyasındaki](kurulum/7-web-okuyucu.sql) parola yer tutucusunu değiştir ve komutları bir kez çalıştır. Bu hesap sekiz Leylek Kargo tablosunu okuyabilir. Eğitim tablolarını yeniden kurarsan dosyadaki tablo okuma izinlerini tekrar ver.
+3. `python3 -m pip install 'oracledb>=3.4,<5'` ile Oracle sürücüsünü kur.
+4. Proje kökünden `python3 araclar/oracle_web.py` komutunu çalıştır ve okuyucu parolasını terminale gir. Terminalde gösterilen `http://127.0.0.1:8760/#canli-oracle` adresini aç. Farklı Oracle portu için `--oracle-port`, farklı eğitim servisi için `--servis` kullan.
+
+Canlı alanda `SELECT COUNT(*) FROM gonderi;` ile başlayabilirsin. Oracle taslaklarındaki **Oracle’a aktar** düğmesi metni bu alana taşır. İlk 100 satır gösterilir. Oracle hata kodları sonuç alanında görünür. Servis sadece yerel adreste çalışır. DBeaver’da alıştırma denetleyicisi, DML ve PL/SQL çalıştırmaya devam edebilirsin.
 
 ### PL/SQL ve yordam laboratuvarı
 

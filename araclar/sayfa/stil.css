@@ -419,3 +419,9 @@ details>:nth-child(2){margin-top:.4em}
 .analiz-bulgular li{margin:0 0 .55rem;padding:.65rem .75rem;background:var(--zemin);border:1px solid var(--cizgi);border-radius:8px}
 .analiz-bulgular h3,.analiz-bulgular p{margin:.2rem 0}
 .analiz-bulgular h3{font-size:1.02rem}
+.canli-form label,.canli-form textarea{display:block}
+.canli-form textarea{width:100%;margin-top:.4rem;padding:.7rem;resize:vertical;background:var(--zemin);color:inherit;border:1px solid var(--cizgi);border-radius:8px;font-size:.95rem;line-height:1.5}
+.canli-durum{white-space:pre-wrap;overflow-wrap:anywhere}
+.canli-durum:empty{display:none}
+.canli-sonuc .veri td{overflow-wrap:anywhere;min-width:4rem;max-width:24rem}
+.canli-null{color:var(--soluk);font-style:italic}
