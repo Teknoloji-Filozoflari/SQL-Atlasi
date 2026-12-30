@@ -4,7 +4,8 @@ function mulakatKur(){
   const seviye=al('[name=seviye]'),konu=al('[name=konu]'),adet=al('[name=adet]'),sure=al('[name=sure]');
   const alan=al('.m-yanitlar'),aciklama=al('.m-aciklama'),ileri=al('.m-ileri');
   const bellek=new Map();
-  let banka,kayit,anahtar,deneme,saat;
+  const kaydedilemeyen=new Set();
+  let banka,kayit,once,anahtar,deneme,saat;
   const baslik=oge('tr');
   for(const ad of mulakatKolon)baslik.append(oge('th',ad));
   al('thead').append(baslik);
@@ -25,21 +26,47 @@ function mulakatKur(){
     const son=cevap==='NULL'?karistir(adaylar.filter(x=>!diger.includes(x)))[0]:'NULL';
     return karistir([cevap,...diger,son]);
   }
-  function sakla(){
-    bellek.set(anahtar,kayit);
-    try{localStorage.setItem(anahtar,JSON.stringify(kayit))}
-    catch(e){al('.m-uyari').hidden=false}
+  function oku(){
+    let k;
+    try{k=JSON.parse(localStorage.getItem(anahtar))}catch(e){}
+    const idler=x=>Array.isArray(x)?x.filter(id=>banka.has(id)):[];
+    const d=k?.deneme,saglam=Array.isArray(d?.sorular)&&d.sorular[d.i]&&
+      d.sorular.every(s=>banka.has(s?.id)&&Array.isArray(s.secenekler));
+    return {tekrar:idler(k?.tekrar),dogru:idler(k?.dogru),
+      gecmis:Array.isArray(k?.gecmis)?k.gecmis.filter(t=>t?.tarih):[],deneme:saglam?d:null};
   }
-  function yukle(){
-    if(bellek.has(anahtar))return bellek.get(anahtar);
+  /* Sayfa iki sekmede açık olabilir. Bu sekmede son okumadan beri değişmeyen her sorunun durumu
+     tarayıcıdaki kayıttan alınır. Böylece öteki sekmede biten denemenin sonucu silinmez. */
+  function birlestir(oteki){
+    const durum=k=>new Map([...k.dogru.map(id=>[id,'dogru']),...k.tekrar.map(id=>[id,'tekrar'])]);
+    const bizim=durum(kayit),eski=durum(once),yeni=durum(oteki);
+    for(const id of new Set([...bizim.keys(),...eski.keys()]))
+      if(bizim.get(id)!==eski.get(id))yeni.set(id,bizim.get(id));
+    const sec=ad=>[...yeni].filter(x=>x[1]===ad).map(x=>x[0]);
+    const kimlik=t=>t.no??t.tarih,bilinen=new Set([...once.gecmis,...oteki.gecmis].map(kimlik));
+    const gecmis=[...kayit.gecmis.filter(t=>!bilinen.has(kimlik(t))),...oteki.gecmis];
+    gecmis.sort((a,b)=>b.tarih-a.tarih);
+    // Bu sekmede süren bir deneme yoksa öteki sekmede süren denemenin kaydına dokunma.
+    const suren=oteki.deneme&&!oteki.deneme.bitti&&oteki.deneme.no!==deneme?.no;
+    return {tekrar:sec('tekrar'),dogru:sec('dogru'),gecmis:gecmis.slice(0,5),
+      deneme:suren&&(!deneme||deneme.bitti)?oteki.deneme:deneme};
+  }
+  function sakla(){
+    kayit=birlestir(oku());
     try{
-      const k=JSON.parse(localStorage.getItem(anahtar));
-      if(Array.isArray(k?.tekrar)&&k.tekrar.every(id=>banka.has(id))&&
-        (!k.deneme||(Array.isArray(k.deneme.sorular)&&k.deneme.sorular.length&&
-        k.deneme.sorular.every(s=>banka.has(s.id)&&Array.isArray(s.secenekler))&&
-        k.deneme.sorular[k.deneme.i])))return k;
-    }catch(e){al('.m-uyari').hidden=true}
-    return {tekrar:[],deneme:null};
+      localStorage.setItem(anahtar,JSON.stringify(kayit));
+      once=kayit;kaydedilemeyen.delete(anahtar);
+    }catch(e){kaydedilemeyen.add(anahtar)}
+    al('.m-uyari').hidden=!kaydedilemeyen.has(anahtar);
+  }
+  // Aynı deneme öteki sekmede ilerlediyse ya da bittiyse onu al.
+  function esitle(){
+    const o=oku();
+    kayit=birlestir(o);once=o;
+    if(!deneme||deneme.bitti||!o.deneme||o.deneme.no!==deneme.no||(kaydedilemeyen.has(anahtar)&&!o.deneme.bitti)||
+      JSON.stringify(o.deneme)===JSON.stringify(deneme))return false;
+    deneme=kayit.deneme=o.deneme;
+    return true;
   }
   function gorunum(ad){
     for(const x of ['ayar','oyun','rapor'])al('.m-'+x).hidden=x!==ad;
@@ -81,7 +108,7 @@ function mulakatKur(){
   function basla(idler,dk,tip='Tekrar'){
     if(!idler.length)return;
     const sorular=karistir(idler).map(id=>({id,secenekler:secenekler(banka.get(id).cevap),yanit:null}));
-    deneme=kayit.deneme={tip,sorular,i:0,bitis:dk?Date.now()+dk*60000:0,bitti:false};
+    deneme={no:Date.now()+'-'+Math.random(),tip,sorular,i:0,bitis:dk?Date.now()+dk*60000:0,bitti:false};
     sakla();oyna();
   }
   function eksikler(){
@@ -109,14 +136,18 @@ function mulakatKur(){
     });
     ayarla();
   }
-  function ilerlemeBildir(tamamlandi=false){
+  function ilerlemeBildir(tamamlandi=false,tarih=Date.now()){
     document.dispatchEvent(new CustomEvent('atlas-mulakat-ilerleme',{
-      detail:{kod:vt,dogru:new Set(kayit.dogru).size,tekrar:kayit.tekrar.length,tamamlandi}
+      detail:{kod:vt,dogru:new Set(kayit.dogru).size,tekrar:kayit.tekrar.length,tamamlandi,tarih}
     }));
   }
   function bitir(zaman=false){
     if(!deneme||deneme.bitti)return;
     clearInterval(saat);
+    // Öteki sekme aynı denemeyi bitirdiyse sonucu ikinci kez sayma.
+    if(esitle()&&deneme.bitti){rapor();ilerlemeBildir();return}
+    // Sayfa kapalıyken dolan süre, sayfanın açıldığı güne değil bittiği güne yazılır.
+    const tarih=zaman?Math.min(deneme.bitis,Date.now()):Date.now();
     deneme.bitti=true;deneme.zaman=zaman;
     const kalan=new Set(kayit.tekrar);
     for(const s of deneme.sorular)kalan.delete(s.id);
@@ -129,10 +160,9 @@ function mulakatKur(){
     }
     kayit.dogru=[...dogru];
     const adet=deneme.sorular.length;
-    kayit.gecmis.unshift({adet,dogru:adet-eksik.length,tip:deneme.tip,tarih:Date.now()});
-    kayit.gecmis=kayit.gecmis.slice(0,5);
+    kayit.gecmis=[{no:deneme.no,adet,dogru:adet-eksik.length,tip:deneme.tip,tarih},...kayit.gecmis];
     sakla();rapor();
-    ilerlemeBildir(deneme.sorular.some(s=>s.yanit!==null));
+    ilerlemeBildir(deneme.sorular.some(s=>s.yanit!==null),tarih);
     if(panel.open&&!bul('#ana').hidden)al('.m-rapor h3').focus();
   }
   function sayac(){
@@ -192,7 +222,7 @@ function mulakatKur(){
   al('.m-hayir').onclick=()=>{al('.m-onay').hidden=true;al('.m-bitir').focus()};
   al('.m-yeni').onclick=()=>{
     clearInterval(saat);
-    kayit.deneme=deneme=null;sakla();gorunum('ayar');ayarla();seviye.focus();
+    deneme=null;sakla();gorunum('ayar');ayarla();seviye.focus();
   };
   al('.m-basla').onclick=()=>basla(karistir(uygun()).slice(0,Number(adet.value)).map(s=>s.id),Number(sure.value),Number(sure.value)?'Süreli':'Süresiz');
   al('.m-tekrar').onclick=()=>basla(karistir(kayit.tekrar).slice(0,Number(adet.value)),0);
@@ -200,13 +230,12 @@ function mulakatKur(){
   for(const e of [seviye,konu,adet])e.onchange=ayarla;
   function secildi(){
     clearInterval(saat);
+    if(anahtar)bellek.set(anahtar,{kayit,once,deneme});
     banka=new Map(mulakatSorulari(vt).map(x=>[x.id,x]));
     anahtar='sql-atlasi-mulakat-v1-'+vt;
-    al('.m-uyari').hidden=true;
-    kayit=yukle();
-    kayit.dogru=Array.isArray(kayit.dogru)?kayit.dogru.filter(id=>banka.has(id)):[];
-    if(!Array.isArray(kayit.gecmis))kayit.gecmis=[];
-    deneme=kayit.deneme;
+    al('.m-uyari').hidden=!kaydedilemeyen.has(anahtar);
+    if(bellek.has(anahtar)){({kayit,once,deneme}=bellek.get(anahtar));esitle()}
+    else{kayit=once=oku();deneme=kayit.deneme}
     konu.length=1;
     for(const ad of new Set([...banka.values()].map(x=>x.konu)))konu.add(new Option(ad,ad));
     al('.m-incele').replaceChildren();
@@ -216,6 +245,17 @@ function mulakatKur(){
     else oyna();
     ilerlemeBildir();
   }
+  function otekiSekme(){
+    const degisti=esitle();
+    if(degisti&&deneme.bitti){clearInterval(saat);rapor()}
+    else{
+      if(degisti)soruYaz();
+      ayarla();
+    }
+    ilerlemeBildir();
+  }
+  window.addEventListener('storage',e=>{if(e.key===anahtar||e.key===null)otekiSekme()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)otekiSekme()});
   document.addEventListener('atlas-veritabani',secildi);
   secildi();
 }

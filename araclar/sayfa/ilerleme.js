@@ -25,9 +25,9 @@ function ilerlemePaneliKur(){
     return bellek.get(kod);
   }
 
-  function etkinlikEkle(kod,soru){
+  function etkinlikEkle(kod,soru,tarih){
     const veri=etkinlikler(kod);
-    const gun=ilerlemeGunu();
+    const gun=ilerlemeGunu(tarih);
     const kayit=veri[gun]??{ders:[],deneme:false};
     if(soru)kayit.ders=[...new Set([...kayit.ders,soru])];
     else kayit.deneme=true;
@@ -103,7 +103,7 @@ function ilerlemePaneliKur(){
   document.addEventListener('atlas-mulakat-ilerleme',e=>{
     const bilgi=e.detail;
     mulakat.set(bilgi.kod,bilgi);
-    if(bilgi.tamamlandi)etkinlikEkle(bilgi.kod);
+    if(bilgi.tamamlandi)etkinlikEkle(bilgi.kod,null,new Date(bilgi.tarih));
     goster();
   });
   function gunKontrol(){

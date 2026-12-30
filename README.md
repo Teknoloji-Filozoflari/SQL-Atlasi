@@ -110,7 +110,7 @@ Ana sayfada veritabanını seçip **SQL mülakatı** bölümünü aç. Dört sis
 - Puan, doğru sayısının toplam soru sayısına oranıdır. Süre dolunca veya erken bitirince cevapsız sorular boş sayılır. Sonuç ekranında yanlış ve boş soruları süresiz tekrar çözebilirsin.
 - **Konu ilerlemem** tamamladığın denemelerde her soruya verdiğin son cevabı ve son beş denemenin özetini gösterir. Denemeler, cevaplar ve tekrar listesi bu tarayıcıda her veritabanı için ayrı saklanır. Derslerin Çözdüm kutularını değiştirmez ve defter yedeğine dahil edilmez.
 
-Cevaplar PostgreSQL 19 ve MySQL 9.7 üzerinde doğrulandı. Oracle ve SQL Server sorguları söz dizimi kontrolünden geçti. Tarayıcı cevap anahtarını kullanır. Playwright kuruluysa mülakat testleri için `node araclar/mulakat_test.cjs` çalıştır.
+Cevaplar PostgreSQL 19 ve MySQL 9.7 üzerinde doğrulandı. Oracle ve SQL Server sorguları söz dizimi kontrolünden geçti. Tarayıcı cevap anahtarını kullanır. Playwright kuruluysa mülakat testleri için `node araclar/mulakat_test.cjs` çalıştır. Biçimlendiricinin kod testleri tarayıcı istemez: `node araclar/bicimlendirici_kod_test.cjs`.
 
 ### SQL karşılaştırma
 
