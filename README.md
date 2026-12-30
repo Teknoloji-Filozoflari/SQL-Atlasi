@@ -47,6 +47,22 @@ Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçme
 
 > İş yerindeki veritabanında deneme yapma. Alıştırmalar tablo açar, siler, veri değiştirir.
 
+## İş hayatında Oracle
+
+Ana sayfada Oracle'ı seç. Günlük sorgular, aylık raporlama, PL/SQL ile otomasyon ve yavaş sorgu analizi için ayrı bölüm listeleri var. Her listede ilk eksik soruya geçebilirsin. İlerleme, sayfada çözdüm diye işaretlediğin sorulardan hesaplanır.
+
+### Favoriler ve kişisel notlar
+
+Bölüm veya soru başlığının altındaki yıldızla favori ekle. Not yazdıkça tarayıcı kaydeder. Silmek için metni temizle. Ana sayfadaki **Favorilerim ve notlarım** seçili veritabanının kayıtlarını gösterir. Başlıkta veya not içinde arama yapabilirsin.
+
+Defter yedeği dört veritabanındaki favorileri ve notları tek bir JSON dosyasına yazar. Yükleme mevcut notları korur. Notlara ve taslaklara parola, kurum verisi veya kişisel veri yazma. İlerleme dosyası (.txt) yalnızca çözdüğün soruları taşır.
+
+### Oracle araçları
+
+Ana sayfada Oracle seçiliyken fonksiyon adı veya hata kodu ara, iş senaryosu seç, JOIN filtrelerini değiştir veya 46. bölümün kaydedilmiş çalışma planlarını karşılaştır. SQL Challenge seçtiğin seviyedeki çözülmemiş sorulardan birini açar.
+
+Oracle sorularında **SQL taslağını yaz** alanı kodu yalnızca bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirdiğin .sql dosyası taslağı ve kontrol komutunu içerir. Gerekli hazırlıkları dersten takip et, komutları yerel eğitim veritabanında DBeaver ile çalıştır. Tarayıcı Oracle'a bağlanmaz.
+
 ## Bölümler
 
 ### Oracle
