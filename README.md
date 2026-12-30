@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### SQL sorgusu adım adım
+
+Ana sayfada **SQL sorgusu adım adım** bölümünü aç. Örnek gönderi raporunda `FROM` ile başlayan ve satır sınırıyla biten sekiz mantıksal adımı incele. Filtreyi `ON` ile `WHERE` arasında taşı, `COUNT(g.id)` ile `COUNT(*)` sonuçlarını karşılaştır ve `HAVING` eşiğini değiştir. Ara tablolar seçtiğin ayarlara göre güncellenir.
+
+**Örnek veriyle kopyala** düğmesi sorguyu iki geçici tablo ifadesiyle birlikte kopyalar. SQL Server `TOP`, Oracle `FETCH FIRST`, PostgreSQL ve MySQL `LIMIT` kullanır. Tarayıcı örnek adımları hesaplar. Fiziksel plan için çalışma planı laboratuvarına bak.
+
 ### SQL biçimlendirici
 
 Ana sayfadaki **SQL biçimlendirici** bölümünde sorguyu yapıştır, lehçe ve girinti seç, ardından **Biçimlendir** düğmesine bas. Kaynak metin ve kopyalanabilir çıktı ayrı alanlarda görünür. `Ctrl+Enter` veya Mac’te `⌘+Enter` de biçimlendirmeyi başlatır. İşlem tek dosyalık sayfanın içinde, çevrimdışı çalışır.

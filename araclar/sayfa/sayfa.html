@@ -148,6 +148,31 @@
       <p class="bicim-durum" role="status"></p>
       <p>Metin bu sayfada işlenir. Biçimlendirici sorguyu çalıştırmaz. Yordamlar ve birden çok komut içeren betiklerde çıktıyı çalıştırmadan önce gözden geçir.</p>
     </details>
+    <details id="sorgu-adimlari">
+      <summary>SQL sorgusu adım adım</summary>
+      <p>Teslim edilen gönderileri müşteri bazında say. Her adımda hangi satırların kaldığını incele. Bu örnek sorgunun mantıksal sırasını gösterir. Veritabanının fiziksel planı değişebilir.</p>
+      <details class="adim-girdi"><summary>Örnek tablolar</summary><div class="adim-veri"></div></details>
+      <div class="eylem adim-ayar">
+        <label>Teslim filtresi <select name="filtre"><option value="on">JOIN koşulunda</option><option value="where">WHERE içinde</option></select></label>
+        <label>Sayım <select name="sayim"><option value="gonderi">COUNT(g.id)</option><option value="satir">COUNT(*)</option></select></label>
+        <label>En az adet <select name="esik"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+      </div>
+      <div class="eylem adim-sec" role="group" aria-label="Sorgunun mantıksal adımları"></div>
+      <div class="adim-icerik">
+        <div role="status">
+          <p class="adim-sira"></p>
+          <h3 class="adim-baslik"></h3>
+          <p class="adim-aciklama"></p>
+        </div>
+        <pre class="tek adim-parca"></pre>
+        <div class="kaydir"><table class="veri adim-sonuc"><caption></caption><thead></thead><tbody></tbody></table></div>
+        <div class="eylem"><button class="dugme adim-geri">Önceki adım</button><button class="dugme ana adim-ileri">Sonraki adım</button></div>
+      </div>
+      <details class="adim-sql"><summary>Sorgunun tamamı</summary>
+        <div class="kod"><pre></pre></div>
+        <button class="dugme kopya">Örnek veriyle kopyala</button>
+      </details>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>

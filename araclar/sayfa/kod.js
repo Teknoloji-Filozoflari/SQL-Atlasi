@@ -427,7 +427,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'))x.open=true;
+  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'||x.id==='sorgu-adimlari'))x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));
