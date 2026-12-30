@@ -215,6 +215,80 @@ bul('#meydan').ontoggle=soruSec;
 window.addEventListener('hashchange',()=>{if(!bul('#ana').hidden&&bul('#meydan').open)soruSec()});
 
 // Taslaklar cihazda kalır. SQL yalnızca öğrencinin kendi ortamında çalışır.
+// Satır araçları yalnızca seçilen satırlara uygulanır. Tab tuşu odak geçişine ayrılır.
+function taslakAraclari(d,t,ilk,kaydet){
+  const arac=oge('div'),konum=oge('small');
+  arac.className='eylem taslak-arac';
+  function dugme(ad,is){
+    const b=oge('button',ad);
+    b.type='button';b.className='dugme';b.onclick=is;
+    arac.append(b);
+    return b;
+  }
+  function secim(){
+    const a=t.selectionStart,b=t.selectionEnd,once=t.value.slice(0,a);
+    konum.textContent='Satır '+once.split('\n').length+' · Sütun '+(a-once.lastIndexOf('\n'))+
+      (a===b?'':' · '+(b-a)+' karakter seçildi');
+    secili.disabled=a===b;
+    secili.dataset.metin=t.value.slice(a,b);
+  }
+  function satirlar(islem){
+    const a=t.selectionStart,b=t.selectionEnd;
+    const bas=t.value.slice(0,a).lastIndexOf('\n')+1;
+    const son=t.value.indexOf('\n',b>a?b-1:b);
+    const bit=son<0?t.value.length:son;
+    const satir=t.value.slice(bas,bit).split('\n');
+    const kaldir=satir.every(x=>/^\s*--/.test(x));
+    const yeni=satir.map(x=>{
+      if(islem==='girinti')return '  '+x;
+      if(islem==='azalt')return x.replace(/^( {1,2}|\t)/,'');
+      return kaldir?x.replace(/^(\s*)-- ?/,'$1'):'-- '+x;
+    }).join('\n');
+    t.setRangeText(yeni,bas,bit,'select');
+    t.focus();
+    kaydet();degisti();
+  }
+  dugme('Girintile',()=>satirlar('girinti'));
+  dugme('Girintiyi azalt',()=>satirlar('azalt'));
+  dugme('Yorum aç / kapat',()=>satirlar('yorum'));
+  const secili=dugme('Seçimi kopyala',null);
+  secili.classList.add('kopya');
+  const genis=dugme('Genişlet',()=>{
+    const acik=d.classList.toggle('genis');
+    genis.textContent=acik?'Daralt':'Genişlet';
+    genis.setAttribute('aria-pressed',String(acik));
+  });
+  genis.setAttribute('aria-pressed','false');
+  // Başlangıca dönmeden önce taslağı aynı oturumda geri alınabilir tut.
+  let onceki=null;
+  const don=dugme(ilk?'Başlangıca dön':'Temizle',()=>{
+    if(t.value===ilk)return;
+    onceki=t.value;t.value=ilk;
+    geri.hidden=false;don.disabled=true;
+    kaydet();secim();
+  });
+  const geri=dugme('Taslağı geri getir',()=>{
+    t.value=onceki;onceki=null;geri.hidden=true;
+    kaydet();degisti();t.focus();
+  });
+  geri.hidden=true;
+  function degisti(){
+    geri.hidden=true;onceki=null;
+    don.disabled=t.value===ilk;
+    secim();
+  }
+  t.addEventListener('input',degisti);
+  for(const olay of ['selectionchange','select','keyup','click'])t.addEventListener(olay,secim);
+  t.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='/'){
+      e.preventDefault();satirlar('yorum');
+    }
+  });
+  degisti();
+  t.before(arac);
+  t.after(konum);
+}
+
 function editorKur(){
   const b=bul('.bolum:not([hidden])');
   if(!b)return;
@@ -248,6 +322,7 @@ function editorKur(){
     };
     eylem.append(kopya,indir);
     d.append(oge('summary','SQL taslağını yaz'),oge('p','Burada kod çalışmaz. Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
+    taslakAraclari(d,t,bas?bas.textContent:'',t.oninput);
     const once=s.querySelector(':scope > details.beklenen, :scope > details:last-of-type');
     if(bas)bas.closest('.baslangic').after(d);else (once||s.querySelector('.soru-alt')).before(d);
   }

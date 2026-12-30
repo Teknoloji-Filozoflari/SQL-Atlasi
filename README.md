@@ -74,6 +74,8 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
 
+Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
+
 ### SQL karşılaştırma
 
 Ana sayfadaki **SQL karşılaştırma** ekranında 32 işlem için Oracle, PostgreSQL, SQL Server ve MySQL sorgularını yan yana görebilirsin. Örneğin `LISTAGG` ara ve PostgreSQL ile SQL Server’daki `STRING_AGG` yazımlarını karşılaştır. Kategoriyle süzebilir, iki veya daha fazla sistemi görünür tutabilir ve her sorguyu ayrı kopyalayabilirsin. **Bölüme git** bağlantısı seçtiğin sistemdeki dersi açar.

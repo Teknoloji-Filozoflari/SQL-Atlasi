@@ -98,6 +98,30 @@ async function karsilastirmayiDenetle(p){
   await p.setViewportSize({width:1280,height:720});
 }
 
+async function taslagiDenetle(kutu){
+  const soru=kutu.locator('..');
+  const ilk=await kutu.inputValue();
+  const kod='SELECT 1\nFROM ornek\nWHERE id = 2';
+  const baslik=soru.locator('.taslak-arac');
+  await kutu.fill(kod);
+  await kutu.evaluate(t=>t.setSelectionRange(0,9));
+  await baslik.getByText('Girintile',{exact:true}).click();
+  assert.equal(await kutu.inputValue(),'  '+kod);
+  await baslik.getByText('Girintiyi azalt').click();
+  assert.equal(await kutu.inputValue(),kod);
+  await kutu.press('Control+/');
+  assert.equal(await kutu.inputValue(),'-- '+kod);
+  await baslik.getByText('Yorum aç / kapat').click();
+  assert.equal(await kutu.inputValue(),kod);
+  assert.equal(await baslik.locator('.kopya').getAttribute('data-metin'),'SELECT 1');
+  await baslik.getByText('Genişlet').click();
+  await baslik.getByText('Daralt').click();
+  await baslik.getByText('Başlangıca dön').click();
+  assert.equal(await kutu.inputValue(),ilk);
+  await baslik.getByText('Taslağı geri getir').click();
+  assert.equal(await kutu.inputValue(),kod);
+}
+
 async function denetle() {
   const browser = await chromium.launch({ executablePath: process.env.ATLAS_CHROMIUM, channel: process.env.ATLAS_TARAYICI || undefined });
   try {
@@ -189,10 +213,11 @@ async function denetle() {
       await soru.locator('.taslak summary').click();
       const kutu=soru.locator('.taslak textarea');
       assert((await kutu.inputValue()).startsWith(baslangic));
+      await taslagiDenetle(kutu);
       const metin='SELECT 1; -- '+vt;
       await kutu.fill(metin);
       const indirme=p.waitForEvent('download');
-      await soru.locator('.taslak button:last-child').click();
+      await soru.getByRole('button',{name:'.sql indir',exact:true}).click();
       const dosya=await indirme;
       assert.equal(dosya.suggestedFilename(),vt+'-2.1.sql');
       assert.equal(await readFile(await dosya.path(),'utf8'),metin+(vt==='sqlserver'?'\nGO\n\n':'\n\n')+kontrol+'\n');
@@ -281,9 +306,10 @@ async function denetle() {
     const editor = p.locator('#soru-11-2 .taslak textarea');
     assert((await editor.inputValue()).includes('VIEW cevap'));
     const sql = 'CREATE OR REPLACE VIEW cevap AS SELECT 1 AS n FROM dual;';
+    await taslagiDenetle(editor);
     await editor.fill(sql);
     const indirme = p.waitForEvent('download');
-    await p.click('#soru-11-2 .taslak button:last-child');
+    await p.locator('#soru-11-2').getByRole('button',{name:'.sql indir',exact:true}).click();
     assert.equal(await readFile(await (await indirme).path(),'utf8'),sql+"\n\nSELECT * FROM kontrol('11.2');\n");
     await p.reload();
     assert.equal(await editor.inputValue(),sql);
