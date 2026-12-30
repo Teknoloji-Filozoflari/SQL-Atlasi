@@ -128,6 +128,60 @@
       <p class="deney-cevap" role="status"></p>
       <a></a>
     </details>
+    <details id="mulakat">
+      <summary>SQL mülakatı</summary>
+      <p class="m-bilgi"></p>
+      <p class="m-uyari" role="alert" hidden>Tarayıcıya kayıt yapılamadı. Bu sayfayı kapatırsan denemen kaybolabilir.</p>
+      <details class="m-gecmis"><summary>Konu ilerlemem</summary>
+        <p>Her sorunun son tamamlanan denemedeki cevabı sayılır. Aynı soruyu tekrar çözmek toplamı şişirmez.</p>
+        <div class="m-dagilim"></div>
+        <div class="m-son-bes"><strong>Son beş deneme</strong><ol class="m-turlar"></ol></div>
+      </details>
+      <div class="m-ayar">
+        <div class="eylem">
+          <label>Seviye <select name="seviye"><option value="">Karışık</option></select></label>
+          <label>Konu <select name="konu"><option value="">Tüm konular</option></select></label>
+          <label>Soru <select name="adet"><option>5</option><option selected>10</option><option>20</option></select></label>
+          <label>Süre <select name="sure"><option value="0">Süresiz</option><option value="5">5 dakika</option><option value="10">10 dakika</option><option value="20">20 dakika</option></select></label>
+        </div>
+        <p class="m-havuz" role="status"></p>
+        <div class="eylem">
+          <button class="dugme ana m-basla">Denemeyi başlat</button>
+          <button class="dugme m-tekrar">Yanlış ve boşları çöz</button>
+        </div>
+        <p>Süreli denemede sayfadan ayrılsan da sayaç devam eder. Sonuçları bitirdiğinde görürsün. Süresiz çalışmada her cevabın ardından açıklama gelir. Tekrar modu tüm konulardaki yanlış ve boş soruları süresiz açar.</p>
+      </div>
+      <div class="m-oyun" hidden>
+        <div class="m-baslik"><strong tabindex="-1"></strong><span role="timer"></span></div>
+        <progress aria-label="Mülakat ilerlemesi"></progress>
+        <div class="m-grid">
+          <div class="kaydir"><table class="veri"><caption>satis</caption><thead></thead><tbody></tbody></table></div>
+          <div>
+            <p>Bu sorgu hangi değeri döndürür?</p>
+            <div class="kod"><pre></pre></div>
+            <button class="dugme kopya">Veriyle birlikte kopyala</button>
+            <div class="m-yanitlar"></div>
+          </div>
+        </div>
+        <p class="m-aciklama" role="status"></p>
+        <div class="eylem">
+          <button class="dugme ana m-ileri">Sonraki soru</button>
+          <button class="dugme m-bitir">Erken bitir</button>
+        </div>
+        <div class="eylem m-onay" hidden>
+          <span>Cevaplanmayan sorular boş sayılacak.</span>
+          <button class="dugme m-evet">Sonucu göster</button>
+          <button class="dugme m-hayir">Devam et</button>
+        </div>
+      </div>
+      <div class="m-rapor" hidden>
+        <h3 tabindex="-1"></h3>
+        <p class="m-ozet"></p>
+        <button class="dugme m-yeni">Yeni deneme</button>
+        <button class="dugme m-duzelt">Yanlış ve boşları tekrar çöz</button>
+        <div class="m-incele"></div>
+      </div>
+    </details>
     <details id="meydan"><summary>Oracle SQL Challenge</summary>
       <p>Seviyeni seç ve henüz çözmediğin bir soru al. DBeaver’da kontrol ettikten sonra Çözdüm kutusunu işaretle.</p>
       <div class="eylem"><select aria-label="Zorluk"><option>Başlangıç</option><option>Orta</option><option>İleri</option></select>

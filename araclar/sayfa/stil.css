@@ -335,3 +335,25 @@ details>:nth-child(2){margin-top:.4em}
 .taslak-arac .dugme{font-size:.9rem;padding:.42em .65em}
 .taslak.genis textarea{height:55vh}
 .taslak textarea+small{display:block;color:var(--soluk);margin-bottom:.65rem;font-variant-numeric:tabular-nums}
+#mulakat .eylem{align-items:center}
+#mulakat label{display:grid;gap:.15rem;min-width:0;font-size:.95rem}
+#mulakat .m-bilgi{color:var(--soluk)}
+.m-baslik{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.m-baslik [role=timer]{font-variant-numeric:tabular-nums;color:var(--mavi);font-weight:700}
+#mulakat progress{width:100%;height:.65rem;accent-color:var(--mavi)}
+.m-grid{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:1rem}
+.m-grid caption{font-family:var(--kod);text-align:left;font-weight:650}
+#mulakat .kod pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem}
+.m-yanitlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.8rem 0}
+.m-yanitlar [aria-pressed=true]{background:var(--mavi-ac);border-color:var(--mavi);opacity:1}
+.m-yanitlar [aria-pressed=true]::before{content:"✓ "}
+.m-aciklama:not(:empty){background:var(--mavi-ac);padding:.75rem;border-radius:8px}
+.m-incele details{border-top:1px solid var(--cizgi);padding:.4em 0}
+.m-incele{margin-top:1rem}
+@media(max-width:960px){.m-grid{grid-template-columns:minmax(0,1fr)}#mulakat .veri td,#mulakat .veri th{font-size:.9rem;padding:.22rem .32rem}}
+.m-yanitlar .m-dogru{background:var(--yesil-ac);border-color:var(--yesil);color:var(--yesil);opacity:1}
+.m-yanitlar .m-yanlis{background:var(--kirmizi-ac);border-color:var(--kirmizi);color:var(--kirmizi)}
+.m-yanitlar .m-yanlis::before{content:"× "}
+.m-gecmis{padding:.65rem;background:var(--zemin);border-radius:10px;margin-bottom:.8rem}
+.m-dagilim>div{display:grid;grid-template-columns:minmax(7rem,auto) 1fr auto;align-items:center;gap:.75rem;font-size:.95rem;margin:.4rem 0}
+@media(max-width:760px){.m-dagilim>div{grid-template-columns:1fr auto;gap:.25rem}.m-dagilim progress{grid-row:2;grid-column:1/-1}}

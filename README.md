@@ -76,6 +76,24 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### SQL mülakatı
+
+Ana sayfada veritabanını seçip **SQL mülakatı** bölümünü aç. Dört sistem aynı 200 soruyu paylaşır. Her soru altı satırlık bir satış tablosundan tek bir değer istiyor. **Veriyle birlikte kopyala** düğmesi geçici sorgu ifadesini (CTE) ve soruyu birlikte kopyalar. Kalıcı tablo kurmadan DBeaver’da çalıştırabilirsin.
+
+| Seviye | Soru | Örnek konular |
+| --- | ---: | --- |
+| Başlangıç | 50 | Filtreleme, NULL, CASE, fonksiyonlar |
+| Orta | 75 | Gruplama, alt sorgular, JOIN |
+| İleri | 50 | Pencere çerçeveleri, ilişkili alt sorgular, çoğalan satırlar |
+| Uzman | 25 | Analitik hesapları süzme, iç içe toplama |
+
+- 5, 10 veya 20 soru seçebilirsin. Filtreye daha az soru uyarsa o kadar soru gelir.
+- Süresiz çalışmada ilk cevabın ardından açıklama açılır. 5, 10 veya 20 dakikalık denemede cevabını sonraki soruya geçene kadar değiştirebilirsin. Süre, sayfa kapalıyken de ilerler.
+- Puan, doğru sayısının toplam soru sayısına oranıdır. Süre dolunca veya erken bitirince cevapsız sorular boş sayılır. Sonuç ekranında yanlış ve boş soruları süresiz tekrar çözebilirsin.
+- **Konu ilerlemem** tamamladığın denemelerde her soruya verdiğin son cevabı ve son beş denemenin özetini gösterir. Denemeler, cevaplar ve tekrar listesi bu tarayıcıda her veritabanı için ayrı saklanır. Derslerin Çözdüm kutularını değiştirmez ve defter yedeğine dahil edilmez.
+
+Cevaplar PostgreSQL 19 ve MySQL 9.7 üzerinde doğrulandı. Oracle ve SQL Server sorguları söz dizimi kontrolünden geçti. Tarayıcı cevap anahtarını kullanır. Playwright kuruluysa mülakat testleri için `node araclar/mulakat_test.cjs` çalıştır.
+
 ### SQL karşılaştırma
 
 Ana sayfadaki **SQL karşılaştırma** ekranında 32 işlem için Oracle, PostgreSQL, SQL Server ve MySQL sorgularını yan yana görebilirsin. Örneğin `LISTAGG` ara ve PostgreSQL ile SQL Server’daki `STRING_AGG` yazımlarını karşılaştır. Kategoriyle süzebilir, iki veya daha fazla sistemi görünür tutabilir ve her sorguyu ayrı kopyalayabilirsin. **Bölüme git** bağlantısı seçtiğin sistemdeki dersi açar.
