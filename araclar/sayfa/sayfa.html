@@ -203,6 +203,28 @@
         <button class="dugme kopya">Kurulumla birlikte kopyala</button>
       </details>
     </details>
+    <details id="yordam-lab">
+      <summary>PL/SQL ve yordam laboratuvarı</summary>
+      <p>Koşul, döngü ve hata yakalamayı adım adım incele. Örnek, ana sayfada seçtiğin veritabanına göre uyarlanır.</p>
+      <div class="eylem yordam-ayar">
+        <label>Örnek <select name="ornek"><option value="ucret">Sipariş indirimi</option><option value="toplam">Döngüyle toplam</option><option value="stok">Yetersiz stok hatası</option></select></label>
+        <label>Girdi <select name="girdi"></select></label>
+      </div>
+      <div class="yordam-yerlesim">
+        <div class="yordam-kod">
+          <h3 class="yordam-dil"></h3>
+          <div class="kod"><pre></pre></div>
+          <button class="dugme kopya">Betiği kopyala</button>
+        </div>
+        <div class="yordam-akis">
+          <div role="status"><h3 class="yordam-adim"></h3><p class="yordam-aciklama"></p></div>
+          <div class="eylem"><button class="dugme yordam-geri">Önceki adım</button><button class="dugme ana yordam-ileri">Sonraki adım</button></div>
+        </div>
+      </div>
+      <p class="yordam-istemci"></p>
+      <p>Tarayıcı örneğin beklenen akışını gösterir. Betiği yerel eğitim veritabanında çalıştırabilirsin.</p>
+      <a class="yordam-ders"></a>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>

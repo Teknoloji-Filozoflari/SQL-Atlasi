@@ -365,3 +365,4 @@ semaKur();
 bicimlendiriciKur();
 sorguAdimlariKur();
 islemLabKur();
+yordamLabKur();

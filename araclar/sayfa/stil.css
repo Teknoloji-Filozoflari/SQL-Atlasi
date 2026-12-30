@@ -408,3 +408,8 @@ details>:nth-child(2){margin-top:.4em}
 .islem-stok tbody tr:last-child{font-weight:700}
 .islem-durum:empty{display:none}
 .islem-kod pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.yordam-ayar label{display:grid;gap:.25rem;min-width:0}
+.yordam-yerlesim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.85rem}
+.yordam-yerlesim h3{margin:.35rem 0}
+.yordam-kod .kod pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:1rem}
+.yordam-akis{background:var(--zemin);border:1px solid var(--cizgi);border-radius:10px;padding:.85rem}

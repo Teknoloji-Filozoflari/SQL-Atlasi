@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### PL/SQL ve yordam laboratuvarı
+
+**PL/SQL ve yordam laboratuvarı** bölümünde sipariş indirimi, döngüyle toplam ve yetersiz stok örneklerini incele. Girdiyi değiştirip hangi adımların çalıştığını ve beklenen çıktıyı gör. Örnekler Oracle PL/SQL, PostgreSQL PL/pgSQL, SQL Server T-SQL ve MySQL sözdizimiyle kopyalanabilir.
+
+Tarayıcı örnek akışı gösterir. Betiği çalıştırmak için seçtiğin veritabanının eğitim bağlantısını kullan. Oracle’da DBMS Output, PostgreSQL’de istemcinin mesaj alanı sonucu gösterir. MySQL betiği `DELIMITER` destekleyen mysql istemcisinde bir örnek yordam oluşturur, çağırır ve siler.
+
 ### İşlem laboratuvarı
 
 Ana sayfadaki **İşlem laboratuvarı** bölümünde iki depo arasında ürün aktar. Çıkış ve giriş hareketlerini ayrı ayrı uygula. Tabloda işlem içindeki stok ve son kaydedilen stok yan yana görünür. Bir kayıt noktası koyup sonraki değişiklikleri geri alabilir, ardından işlemi COMMIT veya ROLLBACK ile kapatabilirsin.
