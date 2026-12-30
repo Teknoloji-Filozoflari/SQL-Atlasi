@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<meta name="atlas-oracle" content="">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL Atlası</title>
@@ -427,6 +428,18 @@ details>:nth-child(2){margin-top:.4em}
 .yordam-yerlesim h3{margin:.35rem 0}
 .yordam-kod .kod pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:1rem}
 .yordam-akis{background:var(--zemin);border:1px solid var(--cizgi);border-radius:10px;padding:.85rem}
+.analiz-yerlesim [role=status]{margin:0 0 .6rem;color:var(--soluk)}
+.analiz-yerlesim [role=status]:empty,.analiz-bulgular:empty{display:none}
+.analiz-bulgular{padding:0;margin:0;list-style:none}
+.analiz-bulgular li{margin:0 0 .55rem;padding:.65rem .75rem;background:var(--zemin);border:1px solid var(--cizgi);border-radius:8px}
+.analiz-bulgular h3,.analiz-bulgular p{margin:.2rem 0}
+.analiz-bulgular h3{font-size:1.02rem}
+.canli-form label,.canli-form textarea{display:block}
+.canli-form textarea{width:100%;margin-top:.4rem;padding:.7rem;resize:vertical;background:var(--zemin);color:inherit;border:1px solid var(--cizgi);border-radius:8px;font-size:.95rem;line-height:1.5}
+.canli-durum{white-space:pre-wrap;overflow-wrap:anywhere}
+.canli-durum:empty{display:none}
+.canli-sonuc .veri td{overflow-wrap:anywhere;min-width:4rem;max-width:24rem}
+.canli-null{color:var(--soluk);font-style:italic}
 
 </style>
 <script>
@@ -669,6 +682,37 @@ details>:nth-child(2){margin-top:.4em}
       <p class="yordam-istemci"></p>
       <p>Tarayıcı örneğin beklenen akışını gösterir. Betiği yerel eğitim veritabanında çalıştırabilirsin.</p>
       <a class="yordam-ders"></a>
+    </details>
+    <details id="sorgu-analizi">
+      <summary>SQL sorgu analizi</summary>
+      <p>Tek bir SELECT, UPDATE veya DELETE deyimi yapıştır. Bu denetim dış sorguyu inceler. Veritabanına bağlanmaz ve çalışma planı üretmez.</p>
+      <form>
+        <div class="eylem"><label>SQL lehçesi <select name="lehce"></select></label></div>
+        <div class="bicim-yan-yana analiz-yerlesim">
+          <label>Kaynak SQL <textarea name="kaynak" rows="10" maxlength="50000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div><p role="status"></p><ul class="analiz-bulgular"></ul></div>
+        </div>
+        <div class="eylem">
+          <button class="dugme ana" type="submit">Sorguyu incele</button>
+          <button class="dugme analiz-ornek" type="button">Örnek yükle</button>
+        </div>
+      </form>
+    </details>
+    <details id="canli-oracle">
+      <summary>Oracle’da canlı sorgu çalıştır</summary>
+      <p>Yerel Leylek Kargo veritabanında tek bir SELECT sorgusu çalıştır ve Oracle’ın döndürdüğü satırları gör.</p>
+      <div class="canli-kurulum">
+        <p>Başlamak için Oracle eğitim veritabanını aç, <code>kurulum/7-web-okuyucu.sql</code> ile okuyucu hesabını oluştur ve <code>python3 araclar/oracle_web.py</code> komutunu çalıştır. Terminalde gösterilen yerel adresi aç. Sürücü kurulumu dahil bütün adımlar README dosyasında.</p>
+        <a href="#bolum-0">Oracle kurulumuna git</a>
+      </div>
+      <form class="canli-form" hidden>
+        <p>Bu alan Leylek Kargo ve Martı Belediyesi tablolarını okur. <code>USER_</code> ile başlayan görünümler burada boş döner, <code>V$</code> görünümleri hata verir. Bu görünümleri ve <code>kontrol()</code> çağrısını DBeaver’da çalıştır.</p>
+        <label for="canli-oracle-sql">Oracle SQL</label>
+        <textarea id="canli-oracle-sql" name="sql" rows="7" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT COUNT(*) AS gonderi_sayisi FROM gonderi;</textarea>
+        <div class="eylem"><button class="dugme ana" type="submit">Oracle’da çalıştır</button></div>
+      </form>
+      <p class="canli-durum" role="status"></p>
+      <div class="kaydir canli-sonuc" hidden><table class="veri"><thead></thead><tbody></tbody></table></div>
     </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
@@ -28542,7 +28586,7 @@ function ac(){
     kur(b||ana);
   }
   menuKapa();
-  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'||x.id==='sorgu-adimlari'||x.id==='islem-lab'||x.id==='yordam-lab'))x.open=true;
+  if(x&&(x.id==='mulakat'||x.id==='tablo-haritasi'||x.id==='sql-bicimlendirici'||x.id==='sorgu-adimlari'||x.id==='islem-lab'||x.id==='yordam-lab'||x.id==='sorgu-analizi'||x.id==='canli-oracle'))x.open=true;
   if(x&&x!==b&&x!==ana&&x.id!=='icerik'&&!x.closest('header,nav')){x.scrollIntoView();if(!ilk)odakla(/^H\d$/.test(x.tagName)?x:$('h1,h2,h3',x)||x);return}
   scrollTo(0,0);
   if(!ilk)odakla($('h1',b||ana));
@@ -30964,6 +31008,270 @@ function yordamLabKur(){
   girdileriYukle();
 }
 
+// Bu tarama dış sorgunun sözcüklerini ve konumlarını çıkarır. SQL grameri denetlemez.
+function analizSozcukleri(sql,vt){
+  const ogeler=[];
+  const mysql=vt==='mysql',pg=vt==='postgresql',oracle=vt==='oracle',ms=vt==='sqlserver';
+  const sozcuk=/[\p{L}_][\p{L}\p{N}_$#]*/uy;
+  const dolar=/\$(?:[a-z_][a-z_0-9]*)?\$/iy;
+  let derinlik=0,i=0;
+  function bolum(bas,son,tur){
+    if(!derinlik)ogeler.push({metin:sql.slice(bas,son),konum:bas,tur});
+  }
+  while(i<sql.length){
+    const bas=i,kar=sql[i];
+    if(/\s/u.test(kar)){i++;continue}
+    if((sql.startsWith('--',i)&&(!mysql||i+2===sql.length||/\s/u.test(sql[i+2])))||(mysql&&kar==='#')){
+      const son=sql.indexOf('\n',i);
+      i=son<0?sql.length:son;
+      continue;
+    }
+    if(sql.startsWith('/*',i)){
+      if(mysql&&sql.startsWith('/*!',i))throw new Error('MySQL’in çalıştırılabilir yorumlarını içeren sorgular bu araçta incelenemez.');
+      let sayi=1;
+      i+=2;
+      while(i<sql.length&&sayi){
+        if(sql.startsWith('*/',i)){sayi--;i+=2}
+        else if((pg||ms)&&sql.startsWith('/*',i)){sayi++;i+=2}
+        else i++;
+      }
+      if(sayi)throw new Error('Kapanmamış blok yorumu var.');
+      continue;
+    }
+    dolar.lastIndex=i;
+    const etiket=pg&&kar==='$'?dolar.exec(sql)?.[0]:null;
+    const alternatif=oracle&&/[qQ]/.test(kar)&&sql[i+1]==="'"&&sql[i+2];
+    if(etiket||alternatif){
+      const baslangic=etiket?i+etiket.length:i+3;
+      const sonEtiket=etiket||(({ '[':']','{':'}','(':')','<':'>' })[sql[i+2]]||sql[i+2])+"'";
+      const son=sql.indexOf(sonEtiket,baslangic);
+      if(son<0)throw new Error('Kapanmamış metin sabiti var.');
+      i=son+sonEtiket.length;
+      bolum(bas,i,'metin');
+      continue;
+    }
+    const pgKacis=pg&&/[eE]/.test(kar)&&sql[i+1]==="'";
+    if(kar==="'"||kar==='"'||(ms&&kar==='[')||(mysql&&kar==='`')||pgKacis){
+      const kapat=kar==='['?']':pgKacis?"'":kar;
+      i+=pgKacis?2:1;
+      let kapandi=false;
+      while(i<sql.length){
+        if((mysql||pgKacis)&&sql[i]==='\\'){i+=2;continue}
+        if(sql[i]===kapat){
+          if(sql[i+1]!==kapat){i++;kapandi=true;break}
+          i+=2;
+        }else i++;
+      }
+      if(!kapandi)throw new Error('Kapanmamış tırnak veya köşeli parantez var.');
+      bolum(bas,i,kapat==="'"?'metin':'ad');
+      continue;
+    }
+    if(kar==='('){bolum(i,i+1,'isaret');derinlik++}
+    else if(kar===')'){
+      if(!derinlik)throw new Error('Parantezler dengeli görünmüyor.');
+      derinlik--;bolum(i,i+1,'isaret');
+    }else{
+      sozcuk.lastIndex=i;
+      const eslesen=sozcuk.exec(sql)?.[0];
+      if(eslesen){
+        i+=eslesen.length;
+        bolum(bas,i,'sozcuk');
+        continue;
+      }
+      bolum(i,i+1,'isaret');
+    }
+    i++;
+  }
+  if(derinlik)throw new Error('Parantezler dengeli görünmüyor.');
+  return ogeler;
+}
+
+function sorguyuIncele(sql,vt){
+  const ogeler=analizSozcukleri(sql,vt);
+  if(ogeler[0]?.metin===';'&&vt==='sqlserver'&&ogeler[1]?.metin.toUpperCase()==='WITH')ogeler.shift();
+  if(ogeler.at(-1)?.metin===';')ogeler.pop();
+  if(ogeler.some(o=>o.metin===';'&&o.tur==='isaret'))throw new Error('Her seferinde tek bir SQL deyimi gir.');
+  const kelime=i=>ogeler[i]?.tur==='sozcuk'?ogeler[i].metin.toUpperCase():ogeler[i]?.tur==='isaret'?ogeler[i].metin:'';
+  if(vt==='sqlserver'&&ogeler.some((o,i)=>kelime(i)==='GO'&&
+    /^GO(?:[ \t]+\d+)?[ \t]*(?:--[^\n]*)?\r?$/i.test(
+      sql.slice(sql.lastIndexOf('\n',o.konum-1)+1,sql.indexOf('\n',o.konum)<0?sql.length:sql.indexOf('\n',o.konum)).trim()
+    )))throw new Error('GO ile ayrılan komut gruplarını tek tek incele.');
+  const deyimler=['SELECT','UPDATE','DELETE'];
+  const ana=kelime(0)==='WITH'?
+    ogeler.findIndex((_,i)=>[...deyimler,'INSERT','MERGE'].includes(kelime(i))):0;
+  const tur=kelime(ana);
+  if(!deyimler.includes(tur))throw new Error('Bu araç SELECT, UPDATE ve DELETE deyimlerini inceler.');
+  const ara=(ad,ikinci)=>ogeler.findIndex((_,i)=>i>ana&&kelime(i)===ad&&(!ikinci||kelime(i+1)===ikinci));
+  const sinir=vt==='sqlserver'&&kelime(ana+1)==='TOP'?ana+1:
+    vt==='sqlserver'&&['ALL','DISTINCT'].includes(kelime(ana+1))&&kelime(ana+2)==='TOP'?ana+2:
+    ['postgresql','mysql'].includes(vt)?ara('LIMIT'):ara('FETCH');
+  const where=ara('WHERE'),order=ara('ORDER','BY');
+  const bulgular=[];
+  function ekle(i,ad,aciklama,ders){
+    const satir=sql.slice(0,ogeler[i].konum).split('\n').length;
+    bulgular.push({satir,ad,aciklama,ders});
+  }
+  if(tur==='SELECT'){
+    const from=ara('FROM');
+    let ilk=ana+1;
+    if(['DISTINCT','ALL'].includes(kelime(ilk)))ilk++;
+    if(vt==='sqlserver'&&kelime(ilk)==='TOP'){
+      ilk++;
+      if(kelime(ilk)==='('&&kelime(ilk+1)===')')ilk+=2;
+      else while(/^\d$/.test(kelime(ilk)))ilk++;
+      if(kelime(ilk)==='PERCENT')ilk++;
+      if(kelime(ilk)==='WITH'&&kelime(ilk+1)==='TIES')ilk+=2;
+    }
+    const yildiz=ogeler.findIndex((_,i)=>i>=ilk&&(from<0||i<from)&&kelime(i)==='*'&&
+      (i===ilk||[',','.'].includes(kelime(i-1))));
+    if(yildiz>=0)ekle(yildiz,'Tüm sütunlar seçiliyor','İhtiyacın olan sütunları açıkça yazmak sonucu okumayı kolaylaştırır ve taşınan veriyi azaltabilir.',2);
+    if(sinir>=0&&order<0)ekle(sinir,'Satır sınırı var, ORDER BY yok','İlk satırlar tekrarlanabilir bir sırada seçilmeyebilir. Sabit bir sonuç için ORDER BY ve eşitlikleri bozan tekil bir sütun kullan.',5);
+  }else if(where<0){
+    ekle(ana,'Dış deyimde WHERE bulunamadı','Etkilenecek satırları eğitim verisinde eşdeğer bir SELECT ile kontrol et. JOIN, USING veya satır sınırı varsa onlar da hedefi etkileyebilir.',24);
+  }
+  for(const [i,o] of ogeler.entries()){
+    if(i>ana&&kelime(i)==='LIKE'&&kelime(i+2)!=='ESCAPE'&&ogeler[i+1]?.tur==='metin'&&ogeler[i+1].metin.startsWith("'%")){
+      ekle(i,'LIKE deseni % ile başlıyor','Başta joker karakter varsa sıradan bir B-tree indeksi önek araması yapamaz. Gerçek erişim yolunu çalışma planından doğrula.',3);
+    }
+    if(i>ana&&kelime(i)==='UNION'&&!['ALL','DISTINCT'].includes(kelime(i+1))){
+      ekle(i,'UNION yinelenen satırları eler','Tekrarları korumak istiyorsan UNION ALL kullan. Tekilleştirme, sorgu sonucunu değiştirebilir ve ek işlem gerektirebilir.',15);
+    }
+  }
+  return {tur,bulgular};
+}
+
+function sorguAnaliziKur(){
+  const panel=bul('#sorgu-analizi'),form=panel.querySelector('form');
+  const {lehce,kaynak}=form.elements;
+  const durum=panel.querySelector('[role=status]'),liste=panel.querySelector('.analiz-bulgular');
+  function temizle(){
+    durum.textContent='';
+    liste.replaceChildren();
+  }
+  function incele(){
+    temizle();
+    if(!kaynak.value.trim()){durum.textContent='İncelemek için bir SQL deyimi gir.';return}
+    if(kaynak.value.length>kaynak.maxLength){durum.textContent='En fazla 50.000 karakter incelenebilir.';return}
+    try{
+      const {tur,bulgular}=sorguyuIncele(kaynak.value,lehce.value);
+      durum.textContent=bulgular.length?tur+' · '+bulgular.length+' gözlem':'Bu kurallara göre gözlem bulunamadı.';
+      for(const b of bulgular){
+        const li=oge('li'),a=oge('a',b.ders+'. derse git');
+        a.href='#'+(lehce.value==='oracle'?'':lehce.value+'-')+'bolum-'+b.ders;
+        li.append(oge('h3',b.ad),oge('p','Satır '+b.satir+' · '+b.aciklama),a);
+        liste.append(li);
+      }
+    }catch(e){durum.textContent=e.message}
+  }
+  for(const o of secim.options)lehce.add(new Option(o.textContent,o.value));
+  function guncelle(){lehce.value=vt;temizle()}
+  document.addEventListener('atlas-veritabani',guncelle);
+  kaynak.oninput=lehce.onchange=temizle;
+  form.onsubmit=e=>{e.preventDefault();incele()};
+  form.querySelector('.analiz-ornek').onclick=()=>{
+    if(kaynak.value.trim()){
+      durum.textContent='Örnek yüklemek için önce kaynak alanını boşalt.';
+      return;
+    }
+    kaynak.value={
+      oracle:"SELECT *\nFROM musteri\nWHERE ad LIKE '%a'\nFETCH FIRST 5 ROWS ONLY;",
+      sqlserver:"SELECT TOP (5) *\nFROM musteri\nWHERE ad LIKE '%a';",
+      mysql:"SELECT *\nFROM musteri\nWHERE ad LIKE '%a'\nLIMIT 5;",
+      postgresql:"SELECT *\nFROM musteri\nWHERE ad LIKE '%a'\nLIMIT 5;"
+    }[lehce.value];
+    incele();
+  };
+  guncelle();
+}
+
+function canliOracleAnahtari(){
+  return document.querySelector('meta[name="atlas-oracle"]').content;
+}
+
+// Taslaklar cevabı bir view olarak kurar, canlı alan yalnızca sorgu çalıştırır. View'ın içindeki sorguyu döndürür.
+// Yordam, tablo veya veri değiştiren taslaklarda sorgu yoktur, sonuç boş kalır.
+function canliOracleSorgusu(metin){
+  const yorum=/^(?:\s|--[^\n]*(?:\n|$)|\/\*[^]*?\*\/)*/;
+  const bas=yorum.exec(metin)[0];
+  let sorgu=metin.slice(bas.length).replace(/^create\s+(?:or\s+replace\s+)?(?:(?:no\s+)?force\s+)?(?:(?:non)?editionable\s+)?view\s+[^\s(]+\s*(?:\([^)]*\)\s*)?as\b\s*/i,'');
+  if(!/^(?:select|with)\b/i.test(sorgu.slice(yorum.exec(sorgu)[0].length)))return '';
+  sorgu=sorgu.trimEnd().replace(/\n[ \t]*\/$/,'').trimEnd();
+  return bas+sorgu.replace(/\s+with\s+(?:read\s+only|check\s+option)(?:\s+constraint\s+[\w$#]+)?\s*(;?)$/i,'$1');
+}
+
+function canliOracleAktar(metin){
+  const kutu=bul('#canli-oracle-sql');
+  kutu.value=canliOracleSorgusu(metin);
+  kutu.dispatchEvent(new Event('input'));
+  if(location.hash==='#canli-oracle')kutu.focus();
+  else location.hash='canli-oracle';
+}
+
+function canliOracleKur(){
+  const panel=bul('#canli-oracle'),form=panel.querySelector('form'),kutu=form.elements.sql;
+  const durum=panel.querySelector('.canli-durum'),sonuc=panel.querySelector('.canli-sonuc');
+  const dugme=form.querySelector('button'),anahtar=canliOracleAnahtari();
+  if(!anahtar)return;
+  panel.querySelector('.canli-kurulum').hidden=true;
+  form.hidden=false;
+  const tablo=sonuc.querySelector('table');
+  let istekNo=0,bekliyor=false;
+  function temizle(){
+    durum.textContent='';
+    sonuc.hidden=true;
+  }
+  function yaz(veri){
+    const baslik=oge('tr');
+    for(const ad of veri.sutunlar){
+      const th=oge('th',ad);th.scope='col';baslik.append(th);
+    }
+    tablo.tHead.replaceChildren(baslik);
+    const govde=tablo.tBodies[0];
+    govde.replaceChildren();
+    for(const satir of veri.satirlar){
+      const tr=govde.insertRow();
+      for(const deger of satir){
+        const td=tr.insertCell();
+        td.textContent=deger===null?'NULL':String(deger);
+        td.classList.toggle('canli-null',deger===null);
+      }
+    }
+    durum.textContent=veri.sinirlandi?'İlk '+veri.satirlar.length+' satır gösteriliyor.':
+      veri.satirlar.length+' satır döndü.';
+    sonuc.hidden=false;
+  }
+  kutu.oninput=()=>{istekNo++;temizle()};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(bekliyor)return;
+    temizle();
+    if(!kutu.value.trim()){durum.textContent='Bir SELECT sorgusu gir.';return}
+    bekliyor=dugme.disabled=true;
+    const no=++istekNo;
+    durum.textContent='Oracle sorguyu çalıştırıyor…';
+    const iptal=new AbortController();
+    const saat=setTimeout(()=>iptal.abort(),15000);
+    try{
+      const yanit=await fetch('/api/oracle/sorgu',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-Atlas-Oracle':anahtar},
+        body:JSON.stringify({sql:kutu.value}),
+        signal:iptal.signal
+      });
+      const veri=await yanit.json();
+      if(no!==istekNo)return;
+      if(!yanit.ok)durum.textContent=veri.hata||'Oracle sorgusu çalıştırılamadı.';
+      else yaz(veri);
+    }catch(e){
+      if(no===istekNo)durum.textContent=e.name==='AbortError'?
+        'Yanıt zaman aşımına uğradı. Sorguyu daraltıp yeniden dene.':'Yerel Oracle servisine ulaşılamadı.';
+    }finally{
+      clearTimeout(saat);
+      bekliyor=dugme.disabled=false;
+    }
+  };
+}
+
 const bul=s=>document.querySelector(s);
 function oge(t,m){
   const e=document.createElement(t);
@@ -31276,8 +31584,16 @@ function editorKur(){
     try{t.value=localStorage.getItem(anahtar)??t.value}catch(e){}
     const kopya=oge('button','SQL kopyala'),indir=oge('button','.sql indir');
     kopya.className='dugme kopya';indir.className='dugme';
+    let calistir=null;
+    if(b.dataset.vt==='oracle'&&canliOracleAnahtari()){
+      calistir=oge('button','Oracle’a aktar');
+      calistir.className='dugme';
+      calistir.onclick=()=>canliOracleAktar(t.value);
+      eylem.append(calistir);
+    }
     function guncelle(){
       kopya.dataset.metin=t.value;
+      if(calistir)calistir.hidden=!canliOracleSorgusu(t.value);
       kopya.disabled=indir.disabled=!t.value.trim();
     }
     t.oninput=function(){
@@ -31296,7 +31612,7 @@ function editorKur(){
       a.download=b.dataset.vt+'-'+s.dataset.soru.split(':').pop()+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
     eylem.append(kopya,indir);
-    d.append(oge('summary','SQL taslağını yaz'),oge('p','Burada kod çalışmaz. Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
+    d.append(oge('summary','SQL taslağını yaz'),oge('p',(calistir?'SELECT sorgusunu Oracle’a aktar düğmesiyle canlı alanda deneyebilirsin. ':'Burada kod çalışmaz. ')+'Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
     taslakAraclari(d,t,bas?bas.textContent:'',t.oninput);
     const once=s.querySelector(':scope > details.beklenen, :scope > details:last-of-type');
     if(bas)bas.closest('.baslangic').after(d);else (once||s.querySelector('.soru-alt')).before(d);
@@ -31332,6 +31648,8 @@ bicimlendiriciKur();
 sorguAdimlariKur();
 islemLabKur();
 yordamLabKur();
+sorguAnaliziKur();
+canliOracleKur();
 
 })();
 </script>

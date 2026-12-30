@@ -72,9 +72,32 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 **Çalışma planı laboratuvarında** PostgreSQL ve MySQL için 60 gönderilik eğitim verisinden alınan satır sayıları gösterilir. Eğitim veritabanında aynı sorguyu çalıştırarak planı karşılaştırabilirsin. İstatistikler ve sürümler planı değiştirebilir. SQL Server örneklerinde kendi planını görmek için SHOWPLAN yetkisi gerekir.
 
-**SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
+**SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Yerel Oracle oturumunda taslağını isteğe bağlı olarak canlı sorgu alanına aktarabilirsin.
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
+
+### Oracle’da canlı sorgu çalıştırma
+
+1. Yerel Oracle eğitim veritabanını aç ve Leylek Kargo verisini yükle. Docker kullanıyorsan `docker compose up -d` komutu bunu yapar.
+2. Yerel `FREEPDB1` servisine yönetici olarak bağlan. [Okuyucu hesabı kurulum dosyasındaki](kurulum/7-web-okuyucu.sql) parola yer tutucusunu değiştir ve dosyanın tamamını bir kez çalıştır. Bu hesap Leylek Kargo ve Martı Belediyesi tablolarını yalnızca okuyabilir. Eğitim tablolarını sonradan ilk haline döndürürsen izinler kendiliğinden geri gelir.
+3. Proje kökünde bir sanal ortam aç ve Oracle sürücüsünü kur. Linux ve macOS'ta:
+
+   ```bash
+   python3 -m venv .venv
+   . .venv/bin/activate
+   python3 -m pip install "oracledb>=3.4,<5"
+   ```
+
+   Ubuntu, Debian ve Pardus'ta ilk satır `ensurepip` hatası verirse önce `sudo apt install python3-venv` komutunu çalıştır. Windows'ta (PowerShell):
+
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\python -m pip install "oracledb>=3.4,<5"
+   ```
+
+4. Aynı terminalde `python3 araclar/oracle_web.py` komutunu çalıştır. Windows'ta `.venv\Scripts\python araclar\oracle_web.py` yaz. Okuyucu parolasını gir ve terminalde gösterilen `http://127.0.0.1:8760/#canli-oracle` adresini aç. Yeni bir terminalde önce `. .venv/bin/activate` satırını tekrarla. Farklı Oracle portu için `--oracle-port`, farklı eğitim servisi için `--servis` kullan.
+
+Canlı alanda `SELECT COUNT(*) FROM gonderi;` ile başlayabilirsin. Oracle taslaklarındaki **Oracle’a aktar** düğmesi `CREATE VIEW` satırını çıkarıp içindeki sorguyu bu alana taşır. Yordam, tablo ve veri değiştiren taslaklarda düğme görünmez. Sıralama, tarih ve sayı biçimi derslerdeki gibi Türkiye ayarını kullanır. `USER_` ve `V$` ile başlayan görünümleri DBeaver’da sorgula. İlk 100 satır gösterilir. Oracle hata kodları sonuç alanında görünür. Servis sadece yerel adreste çalışır. DBeaver’da alıştırma denetleyicisi, DML ve PL/SQL çalıştırmaya devam edebilirsin.
 
 ### PL/SQL ve yordam laboratuvarı
 
@@ -93,6 +116,12 @@ Ana sayfadaki **İşlem laboratuvarı** bölümünde iki depo arasında ürün a
 Ana sayfada **SQL sorgusu adım adım** bölümünü aç. Örnek gönderi raporunda `FROM` ile başlayan ve satır sınırıyla biten sekiz mantıksal adımı incele. Filtreyi `ON` ile `WHERE` arasında taşı, `COUNT(g.id)` ile `COUNT(*)` sonuçlarını karşılaştır ve `HAVING` eşiğini değiştir. Ara tablolar seçtiğin ayarlara göre güncellenir.
 
 **Örnek veriyle kopyala** düğmesi sorguyu iki geçici tablo ifadesiyle birlikte kopyalar. SQL Server `TOP`, Oracle `FETCH FIRST`, PostgreSQL ve MySQL `LIMIT` kullanır. Tarayıcı örnek adımları hesaplar. Fiziksel plan için çalışma planı laboratuvarına bak.
+
+### SQL sorgu analizi
+
+**SQL sorgu analizi** bölümüne bir SELECT, UPDATE veya DELETE deyimi yapıştır ve lehçeyi seç. Araç dış sorguda tüm sütunların seçilmesi, sıralama olmadan satır sınırı, UPDATE veya DELETE içinde WHERE bulunmaması, başta jokere sahip LIKE ve UNION ile tekilleştirme için satır numarası ve ders bağlantısı gösterir.
+
+Bu kurallar sorgu metni üzerinde çalışır. Şema, indeks ve veri dağılımı için çalışma planı laboratuvarını kullan. Sorgu bu sayfadan çalıştırılmaz.
 
 ### SQL biçimlendirici
 

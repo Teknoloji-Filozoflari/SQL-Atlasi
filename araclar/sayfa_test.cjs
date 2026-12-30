@@ -286,7 +286,7 @@ async function denetle() {
         const adlar=await p.locator('.eslesmeler summary').allTextContents();
         assert(adlar.length>=100);
         assert.equal(new Set(adlar.map(ad=>ad.split(' · ')[0])).size,adlar.length);
-        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac > details:not(#karsilastirma) a[href],.rota a')].every(a=>
+        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac > details:not(#karsilastirma, #canli-oracle) a[href],.rota a')].every(a=>
           a.hash.startsWith('#'+v+'-')&&document.getElementById(a.hash.slice(1))&&!a.textContent.includes('undefined')),vt));
       }
       await p.fill('#rehber input',fonksiyon);
