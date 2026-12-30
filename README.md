@@ -76,6 +76,12 @@ Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon ad
 
 Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğmesiyle veya `Ctrl+/` (Mac’te `⌘+/`) ile satır yorumu ekleyip kaldırabilirsin. Seçim yoksa işlem imlecin bulunduğu satıra uygulanır. **Seçimi kopyala** yalnızca seçili metni, **SQL kopyala** taslağın tamamını alır. **Başlangıca dön** veya **Temizle** sonrasında başka bir düzenleme yapmadan ve sayfayı yenilemeden **Taslağı geri getir** ile önceki koda dönebilirsin.
 
+### İşlem laboratuvarı
+
+Ana sayfadaki **İşlem laboratuvarı** bölümünde iki depo arasında ürün aktar. Çıkış ve giriş hareketlerini ayrı ayrı uygula. Tabloda işlem içindeki stok ve son kaydedilen stok yan yana görünür. Bir kayıt noktası koyup sonraki değişiklikleri geri alabilir, ardından işlemi COMMIT veya ROLLBACK ile kapatabilirsin.
+
+**Kurulumla birlikte kopyala** seçili sisteme uygun geçici tabloyu ve oturum komutlarını alır. Betiği yeni bir eğitim bağlantısında çalıştır. Oracle’da özel geçici tablo için varsayılan `ORA_PTT_` öneki kullanılır. SQL Server kayıt noktası için `SAVE TRANSACTION`, diğer sistemler `SAVEPOINT` kullanır. Laboratuvar bir oturumdaki stok değişikliklerini modeller.
+
 ### SQL sorgusu adım adım
 
 Ana sayfada **SQL sorgusu adım adım** bölümünü aç. Örnek gönderi raporunda `FROM` ile başlayan ve satır sınırıyla biten sekiz mantıksal adımı incele. Filtreyi `ON` ile `WHERE` arasında taşı, `COUNT(g.id)` ile `COUNT(*)` sonuçlarını karşılaştır ve `HAVING` eşiğini değiştir. Ara tablolar seçtiğin ayarlara göre güncellenir.

@@ -364,3 +364,4 @@ mulakatKur();
 semaKur();
 bicimlendiriciKur();
 sorguAdimlariKur();
+islemLabKur();
