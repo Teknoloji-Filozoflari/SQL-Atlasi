@@ -290,12 +290,14 @@ function kategorileriYukle(){
 }
 function ara(){
   const q=sade(arama.value.trim()).replace(/^ora[ -]?(\d+)/,'ora-$1');
+  // ORA-942 yazan da ORA-00942 kaydını bulsun.
+  const tamAd=q.replace(/^ora-(\d+)$/,(_,no)=>'ora-'+no.padStart(5,'0'));
   const kaynak=tur.selectedIndex?hatalar:fonksiyonlar;
   const liste=kaynak.filter(f=>
     (!konu.value||konu.value===f.kategori) &&
-    sade([f.ad,f.metin,f.kategori].join(' ')).includes(q)
+    [q,tamAd].some(t=>sade([f.ad,f.metin,f.kategori].join(' ')).includes(t))
   );
-  const tam=liste.find(f=>sade(f.ad)===q);
+  const tam=liste.find(f=>sade(f.ad)===tamAd);
   if(tam)liste.sort((a,b)=>Number(b===tam)-Number(a===tam));
   sonuc.replaceChildren();
   for(const kayit of liste){
@@ -318,7 +320,7 @@ function ara(){
 arama.oninput=function(){
   const q=sade(this.value.trim());
   const onceki=tur.selectedIndex;
-  if(/^(ora(?:[ -]?\d*)|\d+)$/.test(q))tur.selectedIndex=1;
+  if(/^(ora(?:-| ?\d)\d*|\d+)$/.test(q))tur.selectedIndex=1;
   else if(q&&fonksiyonlar.some(f=>sade(f.ad)===q))tur.selectedIndex=0;
   if(onceki!==tur.selectedIndex)kategorileriYukle();
   ara();
@@ -428,6 +430,12 @@ seviye.onchange=soruSec;bul('#meydan button').onclick=soruSec;
 bul('#meydan').ontoggle=soruSec;
 window.addEventListener('hashchange',()=>{if(!bul('#ana').hidden&&bul('#meydan').open)soruSec()});
 
+// PL/SQL bloğu tek başına / satırıyla biter. Öğrenci silmişse indirilen dosyaya eklenir.
+function blokSonu(sql){
+  const son=sql.split(/^[ \t]*\/[ \t]*$/m).pop();
+  const blok=/^\s*(begin|declare|create\s+(or\s+replace\s+)?((non)?editionable\s+)?(procedure|function|package|trigger|type\s+body))\b/im;
+  return blok.test(son)&&/\bend(\s+[\w$#"]+)?\s*;(\s*--.*)*$/i.test(son)?'\n/':'';
+}
 // Taslaklar cihazda kalır. SQL yalnızca öğrencinin kendi ortamında çalışır.
 function editorKur(){
   const b=bul('.bolum[data-vt="oracle"]:not([hidden])');
@@ -454,7 +462,7 @@ function editorKur(){
     };
     guncelle();
     indir.onclick=function(){
-      const sql=t.value.trim()+'\n\n'+s.querySelector('.kontrol').textContent+'\n';
+      const taslak=t.value.trim(),sql=taslak+blokSonu(taslak)+'\n\n'+s.querySelector('.kontrol').textContent+'\n';
       const a=oge('a');a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain;charset=utf-8'}));
       a.download='oracle-'+s.dataset.soru+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
