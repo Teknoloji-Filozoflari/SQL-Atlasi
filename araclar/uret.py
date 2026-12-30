@@ -504,10 +504,11 @@ def alistirma_html(b, a, r):
     if a["hazirlik"].count("\n") > 9:
         haz = f'<details><summary>Önce bunu çalıştır</summary>{kod_kutusu(a["hazirlik"])}</details>'
     basla = baslangic(a)
+    baslangic_html = kod_kutusu(basla, "baslangic" if icerik.oracle_mi() else "") if basla else ""
     cozum = a["cozum"]
     ac = metin_html(a["aciklama"]) if a["aciklama"] else ""
     return (f'<section class="soru" id="{onek()}soru-{a["no"].replace(".", "-")}" data-soru="{soru_anahtari(a["no"])}"><h3><span class="soru-no">{a["no"]}</span> {satir_ici(a["baslik"])}</h3>'
-            f'{metin_html(a["soru"])}{haz}{kod_kutusu(basla) if basla else ""}{bek}{ip}'
+            f'{metin_html(a["soru"])}{haz}{baslangic_html}{bek}{ip}'
             f'<details><summary>Çözüm</summary>{uygulama_html(a["program"], r.get("program")) if a["program"] else kod_kutusu(cozum)}{ac}</details>'
             f'<div class="soru-alt"><code class="kontrol">{icerik.kontrol_komutu(a["no"])}</code><button type="button" class="kopya" data-metin="{icerik.kontrol_komutu(a["no"])}">Kopyala</button>'
             f'<label class="cozdum"><input type="checkbox"> Çözdüm</label></div></section>')
@@ -734,7 +735,7 @@ def katalog_plsql(bolumler):
 
 def kurulum_yaz(bolumler):
     metin = dict(oracle=oracle_kurulum, postgresql=postgresql_kurulum, sqlserver=sqlserver_kurulum, mysql=mysql_kurulum)[icerik.VT["kod"]](bolumler)
-    (icerik.klasor() / "kurulum" / "2-leylek.sql").write_text(metin, encoding="utf-8")
+    (icerik.klasor() / "kurulum" / "2-leylek.sql").write_bytes(metin.encode("utf-8"))
 
 
 def postgresql_kurulum(bolumler):
@@ -858,7 +859,7 @@ def alistirma_yaz(b):
             p.append("\n-- Önce bunu çalıştır:\n" + a["hazirlik"])
         p.append("\n" + (baslangic(a) or "-- Komutunu buraya yaz:\n"))
         p.append("\n" + icerik.kontrol_komutu(a["no"]))
-    (KOK / alistirma_yolu(b)).write_text("\n".join(p) + "\n", encoding="utf-8")
+    (KOK / alistirma_yolu(b)).write_bytes(("\n".join(p) + "\n").encode("utf-8"))
 
 
 # --------------------------------------------------------------- sayfa
@@ -939,7 +940,8 @@ def sayfa_yaz(parcalar):
     secim = "".join(f'<button type="button" data-vt="{p["vt"]["kod"]}" aria-pressed="{"false" if i else "true"}"><strong>{k(p["vt"]["ad"])}</strong>'
                     f'<span>{k(p["vt"]["ozet"])}</span><small>{p["sayi"]}. Denendiği sürüm: {k(p["vt"]["surum"])}.</small></button>' for i, p in enumerate(parcalar))
     degisken = dict(AD=k(PROJE["ad"]), ACIKLAMA=k(PROJE["aciklama"], True), YAZI=yazi_tipleri(), STIL=(SAYFA / "stil.css").read_text(encoding="utf-8"),
-                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
+                    KOD=(SAYFA / "kod.js").read_text(encoding="utf-8"), ORACLE_JS=(SAYFA / "oracle.js").read_text(encoding="utf-8"),
+                    MENU=hepsi("menu"), HARITA=hepsi("harita"), VITRIN=hepsi("vitrin"),
                     KURULUM=hepsi("kurulum", "span"), VT_SECENEK=secenek, VT_SECIM=secim, BOLUMLER="\n".join(p["bolumler"] for p in parcalar))
     kalip = re.sub(r"\{\{(\w+)\}\}", lambda m: degisken[m.group(1)], (SAYFA / "sayfa.html").read_text(encoding="utf-8"))
     (KOK / "index.html").write_text(kalip, encoding="utf-8")

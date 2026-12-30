@@ -3,7 +3,7 @@
 var $=function(s,k){return (k||document).querySelector(s)}, $$=function(s,k){return Array.prototype.slice.call((k||document).querySelectorAll(s))};
 var ANAHTAR='sql-atlasi', kayit={cozulen:{}};
 try{kayit=Object.assign(kayit,JSON.parse(localStorage.getItem(ANAHTAR)||'{}'))}catch(e){}
-function sakla(){try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit))}catch(e){}}
+function sakla(){try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit));return true}catch(e){return false}}
 var sakin=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function el(ad,sinif,ic){var e=document.createElement(ad);if(sinif)e.className=sinif;if(ic!=null)e.innerHTML=ic;return e}
 var duyuruP=$('.duyuru'),duyuruZ;
@@ -162,7 +162,37 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('.ara'))$('.ara-sonuc').hidden=true;
   if(menu.classList.contains('acik')&&!e.target.closest('.menu')&&!e.target.closest('.menu-ac'))menuKapa();
 });
+/* Bölüm adları ve soru sırası doğrudan Oracle derslerinden gelir. */
+var rotalar=[
+  ['Günlük sorgular', 'Tarih aralığına göre gönderileri bul, eksik değerleri ayırt et ve müşteri bilgilerini eşleştir.', [2,3,4,5,7,8,10,11]],
+  ['Aylık raporlama', 'Şube toplamlarını hesapla, önceki ayla karşılaştır ve çok katmanlı bir personel raporu hazırla.', [9,12,14,16,17,18,19,70,71,72]],
+  ['PL/SQL ile otomasyon', 'Bir sorguyu prosedüre dönüştür, hataları yönet ve kodu bir pakette topla.', [31,32,33,34,35,36,37]],
+  ['Yavaş sorgu analizi', 'Çalışma planını oku, index kullanımını incele ve tahminleri gerçek satır sayılarıyla karşılaştır.', [45,46,47,49,75,76]]
+].map(function(r){
+  var kart=el('div','rota'),baslik=el('h3'),aciklama=el('p'),durum=el('span'),cubuk=el('progress'),
+      ayrinti=el('details'),ozet=el('summary'),liste=el('ul'),git=el('a','dugme'),sorular=[];
+  baslik.textContent=r[0];aciklama.textContent=r[1];
+  cubuk.setAttribute('aria-label',r[0]+' ilerlemesi');
+  ozet.textContent=r[2].length+' bölüm';
+  r[2].forEach(function(no){
+    var b=$('#bolum-'+no),li=el('li'),a=el('a');
+    a.href='#'+b.id;a.textContent=no+'. '+b.dataset.ad;
+    li.append(a);liste.append(li);
+    sorular=sorular.concat($$('.soru',b));
+  });
+  ayrinti.append(ozet,liste);kart.append(baslik,aciklama,durum,cubuk,ayrinti,git);$('.rotalar').append(kart);
+  cubuk.max=sorular.length;
+  return function(){
+    var kalan=sorular.filter(function(s){return !kayit.cozulen[s.dataset.soru]});
+    cubuk.value=sorular.length-kalan.length;
+    durum.textContent=kalan.length?cubuk.value+' / '+cubuk.max+' soru çözüldü':'Tüm sorular çözüldü ✓';
+    git.href=kalan.length?'#'+kalan[0].id:'#bolum-'+r[2][0];
+    git.textContent=kalan.length?'Soru '+kalan[0].dataset.soru+' →':'Baştan gözden geçir';
+    git.setAttribute('aria-label',r[0]+' · '+git.textContent);
+  };
+});
 function say(){
+  rotalar.forEach(function(guncelle){guncelle()});
   $$('.harita a[data-sorular]').forEach(function(a){
     var s=a.dataset.sorular?a.dataset.sorular.split(' '):[],n=s.filter(function(x){return kayit.cozulen[x]}).length,k=$('.kac',a);
     if(s.length)k.textContent=n?n+' / '+s.length+' çözüldü':s.length+' soru';
@@ -196,11 +226,90 @@ $('.yukle',ilerleme).addEventListener('click',function(){dosya.click()});
 dosya.addEventListener('change',function(){var f=dosya.files[0];if(!f)return;var o=new FileReader();o.onload=function(){listeOku(o.result);dosya.value=''};o.onerror=function(){ilDurum.textContent='Dosya okunamadı. Listeyi kutuya yapıştırmayı dene.'};o.readAsText(f)});
 $('.isaretle',ilerleme).addEventListener('click',function(){listeOku(liste.value)});
 
+/* Defter anahtarları veritabanı önekli kalıcı bölüm ve soru kimlikleridir. */
+var defter=$('#defter'),notlar=kayit.defter=kayit.defter||{},hedefler=new Map();
+$$('.bolum').forEach(function(b){
+  if(!$('.gec',b))return;
+  hedefler.set(b.id,{vt:b.dataset.vt,ad:b.dataset.no+'. '+b.dataset.ad});
+  $$('.soru',b).forEach(function(s){hedefler.set(s.id,{vt:b.dataset.vt,ad:$('h3',s).textContent})});
+});
+function defterYaz(){
+  var tur=$('select',defter).value,ara=kucuk($('[type=search]',defter).value.trim()),ul=$('ul',defter),adet=0;
+  ul.replaceChildren();
+  hedefler.forEach(function(h,id){
+    var n=notlar[id];if(h.vt!==vt||!n)return;
+    adet++;
+    if((tur!=='hepsi'&&!n[tur])||!kucuk(h.ad+' '+n.not).includes(ara))return;
+    var li=el('li'),a=el('a');a.href='#'+id;a.textContent=(n.favori?'★ ':'')+h.ad;li.append(a);
+    if(n.not){var p=el('p');p.textContent=n.not;li.append(p)}
+    ul.append(li);
+  });
+  $('.defter-ozet').textContent=vtD.selectedOptions[0].textContent+' · '+adet+' kayıt';
+  $('.defter-bos').textContent=!adet?'Bir bölüm veya soruda ☆ Favoriye ekle ya da Not ekle düğmesini kullan.':ul.children.length?'':'Eşleşen kayıt yok.';
+  defter.hidden=!adet&&location.hash!=='#defter';
+}
+$('select',defter).addEventListener('change',defterYaz);
+$('[type=search]',defter).addEventListener('input',defterYaz);
+function notKur(x){
+  var id=x.id,h=hedefler.get(id);if(!h||h.yenile)return;
+  var panel=el('div','not-kutu','<div class="not-arac"><button class="dugme"></button><button class="dugme"></button><a href="#defter">Kayıtlarım</a></div><div hidden><textarea rows="4" placeholder="Örneğin bu sorguda WHERE yerine ON kullanmamın nedeni…"></textarea><small>Otomatik kaydedilir. Silmek için metni temizle. Şirket verisi veya parola yazma.</small></div><div role="status"></div>');
+  var tuslar=$$('button',panel),fav=tuslar[0],acma=tuslar[1],t=$('textarea',panel),durum=$('[role=status]',panel);
+  t.setAttribute('aria-label',h.ad+' için kişisel not');
+  t.id='not-'+id;acma.setAttribute('aria-controls',t.id);
+  function etiket(){
+    var f=!!notlar[id]?.favori;
+    fav.setAttribute('aria-pressed',String(f));fav.textContent=f?'★ Favoride':'☆ Favoriye ekle';
+    fav.title=f?'Favorilerden çıkar':'Favoriye ekle';
+    acma.setAttribute('aria-expanded',String(!t.parentNode.hidden));
+    acma.textContent=!t.parentNode.hidden?'Notu kapat':t.value.trim()?'Notu düzenle':'Not ekle';
+  }
+  h.yenile=function(){t.value=notlar[id]?.not||'';etiket()};
+  $('a',panel).onclick=function(){$('select',defter).selectedIndex=0;$('[type=search]',defter).value=''};
+  function yaz(f){
+    var m=t.value.trim()?t.value:'';
+    if(f||m)notlar[id]={favori:f,not:m};else delete notlar[id];
+    durum.textContent=sakla()?'':'Tarayıcıya kaydedilemedi. Sayfayı kapatmadan yedeği indir.';
+    etiket();
+  }
+  fav.onclick=function(){yaz(!notlar[id]?.favori)};
+  acma.onclick=function(){t.parentNode.hidden=!t.parentNode.hidden;etiket();if(!t.parentNode.hidden)t.focus()};
+  t.oninput=function(){yaz(!!notlar[id]?.favori)};
+  h.yenile();$(x.classList.contains('soru')?'h3':'header',x).after(panel);
+}
+var yedekGirdi=$('[type=file]',defter),yedekDurum=$('[role=status]',defter);
+$('.yedekle',defter).onclick=function(){
+  var a=el('a'),metin=JSON.stringify({sqlAtlasiDefter:1,kayitlar:notlar},null,2);
+  a.href=URL.createObjectURL(new Blob([metin],{type:'application/json'}));
+  a.download='sql-atlasi-defter.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+};
+$('.geri-al',defter).onclick=function(){yedekGirdi.click()};
+yedekGirdi.onchange=async function(){
+  var f=this.files[0];if(!f)return;this.value='';
+  try{
+    var veri=JSON.parse(await f.text()),y=veri.kayitlar;
+    if(veri.sqlAtlasiDefter!==1||!y||typeof y!=='object'||Array.isArray(y))throw Error();
+    var yeni=Object.assign({},notlar),korunan=0,adet=0;
+    Object.keys(y).forEach(function(id){
+      if(!hedefler.has(id))return;
+      var n=y[id],eski=notlar[id];
+      if(typeof n.favori!=='boolean'||typeof n.not!=='string')throw Error();
+      if(!n.favori&&!n.not.trim())return;
+      if(eski?.not&&n.not&&eski.not!==n.not)korunan++;
+      yeni[id]={favori:!!(eski?.favori||n.favori),not:eski?.not||n.not};adet++;
+    });
+    kayit.defter=yeni;
+    if(!sakla()){kayit.defter=notlar;yedekDurum.textContent='Yedek kaydedilemedi. Tarayıcı depolama alanını kontrol et.';return}
+    notlar=yeni;hedefler.forEach(function(h){if(h.yenile)h.yenile()});defterYaz();
+    yedekDurum.textContent=adet+' kayıt okundu. '+korunan+' farklı yerel not korundu.';
+  }catch(e){yedekDurum.textContent='Geçerli bir SQL Atlası defter yedeği seç.'}
+};
+
 /* veritabanı seçimi: adresteki bölüm hangisininse o, yoksa son seçilen */
 var vtD=$('.vt select'),vt=$$('option',vtD).some(function(o){return o.value===kayit.vt})?kayit.vt:vtD.value;
 function vtYaz(v){
   if(v!==vt){vt=v;kayit.vt=v;sakla()}
   vtD.value=v;
+  defterYaz();
   $$('[data-yalniz]').forEach(function(x){x.hidden=x.dataset.yalniz!==v});
   $$('.vt-secim button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===v)});
   $('.kontrol-ornek').textContent=v==='sqlserver'?"EXEC kontrol '12.1';":v==='mysql'?"CALL kontrol('12.1');":"SELECT * FROM kontrol('12.1');";
@@ -237,6 +346,7 @@ function ac(){
     $$('.bolum').forEach(function(a){a.hidden=a!==b});ana.hidden=!!b;
     document.title=b?b.dataset.ad+' | '+baslik:baslik;
     $$('.menu a').forEach(function(a){if(b&&a.getAttribute('href')==='#'+b.id){a.setAttribute('aria-current','page');var r=a.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)menu.scrollTop+=r.top-innerHeight/3}else a.removeAttribute('aria-current')});
+    if(b){notKur(b);$$('.soru',b).forEach(notKur)}
     kur(b||ana);
   }
   menuKapa();

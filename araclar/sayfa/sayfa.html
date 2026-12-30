@@ -35,7 +35,58 @@
     <h1>Sorgunun içinde ne olduğunu adım adım gör</h1>
     <p>{{AD}}, SQL'i ilk SELECT'ten başlayarak Türkçe anlatır. Sayfada izlersin, DBeaver'da kendin yazarsın, cevabın doğru mu veritabanının kendisi söyler.</p>
     <div class="vt-secim" role="group" aria-labelledby="vt-soru"><p id="vt-soru">Hangi veritabanıyla çalışacaksın?</p>{{VT_SECIM}}</div>
-    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a></p>
+    <p class="eylem">{{KURULUM}}<a class="dugme" href="#harita">Konulara bak</a><a class="dugme" href="#defter">★ Favorilerim ve notlarım</a></p>
+  </section>
+  <section id="defter" hidden aria-labelledby="defter-ad">
+    <h2 id="defter-ad">Favorilerim ve notlarım</h2>
+    <p class="defter-ozet"></p>
+    <div class="eylem">
+      <label>Göster <select><option value="hepsi">Tümü</option><option value="favori">Favoriler</option><option value="not">Notlar</option></select></label>
+      <input type="search" aria-label="Başlık veya not ara" placeholder="Başlık veya not ara">
+    </div>
+    <ul></ul>
+    <p class="defter-bos"></p>
+    <details><summary>Favorileri ve notları taşı</summary>
+      <p>Kayıtlar bu tarayıcıda saklanır. Yedek tüm veritabanlarındaki favorileri ve notları düz metin olarak içerir. Yüklerken mevcut notlar korunur. Çözülen sorular için konu haritasındaki ilerleme dosyasını kullan.</p>
+      <div class="eylem"><button class="dugme yedekle">Yedeği indir</button><button class="dugme geri-al">Yedek yükle</button><input type="file" accept=".json,application/json" hidden></div>
+      <p role="status"></p>
+    </details>
+  </section>
+  <section id="oracle-arac" data-yalniz="oracle" hidden aria-label="Oracle araçları">
+    <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
+      <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>
+      <input type="search" placeholder="NVL, tarih, ORA-00904…" aria-label="Oracle rehberinde ara"></div>
+      <p role="status"></p><div class="eslesmeler"></div>
+    </details>
+    <details id="isler"><summary>İş senaryoları</summary>
+      <p>Örnek şirketin verileriyle çalış. Her görevde önce sonucun hangi satırları içermesi gerektiğini düşün.</p>
+    </details>
+    <details id="esleme"><summary>JOIN laboratuvarı</summary>
+      <p>Ada’nın iki, Ece’nin bir gönderisi var. Can’ın gönderisi yok. Müşterilerden birini seç ve sonuçta kaç kez göründüğünü izle.</p>
+      <div class="eylem"><select aria-label="Birleştirme yöntemi"><option>INNER JOIN</option><option>LEFT JOIN</option></select>
+      <select aria-label="Gönderi filtresi"><option>Filtre yok</option><option>ON içinde TESLIM</option><option>WHERE içinde TESLIM</option></select></div>
+      <div class="eylem musteriler"></div>
+      <div class="kod"><pre></pre></div>
+      <table class="veri"><thead><tr><th>Müşteri</th><th>Gönderi</th><th>Durum</th></tr></thead><tbody></tbody></table>
+      <p role="status"></p><a href="#bolum-11">LEFT JOIN dersine git</a>
+    </details>
+    <details id="plan-lab"><summary>Çalışma planı laboratuvarı</summary>
+      <p>46. bölümde kaydedilmiş Oracle planlarını incele. Her satırda tahmin ile gerçek satır sayısını karşılaştır. Birden çok kez çalışan adımlarda tahmin, çalışma sayısıyla çarpılır.</p>
+      <select aria-label="Örnek sorgu"></select>
+      <div class="kaydir"><table class="veri"><thead><tr><th>İşlem</th><th>Tahmin × kez</th><th>Gerçek</th><th>Blok</th></tr></thead><tbody></tbody></table></div>
+      <p role="status"></p><a>Planı adım adım izle</a>
+    </details>
+    <details id="meydan"><summary>Oracle SQL Challenge</summary>
+      <p>Seviyeni seç ve henüz çözmediğin bir soru al. DBeaver’da kontrol ettikten sonra Çözdüm kutusunu işaretle.</p>
+      <div class="eylem"><select aria-label="Zorluk"><option>Başlangıç</option><option>Orta</option><option>İleri</option></select>
+      <button class="dugme">Soru seç</button></div>
+      <p role="status"></p><a></a>
+    </details>
+  </section>
+  <section id="oracle-rota" data-yalniz="oracle" hidden aria-labelledby="rota-baslik">
+    <h2 id="rota-baslik">İş hayatında Oracle</h2>
+    <p>Bir hedef seç. Konuları sırayla açabilir veya ilk çözmediğin soruya geçebilirsin. Alıştırmaları kendi bilgisayarındaki örnek veritabanında yap.</p>
+    <div class="rotalar"></div>
   </section>
   {{VITRIN}}
   <section class="nasil">
@@ -64,6 +115,7 @@
 <p class="gizli duyuru" role="status"></p>
 <script>
 {{KOD}}
+{{ORACLE_JS}}
 </script>
 </body>
 </html>

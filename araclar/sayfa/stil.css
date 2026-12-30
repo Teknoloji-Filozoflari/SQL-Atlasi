@@ -78,6 +78,41 @@ main{min-width:0;padding:34px clamp(16px,4vw,56px) 90px;outline:none}
 .giris h1{font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.08;margin:0 0 .4em;letter-spacing:-.025em;font-weight:760}
 .giris p{font-size:1.18rem;max-width:62ch;margin:0 0 1.2em}
 .eylem{display:flex;gap:12px;flex-wrap:wrap}
+#defter{padding:1rem;margin:1rem 0 2rem;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px}
+#defter h2{margin:0;font-size:1.55rem}
+#defter .eylem,.not-arac{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+#defter select,#defter input,.not-kutu textarea,#oracle-arac select,#oracle-arac input,.taslak textarea{max-width:100%;font:inherit;background:var(--zemin);color:inherit;padding:.45rem .65rem;border:1px solid var(--cizgi);border-radius:8px}
+#oracle-arac>details,.taslak{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:12px;padding:.6rem 1rem}
+#oracle-arac>details>summary{font-size:1.1rem}
+#oracle-arac .eylem{margin:.7rem 0}
+.eslesmeler{max-height:52vh;overflow:auto}
+.eslesmeler details{border-top:1px solid var(--cizgi);padding:.3rem}
+.eslesmeler p{margin:.4rem 0}
+#oracle-arac tr.secili,.musteriler [aria-pressed=true]{background:var(--mavi-ac);color:var(--mavi)}
+#oracle-arac .veri{margin-top:.7rem}
+#oracle-arac .kaydir{overflow:auto}
+#esleme .kod pre{padding:.8rem}
+.taslak textarea{width:100%;font:1rem/1.55 var(--kod);resize:vertical;display:block;margin:.7rem 0}
+.taslak p{font-size:.95rem}
+#defter ul{list-style:none;padding:0;max-height:48vh;overflow:auto}
+#defter li{padding:.7rem .3rem;border-top:1px solid var(--cizgi);overflow-wrap:anywhere}
+#defter li p{white-space:pre-wrap;margin:.35rem 0 0}
+#defter p:empty{display:none}
+.not-kutu{margin:.7rem 0 1rem;font-size:1rem}
+.not-arac .dugme{font-size:.94rem;padding:.45rem .7rem}
+.not-arac [aria-pressed=true]{background:var(--sari);color:var(--sari-koyu);border-color:var(--sari-koyu)}
+.not-kutu textarea{display:block;resize:vertical;width:100%;margin:.6rem 0;font-family:var(--kod)}
+.not-kutu small{color:var(--soluk)}
+#oracle-rota{margin:2rem 0}
+#oracle-rota h2{font-size:1.8rem;margin:0 0 .4em}
+.rotalar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+.rota{padding:1.1rem;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px}
+.rota h3{margin:0;font-size:1.2rem}
+.rota p{margin:.4rem 0 1rem}
+.rota span{font-size:.95rem;color:var(--soluk)}
+.rota progress{display:block;width:100%;accent-color:var(--yesil);height:.65rem;margin:.3rem 0 .8rem}
+.rota details{margin:0 0 .9rem}
+.rota ul{padding-left:1.2rem}
 .nasil{margin:56px 0}
 .nasil ol{list-style:none;counter-reset:a;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}
 .nasil li{counter-increment:a;border-top:4px solid var(--k1c);padding-top:14px}
