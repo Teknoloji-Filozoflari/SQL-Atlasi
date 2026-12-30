@@ -47,7 +47,66 @@ async function denetle() {
     for (const vt of ['mysql','sqlserver','postgresql']) {
       await p.click('.vt-secim [data-vt='+vt+']');
       assert.equal(await p.locator('#defter li').count(), 0);
-      assert.equal(await p.isVisible('#oracle-arac'), false);
+      assert.equal(await p.locator('.rota').count(),4);
+      assert.equal(await p.locator('#isler details').count(),10);
+      const [hata,mesaj,fonksiyon,plan,baslangic,kontrol]={
+        postgresql:['SQLSTATE 42P01','Tablo veya görünüm','DATE_TRUNC','EXPLAIN (ANALYZE','CREATE OR REPLACE VIEW',"SELECT * FROM kontrol('2.1');"],
+        mysql:['Error 1205','Kilit alınamadı','IFNULL','EXPLAIN ANALYZE','CREATE OR REPLACE VIEW',"CALL kontrol('2.1');"],
+        sqlserver:['Msg 1205','Kilitlenme döngüsü','ISNULL','SET STATISTICS XML','CREATE OR ALTER PROCEDURE',"EXEC kontrol '2.1';"]
+      }[vt];
+      const baslik='#rehber > summary';
+      await p.click(baslik);
+      for(const index of [0,1]){
+        await p.selectOption('#rehber select:first-child',{index});
+        const adlar=await p.locator('.eslesmeler summary').allTextContents();
+        assert(adlar.length>=100);
+        assert.equal(new Set(adlar.map(ad=>ad.split(' · ')[0])).size,adlar.length);
+        assert(await p.evaluate(v=>[...document.querySelectorAll('#sql-arac a[href],.rota a')].every(a=>
+          a.hash.startsWith('#'+v+'-')&&document.getElementById(a.hash.slice(1))&&!a.textContent.includes('undefined')),vt));
+      }
+      await p.fill('#rehber input',fonksiyon);
+      assert((await p.locator('.eslesmeler details[open] pre').first().textContent()).includes(fonksiyon));
+      await p.fill('#rehber input',hata);
+      assert((await p.locator('.eslesmeler details[open]').innerText()).includes(mesaj));
+      await p.click(baslik);
+      await p.click('#plan-lab summary');
+      for(const index of [0,1,2]){
+        await p.selectOption('#plan-lab select',{index});
+        assert((await p.locator('#plan-lab pre').textContent()).startsWith(plan));
+        assert(await p.locator('#plan-lab tbody tr').count()>0);
+        if(vt==='mysql'&&index===2)assert.deepEqual(await p.locator('#plan-lab tr.secili td').allTextContents(),['Sort','60','5']);
+      }
+      await p.click('#plan-lab summary');
+      await p.click('#esleme summary');
+      await p.selectOption('#esleme select:first-child',{index:1});
+      assert.equal(await p.locator('#esleme tbody tr').count(),4);
+      await p.click('#esleme summary');
+      await p.click('#meydan summary');
+      for(const index of [0,1,2]){
+        await p.selectOption('#meydan select',{index});
+        assert((await p.locator('#meydan a').getAttribute('href')).startsWith('#'+vt+'-soru-'));
+      }
+      await p.click('#meydan summary');
+      const ilk=p.locator('.rota .dugme').first();
+      assert.equal(await ilk.getAttribute('href'),'#'+vt+'-soru-2-1');
+      await ilk.click();
+      const soru=p.locator('#'+vt+'-soru-2-1');
+      await soru.locator('.taslak summary').click();
+      const kutu=soru.locator('.taslak textarea');
+      assert((await kutu.inputValue()).startsWith(baslangic));
+      const metin='SELECT 1; -- '+vt;
+      await kutu.fill(metin);
+      const indirme=p.waitForEvent('download');
+      await soru.locator('.taslak button:last-child').click();
+      const dosya=await indirme;
+      assert.equal(dosya.suggestedFilename(),vt+'-2.1.sql');
+      assert.equal(await readFile(await dosya.path(),'utf8'),metin+(vt==='sqlserver'?'\nGO\n\n':'\n\n')+kontrol+'\n');
+      await soru.locator('.cozdum input').check();
+      await p.goBack();
+      assert.equal(await ilk.getAttribute('href'),'#'+vt+'-soru-2-2');
+    }
+    for(const vt of ['postgresql','mysql','sqlserver']){
+      assert.equal(await p.evaluate(v=>localStorage.getItem('sql-atlasi-taslak-'+v+'-soru-2-1'),vt),'SELECT 1; -- '+vt);
     }
     await p.click('.vt-secim [data-vt=oracle]');
     await p.click('#rehber > summary');
@@ -115,7 +174,7 @@ async function denetle() {
     for (let index=0; index<n; index++) {
       await p.selectOption('#plan-lab select',{index});
       assert(await p.locator('#plan-lab tbody tr').count()>0);
-      assert(await p.evaluate(()=>[...document.querySelectorAll('#oracle-arac a[href],.rota a')].every(a=>a.hash&&document.querySelector(a.hash))));
+      assert(await p.evaluate(()=>[...document.querySelectorAll('#sql-arac a[href],.rota a')].every(a=>a.hash&&document.querySelector(a.hash))));
     }
     await p.click('#meydan summary');
     await p.click('#meydan button');

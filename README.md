@@ -47,9 +47,9 @@ Eski bir sürümden mi geliyorsun? Kurulum bölümündeki **Yeni sürüme geçme
 
 > İş yerindeki veritabanında deneme yapma. Alıştırmalar tablo açar, siler, veri değiştirir.
 
-## İş hayatında Oracle
+## İş hayatında SQL
 
-Ana sayfada Oracle'ı seç. Günlük sorgular, aylık raporlama, PL/SQL ile otomasyon ve yavaş sorgu analizi için ayrı bölüm listeleri var. Her listede ilk eksik soruya geçebilirsin. İlerleme, sayfada çözdüm diye işaretlediğin sorulardan hesaplanır.
+Ana sayfada veritabanını seç. Günlük sorgular ve aylık raporlama dört sistemde de var. Oracle’da PL/SQL ile otomasyon ve yavaş sorgu analizi, diğerlerinde veri kalitesi ve tablo ve işlem yönetimi yolları bulunur. Her listede ilk eksik soruya geçebilirsin. İlerleme, sayfada çözdüm diye işaretlediğin sorulardan hesaplanır.
 
 ### Favoriler ve kişisel notlar
 
@@ -57,15 +57,22 @@ Bölüm veya soru başlığının altındaki yıldızla favori ekle. Not yazdık
 
 Defter yedeği dört veritabanındaki favorileri ve notları tek bir JSON dosyasına yazar. Yükleme mevcut notları korur. Notlara ve taslaklara parola, kurum verisi veya kişisel veri yazma. İlerleme dosyası (.txt) yalnızca çözdüğün soruları taşır.
 
-### Oracle araçları
+### Veritabanına göre çalışma araçları
 
-Ana sayfada Oracle seçiliyken fonksiyon adı veya hata kodu ara, iş senaryosu seç, JOIN filtrelerini değiştir veya 46. bölümün kaydedilmiş çalışma planlarını karşılaştır. SQL Challenge seçtiğin seviyedeki çözülmemiş sorulardan birini açar.
+Rehberde kategori seç, Türkçe açıklamalarda ara veya doğrudan fonksiyon adını ya da hata kodunu yaz. Her kayıttan seçili veritabanının ilgili dersine geçebilirsin. Beklenen sonuçların görünümü oturum ayarlarına göre değişebilir.
 
-**İş senaryoları** bölümünde ay sonu kapanışından plan tahminlerine kadar 10 görev dizisi var. Her senaryo ilgili derslerde çözdüğün soruları otomatik sayar.
+| Veritabanı | Fonksiyon ve ifade | Hata kodu | Örnek aramalar | Planlar |
+| --- | ---: | ---: | --- | --- |
+| Oracle | 122 | 107 | `NVL`, `ORA-00904` | 46. bölümden 7 kayıt |
+| PostgreSQL | 108 | 103 | `DATE_TRUNC`, `SQLSTATE 42P01` | PostgreSQL 19 üzerinde 3 kayıt |
+| SQL Server | 104 | 100 | `ISNULL`, `Msg 1205` | 3 temsili plan |
+| MySQL | 111 | 104 | `IFNULL`, `Error 1205` | MySQL 9.7 üzerinde 3 kayıt |
 
-**Oracle rehberinde** 10 kategoride 122 fonksiyon ve SQL ifadesi, 5 kategoride 107 hata kodu var. Kategori seçebilir, Türkçe açıklamada arayabilir veya doğrudan `NVL`, `ORA-00904` ya da `00904` yazabilirsin. Her kayıttan ilgili derse geçebilirsin. Sözlükteki kopyalanabilir sorgular yalnızca DUAL kullanır. Beklenen sonuçlar örnek olarak yazıldı. Tarih, saat ve sayı gösterimi oturum ayarlarına bağlıdır.
+**İş senaryoları** her veritabanında 10 görev dizisini mevcut derslere bağlar. Çözdüğün adımlar otomatik sayılır. **SQL Challenge** seçtiğin seviyedeki çözülmemiş sorulardan birini açar. **JOIN laboratuvarında** filtreyi ON ile WHERE arasında taşıyıp müşteri satırlarını karşılaştırabilirsin.
 
-Oracle sorularında **SQL taslağını yaz** alanı kodu yalnızca bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirdiğin .sql dosyası taslağı ve kontrol komutunu içerir. Gerekli hazırlıkları dersten takip et, komutları yerel eğitim veritabanında DBeaver ile çalıştır. Tarayıcı Oracle'a bağlanmaz.
+**Çalışma planı laboratuvarında** PostgreSQL ve MySQL için 60 gönderilik eğitim verisinden alınan satır sayıları gösterilir. Eğitim veritabanında aynı sorguyu çalıştırarak planı karşılaştırabilirsin. İstatistikler ve sürümler planı değiştirebilir. SQL Server örneklerinde kendi planını görmek için SHOWPLAN yetkisi gerekir.
+
+**SQL taslağını yaz** alanı kodu veritabanı ve soru bazında bu tarayıcıda saklar. Taslaklar defter yedeğine dahil değildir. İndirilen SQL dosyasında taslağın ve ilgili kontrol komutu bulunur. Ön hazırlıkları dersten takip et ve komutları yerel eğitim veritabanında ayrı ayrı çalıştır. SQL Server dosyalarında `GO` iki komut grubunu ayırır. İstemci bu ayıracı tanımıyorsa önceki ve sonraki bölümleri ayrı seçerek çalıştır. Tarayıcı veritabanına bağlanmaz.
 
 ## Bölümler
 
@@ -138,7 +145,8 @@ Bu bölümler **MySQL 9.7** ile yazıldı. MySQL'de karşılığı olmayan özel
 
 ## Ne denendi, ne denenmedi
 
-- Sayfadaki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19, SQL Server 2025 (Developer, Linux) ve MySQL 9.7 üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
+- Yeni sözlük örnekleri için PostgreSQL 19 ve MySQL 9.7 üzerinde sorgular çalıştırıldı. SQL Server ve Oracle sözlük örneklerinde söz dizimi kontrolü yapıldı.
+- Derslerdeki sonuçlar elle yazılmadı. Sorgular, PL/SQL kodları, alıştırmaların çözümleri ve bilerek yanlış yazılmış cevaplar gerçek bir Oracle 26ai, PostgreSQL 19, SQL Server 2025 (Developer, Linux) ve MySQL 9.7 üzerinde çalıştırıldı, sonuçlar oradan alındı. .NET, Java ve Python programları da çalıştırıldı.
 - Dört Docker kurulumu da baştan sona denendi. Oracle'da yedek (53) ile metin arama ve konum (60) bölümleri daha büyük olan tam kurulumu ister: `docker compose --profile tam up -d tam`.
 - Şunlar yalnızca anlatıldı, çalıştırılmadı: RAC ve Data Guard (56), ağ ve disk şifreleme (55), ORDS ile MongoDB bağlantısı (57), veritabanının içinde metinden vektör üretmek (58), Flyway ve Liquibase (68), APEX ekranları (69). Çoğu birden fazla sunucu ya da ayrı bir kurulum ister. 68 ve 69'daki SQL ve PL/SQL ise çalıştırıldı.
 - DBeaver adımları dört veritabanıyla da, 26.3.1 sürümünde Linux'ta denendi: bağlantı, dosya açma, alıştırma çözme ve kontrol. Oracle'da personel verisinin iki bölümü (71 ve 72) da orada denendi, 14 çözümün hepsi doğru çıktı. İleri performans bölümleri (73-76) de öyle: 21 çözümün hepsi doğru çıktı, örnekler hatasız çalıştı. SQL Server'da ve MySQL'de 127 çözümün hepsi ve bölümlerdeki örnekler çalıştı; bilerek hata verenler ile iki ayrı bağlantı isteyenler orada denenmedi, sunucuda denendi.

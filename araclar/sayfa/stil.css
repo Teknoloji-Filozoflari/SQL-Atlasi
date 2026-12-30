@@ -81,16 +81,16 @@ main{min-width:0;padding:34px clamp(16px,4vw,56px) 90px;outline:none}
 #defter{padding:1rem;margin:1rem 0 2rem;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px}
 #defter h2{margin:0;font-size:1.55rem}
 #defter .eylem,.not-arac{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
-#defter select,#defter input,.not-kutu textarea,#oracle-arac select,#oracle-arac input,.taslak textarea{max-width:100%;font:inherit;background:var(--zemin);color:inherit;padding:.45rem .65rem;border:1px solid var(--cizgi);border-radius:8px}
-#oracle-arac>details,.taslak{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:12px;padding:.6rem 1rem}
-#oracle-arac>details>summary{font-size:1.1rem}
-#oracle-arac .eylem{margin:.7rem 0}
+#defter select,#defter input,.not-kutu textarea,#sql-arac select,#sql-arac input,.taslak textarea{max-width:100%;font:inherit;background:var(--zemin);color:inherit;padding:.45rem .65rem;border:1px solid var(--cizgi);border-radius:8px}
+#sql-arac>details,.taslak{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:12px;padding:.6rem 1rem}
+#sql-arac>details>summary{font-size:1.1rem}
+#sql-arac .eylem{margin:.7rem 0}
 .eslesmeler{max-height:52vh;overflow:auto}
 .eslesmeler details{border-top:1px solid var(--cizgi);padding:.3rem}
 .eslesmeler p{margin:.4rem 0}
-#oracle-arac tr.secili,.musteriler [aria-pressed=true]{background:var(--mavi-ac);color:var(--mavi)}
-#oracle-arac .veri{margin-top:.7rem}
-#oracle-arac .kaydir{overflow:auto}
+#sql-arac tr.secili,.musteriler [aria-pressed=true]{background:var(--mavi-ac);color:var(--mavi)}
+#sql-arac .veri{margin-top:.7rem}
+#sql-arac .kaydir{overflow:auto}
 #esleme .kod pre{padding:.8rem}
 .taslak textarea{width:100%;font:1rem/1.55 var(--kod);resize:vertical;display:block;margin:.7rem 0}
 .taslak p{font-size:.95rem}
@@ -103,8 +103,8 @@ main{min-width:0;padding:34px clamp(16px,4vw,56px) 90px;outline:none}
 .not-arac [aria-pressed=true]{background:var(--sari);color:var(--sari-koyu);border-color:var(--sari-koyu)}
 .not-kutu textarea{display:block;resize:vertical;width:100%;margin:.6rem 0;font-family:var(--kod)}
 .not-kutu small{color:var(--soluk)}
-#oracle-rota{margin:2rem 0}
-#oracle-rota h2{font-size:1.8rem;margin:0 0 .4em}
+#sql-rota{margin:2rem 0}
+#sql-rota h2{font-size:1.8rem;margin:0 0 .4em}
 .rotalar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
 .rota{padding:1.1rem;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px}
 .rota h3{margin:0;font-size:1.2rem}
@@ -301,3 +301,6 @@ details>:nth-child(2){margin-top:.4em}
   .sahne:not(.plan) .sahne-sag{background:var(--yuzey);border-left:1px solid var(--cizgi)}
 }
 @media print{.ust,.menu,.sahne-alt,.kopya{display:none}.govde{display:block}}
+
+#plan-lab select{width:100%}
+#plan-lab .kod[hidden]{display:none}
