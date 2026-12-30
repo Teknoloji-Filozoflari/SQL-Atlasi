@@ -1,0 +1,61 @@
+name: Canlı Oracle çalışma alanı
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/oracle-web.yml'
+      - 'araclar/oracle_web*.py'
+      - 'araclar/oracle_web*.cjs'
+      - 'araclar/sayfa/canli-oracle.js'
+      - 'araclar/sayfa/calisma.js'
+      - 'araclar/sayfa/sayfa.html'
+      - 'docker-compose.yml'
+      - 'kurulum/**'
+      - 'index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  oracle-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ATLAS_PORT: '15219'
+      # Yalnızca bu geçici eğitim veritabanında kullanılır.
+      ATLAS_TEST_ORACLE_PASSWORD: 'AtlasCi2026_Reader'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test bağımlılıklarını kur
+        run: |
+          python3 -m pip install 'oracledb>=3.4,<5'
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Oracle eğitim veritabanını başlat
+        run: |
+          docker compose up -d --wait --wait-timeout 480 oracle
+          for deneme in $(seq 1 60); do
+            if docker compose logs --no-color oracle 2>&1 | grep -F 'SQL Atlası hazır' >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Eğitim verisi zamanında yüklenmedi." >&2
+          exit 1
+      - name: Gerçek Oracle ile sorgu ve tarayıcı doğrulaması
+        run: bash araclar/oracle_web_canli_test.sh
+      - name: Hata halinde Oracle günlüklerini göster
+        if: failure()
+        run: docker compose logs --no-color --tail 160 oracle
+      - name: Geçici veritabanını kaldır
+        if: always()
+        run: docker compose down --volumes

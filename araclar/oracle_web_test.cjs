@@ -8,17 +8,25 @@ async function denetle(){
     const hatalar=[];
     sayfa.on('pageerror',e=>hatalar.push(e.message));
     const adres=process.env.ATLAS_TEST_URL;
+    const canli=process.env.ATLAS_TEST_ORACLE_LIVE==='1';
     await sayfa.goto(adres+'#canli-oracle');
     const panel=sayfa.locator('#canli-oracle'),alan=s=>panel.locator(s);
     assert(await panel.evaluate(d=>d.open));
     assert.equal(await alan('.canli-kurulum a').getAttribute('href'),'#bolum-0');
     await alan('[type=submit]').click();
     await alan('tbody tr').waitFor();
-    assert.deepEqual(await alan('tbody td').allTextContents(),['60','NULL']);
+    assert.deepEqual(await alan('tbody td').allTextContents(),canli?['60']:['60','NULL']);
     await alan('textarea').fill('SELECT olmayan_sutun FROM gonderi;');
     assert(!(await alan('.canli-sonuc').isVisible()));
     await alan('[type=submit]').click();
     await sayfa.waitForFunction(()=>document.querySelector('.canli-durum').textContent.includes('ORA-00904'));
+    if(canli){
+      await alan('textarea').fill('SELECT LEVEL AS n, CAST(NULL AS NUMBER) AS bos FROM dual CONNECT BY LEVEL <= 101');
+      await alan('[type=submit]').click();
+      await sayfa.waitForFunction(()=>document.querySelector('.canli-durum').textContent.includes('İlk 100'));
+      assert.equal(await alan('tbody tr').count(),100);
+      assert.deepEqual(await alan('tbody tr').first().locator('td').allTextContents(),['1','NULL']);
+    }
     await sayfa.goto(adres+'#soru-2-1');
     const editor=sayfa.locator('#soru-2-1 .taslak');
     await editor.locator('summary').click();
@@ -28,7 +36,7 @@ async function denetle(){
     assert.equal(await alan('textarea').inputValue(),'SELECT * FROM gonderi;');
     assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
     assert.deepEqual(hatalar,[]);
-    console.log('Canlı Oracle tarayıcı akışı taklit sonuçlarla test edildi.');
+    console.log(canli?'Tarayıcı akışı gerçek Oracle ile doğrulandı.':'Oracle tarayıcı akışı taklit sonuçlarla doğrulandı.');
   }finally{await tarayici.close()}
 }
 denetle().catch(e=>{console.error(e);process.exitCode=1});
