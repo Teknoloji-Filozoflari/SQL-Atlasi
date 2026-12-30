@@ -245,10 +245,11 @@
       <summary>Oracle’da canlı sorgu çalıştır</summary>
       <p>Yerel Leylek Kargo veritabanında tek bir SELECT sorgusu çalıştır ve Oracle’ın döndürdüğü satırları gör.</p>
       <div class="canli-kurulum">
-        <p>Başlamak için Oracle eğitim veritabanını aç, <code>kurulum/7-web-okuyucu.sql</code> ile okuyucu hesabını oluştur ve <code>python3 araclar/oracle_web.py</code> komutunu çalıştır. Terminalde gösterilen yerel adresi aç.</p>
+        <p>Başlamak için Oracle eğitim veritabanını aç, <code>kurulum/7-web-okuyucu.sql</code> ile okuyucu hesabını oluştur ve <code>python3 araclar/oracle_web.py</code> komutunu çalıştır. Terminalde gösterilen yerel adresi aç. Sürücü kurulumu dahil bütün adımlar README dosyasında.</p>
         <a href="#bolum-0">Oracle kurulumuna git</a>
       </div>
       <form class="canli-form" hidden>
+        <p>Bu alan Leylek Kargo ve Martı Belediyesi tablolarını okur. <code>USER_</code> ile başlayan görünümler burada boş döner, <code>V$</code> görünümleri hata verir. Bu görünümleri ve <code>kontrol()</code> çağrısını DBeaver’da çalıştır.</p>
         <label for="canli-oracle-sql">Oracle SQL</label>
         <textarea id="canli-oracle-sql" name="sql" rows="7" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT COUNT(*) AS gonderi_sayisi FROM gonderi;</textarea>
         <div class="eylem"><button class="dugme ana" type="submit">Oracle’da çalıştır</button></div>

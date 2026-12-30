@@ -811,7 +811,23 @@ END;
 """
     son = "SELECT 'Kurulum tamam: ' || (SELECT COUNT(*) FROM gonderi) || ' gönderi, ' || (SELECT COUNT(*) FROM ik_personel) || ' personel, ' || (SELECT COUNT(*) FROM kontrol_soru) || ' soru hazır.' AS durum FROM dual;\n"
     parcalar = "\n".join(icerik.kaynak(x) for x in ("1-tablolar.sql", "2-veri.sql", "5-personel-tablolar.sql", "6-personel-veri.sql", "3-kontrol.sql"))
-    return bas + parcalar + "\n" + katalog_sql(bolumler) + "\n" + son
+    # Tablolar yeniden kurulunca izinleri de silinir. Canlı sorgu alanının hesabı varsa izinleri geri ver.
+    okuyucu = """DECLARE
+  adet NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO adet FROM all_users WHERE username = 'ATLAS_OKUYUCU';
+  IF adet > 0 THEN
+    FOR t IN (SELECT table_name FROM user_tables
+              WHERE  table_name IN ('SUBE', 'CALISAN', 'MUSTERI', 'TARIFE', 'GONDERI', 'HAREKET', 'ODEME', 'SIKAYET')
+              OR     table_name LIKE 'IK\\_%' ESCAPE '\\') LOOP
+      EXECUTE IMMEDIATE 'GRANT READ ON ' || t.table_name || ' TO atlas_okuyucu';
+    END LOOP;
+  END IF;
+END;
+/
+
+"""
+    return bas + parcalar + "\n" + katalog_sql(bolumler) + "\n" + okuyucu + son
 
 
 def duz_metin(m):

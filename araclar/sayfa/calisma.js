@@ -310,8 +310,16 @@ function editorKur(){
     try{t.value=localStorage.getItem(anahtar)??t.value}catch(e){}
     const kopya=oge('button','SQL kopyala'),indir=oge('button','.sql indir');
     kopya.className='dugme kopya';indir.className='dugme';
+    let calistir=null;
+    if(b.dataset.vt==='oracle'&&canliOracleAnahtari()){
+      calistir=oge('button','Oracle’a aktar');
+      calistir.className='dugme';
+      calistir.onclick=()=>canliOracleAktar(t.value);
+      eylem.append(calistir);
+    }
     function guncelle(){
       kopya.dataset.metin=t.value;
+      if(calistir)calistir.hidden=!canliOracleSorgusu(t.value);
       kopya.disabled=indir.disabled=!t.value.trim();
     }
     t.oninput=function(){
@@ -329,14 +337,8 @@ function editorKur(){
       const a=oge('a');a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain;charset=utf-8'}));
       a.download=b.dataset.vt+'-'+s.dataset.soru.split(':').pop()+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
-    if(b.dataset.vt==='oracle'&&canliOracleAnahtari()){
-      const calistir=oge('button','Oracle’a aktar');
-      calistir.className='dugme';
-      calistir.onclick=()=>canliOracleAktar(t.value);
-      eylem.append(calistir);
-    }
     eylem.append(kopya,indir);
-    d.append(oge('summary','SQL taslağını yaz'),oge('p','Burada kod çalışmaz. Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
+    d.append(oge('summary','SQL taslağını yaz'),oge('p',(calistir?'SELECT sorgusunu Oracle’a aktar düğmesiyle canlı alanda deneyebilirsin. ':'Burada kod çalışmaz. ')+'Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
     taslakAraclari(d,t,bas?bas.textContent:'',t.oninput);
     const once=s.querySelector(':scope > details.beklenen, :scope > details:last-of-type');
     if(bas)bas.closest('.baslangic').after(d);else (once||s.querySelector('.soru-alt')).before(d);

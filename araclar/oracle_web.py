@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """SQL Atlası'nı ve yerel Oracle sorgu uç noktasını aynı adresten sunar."""
 import argparse
+from decimal import Decimal
 from getpass import getpass
 from hmac import compare_digest
 from http import HTTPStatus
@@ -15,6 +16,13 @@ import threading
 
 KOK = Path(__file__).resolve().parents[1]
 KULLANICI = "atlas_okuyucu"
+# Derslerdeki sonuçlar Türkiye ayarlı bir bilgisayardaki DBeaver oturumuyla aynıdır.
+OTURUM = (
+    "ALTER SESSION SET CURRENT_SCHEMA = OGREN",
+    "ALTER SESSION SET NLS_LANGUAGE = 'TURKISH'",
+    "ALTER SESSION SET NLS_TERRITORY = 'TURKEY'",
+    "ALTER SESSION SET TIME_ZONE = 'Europe/Istanbul'",
+)
 ISARET = '<meta name="atlas-oracle" content="">'
 AZAMI_SQL = 50_000
 AZAMI_ISTEK = AZAMI_SQL * 6 + 100
@@ -91,8 +99,10 @@ def select_dogrula(sql):
 def hucre(deger, lob_tipi):
     if isinstance(deger, float) and not isfinite(deger):
         return str(deger)
-    if deger is None or isinstance(deger, (int, float, bool)):
+    if deger is None or isinstance(deger, (int, bool)):
         return deger
+    if isinstance(deger, (float, Decimal)):
+        return str(deger).replace(".", ",")
     if isinstance(deger, lob_tipi):
         deger = deger.read(1, AZAMI_HUCRE + 1)
     if isinstance(deger, bytes):
@@ -107,7 +117,8 @@ def sorgula(oracledb, baglan, sql):
         with baglanti.cursor() as imlec:
             imlec.arraysize = 20
             imlec.prefetchrows = 0
-            imlec.execute("ALTER SESSION SET CURRENT_SCHEMA = OGREN")
+            for ayar in OTURUM:
+                imlec.execute(ayar)
             imlec.execute("SET TRANSACTION READ ONLY")
             imlec.execute(sql, fetch_decimals=True)
             sutunlar = [s.name for s in imlec.description]
@@ -209,7 +220,8 @@ def main():
     try:
         import oracledb
     except ImportError:
-        secenek.exit(1, "Oracle sürücüsü için python3 -m pip install 'oracledb>=3.4,<5' çalıştır.\n")
+        secenek.exit(1, "Oracle sürücüsü bulunamadı. README'deki kurulum adımıyla sanal ortamı aç "
+                        "ve oracledb paketini kur.\n")
     parola = getpass(f"Oracle {KULLANICI} parolası: ")
     ayar = oracledb.ConnectParams(
         host="127.0.0.1", port=args.oracle_port, service_name=args.servis,

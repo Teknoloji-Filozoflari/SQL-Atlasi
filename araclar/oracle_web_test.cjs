@@ -30,10 +30,21 @@ async function denetle(){
     await sayfa.goto(adres+'#soru-2-1');
     const editor=sayfa.locator('#soru-2-1 .taslak');
     await editor.locator('summary').click();
-    await editor.locator('textarea').fill('SELECT * FROM gonderi;');
-    await editor.getByRole('button',{name:'Oracle’a aktar'}).click();
+    const aktar=editor.getByRole('button',{name:'Oracle’a aktar'});
+    assert(await aktar.isVisible());
+    await editor.locator('textarea').fill('CREATE OR REPLACE PROCEDURE p IS BEGIN NULL; END;');
+    assert(!(await aktar.isVisible()));
+    await editor.locator('textarea').fill('CREATE OR REPLACE VIEW cevap AS\nSELECT DISTINCT sehir FROM musteri ORDER BY sehir;');
+    await aktar.click();
     await alan('textarea').waitFor();
-    assert.equal(await alan('textarea').inputValue(),'SELECT * FROM gonderi;');
+    assert.equal(await alan('textarea').inputValue(),'SELECT DISTINCT sehir FROM musteri ORDER BY sehir;');
+    await alan('[type=submit]').click();
+    await alan('tbody tr').first().waitFor();
+    if(canli){
+      // Türkçe sıralamada İ, T harfinden önce gelir.
+      const sehirler=await alan('tbody td').allTextContents();
+      assert(sehirler.indexOf('İstanbul')<sehirler.indexOf('Trabzon'));
+    }
     assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
     assert.deepEqual(hatalar,[]);
     console.log(canli?'Tarayıcı akışı gerçek Oracle ile doğrulandı.':'Oracle tarayıcı akışı taklit sonuçlarla doğrulandı.');

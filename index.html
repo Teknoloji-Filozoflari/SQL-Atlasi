@@ -702,10 +702,11 @@ details>:nth-child(2){margin-top:.4em}
       <summary>Oracle’da canlı sorgu çalıştır</summary>
       <p>Yerel Leylek Kargo veritabanında tek bir SELECT sorgusu çalıştır ve Oracle’ın döndürdüğü satırları gör.</p>
       <div class="canli-kurulum">
-        <p>Başlamak için Oracle eğitim veritabanını aç, <code>kurulum/7-web-okuyucu.sql</code> ile okuyucu hesabını oluştur ve <code>python3 araclar/oracle_web.py</code> komutunu çalıştır. Terminalde gösterilen yerel adresi aç.</p>
+        <p>Başlamak için Oracle eğitim veritabanını aç, <code>kurulum/7-web-okuyucu.sql</code> ile okuyucu hesabını oluştur ve <code>python3 araclar/oracle_web.py</code> komutunu çalıştır. Terminalde gösterilen yerel adresi aç. Sürücü kurulumu dahil bütün adımlar README dosyasında.</p>
         <a href="#bolum-0">Oracle kurulumuna git</a>
       </div>
       <form class="canli-form" hidden>
+        <p>Bu alan Leylek Kargo ve Martı Belediyesi tablolarını okur. <code>USER_</code> ile başlayan görünümler burada boş döner, <code>V$</code> görünümleri hata verir. Bu görünümleri ve <code>kontrol()</code> çağrısını DBeaver’da çalıştır.</p>
         <label for="canli-oracle-sql">Oracle SQL</label>
         <textarea id="canli-oracle-sql" name="sql" rows="7" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT COUNT(*) AS gonderi_sayisi FROM gonderi;</textarea>
         <div class="eylem"><button class="dugme ana" type="submit">Oracle’da çalıştır</button></div>
@@ -31187,9 +31188,20 @@ function canliOracleAnahtari(){
   return document.querySelector('meta[name="atlas-oracle"]').content;
 }
 
+// Taslaklar cevabı bir view olarak kurar, canlı alan yalnızca sorgu çalıştırır. View'ın içindeki sorguyu döndürür.
+// Yordam, tablo veya veri değiştiren taslaklarda sorgu yoktur, sonuç boş kalır.
+function canliOracleSorgusu(metin){
+  const yorum=/^(?:\s|--[^\n]*(?:\n|$)|\/\*[^]*?\*\/)*/;
+  const bas=yorum.exec(metin)[0];
+  let sorgu=metin.slice(bas.length).replace(/^create\s+(?:or\s+replace\s+)?(?:(?:no\s+)?force\s+)?(?:(?:non)?editionable\s+)?view\s+[^\s(]+\s*(?:\([^)]*\)\s*)?as\b\s*/i,'');
+  if(!/^(?:select|with)\b/i.test(sorgu.slice(yorum.exec(sorgu)[0].length)))return '';
+  sorgu=sorgu.trimEnd().replace(/\n[ \t]*\/$/,'').trimEnd();
+  return bas+sorgu.replace(/\s+with\s+(?:read\s+only|check\s+option)(?:\s+constraint\s+[\w$#]+)?\s*(;?)$/i,'$1');
+}
+
 function canliOracleAktar(metin){
   const kutu=bul('#canli-oracle-sql');
-  kutu.value=metin;
+  kutu.value=canliOracleSorgusu(metin);
   kutu.dispatchEvent(new Event('input'));
   if(location.hash==='#canli-oracle')kutu.focus();
   else location.hash='canli-oracle';
@@ -31572,8 +31584,16 @@ function editorKur(){
     try{t.value=localStorage.getItem(anahtar)??t.value}catch(e){}
     const kopya=oge('button','SQL kopyala'),indir=oge('button','.sql indir');
     kopya.className='dugme kopya';indir.className='dugme';
+    let calistir=null;
+    if(b.dataset.vt==='oracle'&&canliOracleAnahtari()){
+      calistir=oge('button','Oracle’a aktar');
+      calistir.className='dugme';
+      calistir.onclick=()=>canliOracleAktar(t.value);
+      eylem.append(calistir);
+    }
     function guncelle(){
       kopya.dataset.metin=t.value;
+      if(calistir)calistir.hidden=!canliOracleSorgusu(t.value);
       kopya.disabled=indir.disabled=!t.value.trim();
     }
     t.oninput=function(){
@@ -31591,14 +31611,8 @@ function editorKur(){
       const a=oge('a');a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain;charset=utf-8'}));
       a.download=b.dataset.vt+'-'+s.dataset.soru.split(':').pop()+'.sql';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
-    if(b.dataset.vt==='oracle'&&canliOracleAnahtari()){
-      const calistir=oge('button','Oracle’a aktar');
-      calistir.className='dugme';
-      calistir.onclick=()=>canliOracleAktar(t.value);
-      eylem.append(calistir);
-    }
     eylem.append(kopya,indir);
-    d.append(oge('summary','SQL taslağını yaz'),oge('p','Burada kod çalışmaz. Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
+    d.append(oge('summary','SQL taslağını yaz'),oge('p',(calistir?'SELECT sorgusunu Oracle’a aktar düğmesiyle canlı alanda deneyebilirsin. ':'Burada kod çalışmaz. ')+'Gerekli hazırlıkları tamamla. İndirilen dosyada taslağın ve kontrol komutu bulunur. Komutları yalnızca yerel eğitim veritabanında DBeaver ile tek tek çalıştır.'),t,eylem,durum);
     taslakAraclari(d,t,bas?bas.textContent:'',t.oninput);
     const once=s.querySelector(':scope > details.beklenen, :scope > details:last-of-type');
     if(bas)bas.closest('.baslangic').after(d);else (once||s.querySelector('.soru-alt')).before(d);

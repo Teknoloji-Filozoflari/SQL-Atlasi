@@ -9,7 +9,7 @@ from threading import Thread
 from types import SimpleNamespace
 import unittest
 
-from oracle_web import AZAMI_SATIR, KOK, select_dogrula, sorgula, sunucu_kur
+from oracle_web import AZAMI_SATIR, KOK, OTURUM, hucre, select_dogrula, sorgula, sunucu_kur
 
 
 class OrnekOracleHatasi(Exception):
@@ -68,13 +68,17 @@ class OracleWebTest(unittest.TestCase):
 
         veri = sorgula(SimpleNamespace(LOB=bytes), baglan, "SELECT * FROM ornek")
         self.assertEqual(komutlar, [
-            ("ALTER SESSION SET CURRENT_SCHEMA = OGREN", {}),
+            *[(ayar, {}) for ayar in OTURUM],
             ("SET TRANSACTION READ ONLY", {}),
             ("SELECT * FROM ornek", {"fetch_decimals": True}),
         ])
         self.assertEqual(len(veri["satirlar"]), AZAMI_SATIR)
         self.assertEqual(veri["satirlar"][0], ["12345678901234567890", None])
         self.assertTrue(veri["sinirlandi"])
+
+    def test_sayi_bicimi(self):
+        self.assertEqual([hucre(d, bytes) for d in (Decimal("1234.5"), 2.5, Decimal("60"), "1.5", None)],
+                         ["1234,5", "2,5", "60", "1.5", None])
 
     def test_http_ayni_kaynak(self):
         with test_sunucusu() as sunucu:

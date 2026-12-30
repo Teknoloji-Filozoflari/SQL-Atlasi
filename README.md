@@ -79,11 +79,25 @@ Taslakta seçtiğin satırları girintileyebilir ve **Yorum aç / kapat** düğm
 ### Oracle’da canlı sorgu çalıştırma
 
 1. Yerel Oracle eğitim veritabanını aç ve Leylek Kargo verisini yükle. Docker kullanıyorsan `docker compose up -d` komutu bunu yapar.
-2. Yerel `FREEPDB1` servisine yönetici olarak bağlan. [Okuyucu hesabı kurulum dosyasındaki](kurulum/7-web-okuyucu.sql) parola yer tutucusunu değiştir ve komutları bir kez çalıştır. Bu hesap sekiz Leylek Kargo tablosunu okuyabilir. Eğitim tablolarını yeniden kurarsan dosyadaki tablo okuma izinlerini tekrar ver.
-3. `python3 -m pip install 'oracledb>=3.4,<5'` ile Oracle sürücüsünü kur.
-4. Proje kökünden `python3 araclar/oracle_web.py` komutunu çalıştır ve okuyucu parolasını terminale gir. Terminalde gösterilen `http://127.0.0.1:8760/#canli-oracle` adresini aç. Farklı Oracle portu için `--oracle-port`, farklı eğitim servisi için `--servis` kullan.
+2. Yerel `FREEPDB1` servisine yönetici olarak bağlan. [Okuyucu hesabı kurulum dosyasındaki](kurulum/7-web-okuyucu.sql) parola yer tutucusunu değiştir ve dosyanın tamamını bir kez çalıştır. Bu hesap Leylek Kargo ve Martı Belediyesi tablolarını yalnızca okuyabilir. Eğitim tablolarını sonradan ilk haline döndürürsen izinler kendiliğinden geri gelir.
+3. Proje kökünde bir sanal ortam aç ve Oracle sürücüsünü kur. Linux ve macOS'ta:
 
-Canlı alanda `SELECT COUNT(*) FROM gonderi;` ile başlayabilirsin. Oracle taslaklarındaki **Oracle’a aktar** düğmesi metni bu alana taşır. İlk 100 satır gösterilir. Oracle hata kodları sonuç alanında görünür. Servis sadece yerel adreste çalışır. DBeaver’da alıştırma denetleyicisi, DML ve PL/SQL çalıştırmaya devam edebilirsin.
+   ```bash
+   python3 -m venv .venv
+   . .venv/bin/activate
+   python3 -m pip install "oracledb>=3.4,<5"
+   ```
+
+   Ubuntu, Debian ve Pardus'ta ilk satır `ensurepip` hatası verirse önce `sudo apt install python3-venv` komutunu çalıştır. Windows'ta (PowerShell):
+
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\python -m pip install "oracledb>=3.4,<5"
+   ```
+
+4. Aynı terminalde `python3 araclar/oracle_web.py` komutunu çalıştır. Windows'ta `.venv\Scripts\python araclar\oracle_web.py` yaz. Okuyucu parolasını gir ve terminalde gösterilen `http://127.0.0.1:8760/#canli-oracle` adresini aç. Yeni bir terminalde önce `. .venv/bin/activate` satırını tekrarla. Farklı Oracle portu için `--oracle-port`, farklı eğitim servisi için `--servis` kullan.
+
+Canlı alanda `SELECT COUNT(*) FROM gonderi;` ile başlayabilirsin. Oracle taslaklarındaki **Oracle’a aktar** düğmesi `CREATE VIEW` satırını çıkarıp içindeki sorguyu bu alana taşır. Yordam, tablo ve veri değiştiren taslaklarda düğme görünmez. Sıralama, tarih ve sayı biçimi derslerdeki gibi Türkiye ayarını kullanır. `USER_` ve `V$` ile başlayan görünümleri DBeaver’da sorgula. İlk 100 satır gösterilir. Oracle hata kodları sonuç alanında görünür. Servis sadece yerel adreste çalışır. DBeaver’da alıştırma denetleyicisi, DML ve PL/SQL çalıştırmaya devam edebilirsin.
 
 ### PL/SQL ve yordam laboratuvarı
 

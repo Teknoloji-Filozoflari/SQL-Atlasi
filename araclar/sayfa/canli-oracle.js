@@ -2,9 +2,20 @@ function canliOracleAnahtari(){
   return document.querySelector('meta[name="atlas-oracle"]').content;
 }
 
+// Taslaklar cevabı bir view olarak kurar, canlı alan yalnızca sorgu çalıştırır. View'ın içindeki sorguyu döndürür.
+// Yordam, tablo veya veri değiştiren taslaklarda sorgu yoktur, sonuç boş kalır.
+function canliOracleSorgusu(metin){
+  const yorum=/^(?:\s|--[^\n]*(?:\n|$)|\/\*[^]*?\*\/)*/;
+  const bas=yorum.exec(metin)[0];
+  let sorgu=metin.slice(bas.length).replace(/^create\s+(?:or\s+replace\s+)?(?:(?:no\s+)?force\s+)?(?:(?:non)?editionable\s+)?view\s+[^\s(]+\s*(?:\([^)]*\)\s*)?as\b\s*/i,'');
+  if(!/^(?:select|with)\b/i.test(sorgu.slice(yorum.exec(sorgu)[0].length)))return '';
+  sorgu=sorgu.trimEnd().replace(/\n[ \t]*\/$/,'').trimEnd();
+  return bas+sorgu.replace(/\s+with\s+(?:read\s+only|check\s+option)(?:\s+constraint\s+[\w$#]+)?\s*(;?)$/i,'$1');
+}
+
 function canliOracleAktar(metin){
   const kutu=bul('#canli-oracle-sql');
-  kutu.value=metin;
+  kutu.value=canliOracleSorgusu(metin);
   kutu.dispatchEvent(new Event('input'));
   if(location.hash==='#canli-oracle')kutu.focus();
   else location.hash='canli-oracle';

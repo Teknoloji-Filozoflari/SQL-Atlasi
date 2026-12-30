@@ -20,6 +20,9 @@ export ATLAS_PORT="$oracle_port"
   printf '\nEXIT\n'
 } | docker compose exec -T oracle bash -c 'sqlplus -s "system/\"$ORACLE_PASSWORD\"@//localhost:1521/FREEPDB1"'
 
+# Tabloları ilk haline döndürmek okuma izinlerini silmemeli.
+docker compose exec -T oracle bash /atlas/docker/yukle.sh
+
 python3 - <<'PY'
 import os
 import oracledb
@@ -32,6 +35,8 @@ with oracledb.connect(
 ) as baglanti, baglanti.cursor() as imlec:
     imlec.execute("SELECT COUNT(*) FROM ogren.gonderi")
     assert imlec.fetchone() == (60,), "Örnek gönderi sayısı beklenenden farklı."
+    imlec.execute("SELECT COUNT(*) FROM ogren.ik_personel")
+    assert imlec.fetchone() == (48,), "Örnek personel sayısı beklenenden farklı."
     # Sıfır satırı hedefleyen deyim, izin kontrolünü veri değiştirmeden sınar.
     try:
         imlec.execute("UPDATE ogren.gonderi SET ucret = ucret WHERE 1 = 0")
