@@ -38,6 +38,14 @@ async function denetle(){
       assert.equal(await kaynak.inputValue(),sql);
       assert.equal(await kopya.getAttribute('data-metin'),cikti);
     }
+    await alan('[name=lehce]').selectOption('oracle');
+    await kaynak.fill('begin for i in 1..10 loop null; end loop; end;');
+    await alan('[type=submit]').click();
+    assert.match(await sonuc.inputValue(),/1 \.\. 10/);
+    await kaynak.fill('select gelir[4] from dual');
+    await alan('[type=submit]').click();
+    assert.equal(await sonuc.inputValue(),'');
+    assert.match(await alan('.bicim-durum').innerText(),/sorgun doğru olabilir/);
     await alan('[name=lehce]').selectOption('postgresql');
     await alan('[name=girinti]').selectOption('tab');
     await alan('[name=yazim]').selectOption('lower');

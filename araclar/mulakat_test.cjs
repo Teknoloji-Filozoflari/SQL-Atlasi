@@ -88,6 +88,50 @@ async function denetle(){
     await alan('.m-yeni').click();
     await alan('.m-tekrar').click();
     assert.equal(await alan('[role=timer]').innerText(),'Süresiz');
+    // İki sekme: önceden açık duran sekme, ötekinde biten denemenin sonucunu silmemeli.
+    const baglam=await browser.newContext(),adres=process.env.ATLAS_TEST_URL||pathToFileURL(resolve(__dirname,'../index.html')).href;
+    const [a,b]=[await baglam.newPage(),await baglam.newPage()];
+    for(const x of [a,b]){
+      x.on('pageerror',e=>hatalar.push(e.stack));
+      await x.goto(adres+'#mulakat');
+    }
+    const kayit=()=>a.evaluate(()=>JSON.parse(localStorage.getItem('sql-atlasi-mulakat-v1-oracle')));
+    await b.click('#mulakat .m-basla');
+    await a.click('#mulakat .m-basla');
+    for(const [x,n] of [[a,1],[b,2]]){
+      await x.locator('#mulakat .m-yanitlar button').first().click();
+      await x.click('#mulakat .m-bitir');
+      await x.click('#mulakat .m-evet');
+      assert.equal((await kayit()).gecmis.length,n);
+    }
+    await a.click('#mulakat .m-yeni');
+    await a.click('#mulakat .m-basla');
+    const son=await kayit();
+    assert.equal(son.gecmis.length,2);
+    assert(son.dogru.length+son.tekrar.length>=10);
+    await a.locator('#mulakat .m-yanitlar button').first().click();
+    // Sayfa kapalıyken süresi dolan deneme, sürenin dolduğu güne yazılmalı.
+    const gunler=await a.evaluate(()=>{
+      const A='sql-atlasi-mulakat-v1-oracle',G='sql-atlasi-gunluk-v1-oracle',k=JSON.parse(localStorage.getItem(A));
+      const bitis=Date.now()-3*864e5,d=new Date(bitis);
+      k.deneme.bitis=bitis;
+      localStorage.setItem(A,JSON.stringify(k));
+      localStorage.removeItem(G);
+      return {bitis,gun:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+    });
+    await b.close();
+    await a.reload();
+    assert.equal((await kayit()).gecmis[0].tarih,gunler.bitis);
+    assert.deepEqual(await a.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('sql-atlasi-gunluk-v1-oracle')))),[String(gunler.gun)]);
+    // Kayıt uyarısı, veritabanı değişip geri gelince de durmalı.
+    await a.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('dolu','QuotaExceededError')}});
+    await a.click('#mulakat .m-yeni');
+    await a.click('#mulakat .m-basla');
+    assert.equal(await a.locator('#mulakat .m-uyari').isVisible(),true);
+    await a.click('.vt-secim [data-vt=mysql]');
+    await a.click('.vt-secim [data-vt=oracle]');
+    assert.equal(await a.locator('#mulakat .m-uyari').isVisible(),true);
+    await baglam.close();
     assert.deepEqual(hatalar,[]);
     console.log('Mülakat testleri geçti.');
   }finally{await browser.close()}
