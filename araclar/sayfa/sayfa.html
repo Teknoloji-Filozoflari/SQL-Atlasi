@@ -225,6 +225,21 @@
       <p>Tarayıcı örneğin beklenen akışını gösterir. Betiği yerel eğitim veritabanında çalıştırabilirsin.</p>
       <a class="yordam-ders"></a>
     </details>
+    <details id="sorgu-analizi">
+      <summary>SQL sorgu analizi</summary>
+      <p>Tek bir SELECT, UPDATE veya DELETE deyimi yapıştır. Bu denetim dış sorguyu inceler. Veritabanına bağlanmaz ve çalışma planı üretmez.</p>
+      <form>
+        <div class="eylem"><label>SQL lehçesi <select name="lehce"></select></label></div>
+        <div class="bicim-yan-yana analiz-yerlesim">
+          <label>Kaynak SQL <textarea name="kaynak" rows="10" maxlength="50000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div><p role="status"></p><ul class="analiz-bulgular"></ul></div>
+        </div>
+        <div class="eylem">
+          <button class="dugme ana" type="submit">Sorguyu incele</button>
+          <button class="dugme analiz-ornek" type="button">Örnek yükle</button>
+        </div>
+      </form>
+    </details>
     <details id="rehber"><summary>Oracle fonksiyonları ve hata kodları</summary>
       <p class="surum-notu"></p>
       <div class="eylem"><select aria-label="Rehber türü"><option>Fonksiyonlar</option><option>Hata kodları</option></select>

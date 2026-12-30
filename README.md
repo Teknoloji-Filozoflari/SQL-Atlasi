@@ -94,6 +94,12 @@ Ana sayfada **SQL sorgusu adım adım** bölümünü aç. Örnek gönderi raporu
 
 **Örnek veriyle kopyala** düğmesi sorguyu iki geçici tablo ifadesiyle birlikte kopyalar. SQL Server `TOP`, Oracle `FETCH FIRST`, PostgreSQL ve MySQL `LIMIT` kullanır. Tarayıcı örnek adımları hesaplar. Fiziksel plan için çalışma planı laboratuvarına bak.
 
+### SQL sorgu analizi
+
+**SQL sorgu analizi** bölümüne bir SELECT, UPDATE veya DELETE deyimi yapıştır ve lehçeyi seç. Araç dış sorguda tüm sütunların seçilmesi, sıralama olmadan satır sınırı, UPDATE veya DELETE içinde WHERE bulunmaması, başta jokere sahip LIKE ve UNION ile tekilleştirme için satır numarası ve ders bağlantısı gösterir.
+
+Bu kurallar sorgu metni üzerinde çalışır. Şema, indeks ve veri dağılımı için çalışma planı laboratuvarını kullan. Sorgu bu sayfadan çalıştırılmaz.
+
 ### SQL biçimlendirici
 
 Ana sayfadaki **SQL biçimlendirici** bölümünde sorguyu yapıştır, lehçe ve girinti seç, ardından **Biçimlendir** düğmesine bas. Kaynak metin ve kopyalanabilir çıktı ayrı alanlarda görünür. `Ctrl+Enter` veya Mac’te `⌘+Enter` de biçimlendirmeyi başlatır. İşlem tek dosyalık sayfanın içinde, çevrimdışı çalışır.

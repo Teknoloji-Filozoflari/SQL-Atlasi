@@ -366,3 +366,4 @@ bicimlendiriciKur();
 sorguAdimlariKur();
 islemLabKur();
 yordamLabKur();
+sorguAnaliziKur();
