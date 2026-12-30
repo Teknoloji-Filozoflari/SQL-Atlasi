@@ -36,7 +36,8 @@ with oracledb.connect(
     try:
         imlec.execute("UPDATE ogren.gonderi SET ucret = ucret WHERE 1 = 0")
     except oracledb.DatabaseError as hata:
-        assert hata.args[0].code == 1031, str(hata)
+        # Oracle 26ai ayrıntılı yetki hatası verir. Önceki sürümlerde kod ORA-01031 olabilir.
+        assert hata.args[0].code in (1031, 41900), str(hata)
     else:
         raise AssertionError("Okuyucu hesabı yazma iznine sahip.")
 PY
